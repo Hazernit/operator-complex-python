@@ -93,7 +93,7 @@ def main():
         raise RuntimeError("No direct write collaborators returned; check token access")
     report = ("Подготовьте отчёт о работе за неделю перед Григорием: что сделано, результаты, сложности и план."
               if today.weekday() == 6 else
-              "Отправьте готовый отчёт о работе за неделю руководителю команды в Telegram до встречи с Григорием.")
+              "Отправьте готовый отчёт о работе за неделю Дмитрию в Telegram: [@mr_hayz](https://t.me/mr_hayz) — до встречи с Григорием.")
     post_once(repo, REPORT_ISSUE, f"weekly:{today}", f"{mentions(users)}, {report}", dry)
 
 
