@@ -289,16 +289,30 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self._release_manual()
         if current:
             self.selected_id = current.data(Qt.ItemDataRole.UserRole)
-            self._animate_context()
-            self.map.fit_map()
+            if getattr(self, '_workspace_mode', None) == 'fleet_map' and not getattr(self, '_selecting_from_map', False):
+                self._set_workspace('map')
+            else:
+                self._animate_context()
+            if not getattr(self.map, 'multi_platform', False):
+                self.map.fit_map()
             self._refresh()
 
     def _select_platform(self, platform_id):
-        for row in range(self.platform_list.count()):
-            item = self.platform_list.item(row)
-            if item.data(Qt.ItemDataRole.UserRole) == platform_id:
-                self.platform_list.setCurrentItem(item)
+        self._selecting_from_map = True
+        try:
+            if getattr(self, '_workspace_mode', None) == 'fleet_map':
+                self._release_manual()
+                self.selected_id = platform_id
+                self._animate_context()
+                self._refresh()
                 return
+            for row in range(self.platform_list.count()):
+                item = self.platform_list.item(row)
+                if item.data(Qt.ItemDataRole.UserRole) == platform_id:
+                    self.platform_list.setCurrentItem(item)
+                    return
+        finally:
+            self._selecting_from_map = False
 
     def _warning_selected(self, row, column):
         item = self.warning_table.item(row, 0)

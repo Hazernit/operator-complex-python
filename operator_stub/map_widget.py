@@ -1,4 +1,4 @@
-"""A local demo map of the selected platform and its own route and trail."""
+"""A local demo map of the selected platform or all platforms with filters."""
 from __future__ import annotations
 
 from collections import OrderedDict
@@ -16,7 +16,11 @@ class MapWidget(QWidget):
     waypoint_requested = Signal(float, float)
     platform_selected = Signal(str)
 
-    PLATFORM_COLORS = {'БПЛА': '#6257d5', 'НРТК': '#6257d5', 'БЭК': '#6257d5'}
+    PLATFORM_COLORS = {
+        'БПЛА': '#2f7ed8',
+        'НРТК': '#6257d5',
+        'БЭК': '#1f8a70',
+    }
     DISCONNECTED_COLOR = '#9b9eab'
     ACCENT = '#6257d5'
 
@@ -29,6 +33,8 @@ class MapWidget(QWidget):
         self.trails = {}
         self.embedded = False
         self.edit_route = True
+        self.multi_platform = False
+        self.visible_kinds = {'БПЛА': True, 'НРТК': True, 'БЭК': True}
         self.zoom = 1.0
         self.pan = QPointF()
         self._drag = None
@@ -43,12 +49,20 @@ class MapWidget(QWidget):
         self._clouds = {}
         self._last_scan = {}
         self.setToolTip(
-            'На карте отображается только выбранная платформа. Переключение — в списке устройств слева. '
+            'На карте отображается выбранная платформа (в режиме «Общая карта» — все три платформы). '
+            'Переключение — в списке устройств слева или кликом по маркеру на общей карте. '
             'Серый маркер: нет связи; янтарный: данные устарели. '
             'Левая кнопка на свободном месте: точка маршрута. Колесо: масштаб. '
             'Правая или средняя кнопка: перемещение карты.'
         )
 
+    @classmethod
+    def _kind_color(cls, kind: str) -> str:
+        return cls.PLATFORM_COLORS.get(kind, cls.ACCENT)
+
+    def set_kind_visible(self, kind: str, visible: bool) -> None:
+        self.visible_kinds[kind] = bool(visible)
+        self.update()
     @staticmethod
     def _draw_platform(painter, kind, color):
         """Draw every platform facing local +X; the caller applies its heading."""
@@ -92,20 +106,32 @@ class MapWidget(QWidget):
     def _draw_legend(self, painter):
         painter.setFont(self._font(8))
         x = 19
-        for text, color, dashed in [
-            ('Маршрут', self.ACCENT, True), ('Трек', '#9890de', False),
-            ('LiDAR', '#4a9b9e', False), ('Сонар', '#bd914b', False),
-        ]:
-            painter.setPen(QPen(QColor(color), 1.7,
+        if self.multi_platform:
+            items = [
+                ('БПЛА', self._kind_color('БПЛА'), False),
+                ('НРТК', self._kind_color('НРТК'), False),
+                ('БЭК', self._kind_color('БЭК'), False),
+                ('Маршрут', self.ACCENT, True),
+            ]
+        else:
+            items = [
+                ('Маршрут', self.ACCENT, True),
+                ('Трек', '#9890de', False),
+                ('LiDAR', '#4a9b9e', False),
+                ('Сонар', '#bd914b', False),
+            ]
+        for text, color, dashed in items:
+            painter.setPen(QPen(QColor(color), 1.8,
                                 Qt.PenStyle.DashLine if dashed else Qt.PenStyle.SolidLine))
             painter.drawLine(QPointF(x, 43), QPointF(x + 12, 43))
             painter.setPen(QColor('#858594'))
             painter.drawText(QPointF(x + 18, 46), text)
-            x += 90 if text == 'Маршрут' else 73
+            x += 90 if text == 'Маршрут' else (68 if self.multi_platform else 73)
 
-    @staticmethod
-    def _data_status(state):
+    @classmethod
+    def _data_status(cls, state, multi=False):
         """Reflect received state only; painting never advances simulation time."""
+        base_color = cls._kind_color(state.info.kind) if multi else cls.ACCENT
         if not state.connected:
             return 'Нет связи', '#9396a4', True
         age = state.telemetry_age_s
@@ -113,7 +139,7 @@ class MapWidget(QWidget):
             return 'Нет телеметрии', '#b48742', True
         if age > 2:
             return f'Данные {age:.1f} с', '#b48742', True
-        return 'Позиция', MapWidget.ACCENT, False
+        return ('Демо-позиция' if multi else 'Позиция'), base_color, False
 
     def reset_observations(self, platform_id):
         self._clouds.pop(platform_id, None)
@@ -129,7 +155,6 @@ class MapWidget(QWidget):
         self._last_scan[platform_id] = key
         cloud = self._clouds.setdefault(platform_id, OrderedDict())
         for reading in frame.readings:
-            # A sonar echo is an arc, not an accurately localized obstacle point.
             if reading.sensor != 'lidar' or not reading.hit:
                 continue
             _, _, x, y = project_reading(frame, reading)
@@ -138,7 +163,6 @@ class MapWidget(QWidget):
             cloud.move_to_end(cell)
         while len(cloud) > 12000:
             cloud.popitem(last=False)
-
     def _draw_sensor_layers(self, painter):
         if self.draw_points:
             painter.setPen(Qt.PenStyle.NoPen)
@@ -178,8 +202,13 @@ class MapWidget(QWidget):
                 painter.drawPolyline(QPolygonF(arc))
 
     def _visible_platforms(self):
-        state = self.platforms.get(self.selected_id)
-        return {self.selected_id: state} if state is not None else {}
+        if not self.multi_platform:
+            state = self.platforms.get(self.selected_id)
+            return {self.selected_id: state} if state is not None else {}
+        return {
+            pid: state for pid, state in self.platforms.items()
+            if state is not None and self.visible_kinds.get(state.info.kind, True)
+        }
 
     def _viewport_rect(self):
         return QRectF(12, 33 if self.embedded else 58, self.width() - 24, self.height() - (79 if self.embedded else 104))
@@ -225,7 +254,6 @@ class MapWidget(QWidget):
         if state is not None:
             self.pan += self._map_area().center() - self.world_to_screen(state.pose.x, state.pose.y)
             self.update()
-
     def _draw_grid(self, painter, world_rect):
         xmin, xmax, ymin, ymax = self.bounds
         _, scale = self._transform()
@@ -260,22 +288,41 @@ class MapWidget(QWidget):
             p = self.world_to_screen(xmin, y)
             painter.drawText(QRectF(p.x() - 37, p.y() - 9, 30, 18), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, f'{y:g}')
 
-    def _draw_route(self, painter, state):
-        trail = self.trails.get(self.selected_id, [])
-        if len(trail) > 1:
+    def _draw_all_trails(self, painter):
+        for platform_id, platform in self._visible_platforms().items():
+            trail = self.trails.get(platform_id, [])
+            if len(trail) <= 1:
+                continue
+            is_selected = platform_id == self.selected_id
+            base_color = QColor(self._kind_color(platform.info.kind) if self.multi_platform else '#9890de')
+            if self.multi_platform and not is_selected:
+                base_color.setAlpha(140)
             points = QPolygonF([self.world_to_screen(*p) for p in trail])
-            painter.setPen(QPen(QColor('#ffffff'), 5, Qt.PenStyle.SolidLine,
+            painter.setPen(QPen(QColor('#ffffff'), 5 if is_selected else 3.5, Qt.PenStyle.SolidLine,
                                 Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             painter.drawPolyline(points)
-            painter.setPen(QPen(QColor('#9890de'), 2.5, Qt.PenStyle.SolidLine,
+            painter.setPen(QPen(base_color, 2.5 if is_selected else 1.8, Qt.PenStyle.SolidLine,
                                 Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             painter.drawPolyline(points)
+
+    def _draw_route(self, painter, state):
+        if not self.multi_platform:
+            trail = self.trails.get(self.selected_id, [])
+            if len(trail) > 1:
+                points = QPolygonF([self.world_to_screen(*p) for p in trail])
+                painter.setPen(QPen(QColor('#ffffff'), 5, Qt.PenStyle.SolidLine,
+                                    Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+                painter.drawPolyline(points)
+                painter.setPen(QPen(QColor('#9890de'), 2.5, Qt.PenStyle.SolidLine,
+                                    Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+                painter.drawPolyline(points)
         if not state.route or not self.draw_plan:
             return
+        accent = self._kind_color(state.info.kind) if self.multi_platform else self.ACCENT
         points = [self.world_to_screen(point.x, point.y) for point in state.route]
         painter.setPen(QPen(QColor('#ffffff'), 4.5))
         painter.drawPolyline(QPolygonF(points))
-        painter.setPen(QPen(QColor(self.ACCENT), 1.7, Qt.PenStyle.DashLine,
+        painter.setPen(QPen(QColor(accent), 1.7, Qt.PenStyle.DashLine,
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
         painter.drawPolyline(QPolygonF(points))
         if state.active_target is not None:
@@ -290,36 +337,34 @@ class MapWidget(QWidget):
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(QColor('#e9e6fa'))
                 painter.drawEllipse(point, 16, 16)
-            painter.setPen(QPen(QColor('#c8c3e9' if complete else self.ACCENT), 1.5))
-            painter.setBrush(QColor(self.ACCENT if active else '#f0eefb' if complete else '#ffffff'))
+            painter.setPen(QPen(QColor('#c8c3e9' if complete else accent), 1.5))
+            painter.setBrush(QColor(accent if active else '#f0eefb' if complete else '#ffffff'))
             painter.drawEllipse(point, 8, 8)
-            painter.setPen(QColor('#ffffff' if active else '#9e97c8' if complete else self.ACCENT))
+            painter.setPen(QColor('#ffffff' if active else '#9e97c8' if complete else accent))
             painter.drawText(QRectF(point.x() - 8, point.y() - 8, 16, 16), Qt.AlignmentFlag.AlignCenter, str(i + 1))
-
-    def _draw_marker(self, painter, platform_id, platform):
+    def _draw_marker(self, painter, platform_id, platform, is_selected=False):
         point = self.world_to_screen(platform.pose.x, platform.pose.y)
-        status, status_color, old = self._data_status(platform)
+        status, status_color, old = self._data_status(platform, multi=self.multi_platform)
         color = QColor(status_color)
         halo = QColor(status_color)
-        halo.setAlpha(22)
-        painter.setPen(QPen(QColor('#ffffff'), 3))
+        halo.setAlpha(44 if (self.multi_platform and is_selected) else 22)
+        painter.setPen(QPen(color if (self.multi_platform and is_selected) else QColor('#ffffff'), 2.0 if (self.multi_platform and is_selected) else 3.0))
         painter.setBrush(halo)
-        painter.drawEllipse(point, 24, 24)
-        painter.setPen(QPen(color, 1.2, Qt.PenStyle.DashLine if old else Qt.PenStyle.SolidLine))
+        painter.drawEllipse(point, 26 if (self.multi_platform and is_selected) else 24, 26 if (self.multi_platform and is_selected) else 24)
+        painter.setPen(QPen(color, 2.0 if (self.multi_platform and is_selected) else 1.2, Qt.PenStyle.DashLine if old else Qt.PenStyle.SolidLine))
         painter.setBrush(QColor('#ffffff'))
         painter.drawEllipse(point, 21, 21)
         painter.save()
         painter.translate(point)
         painter.rotate(-platform.pose.heading)
         self._draw_platform(painter, platform.info.kind, color)
-        # Heading indicator uses the same local +X convention as the data model.
         painter.setPen(QPen(color, 1.3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
         painter.drawLine(QPointF(27, 0), QPointF(34, 0))
         painter.drawLine(QPointF(31, -3), QPointF(34, 0))
         painter.drawLine(QPointF(31, 3), QPointF(34, 0))
         painter.restore()
         painter.setFont(self._font(9, QFont.Weight.DemiBold))
-        title = f'{platform.info.kind} · {platform_id}'
+        title = f'★ {platform.info.kind} · {platform_id}' if (self.multi_platform and is_selected) else f'{platform.info.kind} · {platform_id}'
         label_width = max(110, painter.fontMetrics().horizontalAdvance(title) + 22,
                           painter.fontMetrics().horizontalAdvance(status) + 22)
         label_rect = QRectF(point.x() + 30, point.y() - 23, label_width, 45)
@@ -327,10 +372,10 @@ class MapWidget(QWidget):
         if label_rect.right() > viewport.right() - 8:
             label_rect.moveRight(point.x() - 29)
         label_rect.moveTop(max(viewport.top() + 4, min(label_rect.top(), viewport.bottom() - 49)))
-        painter.setPen(QPen(QColor('#e4e3ed'), 1))
-        painter.setBrush(QColor(255, 255, 255, 245))
+        painter.setPen(QPen(color if (self.multi_platform and is_selected) else QColor('#e4e3ed'), 1.5 if (self.multi_platform and is_selected) else 1.0))
+        painter.setBrush(QColor(255, 255, 255, 248 if is_selected else 235))
         painter.drawRoundedRect(label_rect, 7, 7)
-        painter.setPen(QColor('#373541'))
+        painter.setPen(QColor('#252430') if is_selected else QColor('#4f4d5c'))
         painter.drawText(QPointF(label_rect.left() + 10, label_rect.top() + 17), title)
         painter.setFont(self._font(8))
         painter.setPen(color)
@@ -355,7 +400,7 @@ class MapWidget(QWidget):
             x, world_y = self.screen_to_world(self._hover)
             text = f'X {x:.1f}   Y {world_y:.1f} м   ·   {self.zoom:.0%}'
         else:
-            text = f'Локальные координаты   ·   {self.zoom:.0%}'
+            text = f'Локальные координаты (ДЕМО)   ·   {self.zoom:.0%}'
         painter.drawText(QRectF(105, self.height() - 36, self.width() - 125, 28),
                          Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, text)
 
@@ -390,26 +435,31 @@ class MapWidget(QWidget):
             painter.setPen(QPen(QColor('#d5d4df'), 1))
             painter.setBrush(QColor('#ecebf2'))
             for x0, y0, x1, y1 in OBSTACLES:
-                # The stored rectangles remain exact: rounding would imply free corners.
                 painter.drawRect(QRectF(self.world_to_screen(x0, y1), self.world_to_screen(x1, y0)))
         state = self.platforms.get(self.selected_id)
         painter.save()
-        if state is not None and self._data_status(state)[2]:
+        if state is not None and self._data_status(state, multi=self.multi_platform)[2]:
             painter.setOpacity(0.5)
         self._draw_sensor_layers(painter)
         painter.restore()
+        if self.multi_platform:
+            self._draw_all_trails(painter)
         if state is not None:
             self._draw_route(painter, state)
         painter.restore()
         painter.save()
         painter.setClipRect(self._viewport_rect())
-        for platform_id, platform in self._visible_platforms().items():
-            self._draw_marker(painter, platform_id, platform)
-        if state is None:
+        visible = self._visible_platforms()
+        for platform_id, platform in visible.items():
+            if not self.multi_platform or platform_id != self.selected_id:
+                self._draw_marker(painter, platform_id, platform, is_selected=(platform_id == self.selected_id))
+        if self.multi_platform and self.selected_id in visible:
+            self._draw_marker(painter, self.selected_id, visible[self.selected_id], is_selected=True)
+        if not visible:
             painter.setFont(self._font(10, QFont.Weight.DemiBold))
             painter.setPen(QColor('#858291'))
             painter.drawText(self._viewport_rect(), Qt.AlignmentFlag.AlignCenter,
-                             'Выберите платформу в списке слева')
+                             'Выберите платформу в списке слева' if not self.multi_platform else 'Включите хотя бы одну платформу в фильтре сверху')
         painter.restore()
         self._draw_footer(painter)
         painter.end()
@@ -419,9 +469,8 @@ class MapWidget(QWidget):
             self._drag = event.position()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
         elif event.button() == Qt.MouseButton.LeftButton:
-            # Prefer the nearest marker over editing the route, even when both are enabled.
             hit = None
-            nearest_distance = 18 ** 2
+            nearest_distance = 22 ** 2 if self.multi_platform else 18 ** 2
             for platform_id, platform in self._visible_platforms().items():
                 point = self.world_to_screen(platform.pose.x, platform.pose.y)
                 delta = event.position() - point
