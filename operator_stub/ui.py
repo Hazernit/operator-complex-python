@@ -286,33 +286,29 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         return True
 
     def _selection_changed(self,current,previous):
+        if current is None:
+            return
+        platform_id = current.data(Qt.ItemDataRole.UserRole)
+        if platform_id == self.selected_id:
+            return
         self._release_manual()
-        if current:
-            self.selected_id = current.data(Qt.ItemDataRole.UserRole)
-            if getattr(self, '_workspace_mode', None) == 'fleet_map' and not getattr(self, '_selecting_from_map', False):
-                self._set_workspace('map')
-            else:
-                self._animate_context()
-            if not getattr(self.map, 'multi_platform', False):
-                self.map.fit_map()
-            self._refresh()
+        self.selected_id = platform_id
+        if self._workspace_mode == 'fleet_map' and platform_id in self._replays:
+            # Recorded coordinates have their own frame; do not overlay them on the demo fleet.
+            self._set_workspace('sensors')
+            self.statusBar().showMessage('TXT показывается отдельно от общей демо-карты.', 4000)
+        else:
+            self._animate_context()
+        if not self.map.multi_platform:
+            self.map.fit_map()
+        self._refresh()
 
     def _select_platform(self, platform_id):
-        self._selecting_from_map = True
-        try:
-            if getattr(self, '_workspace_mode', None) == 'fleet_map':
-                self._release_manual()
-                self.selected_id = platform_id
-                self._animate_context()
-                self._refresh()
+        for row in range(self.platform_list.count()):
+            item = self.platform_list.item(row)
+            if item.data(Qt.ItemDataRole.UserRole) == platform_id:
+                self.platform_list.setCurrentItem(item)
                 return
-            for row in range(self.platform_list.count()):
-                item = self.platform_list.item(row)
-                if item.data(Qt.ItemDataRole.UserRole) == platform_id:
-                    self.platform_list.setCurrentItem(item)
-                    return
-        finally:
-            self._selecting_from_map = False
 
     def _warning_selected(self, row, column):
         item = self.warning_table.item(row, 0)
@@ -570,11 +566,14 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         capabilities = ' · '.join(name for key, name in [('manual', 'ручное управление'), ('mission', 'маршрут')] if key in state.info.capabilities) or 'только наблюдение'
         self.profile_details.setText(f'{state.info.name} · {profile.environment}\n\n{profile.limitation}\n\nВозможности адаптера: {capabilities}.\nОбщий принцип: выбрать устройство → подключить → ручной ввод или маршрут → остановка.\n\n{state.info.description}\nКоординаты X/Y, скорость и профильные показания демонстрационные. Состав реального оборудования пока не определён.')
         self.map.platforms = self.service.platforms
-        if player:
-            self.map.platforms = {**self.service.platforms, self.selected_id: state}
         self.map.selected_id = self.selected_id
         self.map.trails = self.trails
-        if player:
+        if self.map.multi_platform:
+            # A common map contains only the shared local demo coordinate system.
+            self.map.platforms = {pid: value for pid, value in self.service.platforms.items()
+                                  if pid not in self._replays}
+        elif player:
+            self.map.platforms = {**self.service.platforms, self.selected_id: state}
             self.map.trails = {**self.trails, self.selected_id: player.trajectory}
         self.map.bounds = player.bounds if player else (0, 100, 0, 70)
         self.map.draw_plan = player is None

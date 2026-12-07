@@ -222,7 +222,10 @@ class FleetCardWidget(QWidget):
         self._on_select_kind = on_select_kind
         self.active = False
         self.selected_kind = 'НРТК'
-        self.status_text = '3 из 3 подключено'
+        self.status_text = 'Нет данных'
+        self.platform_count = 0
+        self.connected_count = 0
+        self.setAccessibleName('Общая карта учебных платформ')
         self.setFixedHeight(112)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip('Открыть общую карту всех трёх платформ. Клик по иконке робота переключает активную карточку.')
@@ -270,12 +273,13 @@ class FleetCardWidget(QWidget):
         font.setWeight(QFont.Weight.Normal)
         painter.setFont(font)
         painter.setPen(QColor('#757986'))
-        painter.drawText(QRectF(x + 42, y + 18, rect.width() - 60, 18), Qt.AlignmentFlag.AlignLeft, 'all-platforms · 3')
+        painter.drawText(QRectF(x + 42, y + 18, rect.width() - 60, 18), Qt.AlignmentFlag.AlignLeft, f'all-platforms · {self.platform_count}')
 
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor('#23735c'))
+        status_color = COLORS['success'] if self.connected_count and self.connected_count == self.platform_count else COLORS['warning'] if self.connected_count else COLORS['muted']
+        painter.setBrush(QColor(status_color))
         painter.drawEllipse(QPointF(x + 3, y + 44), 3, 3)
-        painter.setPen(QColor('#23735c'))
+        painter.setPen(QColor(status_color))
         painter.drawText(QRectF(x + 13, y + 35, rect.width() - 32, 18), Qt.AlignmentFlag.AlignLeft, self.status_text)
 
         font.setPointSize(8)

@@ -210,6 +210,9 @@ class MapWidget(QWidget):
             if state is not None and self.visible_kinds.get(state.info.kind, True)
         }
 
+    def _visible_selected(self):
+        return self._visible_platforms().get(self.selected_id)
+
     def _viewport_rect(self):
         return QRectF(12, 33 if self.embedded else 58, self.width() - 24, self.height() - (79 if self.embedded else 104))
 
@@ -250,7 +253,7 @@ class MapWidget(QWidget):
         self._set_zoom(self.zoom / 1.2)
 
     def center_selected(self):
-        state = self.platforms.get(self.selected_id)
+        state = self._visible_selected()
         if state is not None:
             self.pan += self._map_area().center() - self.world_to_screen(state.pose.x, state.pose.y)
             self.update()
@@ -436,12 +439,13 @@ class MapWidget(QWidget):
             painter.setBrush(QColor('#ecebf2'))
             for x0, y0, x1, y1 in OBSTACLES:
                 painter.drawRect(QRectF(self.world_to_screen(x0, y1), self.world_to_screen(x1, y0)))
-        state = self.platforms.get(self.selected_id)
-        painter.save()
-        if state is not None and self._data_status(state, multi=self.multi_platform)[2]:
-            painter.setOpacity(0.5)
-        self._draw_sensor_layers(painter)
-        painter.restore()
+        state = self._visible_selected()
+        if state is not None:
+            painter.save()
+            if self._data_status(state, multi=self.multi_platform)[2]:
+                painter.setOpacity(0.5)
+            self._draw_sensor_layers(painter)
+            painter.restore()
         if self.multi_platform:
             self._draw_all_trails(painter)
         if state is not None:
@@ -459,7 +463,7 @@ class MapWidget(QWidget):
             painter.setFont(self._font(10, QFont.Weight.DemiBold))
             painter.setPen(QColor('#858291'))
             painter.drawText(self._viewport_rect(), Qt.AlignmentFlag.AlignCenter,
-                             'Выберите платформу в списке слева' if not self.multi_platform else 'Включите хотя бы одну платформу в фильтре сверху')
+                             'Выберите платформу в списке слева' if not self.multi_platform else 'Нет видимых демо-платформ; проверьте фильтры и источник данных')
         painter.restore()
         self._draw_footer(painter)
         painter.end()
@@ -469,6 +473,8 @@ class MapWidget(QWidget):
             self._drag = event.position()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
         elif event.button() == Qt.MouseButton.LeftButton:
+            if not self._viewport_rect().contains(event.position()):
+                return
             hit = None
             nearest_distance = 22 ** 2 if self.multi_platform else 18 ** 2
             for platform_id, platform in self._visible_platforms().items():
@@ -482,8 +488,7 @@ class MapWidget(QWidget):
                 self.platform_selected.emit(hit)
                 event.accept()
                 return
-            if (self.edit_route and self.selected_id in self.platforms
-                    and self._viewport_rect().contains(event.position())):
+            if self.edit_route and self._visible_selected() is not None:
                 x, y = self.screen_to_world(event.position())
                 if 0 <= x <= 100 and 0 <= y <= 70:
                     self.waypoint_requested.emit(round(x, 2), round(y, 2))

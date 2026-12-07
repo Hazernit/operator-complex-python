@@ -106,24 +106,16 @@ class WorkspaceMixin:
         self.platform_search=QLineEdit();self.platform_search.setPlaceholderText('Найти платформу…');self.platform_search.setClearButtonEnabled(True);self.platform_search.setAccessibleName('Поиск платформ по имени, типу и идентификатору');self.platform_search.textChanged.connect(self._filter_platforms);side.addWidget(self.platform_search)
         self.platform_list=QListWidget();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(0)
         self.platform_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.platform_list.setAutoScroll(False)
         self.platform_list.setAccessibleName('Платформы комплекса')
         for platform_id,state in self.service.platforms.items():
             item=QListWidgetItem();item.setSizeHint(QSize(205,112));item.setData(Qt.ItemDataRole.UserRole,platform_id);self.platform_list.addItem(item)
             if platform_id==self.selected_id:self.platform_list.setCurrentItem(item)
-        if len(self.service.platforms)<=4:
-            self.platform_list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-            self.platform_list.setFixedHeight(len(self.service.platforms)*112)
-            side.addWidget(self.platform_list)
-        else:
-            self.platform_list.setMinimumHeight(180)
-            side.addWidget(self.platform_list,1)
+        self.platform_list.setMinimumHeight(100)
+        side.addWidget(self.platform_list,1)
         self.platform_list.currentItemChanged.connect(self._selection_changed)
-        self.platform_list.itemClicked.connect(lambda item: self._selection_changed(item, None))
         self.search_empty=text('Платформы не найдены','muted',True);self.search_empty.hide();side.addWidget(self.search_empty)
         self.fleet_card=FleetCardWidget(lambda:self._set_workspace('fleet_map'),self._select_platform_by_kind)
         side.addWidget(self.fleet_card)
-        side.addStretch(1)
         side.addWidget(divider())
         self.freshness=text('','sidebarNote',True);side.addWidget(self.freshness)
         side.addWidget(action('Подключить все демо',self._connect_all,'quiet','connect'))
@@ -234,38 +226,25 @@ class WorkspaceMixin:
                 self._select_platform(pid)
                 return
 
-    def _select_platform_by_kind(self, kind):
-        for pid, state in self.service.platforms.items():
-            if state.info.kind == kind:
-                self._select_platform(pid)
-                return
+    def _sync_map_mode(self):
+        is_fleet = self._workspace_mode == 'fleet_map'
+        if hasattr(self, 'fleet_card'):
+            self.fleet_card.active = is_fleet
+            self.fleet_card.update()
+        if hasattr(self, 'map'):
+            self.map.multi_platform = is_fleet
+            self.map_title.setText('Общая карта (демо; TXT отдельно)' if is_fleet else 'Локальная карта')
+            for cb in self.kind_filters.values():
+                cb.setVisible(is_fleet)
+            self.map.update()
 
     def _set_workspace(self,mode):
+        if mode == 'fleet_map' and self.selected_id in self._replays:
+            self.statusBar().showMessage('Выберите демо-платформу для общей карты; TXT имеет отдельные координаты.', 5000)
+            return
         self._release_manual();self._workspace_mode=mode
         for key,b in self.view_buttons.items():b.setChecked(key==mode or (mode=='fleet_map' and key=='map'))
-        is_fleet=mode=='fleet_map'
-        if hasattr(self,'fleet_card'):
-            self.fleet_card.active=is_fleet
-            self.fleet_card.update()
-        if hasattr(self,'platform_list'):
-            if is_fleet:
-                self.platform_list.blockSignals(True)
-                self.platform_list.clearSelection()
-                self.platform_list.setCurrentItem(None)
-                self.platform_list.blockSignals(False)
-            else:
-                for row in range(self.platform_list.count()):
-                    item=self.platform_list.item(row)
-                    if item.data(Qt.ItemDataRole.UserRole)==self.selected_id:
-                        self.platform_list.blockSignals(True)
-                        self.platform_list.setCurrentItem(item)
-                        self.platform_list.blockSignals(False)
-                        break
-        if hasattr(self,'map'):
-            self.map.multi_platform=is_fleet
-            self.map_title.setText('Общая карта (все платформы)' if is_fleet else 'Локальная карта')
-            for cb in self.kind_filters.values():cb.setVisible(is_fleet)
-            self.map.update()
+        self._sync_map_mode()
         if mode in ('map','fleet_map'):
             self.tabs.hide();self.map_page.show();self.splitter.setSizes([max(self.splitter.height(),1),0])
         elif mode=='sensors':
@@ -274,9 +253,12 @@ class WorkspaceMixin:
             page={'telemetry':self.telemetry,'events':self.log_page,'camera':self.camera_page}[mode]
             self.tabs.show();self.map_page.hide();self.tabs.setCurrentWidget(page);self.splitter.setSizes([0,max(self.splitter.height(),1)])
         self._animate_context()
+        self._refresh()
 
     def _show_details(self,page):
         self._release_manual();self.tabs.show();self.map_page.hide();self.tabs.setCurrentWidget(page)
+        self._workspace_mode = 'details'
+        self._sync_map_mode()
         for b in self.view_buttons.values():b.setChecked(False)
         self._animate_context()
 
@@ -286,6 +268,7 @@ class WorkspaceMixin:
         page=self.tabs.widget(index);self.tabs.show()
         mode='sensors' if page is self.sensor_page else 'telemetry' if page is self.telemetry else 'events' if page is self.log_page else 'camera' if page is self.camera_page else 'details'
         self._workspace_mode=mode
+        self._sync_map_mode()
         for key,b in self.view_buttons.items():b.setChecked(key==mode)
         self.map_page.setVisible(mode=='sensors')
         if mode=='sensors':self.splitter.setSizes([max(240,int(self.splitter.height()*.64)),max(215,int(self.splitter.height()*.36))])
@@ -345,6 +328,8 @@ class WorkspaceMixin:
         self.platform_list.viewport().update()
         if hasattr(self,'fleet_card'):
             connected=sum(st.connected for st in self.service.platforms.values())
+            self.fleet_card.platform_count=len(self.service.platforms)
+            self.fleet_card.connected_count=connected
             self.fleet_card.status_text=f'{connected} из {len(self.service.platforms)} подключено'
             self.fleet_card.selected_kind=state.info.kind
             self.fleet_card.update()
