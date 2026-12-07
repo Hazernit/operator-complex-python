@@ -76,6 +76,11 @@ def discover():
                 require(target in PLATFORMS, f"{manifest}: unsupported target {target}; add a native CI runner first")
                 commands(spec.get("build"), f"{name}/{target}/build")
                 commands(spec.get("smoke"), f"{name}/{target}/smoke")
+                require(all(any("{entry}" in arg for arg in cmd) for cmd in spec["smoke"]), f"{name}/{target}: every smoke command must exercise {{entry}}")
+                fmt = spec.get("format", "archive")
+                require(fmt == "archive" or (fmt == "exe" and target == "Windows-x64"), f"{name}/{target}: format must be archive or Windows exe")
+                if fmt == "exe":
+                    require(str(spec.get("entry", "")).lower().endswith(".exe"), f"{name}: standalone entry must be an EXE")
                 for key in ("output", "entry"):
                     require(isinstance(spec.get(key), str) and spec[key], f"{name}/{target}: missing {key}")
                 checked_path(spec["output"], manifest.parent)
@@ -97,9 +102,11 @@ def discover():
                 name = prop("AssemblyName") or project.stem
                 require(v and VERSION.fullmatch(v), f"{project}: set explicit <Version>X.Y.Z</Version>")
                 require(re.fullmatch(r"[A-Za-z0-9_.-]+", name), f"{project}: invalid AssemblyName")
-                require(prop("TargetFramework"), f"{project}: set TargetFramework or use an explicit manifest")
+                tfm = prop("TargetFramework")
+                match = re.fullmatch(r"net(\d+)\.\d+", tfm or "")
+                require(match and int(match.group(1)) >= 8, f"{project}: set a cross-platform net8.0+ TargetFramework or explicit manifest")
                 components.append({"component": "launcher", "version": v, "kind": "dotnet",
-                                   "project": project.relative_to(ROOT).as_posix(), "assembly": name,
+                                   "project": project.relative_to(ROOT).as_posix(), "assembly": name, "sdk": match.group(1) + ".0.x",
                                    "targets": {key: {} for key in PLATFORMS}})
                 statuses.append({"component": "launcher", "version": v, "status": "configured", "targets": list(PLATFORMS)})
                 continue
@@ -109,8 +116,8 @@ def discover():
     return version, components, statuses
 
 
-def filename(tag, component, target, version=None):
-    suffix = "tar.gz" if target == "Linux-x64" else "zip"
+def filename(tag, component, target, version=None, fmt="archive"):
+    suffix = "exe" if fmt == "exe" else ("tar.gz" if target == "Linux-x64" else "zip")
     identity = component if version is None else f"{component}-v{version}"
     return f"OperatorComplex-{tag}-{identity}-{target}.{suffix}"
 
@@ -120,9 +127,10 @@ def plan(tag):
     require(TAG.fullmatch(tag) and tag.startswith(f"v{version}-dev."), "Tag does not match the runtime version/DEV format")
     assets = [filename(tag, "new-interface", target) for target in PLATFORMS]
     for c in components:
-        assets.extend(filename(tag, c["component"], target, c["version"]) for target in c["targets"])
+        assets.extend(filename(tag, c["component"], target, c["version"], spec.get("format", "archive")) for target, spec in c["targets"].items())
     require(len(assets) == len(set(assets)), "Duplicate release asset names")
-    return {"version": version, "tag": tag, "components": components, "statuses": statuses, "assets": sorted(assets)}
+    return {"version": version, "tag": tag, "components": components, "statuses": statuses, "assets": sorted(assets),
+            "dotnet_sdk": next((c["sdk"] for c in components if c["kind"] == "dotnet"), "")}
 
 
 def run(cmd, cwd=ROOT, timeout=600):
@@ -154,7 +162,8 @@ def build_extras(tag, target, out):
         if target not in c["targets"]:
             continue
         name = c["component"]
-        destination = out / filename(tag, name, target, c["version"])
+        fmt = c["targets"][target].get("format", "archive")
+        destination = out / filename(tag, name, target, c["version"], fmt)
         folder = staging / name
         if folder.exists():
             shutil.rmtree(folder)
@@ -175,6 +184,12 @@ def build_extras(tag, target, out):
             shutil.copytree(output, folder, symlinks=True)
             entry, smoke = spec["entry"], spec["smoke"]
         require(checked_path(entry, folder).is_file(), f"{name}: expected entry {entry} missing; fix publish/output settings")
+        if fmt == "exe":
+            require(len(list(folder.iterdir())) == 1 and (folder / entry).is_file(), f"{name}: standalone EXE output must contain only one root executable; use archive if dependencies are required")
+            shutil.copy2(checked_path(entry, folder), destination)
+            for cmd in smoke:
+                run([arg.replace("{entry}", str(destination)).replace("{root}", str(out)) for arg in cmd], cwd=out, timeout=120)
+            continue
         (folder / "RELEASE_INFO.json").write_text(json.dumps({"component": name, "version": c["version"],
             "tag": tag, "target": target}, indent=2) + "\n", encoding="utf-8")
         archive_directory(folder, destination)
@@ -217,6 +232,7 @@ def main():
         if args.github_output:
             with args.github_output.open("a", encoding="utf-8") as stream:
                 print("assets=" + json.dumps(info["assets"], separators=(",", ":")), file=stream)
+                print("dotnet_sdk=" + info["dotnet_sdk"], file=stream)
         if args.build_extras:
             build_extras(args.tag, args.build_extras, args.out)
     elif args.build_extras or args.github_output:

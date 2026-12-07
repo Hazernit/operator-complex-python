@@ -19,6 +19,7 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
       sha: ${{ steps.meta.outputs.sha }}
       assets: ${{ steps.contract.outputs.assets }}
+      dotnet_sdk: ${{ steps.contract.outputs.dotnet_sdk }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -129,6 +130,10 @@ jobs:
           if platform == "Windows-x64":
               subprocess.run(["cmd", "/c", str(target / app / f"Start-{app}.bat"), "--verify-bundle"], check=True, timeout=120)
           PY
+      - uses: actions/setup-dotnet@v5
+        if: needs.prepare.outputs.dotnet_sdk != ''
+        with:
+          dotnet-version: ${{ needs.prepare.outputs.dotnet_sdk }}
       - name: Build and verify discovered native components
         shell: bash
         run: python scripts/release_preflight.py --tag "$TAG" --build-extras "$PLATFORM" --out packages
@@ -138,6 +143,7 @@ jobs:
           path: |
             packages/OperatorComplex-*.zip
             packages/OperatorComplex-*.tar.gz
+            packages/OperatorComplex-*.exe
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
