@@ -25,6 +25,8 @@
 
 ## Как пользоваться страницей
 
+**Обновление 07.12.2026:** [методичка стажёра](INTERN_PLAYBOOK.md) — обязательный стандарт для новых задач. Все плановые строки связаны с Issues; несколько строк могут относиться к одной задаче. #6 доводит Team Lead, Даниил начинает #7 с fixtures, пока #1–3 не готовы. QA #51–55 предназначены @Arslange, но формальное назначение пока недоступно (права read).
+
 1. Найти своё направление, открыть связанную Issue или список своих задач.
 2. Проверить целевую версию, текущего исполнителя, зависимости, критерии приёмки и комментарии непосредственно в Issue.
 3. Сначала завершать совместимость и миграцию 0.5, затем вводить новый стек отдельными PR. Не начинать все будущие задачи одновременно.
@@ -43,18 +45,18 @@
 | Перенос существующего UI в новую структуру | Даниил | 0.5 | [#33](https://github.com/Hazernit/operator-complex-python/issues/33) |
 | Адаптация существующих виджетов | Даниил | 0.5 | [#33](https://github.com/Hazernit/operator-complex-python/issues/33) |
 | Сохранение совместимости интерфейса 0.4 | Даниил | 0.5 | [#33](https://github.com/Hazernit/operator-complex-python/issues/33), [#18](https://github.com/Hazernit/operator-complex-python/issues/18) |
-| Разработка Launcher на C# / Avalonia | Даниил | 0.5 | — (план) |
-| Приветственное окно с ФИО команды | Даниил | 0.5 | — (план) |
-| Фактический экран загрузки | Даниил | 0.5 | — (план) |
-| Первая информационная React-панель | Даниил | 0.5 | — (план) |
-| Интеграция React и Qt WebEngine | Даниил | 0.6 | — (план) |
-| Интерфейс истории учебных записей | Даниил | 0.6 | — (план) |
-| Графики и статистика | Даниил | 0.6 | — (план) |
-| Просмотр и экспорт отчётов | Даниил | 0.7 | — (план) |
-| Настройки приложения | Даниил | 0.7 | — (план) |
-| Улучшение производительности UI | Даниил | 0.8 | — (план) |
-| Унификация дизайн-системы | Даниил | 0.9 | — (план) |
-| Финальная проверка интерфейса | Даниил | 1.0 | — (план) |
+| Разработка Launcher на C# / Avalonia | Даниил | 0.5 | [#38](https://github.com/Hazernit/operator-complex-python/issues/38) |
+| Приветственное окно с ФИО команды | Даниил | 0.5 | [#38](https://github.com/Hazernit/operator-complex-python/issues/38) |
+| Фактический экран загрузки | Даниил | 0.5 | [#39](https://github.com/Hazernit/operator-complex-python/issues/39) |
+| Первая информационная React-панель | Даниил | 0.5 | [#40](https://github.com/Hazernit/operator-complex-python/issues/40) |
+| Интеграция React и Qt WebEngine | Даниил | 0.6 | [#41](https://github.com/Hazernit/operator-complex-python/issues/41) |
+| Интерфейс истории учебных записей | Даниил | 0.6 | [#41](https://github.com/Hazernit/operator-complex-python/issues/41) |
+| Графики и статистика | Даниил | 0.6 | [#41](https://github.com/Hazernit/operator-complex-python/issues/41) |
+| Просмотр и экспорт отчётов | Даниил | 0.7 | [#42](https://github.com/Hazernit/operator-complex-python/issues/42) |
+| Настройки приложения | Даниил | 0.7 | [#42](https://github.com/Hazernit/operator-complex-python/issues/42) |
+| Улучшение производительности UI | Даниил | 0.8 | [#43](https://github.com/Hazernit/operator-complex-python/issues/43) |
+| Унификация дизайн-системы | Даниил | 0.9 | [#43](https://github.com/Hazernit/operator-complex-python/issues/43) |
+| Финальная проверка интерфейса | Даниил | 1.0 | [#43](https://github.com/Hazernit/operator-complex-python/issues/43) |
 | Существующие задачи визуализации: сохранить объём и согласовать с миграцией | Даниил | 0.5 | [#6](https://github.com/Hazernit/operator-complex-python/issues/6), [#7](https://github.com/Hazernit/operator-complex-python/issues/7) |
 
 **Практический опыт:** Desktop- и веб-разработка, C#/.NET, проектирование интерфейсов, интеграция разных технологических стеков.
@@ -78,17 +80,17 @@
 | Независимые от языка JSON Schema | Дмитрий | 0.5 | [#1](https://github.com/Hazernit/operator-complex-python/issues/1) |
 | Базовая структура FastAPI | Дмитрий | 0.5 | [#2](https://github.com/Hazernit/operator-complex-python/issues/2) |
 | Конфигурация приложения | Дмитрий | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
-| API учебных записей | Дмитрий | 0.5 | — (план) |
+| API учебных записей | Дмитрий | 0.5 | [#44](https://github.com/Hazernit/operator-complex-python/issues/44) |
 | Автоматическая документация OpenAPI | Дмитрий | 0.5 | [#2](https://github.com/Hazernit/operator-complex-python/issues/2) |
 | Тестирование API | Дмитрий | 0.5 | [#2](https://github.com/Hazernit/operator-complex-python/issues/2) |
 | Подключение PostgreSQL | Дмитрий | 0.6 | [#3](https://github.com/Hazernit/operator-complex-python/issues/3) |
 | SQLAlchemy и Alembic | Дмитрий | 0.6 | [#3](https://github.com/Hazernit/operator-complex-python/issues/3) |
 | Хранение истории и отчётов | Дмитрий | 0.6 | [#3](https://github.com/Hazernit/operator-complex-python/issues/3) |
-| Вспомогательный сервис отчётов на Go | Дмитрий | 0.7 | — (план) |
-| Проверка совместимости Python и Go | Дмитрий | 0.7 | — (план) |
-| Оптимизация запросов к БД | Дмитрий | 0.8 | — (план) |
-| Мониторинг серверных приложений | Дмитрий | 0.9 | — (план) |
-| Финальная проверка Backend | Дмитрий | 1.0 | — (план) |
+| Вспомогательный сервис отчётов на Go | Дмитрий | 0.7 | [#45](https://github.com/Hazernit/operator-complex-python/issues/45) |
+| Проверка совместимости Python и Go | Дмитрий | 0.7 | [#45](https://github.com/Hazernit/operator-complex-python/issues/45) |
+| Оптимизация запросов к БД | Дмитрий | 0.8 | [#46](https://github.com/Hazernit/operator-complex-python/issues/46) |
+| Мониторинг серверных приложений | Дмитрий | 0.9 | [#46](https://github.com/Hazernit/operator-complex-python/issues/46) |
+| Финальная проверка Backend | Дмитрий | 1.0 | [#46](https://github.com/Hazernit/operator-complex-python/issues/46) |
 
 **Практический опыт:** Backend-разработка, API, базы данных, модульный монолит, многоязычная архитектура, асинхронное программирование.
 
@@ -111,11 +113,11 @@
 | Адаптация структуры каталогов | Матвей | 0.5 | [#27](https://github.com/Hazernit/operator-complex-python/issues/27), [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
 | Сохранение совместимости локального режима | Матвей | 0.5 | [#4](https://github.com/Hazernit/operator-complex-python/issues/4) |
 | Тестирование существующих демонстрационных данных | Матвей | 0.5 | [#4](https://github.com/Hazernit/operator-complex-python/issues/4) |
-| Изучение C++ и CMake | Матвей | 0.6 | — (план) |
-| Отдельные учебные примеры на C++ | Матвей | 0.6 | — (план) |
-| Сравнение Python и C++ | Матвей | 0.7 | — (план) |
-| Документирование результатов | Матвей | 0.7 | — (план) |
-| Регрессионное тестирование | Матвей | 0.8–1.0 | — (план) |
+| Изучение C++ и CMake | Матвей | 0.6 | [#47](https://github.com/Hazernit/operator-complex-python/issues/47) |
+| Отдельные учебные примеры на C++ | Матвей | 0.6 | [#47](https://github.com/Hazernit/operator-complex-python/issues/47) |
+| Сравнение Python и C++ | Матвей | 0.7 | [#48](https://github.com/Hazernit/operator-complex-python/issues/48) |
+| Документирование результатов | Матвей | 0.7 | [#48](https://github.com/Hazernit/operator-complex-python/issues/48) |
+| Регрессионное тестирование | Матвей | 0.8–1.0 | [#48](https://github.com/Hazernit/operator-complex-python/issues/48) |
 
 **Практический опыт:** Python, C++, компиляция, управление зависимостями, компонентное проектирование и тестирование.
 
@@ -138,10 +140,10 @@
 | Воспроизводимая установка | Ssonamy | 0.5 | [#24](https://github.com/Hazernit/operator-complex-python/issues/24), [#30](https://github.com/Hazernit/operator-complex-python/issues/30) |
 | Изучение форматов SDF и URDF | Ssonamy | 0.5 | [#24](https://github.com/Hazernit/operator-complex-python/issues/24), [#30](https://github.com/Hazernit/operator-complex-python/issues/30) |
 | Проверка лицензий учебных моделей | Ssonamy | 0.5 | [#30](https://github.com/Hazernit/operator-complex-python/issues/30) |
-| Изучение стандартных учебных примеров ROS 2 | Матвей, Ssonamy | 0.6 | — (план) |
-| Изучение CMake и colcon | Матвей, Ssonamy | 0.6 | — (план) |
-| Документирование ограничений симуляции | Ssonamy | 0.7 | — (план) |
-| Проверка воспроизводимости учебной среды | Команда направления | 0.8–1.0 | — (план) |
+| Изучение стандартных учебных примеров ROS 2 | Матвей, Ssonamy | 0.6 | [#49](https://github.com/Hazernit/operator-complex-python/issues/49) |
+| Изучение CMake и colcon | Матвей, Ssonamy | 0.6 | [#49](https://github.com/Hazernit/operator-complex-python/issues/49) |
+| Документирование ограничений симуляции | Ssonamy | 0.7 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| Проверка воспроизводимости учебной среды | Команда направления | 0.8–1.0 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
 
 **Практический опыт:** Linux, ROS 2, Gazebo, C++, XML, YAML, системы сборки и работа с виртуальной учебной средой.
 
@@ -161,21 +163,21 @@
 
 | Задача | Ответственный | Версия | Связанные Issues |
 | --- | --- | :---: | --- |
-| Аудит существующих тестов | Арсений | 0.5 | — (план) |
-| Регрессионное тестирование миграции | Арсений | 0.5 | — (план) |
+| Аудит существующих тестов | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Регрессионное тестирование миграции | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
 | Проверка совместимости компонентов | Арсений | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
-| Разработка тестовых наборов данных | Арсений | 0.5 | — (план) |
+| Разработка тестовых наборов данных | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
 | Тестирование общих контрактов | Арсений | 0.5 | [#1](https://github.com/Hazernit/operator-complex-python/issues/1) |
-| Проверка обработки ошибок приложения | Арсений | 0.5 | — (план) |
-| Тестирование REST API через Postman | Арсений | 0.6 | — (план) |
-| Автоматизация тестирования через pytest | Арсений | 0.6 | — (план) |
-| Тестирование React через Playwright | Арсений | 0.6 | — (план) |
-| Отчётность Allure | Арсений | 0.6 | — (план) |
-| Генеративное тестирование Hypothesis | Арсений | 0.7 | — (план) |
-| Нагрузочное тестирование вспомогательного API | Арсений | 0.7 | — (план) |
-| Тестирование установки и обновления | Арсений | 0.8 | — (план) |
-| Проверка стабильности приложения | Арсений | 0.9 | — (план) |
-| Финальная приёмка релиза | Арсений | 1.0 | — (план) |
+| Проверка обработки ошибок приложения | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Тестирование REST API через Postman | Арсений | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
+| Автоматизация тестирования через pytest | Арсений | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
+| Тестирование React через Playwright | Арсений | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
+| Отчётность Allure | Арсений | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
+| Генеративное тестирование Hypothesis | Арсений | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
+| Нагрузочное тестирование вспомогательного API | Арсений | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
+| Тестирование установки и обновления | Арсений | 0.8 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Проверка стабильности приложения | Арсений | 0.9 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Финальная приёмка релиза | Арсений | 1.0 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
 
 **Практический опыт:** QA Automation, тестирование API и UI, интеграционное и нагрузочное тестирование, составление тестовой документации.
 
@@ -194,20 +196,20 @@
 | Задача | Ответственный | Версия | Связанные Issues |
 | --- | --- | :---: | --- |
 | Адаптация существующей системы сборки | Дмитрий | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34), [#15](https://github.com/Hazernit/operator-complex-python/issues/15) |
-| Прототип Windows Setup.exe | Дмитрий | 0.5 | — (план) |
-| Упаковка Launcher | Дмитрий | 0.5 | — (план) |
+| Прототип Windows Setup.exe | Дмитрий | 0.5 | [#56](https://github.com/Hazernit/operator-complex-python/issues/56) |
+| Упаковка Launcher | Дмитрий | 0.5 | [#56](https://github.com/Hazernit/operator-complex-python/issues/56) |
 | Упаковка Python-приложения | Дмитрий | 0.5 | [#15](https://github.com/Hazernit/operator-complex-python/issues/15) |
-| Автоматическая установка зависимостей | Дмитрий | 0.6 | — (план) |
-| Ярлыки и меню «Пуск» | Дмитрий | 0.6 | — (план) |
-| Штатное удаление приложения | Дмитрий | 0.6 | — (план) |
+| Автоматическая установка зависимостей | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
+| Ярлыки и меню «Пуск» | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
+| Штатное удаление приложения | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
 | Проверка контрольных сумм | Дмитрий | 0.6 | [#15](https://github.com/Hazernit/operator-complex-python/issues/15) |
-| Сборка установщика через GitHub Actions | Дмитрий | 0.6 | — (план) |
-| Установщик macOS DMG/PKG | Дмитрий | 0.7 | — (план) |
-| Упаковка Linux AppImage/DEB | Дмитрий | 0.8 | — (план) |
-| Механизм обновления приложения | Дмитрий | 0.8 | — (план) |
-| Проверка обновления и отката | Дмитрий | 0.9 | — (план) |
-| Исследование цифровой подписи | Дмитрий | 0.9 | — (план) |
-| Публикация стабильного релиза | Дмитрий | 1.0 | — (план) |
+| Сборка установщика через GitHub Actions | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
+| Установщик macOS DMG/PKG | Дмитрий | 0.7 | [#58](https://github.com/Hazernit/operator-complex-python/issues/58) |
+| Упаковка Linux AppImage/DEB | Дмитрий | 0.8 | [#59](https://github.com/Hazernit/operator-complex-python/issues/59) |
+| Механизм обновления приложения | Дмитрий | 0.8 | [#60](https://github.com/Hazernit/operator-complex-python/issues/60) |
+| Проверка обновления и отката | Дмитрий | 0.9 | [#60](https://github.com/Hazernit/operator-complex-python/issues/60) |
+| Исследование цифровой подписи | Дмитрий | 0.9 | [#60](https://github.com/Hazernit/operator-complex-python/issues/60) |
+| Публикация стабильного релиза | Дмитрий | 1.0 | [#60](https://github.com/Hazernit/operator-complex-python/issues/60) |
 | Совместимый Linux-запускатель из исходников | Дмитрий | 0.5 | [#20](https://github.com/Hazernit/operator-complex-python/issues/20) |
 
 **Практический опыт:** Release Engineering, дистрибуция ПО, кроссплатформенные сборки, автоматизация установки и сопровождение релизов.
@@ -231,17 +233,17 @@
 | Проверки архитектурных границ | Дмитрий | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
 | Развитие GitHub Actions | Дмитрий | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
 | Автоматическая проверка качества кода | Дмитрий | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
-| Docker-контейнеризация вспомогательного API | Дмитрий | 0.6 | — (план) |
-| Dockerfile и контроль зависимостей | Дмитрий | 0.6 | — (план) |
-| Docker Compose | Дмитрий | 0.7 | — (план) |
-| Контейнеризация вспомогательного Go-сервиса | Дмитрий | 0.7 | — (план) |
-| Изучение kind / minikube | Дмитрий | 0.8 | — (план) |
-| Учебное развёртывание Kubernetes | Дмитрий | 0.8 | — (план) |
-| Helm Charts | Дмитрий | 0.9 | — (план) |
-| Prometheus | Дмитрий | 0.9 | — (план) |
-| Grafana | Дмитрий | 0.9 | — (план) |
-| Проверка обновлений и откатов | Дмитрий | 0.9 | — (план) |
-| Финализация CI/CD | Дмитрий | 1.0 | — (план) |
+| Docker-контейнеризация вспомогательного API | Дмитрий | 0.6 | [#61](https://github.com/Hazernit/operator-complex-python/issues/61) |
+| Dockerfile и контроль зависимостей | Дмитрий | 0.6 | [#61](https://github.com/Hazernit/operator-complex-python/issues/61) |
+| Docker Compose | Дмитрий | 0.7 | [#62](https://github.com/Hazernit/operator-complex-python/issues/62) |
+| Контейнеризация вспомогательного Go-сервиса | Дмитрий | 0.7 | [#62](https://github.com/Hazernit/operator-complex-python/issues/62) |
+| Изучение kind / minikube | Дмитрий | 0.8 | [#63](https://github.com/Hazernit/operator-complex-python/issues/63) |
+| Учебное развёртывание Kubernetes | Дмитрий | 0.8 | [#63](https://github.com/Hazernit/operator-complex-python/issues/63) |
+| Helm Charts | Дмитрий | 0.9 | [#64](https://github.com/Hazernit/operator-complex-python/issues/64) |
+| Prometheus | Дмитрий | 0.9 | [#64](https://github.com/Hazernit/operator-complex-python/issues/64) |
+| Grafana | Дмитрий | 0.9 | [#64](https://github.com/Hazernit/operator-complex-python/issues/64) |
+| Проверка обновлений и откатов | Дмитрий | 0.9 | [#64](https://github.com/Hazernit/operator-complex-python/issues/64) |
+| Финализация CI/CD | Дмитрий | 1.0 | [#64](https://github.com/Hazernit/operator-complex-python/issues/64) |
 
 **Практический опыт:** Контейнеризация, CI/CD, учебное развёртывание вспомогательных приложений, наблюдаемость, проверка обновлений.
 
@@ -267,12 +269,12 @@ Kubernetes — отдельный учебный профиль для вспо�
 | Управление совместимостью версий | Дмитрий | 0.5–1.0 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
 | Распределение ответственности | Дмитрий | 0.5–1.0 | [#27](https://github.com/Hazernit/operator-complex-python/issues/27) |
 | Контроль зависимостей задач | Дмитрий | 0.5–1.0 | [#27](https://github.com/Hazernit/operator-complex-python/issues/27) |
-| Peer Review | Команда | 0.5–1.0 | — (план) |
+| Peer Review | Команда | 0.5–1.0 | [#65](https://github.com/Hazernit/operator-complex-python/issues/65) |
 | Еженедельная отчётность | Команда | 0.5–1.0 | [#25](https://github.com/Hazernit/operator-complex-python/issues/25) |
 | Архитектурная документация | Дмитрий | 0.5–1.0 | [#27](https://github.com/Hazernit/operator-complex-python/issues/27) |
-| Подготовка демонстраций | Команда | 0.5–1.0 | — (план) |
-| Финальная документация проекта | Команда | 1.0 | — (план) |
-| Защита проектной деятельности | Команда | 1.0 | — (план) |
+| Подготовка демонстраций | Команда | 0.5–1.0 | [#65](https://github.com/Hazernit/operator-complex-python/issues/65) |
+| Финальная документация проекта | Команда | 1.0 | [#65](https://github.com/Hazernit/operator-complex-python/issues/65) |
+| Защита проектной деятельности | Команда | 1.0 | [#65](https://github.com/Hazernit/operator-complex-python/issues/65) |
 
 **Практический опыт:** Архитектурные решения, координация команды, контроль качества, управление релизами и защита проекта.
 
