@@ -18,7 +18,9 @@
 
 [Карта и датчики](docs/screenshots/sensors.png) · [Телеметрия](docs/screenshots/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
 
-## Скачать приложение — две бета-версии
+## Скачать приложение — DEV и две бета-версии
+
+**Автоматические DEV-сборки:** [Releases → prereleases](https://github.com/Hazernit/operator-complex-python/releases) · [статус сборки](https://github.com/Hazernit/operator-complex-python/actions/workflows/desktop-dev.yml) · [формат версий и пакетов](docs/RELEASES.md#автоматические-dev-сборки-из-main). После успешных тестов каждого push в `main` CI собирает Windows x64, macOS Apple Silicon и Linux x64. DEV — экспериментальные сборки, Beta остаются отдельными.
 
 **Обе редакции уже опубликованы** в [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases) и доступны независимо друг от друга. **Technical 0.3** сохраняет техническое представление, **New Interface 0.4** предлагает новый рабочий интерфейс. Пока это **два отдельных направления**, а не замена старой функциональности новым дизайном.
 

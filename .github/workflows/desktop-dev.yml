@@ -1,0 +1,184 @@
+name: Desktop dev releases
+
+on:
+  workflow_run:
+    workflows: ["Python tests"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      sha: ${{ steps.meta.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Identify the exact tested source and application version
+        id: meta
+        env:
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          TEST_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          python - <<'PY'
+          import datetime, os, re, subprocess, tomllib
+          from pathlib import Path
+          sha = os.environ["SOURCE_SHA"]
+          assert re.fullmatch(r"[0-9a-f]{40}", sha)
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == sha
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          assert re.fullmatch(r"\d+\.\d+\.\d+", version), version
+          timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+          tag = f"v{version}-dev.{timestamp}.r{os.environ['GITHUB_RUN_NUMBER']}.a{os.environ['GITHUB_RUN_ATTEMPT']}.{sha[:12]}"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"tag={tag}", f"sha={sha}", sep="\n", file=out)
+          print(tag, "tested by", os.environ["TEST_RUN_ID"])
+          PY
+
+  build:
+    needs: prepare
+    name: Package ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: Windows-x64
+          - os: macos-15
+            platform: macOS-arm64
+          - os: ubuntu-24.04
+            platform: Linux-x64
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      TAG: ${{ needs.prepare.outputs.tag }}
+      SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Linux Qt runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libdbus-1-3 libx11-xcb1
+      - name: Install packaging dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install 'PyInstaller==6.16.0' 'PySide6-Essentials==6.12.0'
+          python -m pip install --no-deps -e .
+      - name: Package desktop runtime
+        shell: bash
+        run: |
+          python scripts/package_desktop.py --source . --out packages --edition new-interface --tag "$TAG" --source-sha "$SOURCE_SHA"
+      - name: Extract and smoke-test actual distribution
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, pathlib, shutil, subprocess, sys, tarfile, zipfile
+          root = pathlib.Path("packages").resolve()
+          platform = os.environ["PLATFORM"]
+          ext = "tar.gz" if platform == "Linux-x64" else "zip"
+          archive = root / f"OperatorComplex-{os.environ['TAG']}-new-interface-{platform}.{ext}"
+          assert archive.is_file()
+          target = root / "verified"
+          target.mkdir()
+          app = "OperatorComplexNewInterface"
+          if platform == "macOS-arm64":
+              subprocess.run(["ditto", "-x", "-k", str(archive), str(target)], check=True)
+              bundle = target / f"{app}.app"
+              subprocess.run(["codesign", "--verify", "--deep", str(bundle)], check=True)
+              exe = bundle / "Contents" / "MacOS" / app
+          elif platform == "Windows-x64":
+              with zipfile.ZipFile(archive) as z:
+                  assert z.testzip() is None
+                  z.extractall(target)
+              exe = target / app / f"{app}.exe"
+          else:
+              with tarfile.open(archive, "r:gz") as tar:
+                  tar.extractall(target, filter="data")
+              exe = target / app / app
+          assert exe.is_file()
+          for flag in ("--verify-bundle", "--smoke-test"):
+              subprocess.run([str(exe), flag], check=True, timeout=120)
+          if platform == "Windows-x64":
+              subprocess.run(["cmd", "/c", str(target / app / f"Start-{app}.bat"), "--verify-bundle"], check=True, timeout=120)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev-${{ matrix.platform }}
+          path: |
+            packages/OperatorComplex-*.zip
+            packages/OperatorComplex-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
+      TEST_RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dev-*
+          path: release-files
+          merge-multiple: true
+      - name: Check exact artifact set and generate SHA256
+        run: |
+          python - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          root = Path("release-files")
+          prefix = f"OperatorComplex-{os.environ['TAG']}-new-interface-"
+          expected = {prefix + name for name in ("Windows-x64.zip", "macOS-arm64.zip", "Linux-x64.tar.gz")}
+          assert {p.name for p in root.iterdir()} == expected
+          lines = []
+          for name in sorted(expected):
+              with (root / name).open("rb") as f:
+                  lines.append(f"{hashlib.file_digest(f, 'sha256').hexdigest()}  {name}")
+          (root / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n")
+          PY
+      - name: Publish unique development prerelease
+        shell: bash
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Refusing to overwrite existing release/tag: $TAG" >&2
+            exit 1
+          fi
+          cat > RELEASE_NOTES.md <<EOF
+          Автоматическая DEV-сборка desktop runtime из main.
+          Commit: $SOURCE_SHA
+          Python tests: $TEST_RUN_URL
+          CI: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          Windows x64, macOS Apple Silicon и Linux x64 (Ubuntu 24.04).
+          Распакуйте весь архив; Linux: запустите OperatorComplexNewInterface из папки.
+          Проверены запуск и ресурсы извлечённых пакетов. SHA256SUMS.txt содержит контрольные суммы.
+          Экспериментальная сборка локальной симуляции; не стабильный релиз и не управление реальными платформами.
+          Windows без Authenticode, macOS ad-hoc без notarization.
+          EOF
+          gh release create "$TAG" release-files/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false --title "Operator Complex $TAG" --notes-file RELEASE_NOTES.md
