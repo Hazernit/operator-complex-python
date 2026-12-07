@@ -15,7 +15,7 @@
 - [2. Backend и контракты — Дмитрий](#direction-2)
 - [3. Адаптеры и демонстрационные компоненты — Матвей](#direction-3)
 - [4. Gazebo и учебная симуляция — Ssonamy](#direction-4)
-- [5. Интеграция и QA — Арсений](#direction-5)
+- [5. Интеграция и QA — распределённая команда](#direction-5)
 - [6. Установщик и выпуск приложения — Дмитрий](#direction-6)
 - [7. DevOps и инфраструктура — Дмитрий](#direction-7)
 - [8. Управление проектом — Team Lead](#direction-8)
@@ -25,7 +25,7 @@
 
 ## Как пользоваться страницей
 
-**Обновление 07.12.2026:** [методичка стажёра](INTERN_PLAYBOOK.md) — обязательный стандарт для новых задач. Все плановые строки связаны с Issues; несколько строк могут относиться к одной задаче. #6 доводит Team Lead, Даниил начинает #7 с fixtures, пока #1–3 не готовы. QA #51–55 предназначены @Arslange, но формальное назначение пока недоступно (права read).
+**Обновление 07.12.2026:** [методичка стажёра](INTERN_PLAYBOOK.md) — обязательный стандарт для новых задач. Все плановые строки связаны с Issues; несколько строк могут относиться к одной задаче. #6 доводит Team Lead, Даниил начинает #7 с fixtures, пока #1–3 не готовы. QA #51–55 перераспределены между действующими участниками; Арсений временно не участвует. Team Lead отвечает за итоговую приёмку.
 
 1. Найти своё направление, открыть связанную Issue или список своих задач.
 2. Проверить целевую версию, текущего исполнителя, зависимости, критерии приёмки и комментарии непосредственно в Issue.
@@ -155,29 +155,31 @@
 
 <a id="direction-5"></a>
 
-## 5. Интеграция и QA — Арсений
+## 5. Интеграция и QA — распределённая команда
 
-**Ответственный:** [@Arslange](https://github.com/Arslange) · **Стек:** Python, TypeScript, SQL, pytest, Playwright, Allure, Postman
+**Ответственный за QA и приёмку:** [@Hazernit](https://github.com/Hazernit); тестирование компонентов распределено между участниками · **Стек:** Python, TypeScript, SQL, pytest, Playwright, Allure, Postman
 
-[Мои открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3AArslange)
+[QA #51](https://github.com/Hazernit/operator-complex-python/issues/51) · [#52](https://github.com/Hazernit/operator-complex-python/issues/52) · [#53](https://github.com/Hazernit/operator-complex-python/issues/53) · [#54](https://github.com/Hazernit/operator-complex-python/issues/54) · [#55](https://github.com/Hazernit/operator-complex-python/issues/55)
 
 | Задача | Ответственный | Версия | Связанные Issues |
 | --- | --- | :---: | --- |
-| Аудит существующих тестов | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
-| Регрессионное тестирование миграции | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
-| Проверка совместимости компонентов | Арсений | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
-| Разработка тестовых наборов данных | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
-| Тестирование общих контрактов | Арсений | 0.5 | [#1](https://github.com/Hazernit/operator-complex-python/issues/1) |
-| Проверка обработки ошибок приложения | Арсений | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
-| Тестирование REST API через Postman | Арсений | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
-| Автоматизация тестирования через pytest | Арсений | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
-| Тестирование React через Playwright | Арсений | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
-| Отчётность Allure | Арсений | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
-| Генеративное тестирование Hypothesis | Арсений | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
-| Нагрузочное тестирование вспомогательного API | Арсений | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
-| Тестирование установки и обновления | Арсений | 0.8 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
-| Проверка стабильности приложения | Арсений | 0.9 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
-| Финальная приёмка релиза | Арсений | 1.0 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Аудит существующих тестов | Матвей | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Регрессионное тестирование миграции | Матвей | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Проверка совместимости компонентов | Дмитрий, Матвей | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34) |
+| Разработка тестовых наборов данных | Матвей | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Тестирование общих контрактов | @notorious-b-i-g | 0.5 | [#1](https://github.com/Hazernit/operator-complex-python/issues/1) |
+| Проверка обработки ошибок приложения | Матвей | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Тестирование REST API через Postman | @notorious-b-i-g | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
+| Автоматизация тестирования через pytest | @notorious-b-i-g | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
+| Тестирование React через Playwright | Даниил | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
+| Отчётность Allure | Даниил | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
+| Генеративное тестирование Hypothesis | Матвей | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
+| Нагрузочное тестирование вспомогательного API | Матвей, Дмитрий | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
+| Тестирование установки и обновления | Дмитрий + команда | 0.8 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Проверка стабильности приложения | Дмитрий + команда | 0.9 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Финальная приёмка релиза | Дмитрий + команда | 1.0 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+
+**Порядок:** #51 — Матвей после первичного аудита #4; #52 — notorious-b-i-g после основного исследования #24; #53 — Даниил после #40; #54 — Матвей с Team Lead после #47/#52; #55 — Team Lead с командой. Ssonamy помогает с воспроизводимостью учебной среды. Автор тестов не единственный принимающий; итоговую приёмку и merge контролирует Team Lead.
 
 **Практический опыт:** QA Automation, тестирование API и UI, интеграционное и нагрузочное тестирование, составление тестовой документации.
 
@@ -318,7 +320,7 @@ flowchart LR
 | [Матвей / @nefrvpene](https://github.com/nefrvpene) | Software Developer | C++, демонстрационные компоненты | [Адаптеры](#direction-3) |
 | [@Ssonamy](https://github.com/Ssonamy) | Simulation Developer | Учебная среда, Gazebo, ROS 2 | [Симуляция](#direction-4) |
 | [@notorious-b-i-g](https://github.com/notorious-b-i-g) | Research | Исследование технологий и совместимости | [Симуляция](#direction-4) |
-| [Арсений / @Arslange](https://github.com/Arslange) | Integration Engineer | QA Automation, тестирование API и UI | [QA](#direction-5) |
+| [Арсений / @Arslange](https://github.com/Arslange) | Временно не участвует | Задачи перераспределены, роль сохранена в истории команды | [QA](#direction-5) |
 
 Это распределение технических направлений, не полный список участников ПД. Назначения в GitHub имеют приоритет над планом.
 
