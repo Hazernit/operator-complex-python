@@ -139,7 +139,8 @@ jobs:
         run: python scripts/release_preflight.py --tag "$TAG" --build-extras "$PLATFORM" --out packages
       - uses: actions/upload-artifact@v4
         with:
-          name: dev-${{ matrix.platform }}
+          name: dev-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
+          overwrite: true
           path: |
             packages/OperatorComplex-*.zip
             packages/OperatorComplex-*.tar.gz
@@ -163,7 +164,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: dev-*
+          pattern: dev-${{ needs.prepare.outputs.tag }}-*
           path: release-files
           merge-multiple: true
       - name: Check exact artifact set and generate SHA256

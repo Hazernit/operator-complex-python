@@ -1,5 +1,8 @@
 # Единый операторский комплекс — этап разработки 0.5 (desktop runtime 0.4)
 
+> [!TIP]
+> **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
+
 > **Этап разработки 0.5:** переход к гибридной компонентно-модульной структуре. [ADR-001: границы и правила миграции](docs/ADR-001-component-architecture.md). Текущий desktop runtime и опубликованные беты остаются 0.4/0.3; резервные каталоги не означают готовые сервисы. Архив исходного состояния: [archive/v0.4-old](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old).
 
 **Технологии и обучение:** [стек по направлениям](docs/TECH_STACK.md) · [новая схема архитектуры](docs/SYSTEM_ARCHITECTURE.md) · [Launcher](launcher/README.md) · [установщик](installer/README.md) · [DevOps](infrastructure/README.md). Python, TypeScript, C#, Go и C++ вводятся постепенно для практики командной разработки, тестирования и выпуска ПО; новые технологии пока не означают готовые функции.

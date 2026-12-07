@@ -136,6 +136,44 @@ class MapWidgetTests(unittest.TestCase):
                 self.assertFalse(rotated.isNull())
                 self.assertNotEqual(first, rotated)
 
+    def test_fleet_shows_three_independent_markers_and_filters_by_kind(self) -> None:
+        self.widget.multi_platform = True
+        self.widget.edit_route = False
+        for i, (pid, state) in enumerate(self.service.platforms.items()):
+            state.pose.x, state.pose.y = 20 + i * 30, 20 + i * 10
+            self.widget.trails[pid] = [(state.pose.x - 5, state.pose.y), (state.pose.x, state.pose.y)]
+        self.assertEqual(len(self.widget._visible_platforms()), 3)
+        for pid, state in self.service.platforms.items():
+            QTest.mouseClick(self.widget, Qt.MouseButton.LeftButton,
+                             pos=self.widget.world_to_screen(state.pose.x, state.pose.y).toPoint())
+            self.assertEqual(self.selected[-1], pid)
+        self.assertFalse(self.waypoints)
+        selected_state = self.service.platforms[self.widget.selected_id]
+        self.widget.set_kind_visible(selected_state.info.kind, False)
+        self.assertNotIn(self.widget.selected_id, self.widget._visible_platforms())
+        self.assertEqual(len(self.widget._visible_platforms()), 2)
+        for kind in self.widget.visible_kinds:
+            self.widget.set_kind_visible(kind, False)
+        self.assertFalse(self.widget._visible_platforms())
+        self.assertFalse(self.widget.grab().isNull())
+
+    def test_fleet_filtered_selection_has_no_visible_layers_or_map_edit(self) -> None:
+        self.widget.multi_platform = True
+        selected = self.service.platforms[self.widget.selected_id]
+        self.widget.set_kind_visible(selected.info.kind, False)
+        self.widget.edit_route = True
+        self.assertIsNone(self.widget._visible_selected())
+        before = self.widget.grab().toImage()
+        selected.pose.x, selected.pose.y = 80, 65
+        selected.route = [Point(70, 60), Point(80, 65)]
+        self.widget.trails[self.widget.selected_id] = [(70, 60), (80, 65)]
+        self.assertEqual(before, self.widget.grab().toImage())
+        QTest.mouseClick(self.widget, Qt.MouseButton.LeftButton,
+                         pos=self.widget.world_to_screen(90, 65).toPoint())
+        self.assertFalse(self.waypoints)
+        self.widget.set_kind_visible(selected.info.kind, True)
+        self.assertIs(self.widget._visible_selected(), selected)
+
     def test_minimum_size_leaves_space_below_legend(self) -> None:
         self.widget.resize(420, 310)
         self.app.processEvents()

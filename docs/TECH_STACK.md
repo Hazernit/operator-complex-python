@@ -52,3 +52,5 @@ Launcher принадлежит Frontend; установщик, упаковка
 - [Launcher и установка](../launcher/README.md)
 - [Установщик](../installer/README.md)
 - [Инфраструктура](../infrastructure/README.md)
+
+- [Дорожная карта команды по направлениям и версиям](TEAM_ROADMAP.md)
