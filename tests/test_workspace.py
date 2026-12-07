@@ -87,6 +87,49 @@ class WorkspaceTests(unittest.TestCase):
         for platform_id, route in routes.items():
             self.assertEqual(window.service.platforms[platform_id].route, route)
 
+    def test_fleet_selection_keeps_view_and_synchronizes_sidebar(self):
+        window = self.window
+        window._set_workspace('fleet_map')
+        self.assertTrue(window.map.multi_platform)
+        self.assertEqual(set(window.map._visible_platforms()), set(window.service.platforms))
+        window.map.zoom_in()
+        zoom = window.map.zoom
+        for row in range(window.platform_list.count()):
+            item = window.platform_list.item(row)
+            window.platform_list.scrollToItem(item)
+            self.app.processEvents()
+            QTest.mouseClick(window.platform_list.viewport(), Qt.MouseButton.LeftButton,
+                             pos=window.platform_list.visualItemRect(item).center())
+            pid = item.data(Qt.ItemDataRole.UserRole)
+            self.assertEqual(window.selected_id, pid)
+            self.assertEqual(window.map.selected_id, pid)
+            self.assertEqual(window._workspace_mode, 'fleet_map')
+            self.assertEqual(window.map.zoom, zoom)
+        first = window.platform_list.item(0)
+        window.map.platform_selected.emit(first.data(Qt.ItemDataRole.UserRole))
+        self.assertIs(window.platform_list.currentItem(), first)
+        self.assertEqual(window._workspace_mode, 'fleet_map')
+        window._set_workspace('map')
+        self.assertFalse(window.map.multi_platform)
+        self.assertEqual(len(window.map._visible_platforms()), 1)
+
+    def test_fleet_excludes_recordings_in_separate_coordinate_frame(self):
+        window = self.window
+        original = window.selected_id
+        other = next(pid for pid in window.service.platforms if pid != original)
+        example = Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt'
+        window.load_sensor_file(example)
+        window._select_platform(other)
+        window._set_workspace('fleet_map')
+        self.assertTrue(window.map.multi_platform)
+        self.assertNotIn(original, window.map._visible_platforms())
+        window._select_platform(original)
+        self.assertEqual(window._workspace_mode, 'sensors')
+        self.assertFalse(window.map.multi_platform)
+        self.assertEqual(set(window.map._visible_platforms()), {original})
+        window._set_workspace('fleet_map')
+        self.assertFalse(window.map.multi_platform)
+
     def test_typing_search_never_drives_and_releases_previous_hold(self):
         window = self.window
         window.platform_search.clearFocus()

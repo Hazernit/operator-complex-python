@@ -211,3 +211,100 @@ class Sparkline(QWidget):
             if active:path.lineTo(point)
             else:path.moveTo(point);active=True
         p.setPen(QPen(QColor('#8177db'),1.8));p.drawPath(path)
+
+
+class FleetCardWidget(QWidget):
+    """4th sidebar card for the multi-platform map with clickable robot icons."""
+
+    def __init__(self, on_open, on_select_kind, parent=None):
+        super().__init__(parent)
+        self._on_open = on_open
+        self._on_select_kind = on_select_kind
+        self.active = False
+        self.selected_kind = 'НРТК'
+        self.status_text = 'Нет данных'
+        self.platform_count = 0
+        self.connected_count = 0
+        self.setAccessibleName('Общая карта учебных платформ')
+        self.setFixedHeight(112)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip('Открыть общую карту всех трёх платформ. Клик по иконке робота переключает активную карточку.')
+
+    def _icon_rects(self, rect):
+        x = rect.x() + 13
+        y = rect.y() + 65
+        w = (rect.width() - 36) / 3
+        return [
+            ('БПЛА', QRectF(x, y, w, 26)),
+            ('НРТК', QRectF(x + w + 5, y, w, 26)),
+            ('БЭК', QRectF(x + 2 * (w + 5), y, w, 26)),
+        ]
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(1, 3, -1, -3)
+        painter.setPen(QPen(QColor('#dad6f4' if self.active else '#e6e7ec'), 1))
+        painter.setBrush(QColor('#ffffff' if self.active else '#f7f8fa'))
+        painter.drawRoundedRect(rect, 8, 8)
+        if self.active:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor('#6257d5'))
+            painter.drawRoundedRect(QRectF(rect.x() + 1, rect.y() + 16, 3, rect.height() - 32), 1.5, 1.5)
+
+        x, y = rect.x() + 13, rect.y() + 13
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor('#eeecfb' if self.active else '#eaeaf0'))
+        painter.drawRoundedRect(QRectF(x, y, 32, 32), 7, 7)
+        painter.save()
+        painter.translate(x + 6, y + 6)
+        painter.scale(20 / 24, 20 / 24)
+        draw_symbol(painter, 'map', '#6257d5' if self.active else '#747888')
+        painter.restore()
+
+        font = QFont(self.font())
+        font.setPointSize(12)
+        font.setWeight(QFont.Weight.DemiBold)
+        painter.setFont(font)
+        painter.setPen(QColor('#252733'))
+        painter.drawText(QRectF(x + 42, y - 1, rect.width() - 60, 20), Qt.AlignmentFlag.AlignLeft, 'Общая карта')
+
+        font.setPointSize(9)
+        font.setWeight(QFont.Weight.Normal)
+        painter.setFont(font)
+        painter.setPen(QColor('#757986'))
+        painter.drawText(QRectF(x + 42, y + 18, rect.width() - 60, 18), Qt.AlignmentFlag.AlignLeft, f'all-platforms · {self.platform_count}')
+
+        painter.setPen(Qt.PenStyle.NoPen)
+        status_color = COLORS['success'] if self.connected_count and self.connected_count == self.platform_count else COLORS['warning'] if self.connected_count else COLORS['muted']
+        painter.setBrush(QColor(status_color))
+        painter.drawEllipse(QPointF(x + 3, y + 44), 3, 3)
+        painter.setPen(QColor(status_color))
+        painter.drawText(QRectF(x + 13, y + 35, rect.width() - 32, 18), Qt.AlignmentFlag.AlignLeft, self.status_text)
+
+        font.setPointSize(8)
+        font.setWeight(QFont.Weight.DemiBold)
+        painter.setFont(font)
+        for kind, box in self._icon_rects(rect):
+            is_kind_selected = self.active and self.selected_kind == kind
+            painter.setPen(QPen(QColor('#6257d5' if is_kind_selected else '#dfe0e7'), 1))
+            painter.setBrush(QColor('#eeecfb' if is_kind_selected else '#ffffff'))
+            painter.drawRoundedRect(box, 6, 6)
+            painter.save()
+            painter.translate(box.x() + 5, box.y() + 5)
+            painter.scale(16 / 24, 16 / 24)
+            draw_symbol(painter, kind, '#6257d5' if is_kind_selected else '#747888')
+            painter.restore()
+            painter.setPen(QColor('#5147be' if is_kind_selected else '#656977'))
+            painter.drawText(QRectF(box.x() + 22, box.y(), box.width() - 24, box.height()),
+                             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, kind)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            rect = QRectF(self.rect()).adjusted(1, 3, -1, -3)
+            for kind, box in self._icon_rects(rect):
+                if box.contains(event.position()):
+                    self._on_open()
+                    self._on_select_kind(kind)
+                    return
+            self._on_open()
