@@ -1,0 +1,29 @@
+{
+  "component": "example-service",
+  "version": "0.5.0",
+  "targets": {
+    "Windows-x64": {
+      "requires": [
+        "main.go",
+        "go.mod"
+      ],
+      "build": [
+        [
+          "go",
+          "build",
+          "-o",
+          "dist/example-service.exe",
+          "."
+        ]
+      ],
+      "output": "dist",
+      "entry": "example-service.exe",
+      "smoke": [
+        [
+          "{entry}",
+          "--smoke-test"
+        ]
+      ]
+    }
+  }
+}

@@ -12,6 +12,8 @@ import os
 from pathlib import Path
 import plistlib
 import platform
+import re
+import tarfile
 import shutil
 import subprocess
 import sys
@@ -38,8 +40,8 @@ def main() -> None:
     parser.add_argument("--source-sha", required=True)
     args = parser.parse_args()
 
-    if not args.tag.startswith("v0.") or "-beta." not in args.tag:
-        parser.error("tag must have a v0.x.y-beta.n format")
+    if not re.fullmatch(r"v\d+\.\d+\.\d+-(?:beta\.\d+|dev\.\d{8}T\d{6}Z\.r\d+\.a\d+\.[0-9a-f]{12})", args.tag):
+        parser.error("tag must be a versioned beta or timestamped dev tag")
     if not (len(args.source_sha) == 40 and all(c in "0123456789abcdef" for c in args.source_sha)):
         parser.error("source-sha must be a full lowercase Git commit SHA")
 
@@ -52,8 +54,10 @@ def main() -> None:
 
     os_name = platform.system()
     arch = platform.machine().lower()
-    if os_name not in ("Windows", "Darwin"):
-        parser.error(f"This packager must run on Windows or macOS, not {os_name}")
+    if os_name not in ("Windows", "Darwin", "Linux"):
+        parser.error(f"Unsupported packaging OS: {os_name}")
+    if os_name == "Linux" and arch not in ("x86_64", "amd64"):
+        parser.error(f"Linux x64 required, got {arch}")
     if os_name == "Windows" and arch not in ("amd64", "x86_64"):
         parser.error(f"Windows x64 required, got {arch}")
     if os_name == "Darwin" and arch not in ("arm64", "aarch64"):
@@ -74,14 +78,17 @@ def main() -> None:
         "--add-data", f"{source / 'config'}{os.pathsep}config",
         "--add-data", f"{source / 'examples'}{os.pathsep}examples",
         "--hidden-import", "PySide6.QtTest",
-        "--osx-bundle-identifier", bundle_id,
-        str(TOOLS / "desktop_release_entry.py"),
     ]
+    if os_name == "Darwin":
+        command.extend(["--osx-bundle-identifier", bundle_id])
+    command.append(str(TOOLS / "desktop_release_entry.py"))
     run(command)
 
     release_info = {"edition": args.edition, "release_tag": args.tag, "source_commit": args.source_sha,
                     "built_on": os_name, "architecture": arch, "unsigned_beta": True}
-    release_name = f"OperatorComplex-{args.tag}-{args.edition}-{'Windows-x64' if os_name == 'Windows' else 'macOS-arm64'}.zip"
+    platform_name = {"Windows": "Windows-x64", "Darwin": "macOS-arm64", "Linux": "Linux-x64"}[os_name]
+    extension = "tar.gz" if os_name == "Linux" else "zip"
+    release_name = f"OperatorComplex-{args.tag}-{args.edition}-{platform_name}.{extension}"
     result_zip = out / release_name
 
     if os_name == "Windows":
@@ -99,6 +106,15 @@ def main() -> None:
             for file in sorted(folder.rglob("*")):
                 if file.is_file():
                     z.write(file, arcname=f"{exe_name}/{file.relative_to(folder).as_posix()}")
+    elif os_name == "Linux":
+        folder = staging / "dist" / exe_name
+        executable = folder / exe_name
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise RuntimeError(f"Linux executable missing or not executable: {executable}")
+        (folder / "RELEASE_INFO.json").write_text(json.dumps(release_info, indent=2) + "\n", encoding="utf-8")
+        # tar preserves executable bits and PyInstaller symbolic links.
+        with tarfile.open(result_zip, "w:gz", dereference=False) as archive:
+            archive.add(folder, arcname=exe_name)
     else:
         bundle = staging / "dist" / f"{exe_name}.app"
         macos_exe = bundle / "Contents" / "MacOS" / exe_name
@@ -109,7 +125,7 @@ def main() -> None:
         info_path = bundle / "Contents" / "Info.plist"
         with info_path.open("rb") as stream:
             info = plistlib.load(stream)
-        base_version = args.tag[1:].split("-beta.")[0]
+        base_version = args.tag[1:].split("-", 1)[0]
         info.update(CFBundleShortVersionString=base_version, CFBundleVersion=base_version,
                     CFBundleIdentifier=bundle_id, CFBundleName=exe_name)
         with info_path.open("wb") as stream:
@@ -121,9 +137,14 @@ def main() -> None:
 
     if not result_zip.is_file() or not result_zip.stat().st_size:
         raise RuntimeError("Release artifact is missing or empty")
-    with zipfile.ZipFile(result_zip) as z:
-        if z.testzip():
-            raise RuntimeError("ZIP CRC verification failed")
+    if os_name == "Linux":
+        with tarfile.open(result_zip, "r:gz") as archive:
+            if not archive.getmembers():
+                raise RuntimeError("Empty tar archive")
+    else:
+        with zipfile.ZipFile(result_zip) as z:
+            if z.testzip():
+                raise RuntimeError("ZIP CRC verification failed")
     digest = hashlib.file_digest(result_zip.open("rb"), "sha256").hexdigest()
     print(json.dumps({"artifact": str(result_zip), "bytes": result_zip.stat().st_size,
                       "sha256": digest, "edition": args.edition, "tag": args.tag}, indent=2), flush=True)
