@@ -1,0 +1,45 @@
+.topbar-actions, .settings-button, .report-toolbar, .export-button, .settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.settings-button { white-space: nowrap; }
+.settings-button svg { color: var(--accent); }
+
+.report { margin-top: 20px; padding: 16px; }
+.report-header { margin-bottom: 16px; }
+.report-toolbar { justify-content: space-between; align-items: flex-end; gap: 16px; }
+.field { display: grid; gap: 5px; font-size: 13px; font-weight: 650; color: var(--ink); }
+.field select { max-width: 100%; padding: 7px 10px; font-family: inherit; }
+.export-button { flex-shrink: 0; }
+.report-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; background: var(--canvas); border: 1px solid var(--border); border-radius: 8px; margin: 14px 0 0; }
+.report-details div { padding: 10px 12px; }
+.report-details div + div { border-left: 1px solid var(--border); }
+.report-details dt { font-size: 12px; color: var(--muted); }
+.report-details dd { margin: 4px 0 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.report-note { font-size: 13px; color: var(--muted); }
+.inline-error { margin-top: 12px; border-radius: 6px; background: var(--danger-soft); color: var(--danger); padding: 8px 10px; font-size: 13px; }
+
+.settings-dialog {
+  width: min(440px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 18px;
+  box-shadow: 0 16px 70px var(--dialog-shadow);
+}
+.settings-dialog::backdrop { background: var(--dialog-backdrop); }
+.settings-form { display: grid; gap: 13px; margin-top: 16px; }
+.settings-actions { justify-content: flex-end; margin-top: 4px; }
+
+@media (max-width: 620px) {
+  .report-toolbar { flex-wrap: wrap; align-items: flex-start; }
+  .report-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-details div:nth-child(odd) { border-left: 0; }
+  .report-details div:nth-child(n + 3) { border-top: 1px solid var(--border); }
+}
+@media (max-width: 480px) {
+  .topbar-actions .mode { display: none; }
+}
