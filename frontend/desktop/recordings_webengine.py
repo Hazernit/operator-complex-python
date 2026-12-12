@@ -140,6 +140,7 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
     view.resize(320, 568)
     timeout = QTimer(view)
     timeout.setSingleShot(True)
+    step = 0
 
     def finish(ok: bool, message: str) -> None:
         timeout.stop()
@@ -147,73 +148,74 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
         view.close()
         app.exit(0 if ok else 1)
 
-    timeout.timeout.connect(lambda: finish(False, "Timed out waiting for the local React panel."))
-    timeout.start(15000)
+    def visit(section: str) -> str:
+        return f"""document.querySelector('.navigation a[href="#{section}"]').click()"""
 
-    def after_navigation(allowed: object) -> None:
-        if allowed is not True:
-            finish(False, "The external navigation check did not run.")
+    history = "visible('.table-scroll')"
+    rows = "document.querySelectorAll('tbody tr').length"
+    overview = "visible('.chart-list')"
+    steps = (
+        ("overview", f"{overview} && innerWidth === 320 && document.querySelector('.stats').innerText.includes('115')",
+         visit("recordings")),
+        ("history layout", f"{history} && {rows} === 2", """
+            const root = document.documentElement;
+            const table = document.querySelector('.table-scroll');
+            if (root.scrollWidth !== root.clientWidth || table.scrollWidth !== table.clientWidth) return 'overflow';
+            document.querySelector('[aria-label="Следующая страница"]').click();
+        """),
+        ("history page two", f"{history} && {rows} === 1", visit("overview")),
+        ("chart", overview, """
+            [...document.querySelectorAll('button')].find(item => item.textContent === 'Кадры').click()
+        """),
+        ("chart metric", f"{overview} && document.querySelector('main').innerText.includes('Кадры в записях')",
+         visit("reports")),
+        ("embedded report", """visible('.report select') && !document.querySelector('.export-button,.settings-button')""",
+         visit("recordings")),
+        ("restored history", f"{history} && {rows} === 1", "location.href = 'https://example.invalid/blocked'"),
+    )
+
+    def verify() -> None:
+        if view.url().toString() != f"{PANEL_URL}#recordings":
+            finish(False, "An external navigation escaped the local page.")
             return
-
-        def verify() -> None:
-            if view.url().toString() != PANEL_URL:
-                finish(False, "An external navigation escaped the local page.")
+        if screenshot is not None:
+            screenshot.parent.mkdir(parents=True, exist_ok=True)
+            if not view.grab().save(str(screenshot)):
+                finish(False, "Could not save the WebEngine screenshot.")
                 return
-            if screenshot is not None:
-                screenshot.parent.mkdir(parents=True, exist_ok=True)
-                if not view.grab().save(str(screenshot)):
-                    finish(False, "Could not save the WebEngine screenshot.")
-                    return
-            finish(True, "Qt WebEngine smoke passed: 320px layout, React, local JSON, pagination, chart and blocked external URL.")
+        finish(True, "Qt WebEngine smoke passed: 320px layout, local JSON, sections, restored pagination, "
+                     "chart metric, report preview and blocked external URL.")
 
-        QTimer.singleShot(400, verify)
-
-    def after_pagination(result: object) -> None:
-        if result is not True:
-            finish(False, "History pagination or the chart did not update.")
+    def advance(result: object) -> None:
+        nonlocal step
+        if not timeout.isActive():
             return
-        page.runJavaScript(
-            "((button) => { button.click(); return true; })("
-            "document.querySelector('[aria-label=\"Предыдущая страница\"]'))",
-        )
-        page.runJavaScript(
-            "(() => { location.href = 'https://example.invalid/blocked'; return true; })()",
-            after_navigation,
-        )
-
-    def after_load(result: object) -> None:
-        if result == "waiting":
-            QTimer.singleShot(80, poll_page)
-            return
-        if result != "ready":
+        if result == "overflow":
             finish(False, "Horizontal overflow at a 320px WebEngine window.")
             return
-        view.resize(original_size)
-        page.runJavaScript(
-            "document.querySelector('[aria-label=\"Следующая страница\"]').click();"
-            "[...document.querySelectorAll('button')].find(item => item.textContent === 'Кадры').click();"
-        )
-        QTimer.singleShot(80, lambda: page.runJavaScript(
-            "document.querySelectorAll('tbody tr').length === 1 && "
-            "Boolean(document.body.textContent.includes('Кадры в записях'))",
-            after_pagination,
-        ))
+        if result is True:
+            if step == 1:
+                view.resize(original_size)
+            step += 1
+        if step == len(steps):
+            QTimer.singleShot(400, verify)
+        else:
+            QTimer.singleShot(60, poll_page)
 
     def poll_page() -> None:
         if timeout.isActive():
-            page.runJavaScript(
-                """(() => {
-                    const table = document.querySelector('.table-scroll');
-                    if (innerWidth !== 320 || !table || document.querySelectorAll('tbody tr').length !== 2
-                        || !document.body.textContent.includes('115')) return 'waiting';
-                    const root = document.documentElement;
-                    return root.scrollWidth === root.clientWidth && table.scrollWidth === table.clientWidth
-                        ? 'ready' : 'overflow';
-                })()""",
-                after_load,
-            )
+            _, ready, action = steps[step]
+            page.runJavaScript(f"""(() => {{
+                const visible = (selector) => Boolean(document.querySelector(selector)?.getClientRects().length);
+                if (!({ready})) return false;
+                {action}
+                return true;
+            }})()""", advance)
 
+    timeout.timeout.connect(lambda: finish(False, f"Timed out checking {steps[min(step, len(steps) - 1)][0]}."))
+    timeout.start(15000)
     poll_page()
+
 
 
 def main() -> int:

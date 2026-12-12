@@ -49,7 +49,7 @@ test('skips repeated navigation and takes keyboard focus to a named section', as
   await reportLink.focus();
   await page.keyboard.press('Enter');
   await expect(reportLink).toHaveAttribute('aria-current', 'location');
-  await expect(page.getByRole('region', { name: 'Отчёт по записи' })).toBeFocused();
+  await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('combobox', { name: 'Учебная запись' })).toBeFocused();
 
@@ -77,7 +77,7 @@ test('sets focus on the first setting and restores it after Escape', async ({ pa
 });
 
 test('keeps focus on a pagination button after reaching the final page', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#recordings');
   const next = page.getByRole('button', { name: 'Следующая страница' });
   const previous = page.getByRole('button', { name: 'Предыдущая страница' });
   await expect(next).toBeEnabled();
@@ -94,29 +94,38 @@ test('keeps focus on a pagination button after reaching the final page', async (
 });
 
 test('keeps text and control boundaries legible in the shared palette', async ({ page }) => {
-  await page.goto('/');
-  const field = page.getByRole('combobox', { name: 'Учебная запись' });
-  await expect(field).toBeVisible();
+  await page.goto('/#recordings');
   const controls = [
     page.getByRole('button', { name: 'Настройки', exact: true }),
     page.getByRole('button', { name: 'Все', exact: true }),
     page.getByRole('button', { name: 'Следующая страница' }),
-    page.getByRole('button', { name: 'Скачать JSON' }),
-    field,
   ];
-  for (const control of controls) {
-    await control.focus();
-    const { ink, fill, border, outline, adjacent } = await controlColors(control);
-    expect(contrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(border, adjacent)).toBeGreaterThanOrEqual(3);
-    await expect(control).toHaveCSS('outline-width', '2px');
-    expect(contrast(outline, adjacent)).toBeGreaterThanOrEqual(3);
+  const reportControls = [
+    page.getByRole('button', { name: 'Скачать JSON' }),
+    page.getByRole('combobox', { name: 'Учебная запись' }),
+  ];
+  for (const [section, controlsInSection] of [
+    ['История записей', controls],
+    ['Отчёты', reportControls],
+  ] as const) {
+    const link = page.getByRole('link', { name: section, exact: true });
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(link).toHaveAttribute('aria-current', 'location');
+    for (const control of controlsInSection) {
+      await control.focus();
+      const { ink, fill, border, outline, adjacent } = await controlColors(control);
+      expect(contrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(border, adjacent)).toBeGreaterThanOrEqual(3);
+      await expect(control).toHaveCSS('outline-width', '2px');
+      expect(contrast(outline, adjacent)).toBeGreaterThanOrEqual(3);
+    }
   }
 });
 
 test('marks the active filter with an underline in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto('/');
+  await page.goto('/#recordings');
   const lidar = page.getByRole('button', { name: 'LiDAR', exact: true });
   await lidar.focus();
   await page.keyboard.press('Space');

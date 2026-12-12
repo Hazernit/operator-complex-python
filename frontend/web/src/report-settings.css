@@ -6,7 +6,7 @@
 .settings-button { white-space: nowrap; }
 .settings-button svg { color: var(--accent); }
 
-.report { margin-top: 20px; padding: 16px; }
+.report { padding: 16px; }
 .report-header { margin-bottom: 16px; }
 .report-toolbar { justify-content: space-between; align-items: flex-end; gap: 16px; }
 .field { display: grid; gap: 5px; font-size: 13px; font-weight: 650; color: var(--ink); }

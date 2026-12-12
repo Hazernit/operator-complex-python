@@ -29,7 +29,7 @@ test('exposes an understandable export error if Blob creation is unavailable', a
   await page.addInitScript(() => {
     URL.createObjectURL = () => { throw new Error('Internal browser diagnostic'); };
   });
-  await page.goto('/');
+  await page.goto('/#reports');
   const report = page.getByRole('region', { name: 'Отчёт по записи' });
   await report.getByRole('button', { name: 'Скачать JSON' }).click();
   await expect(report.getByRole('alert')).toHaveText('Не удалось подготовить файл. Повторите экспорт.');
@@ -56,10 +56,13 @@ test('saves page size and chart metric, restores them on reload, and discards ca
   await expect(settings).toHaveCount(0);
   await expect(open).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Кадры в записях' })).toBeVisible();
+  await page.getByRole('link', { name: 'История записей', exact: true }).click();
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(4);
 
+  await page.getByRole('link', { name: 'Обзор', exact: true }).click();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Кадры в записях' })).toBeVisible();
+  await page.getByRole('link', { name: 'История записей', exact: true }).click();
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(4);
   await open.click();
   await expect(settings.getByLabel('Записей на странице')).toHaveValue('5');
@@ -73,7 +76,7 @@ test('leaves the settings dialog open if local storage rejects the save', async 
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => { throw new Error('Storage disabled'); };
   });
-  await page.goto('/');
+  await page.goto('/#recordings');
   await page.getByRole('button', { name: 'Настройки', exact: true }).click();
   const settings = page.getByRole('dialog', { name: 'Настройки панели' });
   await settings.getByLabel('Записей на странице').selectOption('5');

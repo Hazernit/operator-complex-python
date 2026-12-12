@@ -7,18 +7,25 @@ import type { Recording } from '../src/types/recording';
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
 });
+
+function goToSection(section: string) {
+  window.history.replaceState(null, '', `#${section}`);
+  fireEvent(window, new Event('hashchange'));
+}
 
 const demo = async () => parseRecordings(fixture);
 
 describe('recordings panel', () => {
   it('renders the bundled catalog, totals and sensor filter', async () => {
     render(<App load={demo} />);
-    const table = await screen.findByRole('table', { name: 'История записей' });
-    expect(within(table).getAllByRole('row')).toHaveLength(3);
-    expect(screen.getByText('74 с')).toBeTruthy();
+    expect(await screen.findByText('74 с')).toBeTruthy();
     expect(screen.getByText('115')).toBeTruthy();
+    goToSection('recordings');
+    const table = screen.getByRole('table', { name: 'История записей' });
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
 
     const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Следующая страница' });
     const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Предыдущая страница' });
@@ -43,13 +50,17 @@ describe('recordings panel', () => {
 
   it('switches the chart to frame counts without modifying the history filter', async () => {
     render(<App load={demo} />);
-    const table = await screen.findByRole('table');
+    await screen.findByRole('region', { name: 'Сводка по каталогу' });
+    goToSection('recordings');
+    fireEvent.click(screen.getByRole('button', { name: 'Сонар' }));
+    goToSection('overview');
     const chart = screen.getByRole('region', { name: 'Длительность записей' });
     const frames = within(chart).getByRole('button', { name: 'Кадры' });
     fireEvent.click(frames);
     expect(frames.getAttribute('aria-pressed')).toBe('true');
     expect(within(chart).getByRole('heading', { name: 'Кадры в записях' })).toBeTruthy();
-    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    goToSection('recordings');
+    expect(screen.getByRole('button', { name: 'Сонар' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('shows loading until the catalog resolves', async () => {
@@ -60,7 +71,7 @@ describe('recordings panel', () => {
 
     await act(async () => { resolve(await demo()); });
     expect(screen.queryByText('Загружаем записи')).toBeNull();
-    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Сводка по каталогу' })).toBeTruthy();
   });
 
   it('shows the empty catalog without a table', async () => {
@@ -72,9 +83,11 @@ describe('recordings panel', () => {
   it('shows the empty filter without changing catalog totals', async () => {
     const [lidar] = await demo();
     render(<App load={async () => [lidar]} />);
-    await screen.findByRole('table');
+    await screen.findByRole('region', { name: 'Сводка по каталогу' });
+    goToSection('recordings');
     fireEvent.click(screen.getByRole('button', { name: 'Сонар' }));
     expect(screen.getByRole('status').textContent).toContain('Для выбранного датчика записей нет');
+    goToSection('overview');
     expect(within(screen.getByRole('region', { name: 'Сводка по каталогу' })).getByText('41')).toBeTruthy();
   });
 
@@ -86,7 +99,7 @@ describe('recordings panel', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Не удалось открыть каталог');
     expect(screen.queryByText('internal details')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Повторить загрузку' }));
-    expect(await screen.findByRole('table')).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Сводка по каталогу' })).toBeTruthy();
     expect(load).toHaveBeenCalledTimes(2);
   });
 });

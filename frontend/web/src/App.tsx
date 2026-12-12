@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Activity, BookOpen, CircleHelp, Database, FileSearch, FolderOpen, Layers3, LayoutDashboard,
   FileText, LoaderCircle, Radio, Radar, Settings, Timer, TriangleAlert, Waves,
@@ -18,16 +18,19 @@ type CatalogState =
   | { status: 'ready'; recordings: readonly Recording[] };
 
 const nav = [
-  { label: 'Обзор', anchor: 'overview', icon: LayoutDashboard },
-  { label: 'История записей', anchor: 'recordings', icon: FolderOpen },
-  { label: 'Отчёты', anchor: 'reports', icon: FileText },
-  { label: 'О данных', anchor: 'about', icon: BookOpen },
+  { label: 'Обзор', anchor: 'overview', icon: LayoutDashboard, title: 'Учебные записи',
+    description: 'Обзор файлов LiDAR и сонара для локальной симуляции.' },
+  { label: 'История записей', anchor: 'recordings', icon: FolderOpen, title: 'История записей',
+    description: 'Примеры учебных записей Operator Complex.' },
+  { label: 'Отчёты', anchor: 'reports', icon: FileText, title: 'Отчёты' },
+  { label: 'О данных', anchor: 'about', icon: BookOpen, title: 'О данных' },
 ] as const;
 
 export function App({ load = loadRecordings }: { load?: () => Promise<readonly Recording[]> }) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [section, setSection] = useState(() => window.location.hash.slice(1));
+  const [navigation, setNavigation] = useState(() => ({ hash: window.location.hash, fromLink: false }));
+  const main = useRef<HTMLElement>(null);
   const embedded = window.location.protocol === 'operator-recordings:';
   const [preferences, setPreferences] = useState(() => embedded ? defaultPreferences : readPreferences());
   const [metric, setMetric] = useState(preferences.chartMetric);
@@ -41,10 +44,17 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
   }
 
   useEffect(() => {
-    const updateSection = () => setSection(window.location.hash.slice(1));
+    const updateSection = () => setNavigation({ hash: window.location.hash, fromLink: true });
     window.addEventListener('hashchange', updateSection);
     return () => window.removeEventListener('hashchange', updateSection);
   }, []);
+
+  useLayoutEffect(() => {
+    if (navigation.fromLink) {
+      main.current?.focus({ preventScroll: true });
+      document.documentElement.scrollTop = 0;
+    }
+  }, [navigation]);
 
   useEffect(() => {
     let current = true;
@@ -61,7 +71,8 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
 
   const recordings = catalog.status === 'ready' ? catalog.recordings : [];
   const hasRecordings = recordings.length > 0;
-  const currentSection = hasRecordings && nav.some(item => item.anchor === section) ? section : 'overview';
+  const page = (hasRecordings && nav.find(item => `#${item.anchor}` === navigation.hash)) || nav[0];
+  const currentSection = page.anchor;
   const stats = [
     { label: 'Всего записей', value: formatNumber(recordings.length), detail: 'В учебном каталоге', icon: FolderOpen },
     { label: 'Общая длительность', value: formatDuration(recordings.reduce((sum, item) => sum + item.durationSeconds, 0)), detail: 'По времени измерений', icon: Timer },
@@ -70,7 +81,10 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
 
   return (
     <div className="shell">
-      <a className="skip-link" href="#overview">К содержимому</a>
+      <a className="skip-link" href="#main-content" onClick={event => {
+        event.preventDefault();
+        main.current?.focus();
+      }}>К содержимому</a>
       <aside className="sidebar">
         <a className="brand" href="#overview">
           <span className="brand-icon"><Activity size={21} aria-hidden="true" /></span>
@@ -91,7 +105,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
 
       <div className="content">
         <header className="topbar">
-          <span>Рабочее пространство <span aria-hidden="true">/</span> <strong>Учебные записи</strong></span>
+          <span>Рабочее пространство <span aria-hidden="true">/</span> <strong>{page.title}</strong></span>
           <div className="topbar-actions">
             <span className="mode"><span aria-hidden="true" />Только просмотр</span>
             {!embedded && <button className="settings-button" type="button" onClick={() => setSettingsVisible(true)}>
@@ -99,13 +113,14 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
             </button>}
           </div>
         </header>
-        <main className="main" id="overview" tabIndex={-1}>
+        <main className="main" id="main-content" ref={main} tabIndex={-1}>
           <header className="page-heading">
             <div>
-              <h1>Учебные записи</h1>
-              <p>Обзор файлов LiDAR и сонара для локальной симуляции.</p>
+              <h1>{page.title}</h1>
+              {'description' in page && <p>{page.description}</p>}
             </div>
-            <span className="source-tag"><Database size={16} aria-hidden="true" /> Данные из JSON</span>
+            {currentSection === 'overview' &&
+              <span className="source-tag"><Database size={16} aria-hidden="true" /> Данные из JSON</span>}
           </header>
 
           {catalog.status === 'loading' && (
@@ -132,17 +147,25 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
           )}
           {hasRecordings && (
             <>
-              <section className="stats" aria-label="Сводка по каталогу">
-                {stats.map(({ label, value, detail, icon: Icon }) => (
-                  <article className="card stat" key={label}>
-                    <span className="metric-icon"><Icon size={20} aria-hidden="true" /></span>
-                    <h2>{label}</h2><strong>{value}</strong><p>{detail}</p>
-                  </article>
-                ))}
-              </section>
-              <div className="summary">
+              <div hidden={currentSection !== 'overview'}>
+                <section className="stats" aria-label="Сводка по каталогу">
+                  {stats.map(({ label, value, detail, icon: Icon }) => (
+                    <article className="card stat" key={label}>
+                      <span className="metric-icon"><Icon size={20} aria-hidden="true" /></span>
+                      <h2>{label}</h2><strong>{value}</strong><p>{detail}</p>
+                    </article>
+                  ))}
+                </section>
                 <DurationChart recordings={recordings} metric={metric} onMetricChange={setMetric} />
-                <section className="card guide" id="about" tabIndex={-1} aria-labelledby="about-title">
+              </div>
+              <div hidden={currentSection !== 'recordings'}>
+                <RecordingTable recordings={recordings} pageSize={preferences.historyPageSize} />
+              </div>
+              <div hidden={currentSection !== 'reports'}>
+                <ReportPanel recordings={recordings} allowExport={!embedded} />
+              </div>
+              <div hidden={currentSection !== 'about'}>
+                <section className="card guide" aria-labelledby="about-title">
                   <div className="card-header">
                     <div><h2 id="about-title">Что в данных</h2><p>Как читать учебные записи</p></div>
                     <span className="outline-icon"><CircleHelp size={17} aria-hidden="true" /></span>
@@ -154,8 +177,6 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
                   <div className="guide-note"><Radio size={16} aria-hidden="true" /><p>В каталоге учебные примеры из проекта. Живая телеметрия сюда не поступает.</p></div>
                 </section>
               </div>
-              <RecordingTable recordings={recordings} pageSize={preferences.historyPageSize} />
-              <ReportPanel recordings={recordings} allowExport={!embedded} />
             </>
           )}
           <footer className="footer"><span>Operator Complex</span><span>Учебные данные · Московский Политех</span></footer>

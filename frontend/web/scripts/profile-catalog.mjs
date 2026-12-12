@@ -36,15 +36,15 @@ const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.len
 const round = value => Number(value.toFixed(2));
 const batchSize = 12;
 const scenarios = {
-  filter: ['#recordings button', '[aria-label="Фильтр по датчику"] button', [1, 0]],
-  reportNav: ['#reports select', '.navigation a[href="#reports"], .navigation a[href="#overview"]', [1, 0]],
-  reportSelect: ['#reports select', '#reports select', []],
-  chart: ['.chart-list li', '[aria-label="Показатель графика"] button', [1, 0]],
+  filter: ['.records button', '[aria-label="Фильтр по датчику"] button', [1, 0], 'recordings'],
+  reportNav: ['.navigation a[href="#reports"]', '.navigation a[href="#reports"], .navigation a[href="#overview"]', [1, 0], 'overview'],
+  reportSelect: ['.report select', '.report select', [], 'reports'],
+  chart: ['.chart-list li', '[aria-label="Показатель графика"] button', [1, 0], 'overview'],
 };
 
 async function exercise(page, scenario, count) {
   const [ready, selector, states] = scenario;
-  await page.waitForSelector(ready, { state: 'attached' });
+  await page.waitForSelector(ready, { state: 'visible' });
   await page.evaluate(async ({ selector, states, count }) => {
     const controls = Array.from(document.querySelectorAll(selector));
     for (let i = 0; i < count; i++) {
@@ -77,7 +77,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => {
       const observer = new MutationObserver(() => {
-        if (document.querySelector('#reports select option')) {
+        if (document.querySelector('.report select option')) {
           performance.mark('catalog-ready');
           observer.disconnect();
         }
@@ -99,6 +99,8 @@ try {
     }
     const interactions = {};
     for (const [name, scenario] of Object.entries(scenarios)) {
+      const [, , , section] = scenario;
+      await page.goto(url + '/#' + section);
       await exercise(page, scenario, 6);
       const batches = [];
       for (let batch = 0; batch < 3; batch++) {

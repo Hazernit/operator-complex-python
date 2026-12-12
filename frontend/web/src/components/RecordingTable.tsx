@@ -22,12 +22,8 @@ export function RecordingTable({ recordings, pageSize }: {
   const visible = filtered.slice(offset, offset + pageSize);
 
   return (
-    <section className="card records" id="recordings" tabIndex={-1} aria-labelledby="recordings-title">
+    <section className="card records" aria-label="Каталог записей">
       <div className="card-header records-header">
-        <div>
-          <h2 id="recordings-title">История записей</h2>
-          <p>Примеры из проекта Operator Complex</p>
-        </div>
         <div className="filters" role="group" aria-label="Фильтр по датчику">
           {filters.map(({ id, label }) => (
             <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0); }}>{label}</button>
@@ -38,7 +34,7 @@ export function RecordingTable({ recordings, pageSize }: {
         <p className="table-empty" role="status">Для выбранного датчика записей нет.</p>
       ) : (
         <div className="table-scroll" tabIndex={0} role="region" aria-label="Таблица учебных записей">
-          <table aria-labelledby="recordings-title">
+          <table aria-label="История записей">
             <thead>
               <tr><th scope="col">Запись</th><th scope="col">Датчики</th><th scope="col" aria-label="Длительность"><span className="column-desktop">Длительность</span><span className="column-mobile">Время</span></th><th scope="col">Кадры</th></tr>
             </thead>
