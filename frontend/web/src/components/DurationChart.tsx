@@ -1,4 +1,5 @@
 import { ChartNoAxesColumn, Layers3, Radar, Waves } from 'lucide-react';
+import { memo } from 'react';
 import { formatDuration, formatNumber } from '../data/format';
 import type { ChartMetric } from '../data/preferences';
 import type { Recording } from '../types/recording';
@@ -8,14 +9,14 @@ export function RecordingIcon({ recording, size = 20 }: { recording: Recording; 
   return <Icon size={size} aria-hidden="true" />;
 }
 
-export function DurationChart({ recordings, metric, onMetricChange }: {
+export const DurationChart = memo(function DurationChart({ recordings, metric, onMetricChange }: {
   recordings: readonly Recording[];
   metric: ChartMetric;
   onMetricChange: (metric: ChartMetric) => void;
 }) {
   const getValue = (recording: Recording) => metric === 'duration' ? recording.durationSeconds : recording.frameCount;
   const formatValue = metric === 'duration' ? formatDuration : formatNumber;
-  const max = Math.max(...recordings.map(getValue), 1);
+  const max = recordings.reduce((largest, recording) => Math.max(largest, getValue(recording)), 1);
   const step = Math.max(1, Math.ceil(max / 3));
   const scale = step * 3;
 
@@ -55,4 +56,4 @@ export function DurationChart({ recordings, metric, onMetricChange }: {
       )}</div>
     </section>
   );
-}
+});

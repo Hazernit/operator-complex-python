@@ -1,10 +1,10 @@
 import { Download, FileText } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { formatDuration, formatNumber } from '../data/format';
 import { buildRecordingReport, downloadReport } from '../data/reports';
 import { sensorLabels, type Recording } from '../types/recording';
 
-export function ReportPanel({ recordings, allowExport }: {
+export const ReportPanel = memo(function ReportPanel({ recordings, allowExport }: {
   recordings: readonly Recording[];
   allowExport: boolean;
 }) {
@@ -12,6 +12,9 @@ export function ReportPanel({ recordings, allowExport }: {
   const [exportFailed, setExportFailed] = useState(false);
   const selected = recordings.find(recording => recording.id === selectedId) ?? recordings[0];
   const report = selected ? buildRecordingReport(selected) : null;
+  const options = useMemo(() => recordings.map(recording => (
+    <option key={recording.id} value={recording.id}>{recording.title}</option>
+  )), [recordings]);
 
   function exportSelected() {
     if (!report || !allowExport) return;
@@ -41,7 +44,7 @@ export function ReportPanel({ recordings, allowExport }: {
                 setSelectedId(event.currentTarget.value);
                 setExportFailed(false);
               }}>
-                {recordings.map(recording => <option key={recording.id} value={recording.id}>{recording.title}</option>)}
+                {options}
               </select>
             </label>
             {allowExport
@@ -61,4 +64,4 @@ export function ReportPanel({ recordings, allowExport }: {
       ) : <p className="report-note" role="status">Для отчёта нужна учебная запись.</p>}
     </section>
   );
-}
+});
