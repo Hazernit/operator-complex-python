@@ -17,3 +17,15 @@ class ComponentLayoutTests(unittest.TestCase):
         frontend = importlib.import_module("frontend.__main__")
         legacy = importlib.import_module("operator_stub.__main__")
         self.assertIs(frontend.main, legacy.main)
+
+    @unittest.skipUnless(importlib.util.find_spec("PySide6"), "PySide6 not installed")
+    def test_legacy_qt_design_exports_the_desktop_implementation(self):
+        desktop = importlib.import_module("frontend.desktop.design")
+        legacy = importlib.import_module("operator_stub.design")
+
+        for name in (
+            "COLORS", "MOTION", "SPACE", "STYLE",
+            "FleetCardWidget", "PlatformDelegate", "Sparkline", "draw_symbol", "icon",
+        ):
+            with self.subTest(export=name):
+                self.assertIs(getattr(legacy, name), getattr(desktop, name))
