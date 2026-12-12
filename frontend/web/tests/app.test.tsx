@@ -74,7 +74,7 @@ describe('recordings panel', () => {
     await screen.findByRole('table');
     fireEvent.click(screen.getByRole('button', { name: 'Сонар' }));
     expect(screen.getByRole('status').textContent).toContain('Для выбранного датчика записей нет');
-    expect(screen.getByText('41')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Сводка по каталогу' })).getByText('41')).toBeTruthy();
   });
 
   it('shows an understandable error and reloads the catalog on retry', async () => {

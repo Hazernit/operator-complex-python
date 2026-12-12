@@ -5,19 +5,21 @@ import { sensorLabels, type Recording, type Sensor } from '../types/recording';
 import { RecordingIcon } from './DurationChart';
 
 type Filter = 'all' | Sensor;
-const PAGE_SIZE = 2;
 const filters: ReadonlyArray<{ id: Filter; label: string }> = [
   { id: 'all', label: 'Все' }, { id: 'lidar', label: 'LiDAR' }, { id: 'sonar', label: 'Сонар' },
 ];
 
-export function RecordingTable({ recordings }: { recordings: readonly Recording[] }) {
+export function RecordingTable({ recordings, pageSize }: {
+  recordings: readonly Recording[];
+  pageSize: number;
+}) {
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(0);
   const filtered = filter === 'all' ? recordings : recordings.filter(recording => recording.sensors.includes(filter));
-  const lastPage = Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1);
+  const lastPage = Math.max(0, Math.ceil(filtered.length / pageSize) - 1);
   const activePage = Math.min(page, lastPage);
-  const offset = activePage * PAGE_SIZE;
-  const visible = filtered.slice(offset, offset + PAGE_SIZE);
+  const offset = activePage * pageSize;
+  const visible = filtered.slice(offset, offset + pageSize);
 
   return (
     <section className="card records" id="recordings" aria-labelledby="recordings-title">

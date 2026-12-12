@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
   Activity, BookOpen, CircleHelp, Database, FileSearch, FolderOpen, Layers3, LayoutDashboard,
-  LoaderCircle, Radio, Radar, Timer, TriangleAlert, Waves,
+  FileText, LoaderCircle, Radio, Radar, Settings, Timer, TriangleAlert, Waves,
 } from 'lucide-react';
 import { DurationChart } from './components/DurationChart';
 import { RecordingTable } from './components/RecordingTable';
+import { ReportPanel } from './components/ReportPanel';
+import { SettingsDialog } from './components/SettingsDialog';
 import { formatDuration, formatNumber } from './data/format';
+import { defaultPreferences, readPreferences, savePreferences, type Preferences } from './data/preferences';
 import { loadRecordings } from './data/recordings';
 import type { Recording } from './types/recording';
 
@@ -17,6 +20,7 @@ type CatalogState =
 const nav = [
   { label: 'Обзор', anchor: 'overview', icon: LayoutDashboard },
   { label: 'История записей', anchor: 'recordings', icon: FolderOpen },
+  { label: 'Отчёты', anchor: 'reports', icon: FileText },
   { label: 'О данных', anchor: 'about', icon: BookOpen },
 ] as const;
 
@@ -24,6 +28,17 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
   const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [section, setSection] = useState<string>('overview');
+  const embedded = window.location.protocol === 'operator-recordings:';
+  const [preferences, setPreferences] = useState(() => embedded ? defaultPreferences : readPreferences());
+  const [metric, setMetric] = useState(preferences.chartMetric);
+  const [settingsVisible, setSettingsVisible] = useState(false);
+
+  function applyPreferences(next: Preferences) {
+    if (!savePreferences(next)) return false;
+    setPreferences(next);
+    setMetric(next.chartMetric);
+    return true;
+  }
 
   useEffect(() => {
     let current = true;
@@ -71,7 +86,12 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
       <div className="content">
         <header className="topbar">
           <span>Рабочее пространство <span aria-hidden="true">/</span> <strong>Учебные записи</strong></span>
-          <span className="mode"><span aria-hidden="true" />Только просмотр</span>
+          <div className="topbar-actions">
+            <span className="mode"><span aria-hidden="true" />Только просмотр</span>
+            {!embedded && <button className="settings-button" type="button" onClick={() => setSettingsVisible(true)}>
+              <Settings size={16} aria-hidden="true" />Настройки
+            </button>}
+          </div>
         </header>
         <main className="main" id="overview">
           <header className="page-heading">
@@ -115,7 +135,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
                 ))}
               </section>
               <div className="summary">
-                <DurationChart recordings={recordings} />
+                <DurationChart recordings={recordings} metric={metric} onMetricChange={setMetric} />
                 <section className="card guide" id="about" aria-labelledby="about-title">
                   <div className="card-header">
                     <div><h2 id="about-title">Что в данных</h2><p>Как читать учебные записи</p></div>
@@ -128,12 +148,15 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
                   <div className="guide-note"><Radio size={16} aria-hidden="true" /><p>В каталоге учебные примеры из проекта. Живая телеметрия сюда не поступает.</p></div>
                 </section>
               </div>
-              <RecordingTable recordings={recordings} />
+              <RecordingTable recordings={recordings} pageSize={preferences.historyPageSize} />
+              <ReportPanel recordings={recordings} allowExport={!embedded} />
             </>
           )}
           <footer className="footer"><span>Operator Complex</span><span>Учебные данные · Московский Политех</span></footer>
         </main>
       </div>
+      {settingsVisible && <SettingsDialog preferences={preferences} onSave={applyPreferences}
+        onDismiss={() => setSettingsVisible(false)} />}
     </div>
   );
 }
