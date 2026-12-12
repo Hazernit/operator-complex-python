@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "recordings": [
+    {
+      "id": "lidar-room",
+      "title": "Сканирование помещения",
+      "file": "lidar-room.txt",
+      "sensors": [
+        "lidar"
+      ],
+      "durationSeconds": 20,
+      "frameCount": 41
+    },
+    {
+      "id": "sonar-route",
+      "title": "Сонарный маршрут",
+      "file": "sonar-route.txt",
+      "sensors": [
+        "sonar"
+      ],
+      "durationSeconds": 30,
+      "frameCount": 41
+    },
+    {
+      "id": "mixed-route",
+      "title": "Смешанный маршрут",
+      "file": "mixed-route.txt",
+      "sensors": [
+        "lidar",
+        "sonar"
+      ],
+      "durationSeconds": 24,
+      "frameCount": 33
+    }
+  ]
+}
