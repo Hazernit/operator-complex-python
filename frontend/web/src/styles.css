@@ -34,7 +34,7 @@
   --dialog-backdrop: rgb(0 0 0 / 62%);
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
+body { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 button, .navigation a { cursor: pointer; }

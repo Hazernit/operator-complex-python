@@ -136,6 +136,8 @@ def create_view(dist: Path, app: QApplication) -> QWebEngineView:
 
 def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) -> None:
     page = view.page()
+    original_size = view.size()
+    view.resize(320, 568)
     timeout = QTimer(view)
     timeout.setSingleShot(True)
 
@@ -162,7 +164,7 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
                 if not view.grab().save(str(screenshot)):
                     finish(False, "Could not save the WebEngine screenshot.")
                     return
-            finish(True, "Qt WebEngine smoke passed: React, local JSON, pagination, chart and blocked external URL.")
+            finish(True, "Qt WebEngine smoke passed: 320px layout, React, local JSON, pagination, chart and blocked external URL.")
 
         QTimer.singleShot(400, verify)
 
@@ -180,9 +182,13 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
         )
 
     def after_load(result: object) -> None:
-        if result is not True:
+        if result == "waiting":
             QTimer.singleShot(80, poll_page)
             return
+        if result != "ready":
+            finish(False, "Horizontal overflow at a 320px WebEngine window.")
+            return
+        view.resize(original_size)
         page.runJavaScript(
             "document.querySelector('[aria-label=\"Следующая страница\"]').click();"
             "[...document.querySelectorAll('button')].find(item => item.textContent === 'Кадры').click();"
@@ -196,8 +202,14 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
     def poll_page() -> None:
         if timeout.isActive():
             page.runJavaScript(
-                "document.querySelectorAll('tbody tr').length === 2 && "
-                "Boolean(document.body.textContent.includes('115'))",
+                """(() => {
+                    const table = document.querySelector('.table-scroll');
+                    if (innerWidth !== 320 || !table || document.querySelectorAll('tbody tr').length !== 2
+                        || !document.body.textContent.includes('115')) return 'waiting';
+                    const root = document.documentElement;
+                    return root.scrollWidth === root.clientWidth && table.scrollWidth === table.clientWidth
+                        ? 'ready' : 'overflow';
+                })()""",
                 after_load,
             )
 
