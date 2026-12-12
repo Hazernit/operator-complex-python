@@ -6,51 +6,85 @@
   "isDemoTeam": false,
   "leadership": {
     "title": "Руководство проектом и архитектура",
+    "titleEn": "Project Leadership & Architecture",
+    "icon": "network",
     "members": [
-      { "name": "Кривошеин Дмитрий Алексеевич" }
-    ]
+      {
+        "name": "Кривошеин Дмитрий Алексеевич",
+        "role": "Team Lead & Software Architect",
+        "additionalRole": "DevOps Engineer · Release Engineering"
+      }
+    ],
+    "description": "Техническое руководство, архитектура, управление разработкой и выпуск приложения"
   },
   "groups": [
     {
       "title": "Пользовательские интерфейсы",
+      "titleEn": "Frontend Engineering",
+      "icon": "monitor",
       "members": [
-        { "name": "Верещагин Даниил Сергеевич" }
-      ]
+        { "name": "Верещагин Даниил Сергеевич", "role": "Frontend Developer" }
+      ],
+      "description": "Разработка интерфейсов, визуализация данных, Launcher и дизайн-система"
     },
     {
       "title": "Серверная разработка и интеграция",
+      "titleEn": "Backend Engineering",
+      "icon": "server",
+      "separateMembers": true,
       "members": [
-        { "name": "Кривошеин Дмитрий Алексеевич" },
-        { "name": "Кузьмин Матвей Сергеевич" }
-      ]
+        { "name": "Кривошеин Дмитрий Алексеевич", "role": "Backend Developer" },
+        { "name": "Кузьмин Матвей Сергеевич", "role": "Backend Developer" }
+      ],
+      "description": "API, обработка данных, серверная логика и интеграция компонентов"
     },
     {
       "title": "Робототехническая симуляция",
-      "summary": "ROS 2 · Gazebo",
+      "titleEn": "Robotics Simulation Engineering",
+      "icon": "box",
       "members": [
-        { "name": "Кузьмин Матвей Сергеевич" },
-        { "name": "Войтков Иван Юрьевич" },
-        { "name": "Теняков", "namePending": true },
-        { "name": "Сальников Лев Владимирович" }
-      ]
+        { "name": "Кузьмин Матвей Сергеевич", "role": "Robotics Simulation Engineer" },
+        { "name": "Войтков Иван Юрьевич", "role": "Robotics Simulation Engineer" },
+        { "name": "Сальников Лев Владимирович", "role": "Robotics Simulation Engineer" },
+        { "name": "Теняков", "role": "Robotics Simulation Engineer", "namePending": true }
+      ],
+      "description": "ROS 2, Gazebo, виртуальная учебная среда и моделирование"
     },
     {
-      "title": "Интеграционное тестирование и качество",
+      "title": "Тестирование и обеспечение качества",
+      "titleEn": "Quality Assurance (QA)",
+      "icon": "shield-check",
       "summary": "Вся команда проекта",
-      "note": "Самостоятельное тестирование компонентов · Интеграционные проверки\nИтоговая приёмка — Team Lead"
+      "summaryEn": "Shared Quality Responsibility",
+      "responsibilities": [
+        { "text": "Самостоятельное тестирование компонентов" },
+        { "text": "Интеграционные проверки" },
+        { "text": "Контроль качества и стабильности" }
+      ],
+      "note": "Итоговая приёмка — Team Lead"
     },
     {
       "title": "Координация проекта и коммуникации",
-      "note": "Координация · Отчётность · Презентации",
+      "titleEn": "Project Managers",
+      "icon": "presentation",
+      "separateMembers": true,
       "members": [
-        { "name": "Петряева Анна Сергеевна" },
-        { "name": "Романовская", "namePending": true }
+        { "name": "Петряева Анна Сергеевна", "role": "Менеджер проекта · Project Manager" },
+        { "name": "Романовская", "role": "Менеджер проекта · Project Manager", "namePending": true }
+      ],
+      "responsibilities": [
+        { "icon": "users", "text": "Координация команды" },
+        { "icon": "clipboard-list", "text": "Подготовка отчётности" },
+        { "icon": "presentation", "text": "Подготовка презентаций" },
+        { "icon": "mic", "text": "Публичные выступления и защита проекта" }
       ]
     }
   ],
   "additionalParticipants": {
     "title": "Участники проекта",
-    "note": "Направление уточняется",
+    "titleEn": "Project Contributors",
+    "icon": "users",
+    "note": "Направления деятельности уточняются",
     "members": [
       { "name": "Желобаев Кирилл Олегович" },
       { "name": "Викулов Иван Александрович" },

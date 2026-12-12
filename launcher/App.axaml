@@ -8,6 +8,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <MergeResourceInclude Source="avares://OperatorComplex.Launcher/Styles/Khokhloma.axaml"/>
+                <MergeResourceInclude Source="avares://OperatorComplex.Launcher/Styles/LauncherIcons.axaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

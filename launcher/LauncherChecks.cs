@@ -55,38 +55,25 @@ internal static class LauncherChecks
                 window.Show();
                 Dispatcher.UIThread.RunJobs();
                 var button = window.FindControl<Button>("StartButton")!;
-                Require(window.FindControl<TextBlock>("AppNameText")!.Text == manifest.AppName,
+                Require(window.FindControl<TextBlock>("AppNameText")!.Text == manifest.AppName.ToUpperInvariant(),
                     "The app name did not appear in the welcome window.");
-                Require(window.FindControl<TextBlock>("VersionText")!.Text == $"Версия приложения {manifest.Version}",
+                Require(window.FindControl<TextBlock>("VersionText")!.Text == $"Khokhloma Edition · v{manifest.Version}",
                     "The desktop version did not appear in the welcome window.");
                 VerifyGroups(window, manifest);
                 VerifyColumnLayout(window, twoColumns: true);
                 VerifyButtonStates(window, button);
-                var scroll = window.FindControl<ScrollViewer>("WelcomeScroll")!;
-                var oldFocusable = scroll.Focusable;
-                scroll.Focusable = true;
-                Require(scroll.Focus(), "Could not move focus before testing Tab.");
-                window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
-                window.KeyReleaseQwerty(PhysicalKey.Tab, RawInputModifiers.None);
-                scroll.Focusable = oldFocusable;
-                Dispatcher.UIThread.RunJobs();
-                Require(button.IsEffectivelyEnabled && button.IsFocused, "Tab did not focus the start button.");
-                var focusRing = button.GetVisualDescendants().OfType<Border>().SingleOrDefault(border => border.Name == "FocusRing");
-                Require(focusRing?.IsEffectivelyVisible == true, "The keyboard focus ring is not visible.");
 
-                window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
-                window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+                var originalWidth = button.Bounds.Width;
+                window.Width = 1600;
                 Dispatcher.UIThread.RunJobs();
-                var status = window.FindControl<TextBlock>("LaunchStatusText")!;
-                Require(status.IsVisible && !string.IsNullOrWhiteSpace(status.Text),
-                    "Keyboard activation did not show the launch status.");
+                VerifyColumnLayout(window, twoColumns: true);
+                Require(button.Bounds.Width > originalWidth, "The launch button did not expand with the window.");
 
                 window.Width = window.MinWidth;
                 window.Height = window.MinHeight;
                 Dispatcher.UIThread.RunJobs();
                 VerifyColumnLayout(window, twoColumns: false);
-                Require(button.IsEffectivelyVisible && button.Bounds.Width > 0,
-                    "The start button is not visible at the minimum window size.");
+                VerifyKeyboardNavigation(window, button);
             }
             finally
             {
@@ -114,7 +101,7 @@ internal static class LauncherChecks
                 errorWindow.Close();
             }
 
-            Console.WriteLine("Launcher smoke test passed: group layout, contrast, button states, keyboard focus, and manifest error.");
+            Console.WriteLine("Launcher smoke test passed: group layout, contrast, button states, keyboard scrolling and focus, and manifest error.");
             return 0;
         }
         catch (Exception error)
@@ -135,8 +122,21 @@ internal static class LauncherChecks
         Require(groups.ItemCount == displayedGroupCount, "The welcome window did not load all team groups.");
         Require(window.FindControl<TextBlock>("DemoTeamText")!.IsVisible == manifest.IsDemoTeam,
             "The team preview label does not match the manifest.");
-        Require(window.FindControl<TextBlock>("PendingNamesText")!.IsVisible == viewModel.HasPendingNames,
-            "The pending name notice does not match the manifest.");
+        Require(window.FindControl<TextBlock>("TeamCaption")!.Text == viewModel.TeamCaption,
+            "The participant count or pending name notice is missing.");
+
+        var labels = window.GetVisualDescendants().OfType<TextBlock>()
+            .Where(block => block.IsEffectivelyVisible).Select(block => block.Text).ToHashSet();
+        foreach (var group in viewModel.Groups.Prepend(manifest.Leadership))
+        {
+            Require(labels.Contains(group.Title) && (string.IsNullOrEmpty(group.TitleEn) || labels.Contains(group.TitleEn)),
+                "A group title or its translation is missing.");
+            foreach (var member in group.Members)
+            {
+                Require(labels.Contains(member.Name) && (string.IsNullOrEmpty(member.Role) || labels.Contains(member.Role)),
+                    "A team member or role is missing.");
+            }
+        }
     }
 
     private static void VerifyColumnLayout(MainWindow window, bool twoColumns)
@@ -154,6 +154,15 @@ internal static class LauncherChecks
         var expectedLayout = twoColumns ? second.X > first.X && second.Y == first.Y : second.Y > first.Y;
         Require(expectedLayout,
             twoColumns ? "The default window must display two columns." : "The minimum window must display one column.");
+        if (twoColumns)
+        {
+            for (var index = 1; index < panel.Children.Count; index += 2)
+            {
+                var left = panel.Children[index - 1].Bounds;
+                var right = panel.Children[index].Bounds;
+                Require(left.Y == right.Y && left.Size == right.Size, "Cards in a row must have equal sizes.");
+            }
+        }
     }
 
     private static void VerifyButtonStates(MainWindow window, Button button)
@@ -177,6 +186,47 @@ internal static class LauncherChecks
             "Releasing the pointer outside the start button triggered launch.");
     }
 
+    private static void VerifyKeyboardNavigation(MainWindow window, Button button)
+    {
+        var scroll = window.FindControl<ScrollViewer>("WelcomeScroll")!;
+        PressKey(window, PhysicalKey.Tab);
+        Require(scroll.IsFocused, "Tab did not focus the welcome content.");
+        Require(scroll.Viewport.Height > 0, "The welcome content has no visible viewport.");
+
+        var maximumOffset = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
+        var pageCount = (int)Math.Ceiling(maximumOffset / scroll.Viewport.Height);
+        for (var page = 0; page < pageCount; page++)
+        {
+            PressKey(window, PhysicalKey.PageDown);
+        }
+        Require(Math.Abs(scroll.Offset.Y - maximumOffset) < 1,
+            "Page Down did not reach the bottom of the welcome content.");
+        PressKey(window, PhysicalKey.PageUp);
+        Require(maximumOffset == 0 || scroll.Offset.Y < maximumOffset,
+            "Page Up did not scroll the welcome content back.");
+
+        PressKey(window, PhysicalKey.Tab);
+        Require(button.IsEffectivelyEnabled && button.IsFocused, "Tab did not focus the start button.");
+        var focusRing = button.GetVisualDescendants().OfType<Border>().SingleOrDefault(border => border.Name == "FocusRing");
+        Require(focusRing?.IsEffectivelyVisible == true && !button.ClipToBounds && button.FocusAdorner is null,
+            "The start button must show one unclipped keyboard focus ring.");
+
+        PressKey(window, PhysicalKey.Tab, RawInputModifiers.Shift);
+        Require(scroll.IsFocused, "Shift+Tab did not return to the welcome content.");
+        PressKey(window, PhysicalKey.Tab);
+        PressKey(window, PhysicalKey.Space);
+        var status = window.FindControl<TextBlock>("LaunchStatusText")!;
+        Require(status.IsEffectivelyVisible && !string.IsNullOrWhiteSpace(status.Text),
+            "Keyboard activation did not show the launch status.");
+    }
+
+    private static void PressKey(MainWindow window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPressQwerty(key, modifiers);
+        window.KeyReleaseQwerty(key, modifiers);
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private static void VerifyThemeContrast()
     {
         var textPairs = new (string Foreground, string Background)[]
@@ -193,7 +243,7 @@ internal static class LauncherChecks
             RequireContrast(foreground, background, 4.5);
         }
 
-        RequireContrast("ActionBorder", "Surface", 3);
+        RequireContrast("Gold", "Background", 3);
         RequireContrast("Gold", "Surface", 3);
         RequireContrast("DisabledBorder", "Surface", 3);
         RequireContrast("ErrorBorder", "ErrorSurface", 3);
