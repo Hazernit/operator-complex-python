@@ -28,9 +28,9 @@
   background: var(--surface);
   color: var(--ink);
   padding: 18px;
-  box-shadow: 0 16px 70px #25273326;
+  box-shadow: 0 16px 70px var(--dialog-shadow);
 }
-.settings-dialog::backdrop { background: #20223355; }
+.settings-dialog::backdrop { background: var(--dialog-backdrop); }
 .settings-form { display: grid; gap: 13px; margin-top: 16px; }
 .settings-actions { justify-content: flex-end; margin-top: 4px; }
 
