@@ -20,15 +20,45 @@ public class LauncherManifest
     [JsonPropertyName("isDemoTeam")]
     public bool IsDemoTeam { get; set; }
 
-    [JsonPropertyName("team")]
-    public List<TeamMember> Team { get; set; } = new();
+    [JsonPropertyName("leadership")]
+    public TeamGroup Leadership { get; set; } = new();
+
+    [JsonPropertyName("groups")]
+    public List<TeamGroup> Groups { get; set; } = new();
+
+    [JsonPropertyName("additionalParticipants")]
+    public TeamGroup? AdditionalParticipants { get; set; }
+}
+
+public class TeamGroup
+{
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = string.Empty;
+
+    [JsonPropertyName("summary")]
+    public string? Summary { get; set; }
+
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    [JsonPropertyName("members")]
+    public List<TeamMember> Members { get; set; } = new();
+
+    [JsonIgnore]
+    public bool HasSummary => !string.IsNullOrWhiteSpace(Summary);
+
+    [JsonIgnore]
+    public bool HasNote => !string.IsNullOrWhiteSpace(Note);
+
+    [JsonIgnore]
+    public bool HasMembers => Members.Count > 0;
 }
 
 public class TeamMember
 {
-    [JsonPropertyName("fullName")]
-    public string FullName { get; set; } = string.Empty;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
 
-    [JsonPropertyName("role")]
-    public string Role { get; set; } = string.Empty;
+    [JsonPropertyName("namePending")]
+    public bool NamePending { get; set; }
 }

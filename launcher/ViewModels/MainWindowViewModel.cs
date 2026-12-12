@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using OperatorComplex.Launcher.Models;
 using OperatorComplex.Launcher.Services;
@@ -14,6 +15,12 @@ public sealed class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel(ManifestService manifestService)
     {
         (_manifest, ErrorMessage) = manifestService.LoadManifest();
+        Groups = _manifest switch
+        {
+            { AdditionalParticipants: { } additional } => [.. _manifest.Groups, additional],
+            { } manifest => manifest.Groups,
+            _ => Array.Empty<TeamGroup>(),
+        };
         StartCommand = new RelayCommand(ShowLaunchStatus, () => HasManifest);
     }
 
@@ -23,7 +30,9 @@ public sealed class MainWindowViewModel : ViewModelBase
     public string? VersionLabel => _manifest is null ? null : $"Версия приложения {_manifest.Version}";
     public bool HasManifest => _manifest is not null;
     public bool IsDemoTeam => _manifest?.IsDemoTeam == true;
-    public IReadOnlyList<TeamMember> Team => _manifest is null ? Array.Empty<TeamMember>() : _manifest.Team;
+    public TeamGroup? Leadership => _manifest?.Leadership;
+    public IReadOnlyList<TeamGroup> Groups { get; }
+    public bool HasPendingNames => HasPendingMember(Leadership) || Groups.Any(HasPendingMember);
     public string? ErrorMessage { get; }
     public bool HasError => ErrorMessage is not null;
     public IRelayCommand StartCommand { get; }
@@ -46,4 +55,6 @@ public sealed class MainWindowViewModel : ViewModelBase
     {
         LaunchStatus = "Запуск основного приложения появится с экраном инициализации.";
     }
+
+    private static bool HasPendingMember(TeamGroup? group) => group?.Members.Any(member => member.NamePending) == true;
 }

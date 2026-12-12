@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.Json.Nodes;
 using OperatorComplex.Launcher.Services;
 using OperatorComplex.Launcher.ViewModels;
 using Xunit;
@@ -8,24 +9,14 @@ namespace OperatorComplex.Launcher.Tests;
 
 public sealed class ManifestServiceTests : IDisposable
 {
-    private const string ValidManifest = """
-        {
-          "appName": "Operator Complex",
-          "subtitle": "Единый операторский комплекс",
-          "organization": "Московский Политех",
-          "version": "0.4.0",
-          "isDemoTeam": true,
-          "team": [{ "fullName": "Участник 1", "role": "Frontend" }]
-        }
-        """;
-
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("launcher-tests-");
     private string ManifestPath => Path.Combine(_directory.FullName, "launcher.manifest.json");
+    private static string FixturePath => Path.Combine(AppContext.BaseDirectory, "fixtures", "team-groups.json");
 
     [Fact]
     public void ReadsRequiredValuesAndEnablesLaunchPreview()
     {
-        File.WriteAllText(ManifestPath, ValidManifest);
+        File.Copy(FixturePath, ManifestPath);
         var viewModel = new MainWindowViewModel(new ManifestService(ManifestPath));
 
         Assert.False(viewModel.HasError);
@@ -34,9 +25,14 @@ public sealed class ManifestServiceTests : IDisposable
         Assert.Equal("Московский Политех", viewModel.Organization);
         Assert.Equal("Версия приложения 0.4.0", viewModel.VersionLabel);
         Assert.True(viewModel.IsDemoTeam);
-        var member = Assert.Single(viewModel.Team);
-        Assert.Equal("Участник 1", member.FullName);
-        Assert.Equal("Frontend", member.Role);
+        Assert.True(viewModel.HasPendingNames);
+        var lead = Assert.Single(viewModel.Leadership!.Members);
+        Assert.Equal("Александрова-Северова Александра Константиновна", lead.Name);
+        Assert.Equal(6, viewModel.Groups.Count);
+        var qa = Assert.Single(viewModel.Groups, group => group.Summary == "Вся команда проекта");
+        Assert.Empty(qa.Members);
+        Assert.Contains("Интеграционные проверки", qa.Note);
+        Assert.Equal("Направление уточняется", viewModel.Groups[^1].Note);
         Assert.True(viewModel.StartCommand.CanExecute(null));
 
         viewModel.StartCommand.Execute(null);
@@ -52,7 +48,8 @@ public sealed class ManifestServiceTests : IDisposable
 
         Assert.True(viewModel.HasError);
         Assert.Contains("не найден", viewModel.ErrorMessage);
-        Assert.Empty(viewModel.Team);
+        Assert.Empty(viewModel.Groups);
+        Assert.Null(viewModel.Leadership);
         Assert.False(viewModel.StartCommand.CanExecute(null));
     }
 
@@ -68,14 +65,31 @@ public sealed class ManifestServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData("\"0.4.0\"", "null")]
-    [InlineData("\"Московский Политех\"", "\"\"")]
-    [InlineData("[{ \"fullName\": \"Участник 1\", \"role\": \"Frontend\" }]", "[]")]
-    [InlineData("[{ \"fullName\": \"Участник 1\", \"role\": \"Frontend\" }]", "[null]")]
-    [InlineData("\"Frontend\"", "\" \"")]
-    public void MissingRequiredDataIsRejected(string original, string replacement)
+    [InlineData("version")]
+    [InlineData("leadership")]
+    [InlineData("groups")]
+    public void MissingRequiredDataIsRejected(string field)
     {
-        File.WriteAllText(ManifestPath, ValidManifest.Replace(original, replacement, StringComparison.Ordinal));
+        var document = JsonNode.Parse(File.ReadAllText(FixturePath))!.AsObject();
+        Assert.True(document.Remove(field));
+        File.WriteAllText(ManifestPath, document.ToJsonString());
+
+        var (manifest, error) = new ManifestService(ManifestPath).LoadManifest();
+
+        Assert.Null(manifest);
+        Assert.Contains("должны быть заполнены", error);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("[]")]
+    [InlineData("[null]")]
+    [InlineData("[{\"name\": \" \"}]")]
+    public void MalformedMembershipIsRejected(string members)
+    {
+        var document = JsonNode.Parse(File.ReadAllText(FixturePath))!;
+        document["groups"]![0]!["members"] = JsonNode.Parse(members);
+        File.WriteAllText(ManifestPath, document.ToJsonString());
 
         var (manifest, error) = new ManifestService(ManifestPath).LoadManifest();
 

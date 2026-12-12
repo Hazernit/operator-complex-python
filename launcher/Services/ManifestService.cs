@@ -25,10 +25,11 @@ public sealed class ManifestService
                 || string.IsNullOrWhiteSpace(manifest.Subtitle)
                 || string.IsNullOrWhiteSpace(manifest.Organization)
                 || string.IsNullOrWhiteSpace(manifest.Version)
-                || manifest.Team is not { Count: > 0 }
-                || manifest.Team.Any(member => member is null
-                    || string.IsNullOrWhiteSpace(member.FullName)
-                    || string.IsNullOrWhiteSpace(member.Role)))
+                || !IsValidGroup(manifest.Leadership)
+                || !manifest.Leadership.HasMembers
+                || manifest.Groups is not { Count: > 0 }
+                || manifest.Groups.Any(group => !IsValidGroup(group))
+                || (manifest.AdditionalParticipants is { } additional && !IsValidGroup(additional)))
             {
                 return (null, "В launcher.manifest.json должны быть заполнены название, подзаголовок, организация, версия и состав команды.");
             }
@@ -48,4 +49,10 @@ public sealed class ManifestService
             return (null, "Не удалось прочитать launcher.manifest.json. Проверьте права доступа к файлу.");
         }
     }
+
+    private static bool IsValidGroup(TeamGroup? group) =>
+        group is { Members: not null }
+        && !string.IsNullOrWhiteSpace(group.Title)
+        && (group.HasMembers || group.HasSummary)
+        && group.Members.All(member => member is not null && !string.IsNullOrWhiteSpace(member.Name));
 }
