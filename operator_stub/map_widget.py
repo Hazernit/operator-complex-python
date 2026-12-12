@@ -8,8 +8,15 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPainterPath, QPen, QPolygonF, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
+from .design import COLORS
 from .sensor_data import project_reading
 from .world import OBSTACLES
+
+
+def _translucent(color: str, alpha: int) -> QColor:
+    result = QColor(color)
+    result.setAlpha(alpha)
+    return result
 
 
 class MapWidget(QWidget):
@@ -17,12 +24,12 @@ class MapWidget(QWidget):
     platform_selected = Signal(str)
 
     PLATFORM_COLORS = {
-        'БПЛА': '#2f7ed8',
-        'НРТК': '#6257d5',
-        'БЭК': '#1f8a70',
+        'БПЛА': COLORS['drone'],
+        'НРТК': COLORS['accent'],
+        'БЭК': COLORS['boat'],
     }
-    DISCONNECTED_COLOR = '#9b9eab'
-    ACCENT = '#6257d5'
+    DISCONNECTED_COLOR = COLORS['neutral']
+    ACCENT = COLORS['accent']
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -66,16 +73,16 @@ class MapWidget(QWidget):
     @staticmethod
     def _draw_platform(painter, kind, color):
         """Draw every platform facing local +X; the caller applies its heading."""
-        painter.setPen(QPen(QColor('#ffffff'), 1.5))
+        painter.setPen(QPen(QColor(COLORS['map']), 1.5))
         painter.setBrush(color)
         if kind == 'БПЛА':
-            painter.setPen(QPen(QColor('#ffffff'), 5))
+            painter.setPen(QPen(QColor(COLORS['map']), 5))
             painter.drawLine(QPointF(-7, -7), QPointF(7, 7))
             painter.drawLine(QPointF(-7, 7), QPointF(7, -7))
             painter.setPen(QPen(color, 3))
             painter.drawLine(QPointF(-7, -7), QPointF(7, 7))
             painter.drawLine(QPointF(-7, 7), QPointF(7, -7))
-            painter.setPen(QPen(QColor('#ffffff'), 1.5))
+            painter.setPen(QPen(QColor(COLORS['map']), 1.5))
             for x, y in ((-7, -7), (-7, 7), (7, -7), (7, 7)):
                 painter.drawEllipse(QPointF(x, y), 4, 4)
             painter.drawPolygon(QPolygonF([
@@ -116,15 +123,15 @@ class MapWidget(QWidget):
         else:
             items = [
                 ('Маршрут', self.ACCENT, True),
-                ('Трек', '#9890de', False),
-                ('LiDAR', '#4a9b9e', False),
-                ('Сонар', '#bd914b', False),
+                ('Трек', COLORS['track'], False),
+                ('LiDAR', COLORS['lidar'], False),
+                ('Сонар', COLORS['sonar'], False),
             ]
         for text, color, dashed in items:
             painter.setPen(QPen(QColor(color), 1.8,
                                 Qt.PenStyle.DashLine if dashed else Qt.PenStyle.SolidLine))
             painter.drawLine(QPointF(x, 43), QPointF(x + 12, 43))
-            painter.setPen(QColor('#858594'))
+            painter.setPen(QColor(COLORS['muted']))
             painter.drawText(QPointF(x + 18, 46), text)
             x += 90 if text == 'Маршрут' else (68 if self.multi_platform else 73)
 
@@ -133,12 +140,12 @@ class MapWidget(QWidget):
         """Reflect received state only; painting never advances simulation time."""
         base_color = cls._kind_color(state.info.kind) if multi else cls.ACCENT
         if not state.connected:
-            return 'Нет связи', '#9396a4', True
+            return 'Нет связи', COLORS['neutral'], True
         age = state.telemetry_age_s
         if age is None:
-            return 'Нет телеметрии', '#b48742', True
+            return 'Нет телеметрии', COLORS['warning'], True
         if age > 2:
-            return f'Данные {age:.1f} с', '#b48742', True
+            return f'Данные {age:.1f} с', COLORS['warning'], True
         return ('Демо-позиция' if multi else 'Позиция'), base_color, False
 
     def reset_observations(self, platform_id):
@@ -166,7 +173,7 @@ class MapWidget(QWidget):
     def _draw_sensor_layers(self, painter):
         if self.draw_points:
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor('#7eb3b5'))
+            painter.setBrush(QColor(COLORS['lidar']))
             for x, y in self._clouds.get(self.selected_id, {}).values():
                 painter.drawEllipse(self.world_to_screen(x, y), 1.8, 1.8)
         if not self.draw_sensors or self.sensor_frame is None:
@@ -177,11 +184,11 @@ class MapWidget(QWidget):
             origin, endpoint = self.world_to_screen(ox, oy), self.world_to_screen(ex, ey)
             if reading.sensor == 'lidar':
                 if self.draw_rays:
-                    painter.setPen(QPen(QColor(74, 155, 158, 32), 1))
+                    painter.setPen(QPen(_translucent(COLORS['lidar'], 38), 1))
                     painter.drawLine(origin, endpoint)
                 if reading.hit:
                     painter.setPen(Qt.PenStyle.NoPen)
-                    painter.setBrush(QColor('#438f93'))
+                    painter.setBrush(QColor(COLORS['lidar']))
                     painter.drawEllipse(endpoint, 2.6, 2.6)
             else:
                 pose = reading.measurement_pose or frame.reading_pose or frame.pose
@@ -194,11 +201,11 @@ class MapWidget(QWidget):
                 for point in arc[1:]:
                     path.lineTo(point)
                 path.closeSubpath()
-                painter.fillPath(path, QColor(189, 145, 75, 17))
-                painter.setPen(QPen(QColor(189, 145, 75, 65), 1))
+                painter.fillPath(path, _translucent(COLORS['sonar'], 24))
+                painter.setPen(QPen(_translucent(COLORS['sonar'], 105), 1))
                 painter.drawLine(origin, arc[0])
                 painter.drawLine(origin, arc[-1])
-                painter.setPen(QPen(QColor('#bd914b'), 1.6, Qt.PenStyle.SolidLine if reading.hit else Qt.PenStyle.DashLine))
+                painter.setPen(QPen(QColor(COLORS['sonar']), 1.6, Qt.PenStyle.SolidLine if reading.hit else Qt.PenStyle.DashLine))
                 painter.drawPolyline(QPolygonF(arc))
 
     def _visible_platforms(self):
@@ -265,25 +272,25 @@ class MapWidget(QWidget):
         step = next(factor * power for factor in (1, 2, 5, 10) if factor * power >= raw_step)
         xs = [index * step for index in range(math.ceil(xmin / step), math.floor(xmax / step) + 1)]
         ys = [index * step for index in range(math.ceil(ymin / step), math.floor(ymax / step) + 1)]
-        painter.fillRect(world_rect, QColor('#fcfcfe'))
+        painter.fillRect(world_rect, QColor(COLORS['map']))
         if step * scale >= 45:
             minor_step = step / 5
-            painter.setPen(QPen(QColor('#f0f0f5'), 0.8))
+            painter.setPen(QPen(QColor(COLORS['map_minor']), 0.8))
             for index in range(math.ceil(xmin / minor_step), math.floor(xmax / minor_step) + 1):
                 x = index * minor_step
                 painter.drawLine(self.world_to_screen(x, ymin), self.world_to_screen(x, ymax))
             for index in range(math.ceil(ymin / minor_step), math.floor(ymax / minor_step) + 1):
                 y = index * minor_step
                 painter.drawLine(self.world_to_screen(xmin, y), self.world_to_screen(xmax, y))
-        painter.setPen(QPen(QColor('#e7e7ef'), 1))
+        painter.setPen(QPen(QColor(COLORS['map_major']), 1))
         for x in xs:
             painter.drawLine(self.world_to_screen(x, ymin), self.world_to_screen(x, ymax))
         for y in ys:
             painter.drawLine(self.world_to_screen(xmin, y), self.world_to_screen(xmax, y))
-        painter.setPen(QPen(QColor('#d5d5e1'), 1))
+        painter.setPen(QPen(QColor(COLORS['control']), 1))
         painter.drawRect(world_rect)
         painter.setFont(self._font(8))
-        painter.setPen(QColor('#a0a0ae'))
+        painter.setPen(QColor(COLORS['muted']))
         for x in xs:
             p = self.world_to_screen(x, ymin)
             painter.drawText(QRectF(p.x() - 25, p.y() + 6, 50, 18), Qt.AlignmentFlag.AlignCenter, f'{x:g}')
@@ -297,11 +304,11 @@ class MapWidget(QWidget):
             if len(trail) <= 1:
                 continue
             is_selected = platform_id == self.selected_id
-            base_color = QColor(self._kind_color(platform.info.kind) if self.multi_platform else '#9890de')
+            base_color = QColor(self._kind_color(platform.info.kind) if self.multi_platform else COLORS['track'])
             if self.multi_platform and not is_selected:
                 base_color.setAlpha(140)
             points = QPolygonF([self.world_to_screen(*p) for p in trail])
-            painter.setPen(QPen(QColor('#ffffff'), 5 if is_selected else 3.5, Qt.PenStyle.SolidLine,
+            painter.setPen(QPen(QColor(COLORS['map']), 5 if is_selected else 3.5, Qt.PenStyle.SolidLine,
                                 Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             painter.drawPolyline(points)
             painter.setPen(QPen(base_color, 2.5 if is_selected else 1.8, Qt.PenStyle.SolidLine,
@@ -313,24 +320,24 @@ class MapWidget(QWidget):
             trail = self.trails.get(self.selected_id, [])
             if len(trail) > 1:
                 points = QPolygonF([self.world_to_screen(*p) for p in trail])
-                painter.setPen(QPen(QColor('#ffffff'), 5, Qt.PenStyle.SolidLine,
+                painter.setPen(QPen(QColor(COLORS['map']), 5, Qt.PenStyle.SolidLine,
                                     Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
                 painter.drawPolyline(points)
-                painter.setPen(QPen(QColor('#9890de'), 2.5, Qt.PenStyle.SolidLine,
+                painter.setPen(QPen(QColor(COLORS['track']), 2.5, Qt.PenStyle.SolidLine,
                                     Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
                 painter.drawPolyline(points)
         if not state.route or not self.draw_plan:
             return
         accent = self._kind_color(state.info.kind) if self.multi_platform else self.ACCENT
         points = [self.world_to_screen(point.x, point.y) for point in state.route]
-        painter.setPen(QPen(QColor('#ffffff'), 4.5))
+        painter.setPen(QPen(QColor(COLORS['map']), 4.5))
         painter.drawPolyline(QPolygonF(points))
         painter.setPen(QPen(QColor(accent), 1.7, Qt.PenStyle.DashLine,
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
         painter.drawPolyline(QPolygonF(points))
         if state.active_target is not None:
             target = self.world_to_screen(state.active_target.x, state.active_target.y)
-            painter.setPen(QPen(QColor('#b6afe9'), 1, Qt.PenStyle.DashLine))
+            painter.setPen(QPen(QColor(COLORS['accent_strong']), 1, Qt.PenStyle.DashLine))
             painter.drawLine(self.world_to_screen(state.pose.x, state.pose.y), target)
         painter.setFont(self._font(8, QFont.Weight.DemiBold))
         for i, point in enumerate(points):
@@ -338,12 +345,12 @@ class MapWidget(QWidget):
             complete = i < state.waypoint_index
             if active:
                 painter.setPen(Qt.PenStyle.NoPen)
-                painter.setBrush(QColor('#e9e6fa'))
+                painter.setBrush(QColor(COLORS['hover']))
                 painter.drawEllipse(point, 16, 16)
-            painter.setPen(QPen(QColor('#c8c3e9' if complete else accent), 1.5))
-            painter.setBrush(QColor(accent if active else '#f0eefb' if complete else '#ffffff'))
+            painter.setPen(QPen(QColor(COLORS['control'] if complete else accent), 1.5))
+            painter.setBrush(QColor(accent if active else COLORS['accent_soft'] if complete else COLORS['surface']))
             painter.drawEllipse(point, 8, 8)
-            painter.setPen(QColor('#ffffff' if active else '#9e97c8' if complete else accent))
+            painter.setPen(QColor(COLORS['canvas'] if active else COLORS['muted'] if complete else accent))
             painter.drawText(QRectF(point.x() - 8, point.y() - 8, 16, 16), Qt.AlignmentFlag.AlignCenter, str(i + 1))
     def _draw_marker(self, painter, platform_id, platform, is_selected=False):
         point = self.world_to_screen(platform.pose.x, platform.pose.y)
@@ -351,11 +358,11 @@ class MapWidget(QWidget):
         color = QColor(status_color)
         halo = QColor(status_color)
         halo.setAlpha(44 if (self.multi_platform and is_selected) else 22)
-        painter.setPen(QPen(color if (self.multi_platform and is_selected) else QColor('#ffffff'), 2.0 if (self.multi_platform and is_selected) else 3.0))
+        painter.setPen(QPen(color if (self.multi_platform and is_selected) else QColor(COLORS['map']), 2.0 if (self.multi_platform and is_selected) else 3.0))
         painter.setBrush(halo)
         painter.drawEllipse(point, 26 if (self.multi_platform and is_selected) else 24, 26 if (self.multi_platform and is_selected) else 24)
         painter.setPen(QPen(color, 2.0 if (self.multi_platform and is_selected) else 1.2, Qt.PenStyle.DashLine if old else Qt.PenStyle.SolidLine))
-        painter.setBrush(QColor('#ffffff'))
+        painter.setBrush(QColor(COLORS['surface']))
         painter.drawEllipse(point, 21, 21)
         painter.save()
         painter.translate(point)
@@ -375,10 +382,10 @@ class MapWidget(QWidget):
         if label_rect.right() > viewport.right() - 8:
             label_rect.moveRight(point.x() - 29)
         label_rect.moveTop(max(viewport.top() + 4, min(label_rect.top(), viewport.bottom() - 49)))
-        painter.setPen(QPen(color if (self.multi_platform and is_selected) else QColor('#e4e3ed'), 1.5 if (self.multi_platform and is_selected) else 1.0))
-        painter.setBrush(QColor(255, 255, 255, 248 if is_selected else 235))
+        painter.setPen(QPen(color if (self.multi_platform and is_selected) else QColor(COLORS['line']), 1.5 if (self.multi_platform and is_selected) else 1.0))
+        painter.setBrush(QColor(COLORS['accent_soft'] if is_selected else COLORS['surface']))
         painter.drawRoundedRect(label_rect, 7, 7)
-        painter.setPen(QColor('#252430') if is_selected else QColor('#4f4d5c'))
+        painter.setPen(QColor(COLORS['text']))
         painter.drawText(QPointF(label_rect.left() + 10, label_rect.top() + 17), title)
         painter.setFont(self._font(8))
         painter.setPen(color)
@@ -392,13 +399,13 @@ class MapWidget(QWidget):
         length = distance * scale
         y = self.height() - 17
         painter.setFont(self._font(8))
-        painter.setPen(QColor('#858491'))
+        painter.setPen(QColor(COLORS['muted']))
         painter.drawText(QPointF(19, y - 7), f'{distance:g} м')
-        painter.setPen(QPen(QColor('#858491'), 1.2))
+        painter.setPen(QPen(QColor(COLORS['muted']), 1.2))
         painter.drawLine(QPointF(19, y), QPointF(19 + length, y))
         painter.drawLine(QPointF(19, y - 3), QPointF(19, y + 2))
         painter.drawLine(QPointF(19 + length, y - 3), QPointF(19 + length, y + 2))
-        painter.setPen(QColor('#9897a3'))
+        painter.setPen(QColor(COLORS['muted']))
         if self._hover is not None:
             x, world_y = self.screen_to_world(self._hover)
             text = f'X {x:.1f}   Y {world_y:.1f} м   ·   {self.zoom:.0%}'
@@ -410,16 +417,16 @@ class MapWidget(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.fillRect(self.rect(), QColor('#ffffff'))
-        painter.setPen(QPen(QColor('#e8e7ef'), 1))
+        painter.fillRect(self.rect(), QColor(COLORS['surface']))
+        painter.setPen(QPen(QColor(COLORS['line']), 1))
         header_bottom = 31 if self.embedded else 56
         painter.drawLine(QPointF(12, header_bottom), QPointF(self.width() - 12, header_bottom))
         if not self.embedded:
             painter.setFont(self._font(11, QFont.Weight.DemiBold))
-            painter.setPen(QColor('#3b3949'))
+            painter.setPen(QColor(COLORS['accent_strong']))
             painter.drawText(QPointF(19, 24), 'Локальная карта')
         painter.setFont(self._font(8))
-        painter.setPen(QColor('#9998a5'))
+        painter.setPen(QColor(COLORS['muted']))
         painter.drawText(QRectF(205, 9, self.width() - 224, 22),
                          Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, 'Y ↑   X →')
         painter.save()
@@ -431,12 +438,12 @@ class MapWidget(QWidget):
         world_rect = QRectF(self.world_to_screen(xmin, ymax), self.world_to_screen(xmax, ymin))
         painter.save()
         painter.setClipRect(self._viewport_rect())
-        painter.fillRect(self._viewport_rect(), QColor('#f8f8fb'))
+        painter.fillRect(self._viewport_rect(), QColor(COLORS['canvas']))
         self._draw_grid(painter, world_rect)
         painter.setClipRect(world_rect, Qt.ClipOperation.IntersectClip)
         if self.draw_world:
-            painter.setPen(QPen(QColor('#d5d4df'), 1))
-            painter.setBrush(QColor('#ecebf2'))
+            painter.setPen(QPen(QColor(COLORS['control']), 1))
+            painter.setBrush(QColor(COLORS['map_obstacle']))
             for x0, y0, x1, y1 in OBSTACLES:
                 painter.drawRect(QRectF(self.world_to_screen(x0, y1), self.world_to_screen(x1, y0)))
         state = self._visible_selected()
@@ -461,7 +468,7 @@ class MapWidget(QWidget):
             self._draw_marker(painter, self.selected_id, visible[self.selected_id], is_selected=True)
         if not visible:
             painter.setFont(self._font(10, QFont.Weight.DemiBold))
-            painter.setPen(QColor('#858291'))
+            painter.setPen(QColor(COLORS['muted']))
             painter.drawText(self._viewport_rect(), Qt.AlignmentFlag.AlignCenter,
                              'Выберите платформу в списке слева' if not self.multi_platform else 'Нет видимых демо-платформ; проверьте фильтры и источник данных')
         painter.restore()
