@@ -1,0 +1,139 @@
+import { useEffect, useState } from 'react';
+import {
+  Activity, BookOpen, CircleHelp, Database, FileSearch, FolderOpen, Layers3, LayoutDashboard,
+  LoaderCircle, Radio, Radar, Timer, TriangleAlert, Waves,
+} from 'lucide-react';
+import { DurationChart } from './components/DurationChart';
+import { RecordingTable } from './components/RecordingTable';
+import { formatDuration, formatNumber } from './data/format';
+import { loadRecordings } from './data/recordings';
+import type { Recording } from './types/recording';
+
+type CatalogState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; recordings: readonly Recording[] };
+
+const nav = [
+  { label: 'Обзор', anchor: 'overview', icon: LayoutDashboard },
+  { label: 'История записей', anchor: 'recordings', icon: FolderOpen },
+  { label: 'О данных', anchor: 'about', icon: BookOpen },
+] as const;
+
+export function App({ load = loadRecordings }: { load?: () => Promise<readonly Recording[]> }) {
+  const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [section, setSection] = useState<string>('overview');
+
+  useEffect(() => {
+    let current = true;
+    void (async () => {
+      try {
+        const recordings = await load();
+        if (current) setCatalog({ status: 'ready', recordings });
+      } catch {
+        if (current) setCatalog({ status: 'error' });
+      }
+    })();
+    return () => { current = false; };
+  }, [attempt, load]);
+
+  const recordings = catalog.status === 'ready' ? catalog.recordings : [];
+  const hasRecordings = recordings.length > 0;
+  const stats = [
+    { label: 'Всего записей', value: formatNumber(recordings.length), detail: 'В учебном каталоге', icon: FolderOpen },
+    { label: 'Общая длительность', value: formatDuration(recordings.reduce((sum, item) => sum + item.durationSeconds, 0)), detail: 'По времени измерений', icon: Timer },
+    { label: 'Кадры данных', value: formatNumber(recordings.reduce((sum, item) => sum + item.frameCount, 0)), detail: 'По всем записям', icon: Layers3 },
+  ];
+
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#overview">К содержимому</a>
+      <aside className="sidebar">
+        <a className="brand" href="#overview" onClick={() => setSection('overview')}>
+          <span className="brand-icon"><Activity size={21} aria-hidden="true" /></span>
+          <span><strong>Operator Complex</strong><small>Московский Политех</small></span>
+        </a>
+        <nav className="navigation" aria-label="Разделы панели">
+          {nav.filter(item => hasRecordings || item.anchor === 'overview').map(({ label, anchor, icon: Icon }) => (
+            <a key={anchor} href={`#${anchor}`} aria-current={section === anchor ? 'location' : undefined}
+              onClick={() => setSection(anchor)}>
+              <Icon size={18} aria-hidden="true" />{label}
+            </a>
+          ))}
+        </nav>
+        <div className="sidebar-note">
+          <span className="sidebar-note-icon"><Database size={16} aria-hidden="true" /></span>
+          <span><strong>Учебная среда</strong><small>Локальный набор данных</small></span>
+        </div>
+      </aside>
+
+      <div className="content">
+        <header className="topbar">
+          <span>Рабочее пространство <span aria-hidden="true">/</span> <strong>Учебные записи</strong></span>
+          <span className="mode"><span aria-hidden="true" />Только просмотр</span>
+        </header>
+        <main className="main" id="overview">
+          <header className="page-heading">
+            <div>
+              <h1>Учебные записи</h1>
+              <p>Обзор файлов LiDAR и сонара для локальной симуляции.</p>
+            </div>
+            <span className="source-tag"><Database size={16} aria-hidden="true" /> Данные из JSON</span>
+          </header>
+
+          {catalog.status === 'loading' && (
+            <div className="card state" role="status" aria-busy="true">
+              <span className="state-icon"><LoaderCircle className="spinner" size={26} aria-hidden="true" /></span>
+              <h2>Загружаем записи</h2><p>Читаем локальный каталог.</p>
+            </div>
+          )}
+          {catalog.status === 'error' && (
+            <section className="card state">
+              <span className="state-icon error-icon"><TriangleAlert size={25} aria-hidden="true" /></span>
+              <div role="alert"><h2>Не удалось открыть каталог</h2><p>Проверьте, что файлы панели доступны, и повторите загрузку.</p></div>
+              <button type="button" className="primary-button" onClick={() => {
+                setCatalog({ status: 'loading' });
+                setAttempt(value => value + 1);
+              }}>Повторить загрузку</button>
+            </section>
+          )}
+          {catalog.status === 'ready' && !hasRecordings && (
+            <div className="card state" role="status">
+              <span className="state-icon"><FileSearch size={25} aria-hidden="true" /></span>
+              <h2>В каталоге пока нет записей</h2><p>Учебные записи появятся после добавления данных в локальный набор.</p>
+            </div>
+          )}
+          {hasRecordings && (
+            <>
+              <section className="stats" aria-label="Сводка по каталогу">
+                {stats.map(({ label, value, detail, icon: Icon }) => (
+                  <article className="card stat" key={label}>
+                    <span className="metric-icon"><Icon size={20} aria-hidden="true" /></span>
+                    <h2>{label}</h2><strong>{value}</strong><p>{detail}</p>
+                  </article>
+                ))}
+              </section>
+              <div className="summary">
+                <DurationChart recordings={recordings} />
+                <section className="card guide" id="about" aria-labelledby="about-title">
+                  <div className="card-header">
+                    <div><h2 id="about-title">Что в данных</h2><p>Как читать учебные записи</p></div>
+                    <span className="outline-icon"><CircleHelp size={17} aria-hidden="true" /></span>
+                  </div>
+                  <dl className="guide-list">
+                    <div><dt><Radar size={17} aria-hidden="true" />LiDAR</dt><dd>Точки отражения с углом луча и дальностью.</dd></div>
+                    <div><dt><Waves size={17} aria-hidden="true" />Сонар</dt><dd>Ближайшее отражение внутри сектора.</dd></div>
+                  </dl>
+                  <div className="guide-note"><Radio size={16} aria-hidden="true" /><p>В каталоге учебные примеры из проекта. Живая телеметрия сюда не поступает.</p></div>
+                </section>
+              </div>
+              <RecordingTable recordings={recordings} />
+            </>
+          )}
+          <footer className="footer"><span>Operator Complex</span><span>Учебные данные · Московский Политех</span></footer>
+        </main>
+      </div>
+    </div>
+  );
+}
