@@ -1,0 +1,74 @@
+{
+  "title": "Единый операторский комплекс · Симуляция и датчики",
+  "python": "3.13.16",
+  "qt": "6.12.0",
+  "pyside": "6.12.0",
+  "platform": "windows",
+  "platform_display": [
+    2560,
+    1440
+  ],
+  "device_pixel_ratio": 1.0,
+  "platforms": {
+    "demo-uav-01": "БПЛА",
+    "demo-ugv-01": "НРТК",
+    "demo-usv-01": "БЭК"
+  },
+  "recordings": {
+    "lidar-room.txt": {
+      "frames": 41,
+      "first_frame_rows": 24,
+      "first_frame_sensors": [
+        "LIDAR"
+      ],
+      "source_text": "TXT: lidar-room.txt · 41 кадров · Поза из файла; сканы закреплены в момент измерения.",
+      "manual_connection_disabled_during_replay": true
+    },
+    "sonar-route.txt": {
+      "frames": 41,
+      "first_frame_rows": 3,
+      "first_frame_sensors": [
+        "SONAR"
+      ],
+      "source_text": "TXT: sonar-route.txt · 41 кадров · Поза из файла; сканы закреплены в момент измерения.",
+      "manual_connection_disabled_during_replay": true
+    },
+    "mixed-route.txt": {
+      "frames": 33,
+      "first_frame_rows": 27,
+      "first_frame_sensors": [
+        "LIDAR",
+        "SONAR"
+      ],
+      "source_text": "TXT: mixed-route.txt · 33 кадров · Поза из файла; сканы закреплены в момент измерения.",
+      "manual_connection_disabled_during_replay": true
+    }
+  },
+  "dimensions": [
+    1440,
+    900
+  ],
+  "recording_telemetry": [
+    [
+      "В TXT нет батареи и связи. LiDAR / сонар — во вкладке «Датчики / TXT».",
+      "Не подменяются симуляцией",
+      ""
+    ]
+  ],
+  "pose_only_sensor_rows": 0,
+  "empty_file_message": "Файл пуст: нужны заголовок и строки pose/lidar/sonar.",
+  "source_after_error": "Имитируемые датчики · Трек по локализации · LiDAR — точки, сонар — дуги · Для загрузки файла нажмите «Загрузить TXT».",
+  "offline_alerts": [
+    [
+      "Внимание",
+      "НРТК · demo-ugv-01",
+      "Источник отключён. На карте сохранено последнее известное положение; показания не актуальны."
+    ],
+    [
+      "Информация",
+      "НРТК · demo-ugv-01",
+      "Миссия приостановлена. Продолжение требует команды оператора."
+    ]
+  ],
+  "route": "start, STOP pauses, disconnect pauses, reconnect does not restart"
+}
