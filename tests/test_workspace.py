@@ -13,7 +13,7 @@ os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 
 try:
     import PySide6
-    from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QPoint, QRect, Qt, QTimer
+    from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QPoint, QRect, QRectF, Qt, QTimer
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QListWidget
 except ImportError:
@@ -87,14 +87,16 @@ class WorkspaceTests(unittest.TestCase):
         for platform_id, route in routes.items():
             self.assertEqual(window.service.platforms[platform_id].route, route)
 
-    def test_fleet_selection_keeps_view_and_synchronizes_sidebar(self):
+    def test_platform_cards_open_local_map_and_fleet_icons_keep_shared_map(self):
         window = self.window
-        window._set_workspace('fleet_map')
-        self.assertTrue(window.map.multi_platform)
-        self.assertEqual(set(window.map._visible_platforms()), set(window.service.platforms))
-        window.map.zoom_in()
-        zoom = window.map.zoom
+        card = window.fleet_card
+        fleet_title = QPoint(card.width() // 2, 20)
+        platform_ids = set(window.service.platforms)
         for row in range(window.platform_list.count()):
+            QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=fleet_title)
+            self.assertTrue(window.map.multi_platform)
+            self.assertEqual(set(window.map._visible_platforms()), platform_ids)
+
             item = window.platform_list.item(row)
             window.platform_list.scrollToItem(item)
             self.app.processEvents()
@@ -103,15 +105,33 @@ class WorkspaceTests(unittest.TestCase):
             pid = item.data(Qt.ItemDataRole.UserRole)
             self.assertEqual(window.selected_id, pid)
             self.assertEqual(window.map.selected_id, pid)
+            self.assertEqual(window._workspace_mode, 'map')
+            self.assertFalse(window.map.multi_platform)
+            self.assertEqual(set(window.map._visible_platforms()), {pid})
+
+        # Activating the already-current platform must also leave the fleet view.
+        QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=fleet_title)
+        window.platform_list.setFocus()
+        QTest.keyClick(window.platform_list, Qt.Key.Key_Return)
+        self.assertEqual(window._workspace_mode, 'map')
+        self.assertEqual(set(window.map._visible_platforms()), {window.selected_id})
+
+        QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=fleet_title)
+        window.map.zoom_in()
+        zoom = window.map.zoom
+        rect = QRectF(card.rect()).adjusted(1, 3, -1, -3)
+        for kind, icon_rect in card._icon_rects(rect):
+            QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=icon_rect.center().toPoint())
+            self.assertEqual(window.state.info.kind, kind)
+            self.assertEqual(window.map.selected_id, window.selected_id)
             self.assertEqual(window._workspace_mode, 'fleet_map')
+            self.assertEqual(set(window.map._visible_platforms()), platform_ids)
             self.assertEqual(window.map.zoom, zoom)
+
         first = window.platform_list.item(0)
         window.map.platform_selected.emit(first.data(Qt.ItemDataRole.UserRole))
         self.assertIs(window.platform_list.currentItem(), first)
         self.assertEqual(window._workspace_mode, 'fleet_map')
-        window._set_workspace('map')
-        self.assertFalse(window.map.multi_platform)
-        self.assertEqual(len(window.map._visible_platforms()), 1)
 
     def test_fleet_excludes_recordings_in_separate_coordinate_frame(self):
         window = self.window
