@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:OperatorComplex.Launcher.Models"
+        xmlns:vm="using:OperatorComplex.Launcher.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="530"
+        x:Class="OperatorComplex.Launcher.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="{Binding AppName}"
+        Width="560" Height="530" MinWidth="360" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        Background="#F7F8FA" Foreground="#252733" FontSize="14">
+    <Window.Styles>
+        <Style Selector="Button.launch">
+            <Setter Property="Background" Value="#6257D5"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="24,10"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.launch:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#5045BC"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.launch:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#4238A5"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24" Spacing="24">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Organization}" IsVisible="{Binding HasManifest}"
+                               Foreground="#5045BC" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="AppNameText" Text="{Binding AppName}"
+                               FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Subtitle}" IsVisible="{Binding HasManifest}"
+                               Foreground="#4F5360" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="VersionText" Text="{Binding VersionLabel}" IsVisible="{Binding HasManifest}"
+                               Foreground="#4F5360" FontSize="13" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <StackPanel Spacing="8" IsVisible="{Binding HasManifest}">
+                    <TextBlock Text="Команда разработчиков" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DemoTeamText" Text="Демонстрационные данные" IsVisible="{Binding IsDemoTeam}"
+                               Foreground="#62501F" FontSize="13" TextWrapping="Wrap"/>
+                    <ItemsControl x:Name="TeamList" ItemsSource="{Binding Team}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:TeamMember">
+                                <Border Background="White" BorderBrush="#E6E7EC" BorderThickness="1"
+                                        CornerRadius="8" Margin="0,0,0,8" Padding="12">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Role}" Foreground="#4F5360" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <Border IsVisible="{Binding HasError}" Background="#FFF1F2" BorderBrush="#E9B5B9"
+                        BorderThickness="1" CornerRadius="8" Padding="12">
+                    <TextBlock x:Name="ErrorText" Text="{Binding ErrorMessage}"
+                               Foreground="#912F37" TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Background="White" BorderBrush="#E6E7EC" BorderThickness="0,1,0,0"
+                Padding="24,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="LaunchStatusText" IsVisible="{Binding HasLaunchStatus}" Text="{Binding LaunchStatus}"
+                           Foreground="#4F5360" Margin="0,0,16,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button x:Name="StartButton" Grid.Column="1" Classes="launch" Command="{Binding StartCommand}"
+                        Content="_Запустить" AutomationProperties.Name="Запустить" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

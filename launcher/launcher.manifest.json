@@ -1,0 +1,11 @@
+{
+  "appName": "Operator Complex",
+  "subtitle": "Единый операторский комплекс",
+  "organization": "Московский Политех",
+  "version": "0.4.0",
+  "isDemoTeam": true,
+  "team": [
+    { "fullName": "Участник 1", "role": "Руководитель проекта / DevOps" },
+    { "fullName": "Участник 2", "role": "Frontend / Launcher" }
+  ]
+}
