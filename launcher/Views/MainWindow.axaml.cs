@@ -2,14 +2,18 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
+using OperatorComplex.Launcher.ViewModels;
 
 namespace OperatorComplex.Launcher.Views;
 
 public partial class MainWindow : Window
 {
     private const double TwoColumnWidth = 630;
+    private bool _closingAfterAttempt;
 
     public static readonly FuncValueConverter<string?, Geometry?> IconGeometry = new(name =>
         name is not null && Application.Current!.TryGetResource($"icon-{name}", null, out var value)
@@ -26,6 +30,40 @@ public partial class MainWindow : Window
             Classes.Set("wide", args.NewSize.Width >= 1100);
             Classes.Set("short", args.NewSize.Height < 800);
         };
+        StartupPage.PropertyChanged += (_, args) =>
+        {
+            if (args.Property == IsVisibleProperty && IsLoaded)
+            {
+                Dispatcher.UIThread.Post(FocusCurrentPage, DispatcherPriority.Loaded);
+            }
+        };
+        Closing += OnClosing;
+    }
+
+    private async void OnClosing(object? sender, WindowClosingEventArgs args)
+    {
+        if (DataContext is not MainWindowViewModel { Startup.IsRunning: true } viewModel) return;
+
+        args.Cancel = true;
+        if (_closingAfterAttempt) return;
+        _closingAfterAttempt = true;
+        viewModel.Startup.Cancel();
+        var attempt = viewModel.StartCommand.IsRunning
+            ? viewModel.StartCommand.ExecutionTask : viewModel.Startup.RetryCommand.ExecutionTask;
+        if (attempt is not null) await attempt;
+        if (IsVisible) Close();
+    }
+
+    private void FocusCurrentPage()
+    {
+        if (StartupPage.IsVisible)
+        {
+            StartupPage.FocusBackButton();
+        }
+        else
+        {
+            (StartButton.IsEffectivelyEnabled ? StartButton : ReloadButton).Focus(NavigationMethod.Tab);
+        }
     }
 
     private void MinimizeWindow(object? sender, RoutedEventArgs args) => WindowState = WindowState.Minimized;
