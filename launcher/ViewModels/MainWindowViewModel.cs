@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using OperatorComplex.Launcher.Models;
 using OperatorComplex.Launcher.Services;
@@ -9,34 +11,33 @@ namespace OperatorComplex.Launcher.ViewModels;
 
 public sealed class MainWindowViewModel : ViewModelBase
 {
-    private readonly LauncherManifest? _manifest;
-    private string? _launchStatus;
+    private LauncherManifest? _manifest;
 
-    public MainWindowViewModel(ManifestService manifestService)
+    public MainWindowViewModel(ManifestService manifestService, StartupLog? log = null,
+        Func<CancellationToken, Task<DesktopStartStatus>>? launchDesktop = null)
     {
         (_manifest, ErrorMessage) = manifestService.LoadManifest();
-        Groups = _manifest switch
+        Startup = new StartupViewModel(manifestService.CreateStartupChecks(RefreshManifest),
+            log ?? new StartupLog(), launchDesktop);
+        StartCommand = new AsyncRelayCommand(Startup.RunAsync, () => HasManifest && !Startup.IsVisible);
+        Startup.PropertyChanged += (_, args) =>
         {
-            { AdditionalParticipants: { } additional } => [.. _manifest.Groups, additional],
-            { } manifest => manifest.Groups,
-            _ => Array.Empty<TeamGroup>(),
+            if (args.PropertyName == nameof(Startup.IsVisible))
+            {
+                StartCommand.NotifyCanExecuteChanged();
+            }
         };
-        if (_manifest is not null)
-        {
-            ParticipantCount = Groups.Prepend(_manifest.Leadership)
-                .SelectMany(group => group.Members)
-                .Select(member => member.Name.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Count();
-        }
-        StartCommand = new RelayCommand(ShowLaunchStatus, () => HasManifest);
     }
 
     public string AppName => _manifest?.AppName ?? "Приветственное окно";
     public string? Subtitle => _manifest?.Subtitle;
     public string? Organization => _manifest?.Organization;
     public string? VersionLabel => _manifest is null ? null : $"Khokhloma Edition · v{_manifest.Version}";
-    public int ParticipantCount { get; }
+    public int ParticipantCount => _manifest is null ? 0 : Groups.Prepend(_manifest.Leadership)
+        .SelectMany(group => group.Members)
+        .Select(member => member.Name.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Count();
     public string TeamCaption
     {
         get
@@ -55,29 +56,36 @@ public sealed class MainWindowViewModel : ViewModelBase
     public bool HasManifest => _manifest is not null;
     public bool IsDemoTeam => _manifest?.IsDemoTeam == true;
     public TeamGroup? Leadership => _manifest?.Leadership;
-    public IReadOnlyList<TeamGroup> Groups { get; }
+    public IReadOnlyList<TeamGroup> Groups => _manifest switch
+    {
+        { AdditionalParticipants: { } additional } => [.. _manifest.Groups, additional],
+        { } manifest => manifest.Groups,
+        _ => Array.Empty<TeamGroup>(),
+    };
     public bool HasPendingNames => HasPendingMember(Leadership) || Groups.Any(HasPendingMember);
-    public string? ErrorMessage { get; }
+    public string? ErrorMessage { get; private set; }
     public bool HasError => ErrorMessage is not null;
-    public IRelayCommand StartCommand { get; }
+    public IAsyncRelayCommand StartCommand { get; }
+    public StartupViewModel Startup { get; }
 
-    public string? LaunchStatus
+    private void RefreshManifest(LauncherManifest manifest)
     {
-        get => _launchStatus;
-        private set
-        {
-            if (SetProperty(ref _launchStatus, value))
-            {
-                OnPropertyChanged(nameof(HasLaunchStatus));
-            }
-        }
-    }
-
-    public bool HasLaunchStatus => LaunchStatus is not null;
-
-    private void ShowLaunchStatus()
-    {
-        LaunchStatus = "Запуск основного приложения появится с экраном инициализации.";
+        _manifest = manifest;
+        ErrorMessage = null;
+        OnPropertyChanged(nameof(AppName));
+        OnPropertyChanged(nameof(Subtitle));
+        OnPropertyChanged(nameof(Organization));
+        OnPropertyChanged(nameof(VersionLabel));
+        OnPropertyChanged(nameof(HasManifest));
+        OnPropertyChanged(nameof(IsDemoTeam));
+        OnPropertyChanged(nameof(Leadership));
+        OnPropertyChanged(nameof(Groups));
+        OnPropertyChanged(nameof(HasPendingNames));
+        OnPropertyChanged(nameof(ParticipantCount));
+        OnPropertyChanged(nameof(TeamCaption));
+        StartCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ErrorMessage));
+        OnPropertyChanged(nameof(HasError));
     }
 
     private static bool HasPendingMember(TeamGroup? group) => group?.Members.Any(member => member.NamePending) == true;
