@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json.Nodes;
 using OperatorComplex.Launcher.Services;
 using OperatorComplex.Launcher.ViewModels;
@@ -23,7 +24,9 @@ public sealed class ManifestServiceTests : IDisposable
         Assert.Equal("Operator Complex", viewModel.AppName);
         Assert.Equal("Единый операторский комплекс", viewModel.Subtitle);
         Assert.Equal("Московский Политех", viewModel.Organization);
-        Assert.Equal("Версия приложения 0.4.0", viewModel.VersionLabel);
+        Assert.Equal("Khokhloma Edition · v0.4.0", viewModel.VersionLabel);
+        Assert.All(viewModel.Groups, group => Assert.Null(group.TitleEn));
+        Assert.Null(viewModel.Leadership!.Members[0].Role);
         Assert.True(viewModel.IsDemoTeam);
         Assert.True(viewModel.HasPendingNames);
         var lead = Assert.Single(viewModel.Leadership!.Members);
@@ -41,6 +44,47 @@ public sealed class ManifestServiceTests : IDisposable
 
         Assert.True(viewModel.HasLaunchStatus);
         Assert.NotEmpty(viewModel.LaunchStatus!);
+    }
+
+    [Fact]
+    public void BundledManifestShowsApprovedRolesAndCountsParticipantsOnce()
+    {
+        var viewModel = new MainWindowViewModel(new ManifestService());
+
+        Assert.False(viewModel.HasError);
+        Assert.False(viewModel.IsDemoTeam);
+        Assert.Equal("11 участников · ФИО части участников уточняются", viewModel.TeamCaption);
+        var lead = viewModel.Leadership!;
+        Assert.Equal("Project Leadership & Architecture", lead.TitleEn);
+        Assert.Equal("Team Lead & Software Architect", Assert.Single(lead.Members).Role);
+        Assert.Equal("DevOps Engineer · Release Engineering", lead.Members[0].AdditionalRole);
+        Assert.Equal(new[] { "Frontend Engineering", "Backend Engineering", "Robotics Simulation Engineering",
+            "Quality Assurance (QA)", "Project Managers", "Project Contributors" },
+            viewModel.Groups.Select(group => group.TitleEn));
+        Assert.Equal("Frontend Developer", Assert.Single(viewModel.Groups[0].Members).Role);
+        Assert.All(viewModel.Groups[1].Members, member => Assert.Equal("Backend Developer", member.Role));
+        Assert.All(viewModel.Groups[2].Members, member => Assert.Equal("Robotics Simulation Engineer", member.Role));
+        Assert.Empty(viewModel.Groups[3].Members);
+        Assert.Equal("Shared Quality Responsibility", viewModel.Groups[3].SummaryEn);
+        Assert.All(viewModel.Groups[3].Responsibilities, item => Assert.Null(item.Icon));
+        var managers = viewModel.Groups[4];
+        Assert.Equal(2, managers.Members.Count);
+        Assert.All(managers.Members, member => Assert.Equal("Менеджер проекта · Project Manager", member.Role));
+        Assert.Equal(new[] { "users", "clipboard-list", "presentation", "mic" },
+            managers.Responsibilities.Select(item => item.Icon));
+        Assert.All(viewModel.Groups[5].Members, member => Assert.Null(member.Role));
+    }
+
+    [Fact]
+    public void SharedMembershipAndQualitySummaryDoNotInflateCount()
+    {
+        var document = JsonNode.Parse(File.ReadAllText(FixturePath))!;
+        document["groups"] = new JsonArray(document["groups"]![1]!.DeepClone(), document["groups"]![3]!.DeepClone());
+        document["additionalParticipants"] = null;
+        File.WriteAllText(ManifestPath, document.ToJsonString());
+
+        var viewModel = new MainWindowViewModel(new ManifestService(ManifestPath));
+        Assert.Equal("2 участника", viewModel.TeamCaption);
     }
 
     [Fact]

@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Local paths from the approved #68 reference, in a 24 x 24 coordinate system. -->
+    <StreamGeometry x:Key="icon-network">M10 2h4q1 0 1 1v4q0 1-1 1h-4q-1 0-1-1V3q0-1 1-1Z M3 16h4q1 0 1 1v4q0 1-1 1H3q-1 0-1-1v-4q0-1 1-1Z M17 16h4q1 0 1 1v4q0 1-1 1h-4q-1 0-1-1v-4q0-1 1-1Z M12 8v4M5 16v-4h14v4</StreamGeometry>
+    <StreamGeometry x:Key="icon-monitor">M4 3h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V5q0-2 2-2Z M12 17v4M8 21h8</StreamGeometry>
+    <StreamGeometry x:Key="icon-server">M5 3h14q2 0 2 2v3q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z M5 14h14q2 0 2 2v3q0 2-2 2H5q-2 0-2-2v-3q0-2 2-2Z M7 6.5h.1M7 17.5h.1</StreamGeometry>
+    <StreamGeometry x:Key="icon-box">M12 2L22 7v10l-10 5-10-5V7Z M2 7l10 5 10-5M12 12v10</StreamGeometry>
+    <StreamGeometry x:Key="icon-shield-check">M12 2L21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6Z M8 12l3 3 5-6</StreamGeometry>
+    <StreamGeometry x:Key="icon-presentation">M3 3h18v13H3Z M12 16v5M7 22l5-4 5 4</StreamGeometry>
+    <StreamGeometry x:Key="icon-users">M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9 M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M16 3.2a4 4 0 0 1 0 7.6</StreamGeometry>
+    <StreamGeometry x:Key="icon-clipboard-list">M9 4H7q-2 0-2 2v14q0 2 2 2h10q2 0 2-2V6q0-2-2-2h-2 M10 2h4q1 0 1 1v2q0 1-1 1h-4q-1 0-1-1V3q0-1 1-1Z M9 10h6M9 14h6M9 18h6</StreamGeometry>
+    <StreamGeometry x:Key="icon-mic">M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0Z M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6</StreamGeometry>
+    <StreamGeometry x:Key="icon-play">M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M10 8l6 4-6 4Z</StreamGeometry>
+
+    <DataTemplate x:Key="LauncherBranch">
+        <Viewbox Stretch="Fill">
+            <Canvas Width="40" Height="32">
+                <Path Stroke="{StaticResource KhokhlomaGold}" StrokeThickness="1.5" Data="M0 26 C10 1 24 33 40 10"/>
+                <Path Fill="{StaticResource KhokhlomaGold}" Data="M10 15 Q-2 0 2 17 Q6 24 10 15 M26 19 Q24 0 36 2 Q37 14 26 19 M14 19 Q13 32 25 31 Q24 24 14 19"/>
+                <Ellipse Canvas.Left="14.5" Canvas.Top="4.5" Width="7" Height="7" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="22" Canvas.Top="3" Width="6" Height="6" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="19.5" Canvas.Top="10.5" Width="5" Height="5" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+</ResourceDictionary>

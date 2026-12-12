@@ -51,7 +51,8 @@ public sealed class ManifestService
     }
 
     private static bool IsValidGroup(TeamGroup? group) =>
-        group is { Members: not null }
+        group is { Members: not null, Responsibilities: not null }
+        && group.Responsibilities.All(item => !string.IsNullOrWhiteSpace(item?.Text))
         && !string.IsNullOrWhiteSpace(group.Title)
         && (group.HasMembers || group.HasSummary)
         && group.Members.All(member => member is not null && !string.IsNullOrWhiteSpace(member.Name));
