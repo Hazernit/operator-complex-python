@@ -32,6 +32,8 @@ public sealed class ManifestServiceTests : IDisposable
         var qa = Assert.Single(viewModel.Groups, group => group.Summary == "Вся команда проекта");
         Assert.Empty(qa.Members);
         Assert.Contains("Интеграционные проверки", qa.Note);
+        var communications = Assert.Single(viewModel.Groups, group => group.Title == "Координация проекта и коммуникации");
+        Assert.Equal("Координация · Отчётность · Презентации", communications.Note);
         Assert.Equal("Направление уточняется", viewModel.Groups[^1].Note);
         Assert.True(viewModel.StartCommand.CanExecute(null));
 
