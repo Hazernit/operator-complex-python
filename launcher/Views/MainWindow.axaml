@@ -11,12 +11,12 @@
         Title="{Binding AppName}"
         Width="900" Height="730" MinWidth="360" MinHeight="420"
         WindowStartupLocation="CenterScreen"
-        Background="#F7F8FA" Foreground="#252733" FontSize="14">
+        Background="{StaticResource KhokhlomaBackground}" Foreground="{StaticResource KhokhlomaText}" FontSize="14">
     <Window.Resources>
         <DataTemplate x:Key="TeamGroupContent" x:DataType="models:TeamGroup">
             <StackPanel Spacing="4">
-                <TextBlock Text="{Binding Title}" Foreground="#39336E" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding Summary}" IsVisible="{Binding HasSummary}" Foreground="#252733"
+                <TextBlock Text="{Binding Title}" Foreground="{StaticResource KhokhlomaGold}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Summary}" IsVisible="{Binding HasSummary}"
                            FontWeight="Medium" TextWrapping="Wrap"/>
                 <ItemsControl ItemsSource="{Binding Members}" IsVisible="{Binding HasMembers}">
                     <ItemsControl.ItemsPanel>
@@ -30,50 +30,38 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" Foreground="#4F5360"
+                <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" Foreground="{StaticResource KhokhlomaMutedText}"
                            FontSize="13" TextWrapping="Wrap"/>
             </StackPanel>
         </DataTemplate>
     </Window.Resources>
 
-    <Window.Styles>
-        <Style Selector="Button.launch">
-            <Setter Property="Background" Value="#6257D5"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="24,10"/>
-            <Setter Property="MinHeight" Value="42"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-        <Style Selector="Button.launch:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#5045BC"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-        <Style Selector="Button.launch:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="#4238A5"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-    </Window.Styles>
-
     <Grid RowDefinitions="*,Auto">
         <ScrollViewer x:Name="WelcomeScroll" Grid.Row="0" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="24,20" Spacing="16" MaxWidth="1000">
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{Binding Organization}" IsVisible="{Binding HasManifest}"
-                               Foreground="#5045BC" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <TextBlock Text="{Binding Organization}" IsVisible="{Binding HasManifest}"
+                                   Foreground="{StaticResource KhokhlomaGold}" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <ContentControl Grid.Column="1" Content="Ornament" IsHitTestVisible="False"
+                                        ContentTemplate="{StaticResource KhokhlomaHeaderOrnament}"/>
+                    </Grid>
                     <TextBlock x:Name="AppNameText" Text="{Binding AppName}"
-                               FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                               Foreground="{StaticResource KhokhlomaGold}" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding Subtitle}" IsVisible="{Binding HasManifest}"
-                               Foreground="#4F5360" TextWrapping="Wrap"/>
+                               Foreground="{StaticResource KhokhlomaText}" TextWrapping="Wrap"/>
                     <TextBlock x:Name="VersionText" Text="{Binding VersionLabel}" IsVisible="{Binding HasManifest}"
-                               Foreground="#4F5360" FontSize="13" TextWrapping="Wrap"/>
+                               Foreground="{StaticResource KhokhlomaMutedText}" FontSize="13" TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <StackPanel Spacing="10" IsVisible="{Binding HasManifest}">
-                    <TextBlock Text="Команда разработчиков" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="Команда разработчиков" Foreground="{StaticResource KhokhlomaGold}"
+                               FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock x:Name="DemoTeamText" Text="Демонстрационные данные" IsVisible="{Binding IsDemoTeam}"
-                               Foreground="#62501F" FontSize="13" TextWrapping="Wrap"/>
-                    <Border Background="#EEEAFB" BorderBrush="#DDD6F4" BorderThickness="1" CornerRadius="8" Padding="14,10">
+                               Foreground="{StaticResource KhokhlomaWarningText}" FontSize="13" TextWrapping="Wrap"/>
+                    <Border Background="{StaticResource KhokhlomaLeadSurface}" BorderBrush="{StaticResource KhokhlomaGold}"
+                            BorderThickness="2,1,1,1" CornerRadius="8" Padding="14,10">
                         <ContentControl x:Name="LeadershipCard" Content="{Binding Leadership}"
                                         ContentTemplate="{StaticResource TeamGroupContent}"/>
                     </Border>
@@ -85,7 +73,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:TeamGroup">
-                                <Border Background="White" BorderBrush="#E6E7EC" BorderThickness="1"
+                                <Border Background="{StaticResource KhokhlomaSurface}" BorderBrush="{StaticResource KhokhlomaBorder}" BorderThickness="1"
                                         CornerRadius="8" Padding="14,10">
                                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TeamGroupContent}"/>
                                 </Border>
@@ -93,23 +81,30 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock x:Name="PendingNamesText" Text="ФИО уточняется у части участников."
-                               IsVisible="{Binding HasPendingNames}" Foreground="#4F5360" FontSize="13" TextWrapping="Wrap"/>
+                               IsVisible="{Binding HasPendingNames}" Foreground="{StaticResource KhokhlomaMutedText}"
+                               FontSize="13" TextWrapping="Wrap"/>
                 </StackPanel>
 
-                <Border IsVisible="{Binding HasError}" Background="#FFF1F2" BorderBrush="#E9B5B9"
+                <Border IsVisible="{Binding HasError}" Background="{StaticResource KhokhlomaErrorSurface}"
+                        BorderBrush="{StaticResource KhokhlomaErrorBorder}"
                         BorderThickness="1" CornerRadius="8" Padding="12">
-                    <TextBlock x:Name="ErrorText" Text="{Binding ErrorMessage}"
-                               Foreground="#912F37" TextWrapping="Wrap"/>
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="ErrorTitle" Text="Ошибка конфигурации" FontWeight="SemiBold"
+                                   Foreground="{StaticResource KhokhlomaErrorText}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ErrorText" Text="{Binding ErrorMessage}"
+                                   Foreground="{StaticResource KhokhlomaErrorText}" TextWrapping="Wrap"/>
+                    </StackPanel>
                 </Border>
             </StackPanel>
         </ScrollViewer>
 
-        <Border Grid.Row="1" Background="White" BorderBrush="#E6E7EC" BorderThickness="0,1,0,0"
+        <Border Grid.Row="1" Background="{StaticResource KhokhlomaSurface}"
+                BorderBrush="{StaticResource KhokhlomaBorder}" BorderThickness="0,1,0,0"
                 Padding="24,12">
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock x:Name="LaunchStatusText" IsVisible="{Binding HasLaunchStatus}" Text="{Binding LaunchStatus}"
-                           Foreground="#4F5360" Margin="0,0,16,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                <Button x:Name="StartButton" Grid.Column="1" Classes="launch" Command="{Binding StartCommand}"
+                           Foreground="{StaticResource KhokhlomaMutedText}" Margin="0,0,16,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button x:Name="StartButton" Grid.Column="1" Theme="{StaticResource KhokhlomaPrimaryButton}" Command="{Binding StartCommand}"
                         Content="_Запустить" AutomationProperties.Name="Запустить" VerticalAlignment="Center"/>
             </Grid>
         </Border>

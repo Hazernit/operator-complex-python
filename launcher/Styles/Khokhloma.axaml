@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="KhokhlomaBackground" Color="#14110E"/>
+    <SolidColorBrush x:Key="KhokhlomaSurface" Color="#211B15"/>
+    <SolidColorBrush x:Key="KhokhlomaLeadSurface" Color="#2D2217"/>
+    <SolidColorBrush x:Key="KhokhlomaText" Color="#F5DFB3"/>
+    <SolidColorBrush x:Key="KhokhlomaMutedText" Color="#C5A675"/>
+    <SolidColorBrush x:Key="KhokhlomaGold" Color="#DDB35E"/>
+    <SolidColorBrush x:Key="KhokhlomaBorder" Color="#71502C"/>
+    <SolidColorBrush x:Key="KhokhlomaOrnamentRed" Color="#D43A2D"/>
+
+    <SolidColorBrush x:Key="KhokhlomaAction" Color="#A92721"/>
+    <SolidColorBrush x:Key="KhokhlomaActionHover" Color="#B6352B"/>
+    <SolidColorBrush x:Key="KhokhlomaActionPressed" Color="#862018"/>
+    <SolidColorBrush x:Key="KhokhlomaActionBorder" Color="#E07C69"/>
+    <SolidColorBrush x:Key="KhokhlomaOnAction" Color="#FFF3DC"/>
+    <SolidColorBrush x:Key="KhokhlomaDisabled" Color="#40342B"/>
+    <SolidColorBrush x:Key="KhokhlomaOnDisabled" Color="#D4B98A"/>
+    <SolidColorBrush x:Key="KhokhlomaDisabledBorder" Color="#9D8466"/>
+
+    <SolidColorBrush x:Key="KhokhlomaWarningText" Color="#F0C67D"/>
+    <SolidColorBrush x:Key="KhokhlomaErrorSurface" Color="#321D20"/>
+    <SolidColorBrush x:Key="KhokhlomaErrorBorder" Color="#D68B89"/>
+    <SolidColorBrush x:Key="KhokhlomaErrorText" Color="#FFD4D2"/>
+    <SolidColorBrush x:Key="KhokhlomaSuccessText" Color="#B6D598"/>
+
+    <ControlTheme x:Key="KhokhlomaPrimaryButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource KhokhlomaAction}"/>
+        <Setter Property="Foreground" Value="{StaticResource KhokhlomaOnAction}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource KhokhlomaActionBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="24,10"/>
+        <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <ContentPresenter x:Name="PART_ContentPresenter" Background="{TemplateBinding Background}"
+                                      Foreground="{TemplateBinding Foreground}" BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" RecognizesAccessKey="True"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    <Border x:Name="FocusRing" IsVisible="False" IsHitTestVisible="False" Margin="-4"
+                            BorderBrush="{StaticResource KhokhlomaGold}" BorderThickness="2" CornerRadius="10"/>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{StaticResource KhokhlomaActionHover}"/>
+        </Style>
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="{StaticResource KhokhlomaActionPressed}"/>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Background" Value="{StaticResource KhokhlomaDisabled}"/>
+            <Setter Property="Foreground" Value="{StaticResource KhokhlomaOnDisabled}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource KhokhlomaDisabledBorder}"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#FocusRing">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+    </ControlTheme>
+
+    <DataTemplate x:Key="KhokhlomaHeaderOrnament">
+        <Viewbox Width="150" Height="36" IsHitTestVisible="False">
+            <Canvas Width="212" Height="50">
+                <Path Stroke="{StaticResource KhokhlomaGold}" StrokeThickness="1.7"
+                      Data="M 4,41 C 32,13 54,45 84,25 C 116,5 151,33 177,22 C 190,17 193,6 183,5 C 175,4 171,14 177,15"/>
+                <Path Stroke="{StaticResource KhokhlomaGold}" StrokeThickness="1.4"
+                      Data="M 48,32 C 49,18 56,12 69,8 M 87,23 C 89,34 97,39 109,42 M 116,19 C 118,11 124,7 131,4 M 145,24 C 153,31 164,39 178,38 M 176,23 C 187,24 197,31 206,27"/>
+                <Path Fill="{StaticResource KhokhlomaGold}"
+                      Data="M 44,31 C 30,32 21,22 17,17 C 29,16 42,20 44,31 Z M 50,26 C 49,11 61,7 72,7 C 66,17 61,22 50,26 Z M 88,24 C 72,22 64,31 60,41 C 73,40 86,36 88,24 Z M 98,37 C 109,32 122,35 130,43 C 118,47 107,45 98,37 Z M 118,17 C 117,8 126,3 135,2 C 131,11 125,14 118,17 Z M 146,24 C 141,10 152,5 161,2 C 163,11 155,21 146,24 Z M 158,32 C 174,29 183,35 191,42 C 178,46 167,42 158,32 Z M 189,25 C 195,17 202,14 211,17 C 207,23 201,27 189,25 Z"/>
+                <Ellipse Canvas.Left="31" Canvas.Top="7" Width="8" Height="8" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="40" Canvas.Top="12" Width="6" Height="6" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="92" Canvas.Top="4" Width="10" Height="10" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="103" Canvas.Top="7" Width="7" Height="7" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="133" Canvas.Top="32" Width="9" Height="9" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="142" Canvas.Top="39" Width="7" Height="7" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+                <Ellipse Canvas.Left="193" Canvas.Top="7" Width="8" Height="8" Fill="{StaticResource KhokhlomaOrnamentRed}"/>
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+</ResourceDictionary>
