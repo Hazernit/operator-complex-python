@@ -9,7 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding AppName, StringFormat='{}{0} — Launcher'}"
         Width="880" Height="730" MinWidth="360" MinHeight="420"
-        WindowDecorations="BorderOnly" WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly" ExtendClientAreaToDecorationsHint="True" WindowStartupLocation="CenterScreen"
         Background="{StaticResource KhokhlomaBackground}" Foreground="{StaticResource KhokhlomaText}" FontSize="14">
     <Window.Styles>
         <Style Selector="StackPanel.team">
