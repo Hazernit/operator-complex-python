@@ -22,9 +22,10 @@ describe('recordings panel', () => {
 
     const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Следующая страница' });
     const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Предыдущая страница' });
-    expect(previous.disabled).toBe(true);
+    expect(previous.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(next);
-    expect(next.disabled).toBe(true);
+    expect(next.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(next);
     expect(within(table).getAllByRole('row')).toHaveLength(2);
     expect(within(table).getByText('Смешанный маршрут')).toBeTruthy();
     fireEvent.click(previous);

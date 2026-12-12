@@ -8,11 +8,15 @@ export function SettingsDialog({ preferences, onSave, onDismiss }: {
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const pageSizeField = useRef<HTMLSelectElement>(null);
   const [draft, setDraft] = useState(preferences);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+    if (dialog.current && !dialog.current.open) {
+      dialog.current.showModal();
+      pageSizeField.current?.focus();
+    }
   }, []);
 
   function dismiss() {
@@ -40,7 +44,7 @@ export function SettingsDialog({ preferences, onSave, onDismiss }: {
       }}>
         <label className="field">
           <span>Записей на странице</span>
-          <select value={draft.historyPageSize} onChange={event => {
+          <select ref={pageSizeField} value={draft.historyPageSize} onChange={event => {
             setDraft({ ...draft, historyPageSize: parsePageSize(Number(event.currentTarget.value)) });
             setFailed(false);
           }}>

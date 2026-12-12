@@ -27,7 +27,7 @@ const nav = [
 export function App({ load = loadRecordings }: { load?: () => Promise<readonly Recording[]> }) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [section, setSection] = useState<string>('overview');
+  const [section, setSection] = useState(() => window.location.hash.slice(1));
   const embedded = window.location.protocol === 'operator-recordings:';
   const [preferences, setPreferences] = useState(() => embedded ? defaultPreferences : readPreferences());
   const [metric, setMetric] = useState(preferences.chartMetric);
@@ -39,6 +39,12 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
     setMetric(next.chartMetric);
     return true;
   }
+
+  useEffect(() => {
+    const updateSection = () => setSection(window.location.hash.slice(1));
+    window.addEventListener('hashchange', updateSection);
+    return () => window.removeEventListener('hashchange', updateSection);
+  }, []);
 
   useEffect(() => {
     let current = true;
@@ -55,6 +61,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
 
   const recordings = catalog.status === 'ready' ? catalog.recordings : [];
   const hasRecordings = recordings.length > 0;
+  const currentSection = hasRecordings && nav.some(item => item.anchor === section) ? section : 'overview';
   const stats = [
     { label: 'Всего записей', value: formatNumber(recordings.length), detail: 'В учебном каталоге', icon: FolderOpen },
     { label: 'Общая длительность', value: formatDuration(recordings.reduce((sum, item) => sum + item.durationSeconds, 0)), detail: 'По времени измерений', icon: Timer },
@@ -65,14 +72,13 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
     <div className="shell">
       <a className="skip-link" href="#overview">К содержимому</a>
       <aside className="sidebar">
-        <a className="brand" href="#overview" onClick={() => setSection('overview')}>
+        <a className="brand" href="#overview">
           <span className="brand-icon"><Activity size={21} aria-hidden="true" /></span>
           <span><strong>Operator Complex</strong><small>Московский Политех</small></span>
         </a>
         <nav className="navigation" aria-label="Разделы панели">
           {nav.filter(item => hasRecordings || item.anchor === 'overview').map(({ label, anchor, icon: Icon }) => (
-            <a key={anchor} href={`#${anchor}`} aria-current={section === anchor ? 'location' : undefined}
-              onClick={() => setSection(anchor)}>
+            <a key={anchor} href={`#${anchor}`} aria-current={currentSection === anchor ? 'location' : undefined}>
               <Icon size={18} aria-hidden="true" />{label}
             </a>
           ))}
@@ -93,7 +99,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
             </button>}
           </div>
         </header>
-        <main className="main" id="overview">
+        <main className="main" id="overview" tabIndex={-1}>
           <header className="page-heading">
             <div>
               <h1>Учебные записи</h1>
@@ -136,7 +142,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
               </section>
               <div className="summary">
                 <DurationChart recordings={recordings} metric={metric} onMetricChange={setMetric} />
-                <section className="card guide" id="about" aria-labelledby="about-title">
+                <section className="card guide" id="about" tabIndex={-1} aria-labelledby="about-title">
                   <div className="card-header">
                     <div><h2 id="about-title">Что в данных</h2><p>Как читать учебные записи</p></div>
                     <span className="outline-icon"><CircleHelp size={17} aria-hidden="true" /></span>
