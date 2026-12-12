@@ -2,8 +2,11 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
+using OperatorComplex.Launcher.ViewModels;
 
 namespace OperatorComplex.Launcher.Views;
 
@@ -26,6 +29,26 @@ public partial class MainWindow : Window
             Classes.Set("wide", args.NewSize.Width >= 1100);
             Classes.Set("short", args.NewSize.Height < 800);
         };
+        StartupPage.PropertyChanged += (_, args) =>
+        {
+            if (args.Property == IsVisibleProperty && IsLoaded)
+            {
+                Dispatcher.UIThread.Post(FocusCurrentPage, DispatcherPriority.Loaded);
+            }
+        };
+        Closed += (_, _) => (DataContext as MainWindowViewModel)?.Startup.Cancel();
+    }
+
+    private void FocusCurrentPage()
+    {
+        if (StartupPage.IsVisible)
+        {
+            StartupPage.FocusBackButton();
+        }
+        else
+        {
+            (StartButton.IsEffectivelyEnabled ? StartButton : ReloadButton).Focus(NavigationMethod.Tab);
+        }
     }
 
     private void MinimizeWindow(object? sender, RoutedEventArgs args) => WindowState = WindowState.Minimized;

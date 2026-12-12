@@ -214,7 +214,7 @@
                     <Button Classes="caption" Content="×" AutomationProperties.Name="Закрыть" Click="CloseWindow"/>
                 </StackPanel>
             </Grid>
-            <ScrollViewer Grid.Row="1" x:Name="WelcomeScroll" Focusable="True" HorizontalScrollBarVisibility="Disabled"
+            <ScrollViewer Grid.Row="1" x:Name="WelcomeScroll" IsVisible="{Binding !Startup.IsVisible}" Focusable="True" HorizontalScrollBarVisibility="Disabled"
                           AutomationProperties.Name="Состав команды и сведения о приложении">
                 <StackPanel Classes="team" MaxWidth="1552">
                     <Viewbox Stretch="Uniform" IsHitTestVisible="False">
@@ -275,11 +275,11 @@
                     </Border>
                 </StackPanel>
             </ScrollViewer>
-            <Border Grid.Row="2" Classes="actions" MaxWidth="1552" Padding="0,22,0,5"
+            <Border Grid.Row="2" Classes="actions" IsVisible="{Binding !Startup.IsVisible}" MaxWidth="1552" Padding="0,22,0,5"
                     BorderBrush="{StaticResource KhokhlomaBorder}" BorderThickness="0,1,0,0">
                 <StackPanel Spacing="5">
-                    <TextBlock x:Name="LaunchStatusText" IsVisible="{Binding HasLaunchStatus}" Text="{Binding LaunchStatus}"
-                               Classes="muted" TextAlignment="Center"/>
+                    <Button x:Name="ReloadButton" Content="_Повторить проверку" IsVisible="{Binding HasError}"
+                            Command="{Binding Startup.RetryCommand}" Theme="{StaticResource KhokhlomaSecondaryButton}"/>
                     <Button x:Name="StartButton" Theme="{StaticResource KhokhlomaPrimaryButton}" Command="{Binding StartCommand}"
                             AutomationProperties.Name="Запустить приложение" MinHeight="78" HorizontalAlignment="Stretch" Padding="8">
                         <StackPanel Spacing="5">
@@ -295,6 +295,7 @@
                                Text="{Binding Organization, StringFormat='{}{0} · Проектная деятельность · 2026–2027'}"/>
                 </StackPanel>
             </Border>
+            <views:StartupView x:Name="StartupPage" Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding Startup.IsVisible}"/>
         </Grid>
     </Border>
 </Window>

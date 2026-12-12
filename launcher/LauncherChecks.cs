@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -49,7 +50,8 @@ internal static class LauncherChecks
                 .SetupWithoutStarting();
             VerifyThemeContrast();
 
-            var window = App.CreateMainWindow(service);
+            var logPath = Path.Combine(Path.GetTempPath(), $"launcher-smoke-{Guid.NewGuid():N}.log");
+            var window = new MainWindow { DataContext = new MainWindowViewModel(service, new StartupLog(logPath)) };
             try
             {
                 window.Show();
@@ -78,6 +80,7 @@ internal static class LauncherChecks
             finally
             {
                 window.Close();
+                File.Delete(logPath);
             }
 
             var missingPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "launcher.manifest.json");
@@ -101,7 +104,7 @@ internal static class LauncherChecks
                 errorWindow.Close();
             }
 
-            Console.WriteLine("Launcher smoke test passed: group layout, contrast, button states, keyboard scrolling and focus, and manifest error.");
+            Console.WriteLine("Launcher smoke test passed: group layout, contrast, button states, keyboard navigation, configuration checks and manifest error.");
             return 0;
         }
         catch (Exception error)
@@ -109,6 +112,35 @@ internal static class LauncherChecks
             Console.Error.WriteLine($"Launcher smoke test failed: {error.Message}");
             return 1;
         }
+    }
+
+    private static void VerifyStartup(MainWindow window, Button button)
+    {
+        var viewModel = (MainWindowViewModel)window.DataContext!;
+        PressKey(window, PhysicalKey.Space);
+        Require(SpinWait.SpinUntil(() =>
+        {
+            Dispatcher.UIThread.RunJobs();
+            return viewModel.StartCommand.ExecutionTask?.IsCompleted == true;
+        }, TimeSpan.FromSeconds(10)), "The local checks did not finish.");
+        viewModel.StartCommand.ExecutionTask!.GetAwaiter().GetResult();
+        Dispatcher.UIThread.RunJobs();
+
+        var page = window.FindControl<StartupView>("StartupPage")!;
+        var bar = page.FindControl<ProgressBar>("ChecksProgress")!;
+        var back = page.FindControl<Button>("BackButton")!;
+        var retry = page.FindControl<Button>("RetryButton")!;
+        Require(page.IsEffectivelyVisible && !button.IsEffectivelyVisible, "Space did not open the startup view.");
+        Require(!viewModel.Startup.HasError && !bar.IsIndeterminate && bar.Value == viewModel.Startup.Total
+            && bar.Maximum == bar.Value && page.FindControl<ItemsControl>("CheckList")!.ItemCount == bar.Maximum,
+            "The progress bar does not match the completed manifest checks.");
+        Require(page.FindControl<TextBlock>("StartupMessage")!.IsEffectivelyVisible
+            && retry.IsEffectivelyEnabled && back.IsEffectivelyVisible && back.IsFocused,
+            "Startup status, retry or keyboard focus is missing.");
+        PressKey(window, PhysicalKey.Space);
+        Dispatcher.UIThread.RunJobs();
+        Require(!page.IsEffectivelyVisible && button.IsEffectivelyVisible && button.IsFocused,
+            "Back did not return keyboard focus to the welcome screen.");
     }
 
     private static void VerifyGroups(MainWindow window, LauncherManifest manifest)
@@ -182,7 +214,7 @@ internal static class LauncherChecks
         window.MouseMove(outside, RawInputModifiers.LeftMouseButton);
         window.MouseUp(outside, MouseButton.Left, RawInputModifiers.None);
         Dispatcher.UIThread.RunJobs();
-        Require(!window.FindControl<TextBlock>("LaunchStatusText")!.IsVisible,
+        Require(!window.FindControl<StartupView>("StartupPage")!.IsVisible,
             "Releasing the pointer outside the start button triggered launch.");
     }
 
@@ -214,10 +246,7 @@ internal static class LauncherChecks
         PressKey(window, PhysicalKey.Tab, RawInputModifiers.Shift);
         Require(scroll.IsFocused, "Shift+Tab did not return to the welcome content.");
         PressKey(window, PhysicalKey.Tab);
-        PressKey(window, PhysicalKey.Space);
-        var status = window.FindControl<TextBlock>("LaunchStatusText")!;
-        Require(status.IsEffectivelyVisible && !string.IsNullOrWhiteSpace(status.Text),
-            "Keyboard activation did not show the launch status.");
+        VerifyStartup(window, button);
     }
 
     private static void PressKey(MainWindow window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
