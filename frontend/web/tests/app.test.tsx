@@ -15,10 +15,20 @@ const demo = async () => parseRecordings(fixture);
 describe('recordings panel', () => {
   it('renders the bundled catalog, totals and sensor filter', async () => {
     render(<App load={demo} />);
-    const table = await screen.findByRole('table', { name: 'Каталог записей' });
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
+    const table = await screen.findByRole('table', { name: 'История записей' });
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
     expect(screen.getByText('74 с')).toBeTruthy();
     expect(screen.getByText('115')).toBeTruthy();
+
+    const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Следующая страница' });
+    const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Предыдущая страница' });
+    expect(previous.disabled).toBe(true);
+    fireEvent.click(next);
+    expect(next.disabled).toBe(true);
+    expect(within(table).getAllByRole('row')).toHaveLength(2);
+    expect(within(table).getByText('Смешанный маршрут')).toBeTruthy();
+    fireEvent.click(previous);
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
 
     const sonar = screen.getByRole('button', { name: 'Сонар' });
     fireEvent.click(sonar);
@@ -27,7 +37,18 @@ describe('recordings panel', () => {
     expect(within(table).queryByText('Сканирование помещения')).toBeNull();
     expect(within(table).getByText('Смешанный маршрут')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Все' }));
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('switches the chart to frame counts without modifying the history filter', async () => {
+    render(<App load={demo} />);
+    const table = await screen.findByRole('table');
+    const chart = screen.getByRole('region', { name: 'Длительность записей' });
+    const frames = within(chart).getByRole('button', { name: 'Кадры' });
+    fireEvent.click(frames);
+    expect(frames.getAttribute('aria-pressed')).toBe('true');
+    expect(within(chart).getByRole('heading', { name: 'Кадры в записях' })).toBeTruthy();
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
   });
 
   it('shows loading until the catalog resolves', async () => {
@@ -37,7 +58,7 @@ describe('recordings panel', () => {
     expect(screen.queryByRole('table')).toBeNull();
 
     await act(async () => { resolve(await demo()); });
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText('Загружаем записи')).toBeNull();
     expect(screen.getByRole('table')).toBeTruthy();
   });
 

@@ -158,3 +158,15 @@ thead th:last-child, td:last-child { text-align: right; }
   .sensor-tags { gap: 3px; }
   .footer { flex-wrap: wrap; }
 }
+
+.chart-actions { display: flex; align-items: flex-start; gap: 7px; }
+.pagination { border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 16px; font-size: 12px; color: var(--muted); }
+.page-buttons { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.page-buttons button { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--accent-dark); }
+.page-buttons button:hover:not(:disabled) { background: var(--accent-soft); }
+.page-buttons button:disabled { color: #777e8d; background: var(--canvas); cursor: default; }
+@media (max-width: 700px) { .chart-icon { display: none; } }
+@media (max-width: 360px) {
+  .chart .card-header { flex-direction: column; }
+  .pagination { padding-inline: 8px; }
+}

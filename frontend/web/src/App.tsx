@@ -16,7 +16,7 @@ type CatalogState =
 
 const nav = [
   { label: 'Обзор', anchor: 'overview', icon: LayoutDashboard },
-  { label: 'Каталог записей', anchor: 'recordings', icon: FolderOpen },
+  { label: 'История записей', anchor: 'recordings', icon: FolderOpen },
   { label: 'О данных', anchor: 'about', icon: BookOpen },
 ] as const;
 
