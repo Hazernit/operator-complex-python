@@ -167,5 +167,53 @@ public sealed class StartupTests : IDisposable
         Assert.Equal(1, startup.Completed);
     }
 
+    [Fact]
+    public async Task DesktopHandoffWaitsForReadyAndKeepsMeasuredCheckCount()
+    {
+        var signal = new TaskCompletionSource<DesktopStartStatus>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var startup = new StartupViewModel(
+            [new("Манифест", _ => Task.FromResult(CheckResult.Passed))], new StartupLog(LogPath), _ => signal.Task);
+        var handoffs = 0;
+        startup.DesktopReady += () => handoffs++;
+
+        var attempt = startup.RetryCommand.ExecuteAsync(null);
+        Assert.True(startup.IsWaitingForDesktop);
+        Assert.True(startup.IsRunning);
+        Assert.Equal(1, startup.Completed);
+        Assert.Equal(0, handoffs);
+        signal.SetResult(DesktopStartStatus.Ready);
+        await attempt;
+
+        Assert.Equal(1, handoffs);
+        Assert.False(startup.IsRunning);
+        Assert.False(startup.IsWaitingForDesktop);
+        Assert.Contains("outcome=ready", File.ReadAllText(LogPath));
+    }
+
+    [Fact]
+    public async Task TimeoutPreservesPassedChecksAndAllowsAnotherAttempt()
+    {
+        var attempts = 0;
+        var startup = new StartupViewModel(
+            [new("Манифест", _ => Task.FromResult(CheckResult.Passed))], new StartupLog(LogPath),
+            _ => Task.FromResult(++attempts == 1 ? DesktopStartStatus.TimedOut : DesktopStartStatus.Ready));
+        var handoffs = 0;
+        startup.DesktopReady += () => handoffs++;
+
+        await startup.RetryCommand.ExecuteAsync(null);
+        Assert.True(startup.HasError);
+        Assert.Equal(1, startup.Completed);
+        Assert.True(startup.Steps[0].IsPassed);
+        Assert.Contains("не подтвердил готовность", startup.Message);
+        Assert.Equal(0, handoffs);
+
+        await startup.RetryCommand.ExecuteAsync(null);
+        Assert.False(startup.HasError);
+        Assert.Equal(1, handoffs);
+        Assert.Equal(2, attempts);
+        Assert.Collection(File.ReadAllLines(LogPath), first => Assert.Contains("outcome=timeout", first),
+            second => Assert.Contains("outcome=ready", second));
+    }
+
     public void Dispose() => _directory.Delete(recursive: true);
 }

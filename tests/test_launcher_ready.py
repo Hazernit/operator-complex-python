@@ -1,0 +1,66 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+
+from operator_stub.__main__ import main
+from operator_stub.launcher_ready import publish_ready
+
+
+class LauncherReadyTests(unittest.TestCase):
+    def test_atomically_publishes_utf8_ready_for_the_current_attempt(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            ready = directory / "ready.json"
+            launch_id = uuid4()
+
+            def replace(source, target):
+                self.assertEqual(source.parent, directory)
+                self.assertEqual(target, ready)
+                self.assertFalse(ready.exists())
+                self.assertEqual(json.loads(source.read_text(encoding="utf-8")), {
+                    "schema_version": 1, "event": "ready", "launch_id": str(launch_id),
+                })
+                source.rename(target)
+
+            with patch("operator_stub.launcher_ready.os.replace", side_effect=replace) as replace_call:
+                publish_ready(ready, launch_id)
+            replace_call.assert_called_once()
+            self.assertEqual(list(directory.iterdir()), [ready])
+
+    def test_removes_partial_file_on_publish_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            with patch("operator_stub.launcher_ready.os.replace", side_effect=OSError("test failure")):
+                with self.assertRaises(OSError):
+                    publish_ready(directory / "ready.json", uuid4())
+            self.assertEqual(list(directory.iterdir()), [])
+
+    def test_requires_both_flags_and_a_valid_absolute_target(self):
+        launch_id = str(uuid4())
+        for arguments in (
+            ["--launcher-launch-id", launch_id],
+            ["--launcher-ready-file", str(Path.cwd() / "ready.json")],
+            ["--launcher-ready-file", "relative.json", "--launcher-launch-id", launch_id],
+            ["--launcher-ready-file", str(Path.cwd() / "ready.json"), "--launcher-launch-id", "invalid"],
+        ):
+            with self.subTest(arguments=arguments), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as result:
+                    main(arguments)
+                self.assertEqual(result.exception.code, 2)
+
+    def test_no_ready_signal_from_noninteractive_modes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            ready = directory / "ready.json"
+            arguments = ["--launcher-ready-file", str(ready), "--launcher-launch-id", str(uuid4())]
+            for flags in (["--smoke-test"], ["--dashboard-fixture"], ["--screenshot", str(directory / "image.png")]):
+                with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as result:
+                        main([*flags, *arguments])
+                    self.assertEqual(result.exception.code, 2)
+                self.assertFalse(ready.exists())

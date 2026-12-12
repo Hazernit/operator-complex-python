@@ -35,9 +35,13 @@ public sealed partial class StartupViewModel : ViewModelBase
 {
     private readonly IReadOnlyList<StartupCheck> _checks;
     private readonly StartupLog _log;
+    private readonly Func<CancellationToken, Task<DesktopStartStatus>>? _launchDesktop;
     private CancellationTokenSource? _attempt;
 
-    public StartupViewModel(IReadOnlyList<StartupCheck> checks, StartupLog log)
+    public event Action? DesktopReady;
+
+    public StartupViewModel(IReadOnlyList<StartupCheck> checks, StartupLog log,
+        Func<CancellationToken, Task<DesktopStartStatus>>? launchDesktop = null)
     {
         if (checks.Count == 0)
         {
@@ -46,6 +50,7 @@ public sealed partial class StartupViewModel : ViewModelBase
 
         _checks = checks;
         _log = log;
+        _launchDesktop = launchDesktop;
         RetryCommand = new AsyncRelayCommand(RunAsync, () => !IsRunning);
         BackCommand = new RelayCommand(BackOrCancel);
     }
@@ -62,6 +67,9 @@ public sealed partial class StartupViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(RetryCommand))]
     [NotifyPropertyChangedFor(nameof(BackLabel))]
     public partial bool IsRunning { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsWaitingForDesktop { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProgressText))]
@@ -103,6 +111,8 @@ public sealed partial class StartupViewModel : ViewModelBase
         }
 
         IsVisible = true;
+        var ready = false;
+        string? launchOutcome = null;
         try
         {
             for (var i = 0; i < _checks.Count; i++)
@@ -124,21 +134,49 @@ public sealed partial class StartupViewModel : ViewModelBase
                 Completed++;
             }
 
-            Heading = "Проверка завершена";
-            Message = "В этой версии Launcher можно проверить конфигурацию. Откройте основное приложение привычным способом.";
+            if (_launchDesktop is null)
+            {
+                Heading = "Проверка завершена";
+                Message = "Точка входа Desktop не задана. Здесь можно проверить конфигурацию. Откройте основное приложение обычным способом.";
+            }
+            else
+            {
+                Heading = "Ожидаем готовности Desktop";
+                IsWaitingForDesktop = true;
+                var status = await _launchDesktop(attempt.Token);
+                ready = status == DesktopStartStatus.Ready;
+                if (ready)
+                {
+                    launchOutcome = "ready";
+                    Heading = "Desktop готов";
+                }
+                else
+                {
+                    (launchOutcome, var message) = status switch
+                    {
+                        DesktopStartStatus.ExecutableMissing => ("missing-desktop", "Файл запуска Desktop не найден."),
+                        DesktopStartStatus.ExitedBeforeReady => ("early-exit", "Desktop завершился до открытия готового окна."),
+                        DesktopStartStatus.TimedOut => ("timeout", "Desktop не подтвердил готовность за отведённое время. Попробуйте ещё раз."),
+                        DesktopStartStatus.StopFailed => ("stop-failed", "Не удалось завершить предыдущий запуск. Закройте его перед перезапуском Launcher."),
+                        _ => ("start-failed", "Не удалось запустить Desktop. Проверьте локальный файл запуска и повторите попытку."),
+                    };
+                    StopAtCurrentStep(StepState.Failed, message);
+                }
+            }
         }
         catch (OperationCanceledException) when (attempt.IsCancellationRequested)
         {
-            StopAtCurrentStep(StepState.Cancelled, "Вы можете начать проверку заново или вернуться к приветственному окну.");
+            StopAtCurrentStep(StepState.Cancelled, "Вы можете начать запуск заново или вернуться к приветственному окну.");
         }
         catch (Exception)
         {
-            StopAtCurrentStep(StepState.Failed, "Проверка прервана. Попробуйте ещё раз.");
+            StopAtCurrentStep(StepState.Failed, "Инициализация прервана. Попробуйте ещё раз.");
         }
         finally
         {
-            var outcome = attempt.IsCancellationRequested ? "cancelled" : HasError ? "failed"
-                : Steps.Any(step => step.IsWarning) ? "warning" : "checked";
+            IsWaitingForDesktop = false;
+            var outcome = launchOutcome ?? (attempt.IsCancellationRequested ? "cancelled" : HasError ? "failed"
+                : Steps.Any(step => step.IsWarning) ? "warning" : "checked");
             try
             {
                 var logged = await _log.WriteAsync(Completed, Total, outcome);
@@ -151,6 +189,8 @@ public sealed partial class StartupViewModel : ViewModelBase
                 IsRunning = false;
             }
         }
+
+        if (ready) DesktopReady?.Invoke();
     }
 
     public void Cancel() => _attempt?.Cancel();
@@ -169,14 +209,17 @@ public sealed partial class StartupViewModel : ViewModelBase
 
     private void StopAtCurrentStep(StepState state, string message)
     {
-        Steps[Completed] = new(_checks[Completed].Title, state);
-        for (var i = Completed + 1; i < Steps.Count; i++)
+        if (Completed < Steps.Count)
         {
-            Steps[i] = new(_checks[i].Title, StepState.Skipped);
+            Steps[Completed] = new(_checks[Completed].Title, state);
+            for (var i = Completed + 1; i < Steps.Count; i++)
+            {
+                Steps[i] = new(_checks[i].Title, StepState.Skipped);
+            }
         }
 
         HasError = state == StepState.Failed;
-        Heading = HasError ? _checks[Completed].Title : "Проверка отменена";
+        if (!HasError) Heading = "Запуск отменён";
         Message = message;
     }
 }

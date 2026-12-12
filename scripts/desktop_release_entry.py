@@ -63,6 +63,7 @@ def main() -> int:
             return 0
         if "--smoke-test" in args:
             os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        if "--smoke-test" in args or "--launcher-ready-file" in args:
             verify_bundle()
         from operator_stub.__main__ import main as run_operator
 

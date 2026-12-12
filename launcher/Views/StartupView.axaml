@@ -66,11 +66,11 @@
                                            Foreground="{StaticResource KhokhlomaGold}" VerticalAlignment="Center"/>
                             </Grid>
                             <ProgressBar x:Name="ChecksProgress" Height="6" Minimum="0" Maximum="{Binding Startup.Total}"
-                                         Value="{Binding Startup.Completed}" IsVisible="{Binding !Startup.IsRunning}"
+                                         Value="{Binding Startup.Completed}" IsVisible="{Binding !Startup.IsWaitingForDesktop}"
                                          Background="{StaticResource KhokhlomaBorder}" Foreground="{StaticResource KhokhlomaGold}"
                                          AutomationProperties.Name="Выполненные проверки конфигурации"/>
-                            <ProgressBar x:Name="WaitingProgress" Height="6" IsVisible="{Binding Startup.IsRunning}"
-                                         IsIndeterminate="{Binding Startup.IsRunning}" AutomationProperties.Name="Проверка выполняется"
+                            <ProgressBar x:Name="WaitingProgress" Height="6" IsVisible="{Binding Startup.IsWaitingForDesktop}"
+                                         IsIndeterminate="{Binding Startup.IsWaitingForDesktop}" AutomationProperties.Name="Ожидание готовности Desktop"
                                          Background="{StaticResource KhokhlomaBorder}" Foreground="{StaticResource KhokhlomaGold}"/>
                         </StackPanel>
                         <ItemsControl x:Name="CheckList" ItemsSource="{Binding Startup.Steps}">
@@ -107,7 +107,7 @@
                 <Border x:Name="ResultNotice" Classes="notice" Classes.failed="{Binding Startup.HasError}" IsVisible="{Binding !Startup.IsRunning}"
                         CornerRadius="8" BorderThickness="3,0,0,0" Padding="16,14">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="Ошибка проверки" IsVisible="{Binding Startup.HasError}" FontWeight="SemiBold"/>
+                        <TextBlock Text="Ошибка инициализации" IsVisible="{Binding Startup.HasError}" FontWeight="SemiBold"/>
                         <TextBlock Text="Основное окно не запущено" IsVisible="{Binding !Startup.HasError}"
                                    FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock x:Name="StartupMessage" Text="{Binding Startup.Message}" TextWrapping="Wrap"/>

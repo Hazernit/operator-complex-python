@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using OperatorComplex.Launcher.Models;
 using OperatorComplex.Launcher.Services;
@@ -11,10 +13,12 @@ public sealed class MainWindowViewModel : ViewModelBase
 {
     private LauncherManifest? _manifest;
 
-    public MainWindowViewModel(ManifestService manifestService, StartupLog? log = null)
+    public MainWindowViewModel(ManifestService manifestService, StartupLog? log = null,
+        Func<CancellationToken, Task<DesktopStartStatus>>? launchDesktop = null)
     {
         (_manifest, ErrorMessage) = manifestService.LoadManifest();
-        Startup = new StartupViewModel(manifestService.CreateStartupChecks(RefreshManifest), log ?? new StartupLog());
+        Startup = new StartupViewModel(manifestService.CreateStartupChecks(RefreshManifest),
+            log ?? new StartupLog(), launchDesktop);
         StartCommand = new AsyncRelayCommand(Startup.RunAsync, () => HasManifest && !Startup.IsVisible);
         Startup.PropertyChanged += (_, args) =>
         {

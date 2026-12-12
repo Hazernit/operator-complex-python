@@ -13,6 +13,7 @@ namespace OperatorComplex.Launcher.Views;
 public partial class MainWindow : Window
 {
     private const double TwoColumnWidth = 630;
+    private bool _closingAfterAttempt;
 
     public static readonly FuncValueConverter<string?, Geometry?> IconGeometry = new(name =>
         name is not null && Application.Current!.TryGetResource($"icon-{name}", null, out var value)
@@ -36,7 +37,21 @@ public partial class MainWindow : Window
                 Dispatcher.UIThread.Post(FocusCurrentPage, DispatcherPriority.Loaded);
             }
         };
-        Closed += (_, _) => (DataContext as MainWindowViewModel)?.Startup.Cancel();
+        Closing += OnClosing;
+    }
+
+    private async void OnClosing(object? sender, WindowClosingEventArgs args)
+    {
+        if (DataContext is not MainWindowViewModel { Startup.IsRunning: true } viewModel) return;
+
+        args.Cancel = true;
+        if (_closingAfterAttempt) return;
+        _closingAfterAttempt = true;
+        viewModel.Startup.Cancel();
+        var attempt = viewModel.StartCommand.IsRunning
+            ? viewModel.StartCommand.ExecutionTask : viewModel.Startup.RetryCommand.ExecutionTask;
+        if (attempt is not null) await attempt;
+        if (IsVisible) Close();
     }
 
     private void FocusCurrentPage()
