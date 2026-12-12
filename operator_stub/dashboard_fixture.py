@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import replace
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import traceback
 
@@ -14,11 +14,10 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .dashboard_data import (
-    DashboardData, DashboardReading, DashboardStatus, DashboardView, FixtureDashboardSource,
-)
+from .dashboard_data import DashboardStatus, DashboardView
+from .dashboard_v1 import DashboardV1Client
 from .design import STYLE
-from .models import PlatformInfo, Point, TEST_DATA_SOURCE
+from .models import TEST_DATA_SOURCE
 
 
 STATUS_TEXT = {
@@ -26,60 +25,84 @@ STATUS_TEXT = {
     DashboardStatus.EMPTY: "Нет данных",
     DashboardStatus.READY: "Данные актуальны",
     DashboardStatus.STALE: "Данные устарели",
+    DashboardStatus.DISCONNECTED: "Связь потеряна",
     DashboardStatus.ERROR: "Ошибка источника",
 }
 
 
+def _fixture_vehicle(
+    object_id: str,
+    label: str,
+    observed_at: datetime | None = None,
+    *,
+    point: tuple[int, int] | None = None,
+    heading: float | None = None,
+    speed: float | None = None,
+    battery: float | None = None,
+    link: float | None = None,
+) -> dict:
+    return {
+        "id": object_id,
+        "label": label,
+        "source": "fixture",
+        "observed_at": observed_at.isoformat().replace("+00:00", "Z") if observed_at else None,
+        "position": {"x_m": point[0], "y_m": point[1]} if point else None,
+        "heading_deg": heading,
+        "speed_mps": speed,
+        "battery_pct": battery,
+        "link_pct": link,
+    }
+
+
 def fixture_views(start: datetime) -> Iterator[DashboardView]:
-    platforms = (
-        PlatformInfo("fixture-uav", "БПЛА", "БПЛА", capabilities=()),
-        PlatformInfo("fixture-ugv", "НРТК", "НРТК", capabilities=()),
-        PlatformInfo("fixture-usv", "БЭК", "БЭК", capabilities=()),
-    )
-    uav, ugv, usv = platforms
     initial_at = start + timedelta(seconds=1)
     update_at = start + timedelta(seconds=2)
-    uav_reading = DashboardReading(
-        uav.id, initial_at, Point(18, 50), heading_deg=90, speed_mps=1.2,
-        battery_percent=85, link_quality_percent=90,
+    uav = _fixture_vehicle(
+        "fixture-uav", "БПЛА", initial_at, point=(18, 50), heading=90, speed=1.2, battery=85, link=90,
     )
-    ugv_reading = DashboardReading(
-        ugv.id, initial_at, Point(18, 30), heading_deg=45, speed_mps=0,
-        battery_percent=76, link_quality_percent=88,
+    ugv = _fixture_vehicle(
+        "fixture-ugv", "НРТК", initial_at, point=(18, 30), heading=45, speed=0, battery=76, link=88,
     )
-    source = FixtureDashboardSource(
-        platforms,
-        (uav_reading, ugv_reading),
-        (
-            replace(uav_reading, observed_at=update_at, position=Point(20, 50), speed_mps=2),
-            replace(ugv_reading, observed_at=update_at, position=Point(19, 31), speed_mps=1),
-            DashboardReading(
-                usv.id, update_at, Point(18, 11), heading_deg=15, speed_mps=0.8,
-                battery_percent=92, link_quality_percent=86,
+    usv = _fixture_vehicle("fixture-usv", "БЭК")
+    stream_id = "fixture-session"
+    client = DashboardV1Client(source_label=f"{TEST_DATA_SOURCE} · локальные фикстуры")
+    yield client.view(start)
+    client.accept_snapshot(json.dumps({
+        "schema_version": 1, "stream_id": stream_id, "sequence": 12, "vehicles": [uav, ugv, usv],
+    }))
+    yield client.view(initial_at)
+
+    def vehicle_updates(at: datetime) -> list[dict]:
+        return [
+            _fixture_vehicle(
+                "fixture-uav", "БПЛА", at, point=(20, 50), heading=90, speed=2, battery=85, link=90,
             ),
-        ),
-    )
-    data = DashboardData()
-    yield data.view(start)
-    data.accept_snapshot(source.initial_snapshot())
-    yield data.view(initial_at)
-    for reading in source.updates():
-        data.apply_reading(reading)
-    yield data.view(update_at)
+            _fixture_vehicle(
+                "fixture-ugv", "НРТК", at, point=(19, 31), heading=45, speed=1, battery=76, link=88,
+            ),
+            _fixture_vehicle(
+                "fixture-usv", "БЭК", at, point=(18, 11), heading=15, speed=0.8, battery=92, link=86,
+            ),
+        ]
+
+    for sequence, vehicle in enumerate(vehicle_updates(update_at), start=13):
+        client.receive(json.dumps({
+            "schema_version": 1, "type": "vehicle_update", "stream_id": stream_id,
+            "sequence": sequence, "vehicle": vehicle,
+        }))
+    yield client.view(update_at)
 
     stale_at = update_at + timedelta(seconds=3)
-    yield data.view(stale_at)
-    data.set_error("Связь с тестовым источником потеряна")
-    yield data.view(stale_at + timedelta(seconds=1))
-    data.start_loading()
-    yield data.view(stale_at + timedelta(seconds=2))
+    yield client.view(stale_at)
+    client.connection_lost("Связь с тестовым источником потеряна")
+    yield client.view(stale_at + timedelta(seconds=1))
+    client.begin_sync()
+    yield client.view(stale_at + timedelta(seconds=2))
     restored_at = stale_at + timedelta(seconds=3)
-    recovered = FixtureDashboardSource(
-        platforms,
-        tuple(replace(reading, observed_at=restored_at) for reading in source.updates()),
-    )
-    data.accept_snapshot(recovered.initial_snapshot())
-    yield data.view(restored_at)
+    client.accept_snapshot(json.dumps({
+        "schema_version": 1, "stream_id": stream_id, "sequence": 18, "vehicles": vehicle_updates(restored_at),
+    }))
+    yield client.view(restored_at)
 
 
 def _number(value: float | None) -> str:
@@ -198,7 +221,8 @@ def run_fixture_dashboard(app: QApplication, *, smoke_test: bool, screenshot: Pa
                         raise OSError(f"Не удалось сохранить снимок {screenshot}")
             assert [status for status, _ in observed] == [
                 DashboardStatus.LOADING, DashboardStatus.READY, DashboardStatus.READY,
-                DashboardStatus.STALE, DashboardStatus.ERROR, DashboardStatus.LOADING, DashboardStatus.READY,
+                DashboardStatus.STALE, DashboardStatus.DISCONNECTED,
+                DashboardStatus.LOADING, DashboardStatus.READY,
             ]
             assert observed[1][1][2] == ("Нет данных", "—")
             assert observed[2][1] == [
@@ -208,7 +232,7 @@ def run_fixture_dashboard(app: QApplication, *, smoke_test: bool, screenshot: Pa
             assert all(status == "Данные устарели" for status, _ in observed[3][1])
             assert observed[3][1] == observed[4][1]
             assert observed[-1][1] == observed[2][1]
-            print("Dashboard fixture smoke passed: three platforms, missing values, stale data and reconnect.")
+            print("Dashboard v1 fixture smoke passed: three platforms, missing values, stale data and reconnect.")
             result = 0
         except (AssertionError, OSError):
             traceback.print_exc()

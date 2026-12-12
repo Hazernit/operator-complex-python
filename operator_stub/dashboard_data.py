@@ -34,7 +34,7 @@ class DashboardReading:
     """Одно наблюдение платформы. None обозначает отсутствующее показание."""
 
     platform_id: str
-    observed_at: datetime
+    observed_at: datetime | None
     position: Point | None = None
     heading_deg: float | None = None
     speed_mps: float | None = None
@@ -44,7 +44,8 @@ class DashboardReading:
     def __post_init__(self) -> None:
         if not isinstance(self.platform_id, str) or not self.platform_id.strip():
             raise ValueError("Требуется идентификатор платформы")
-        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+        if self.observed_at is not None:
+            object.__setattr__(self, "observed_at", _utc(self.observed_at))
         if self.position is not None:
             if not isinstance(self.position, Point):
                 raise ValueError("Для position нужны локальные координаты Point")
@@ -108,6 +109,14 @@ class DashboardStatus(StrEnum):
     EMPTY = "empty"
     READY = "ready"
     STALE = "stale"
+    DISCONNECTED = "disconnected"
+    ERROR = "error"
+
+
+class DashboardConnection(StrEnum):
+    LOADING = "loading"
+    CONNECTED = "connected"
+    DISCONNECTED = "disconnected"
     ERROR = "error"
 
 
@@ -124,6 +133,7 @@ class DashboardView:
     status: DashboardStatus
     platforms: tuple[DashboardPlatformView, ...]
     error: str | None
+    connection: DashboardConnection
 
 
 class DashboardData:
@@ -139,7 +149,7 @@ class DashboardData:
         self.start_loading()
 
     def start_loading(self) -> None:
-        self._status = DashboardStatus.LOADING
+        self._connection = DashboardConnection.LOADING
         self._error: str | None = None
 
     def accept_snapshot(self, snapshot: DashboardSnapshot) -> None:
@@ -156,37 +166,59 @@ class DashboardData:
         self._platforms = platforms
         self._readings = readings
         self._source_label = snapshot.source_label
-        self._status = DashboardStatus.READY
+        self._connection = DashboardConnection.CONNECTED
         self._error = None
 
     def apply_reading(self, reading: DashboardReading) -> bool:
-        if self._status is not DashboardStatus.READY or reading.platform_id not in self._platforms:
+        if self._connection is not DashboardConnection.CONNECTED or reading.platform_id not in self._platforms:
             return False
         previous = self._readings.get(reading.platform_id)
-        if previous is not None and reading.observed_at <= previous.observed_at:
-            return False
+        if previous is not None and previous.observed_at is not None:
+            if reading.observed_at is None or reading.observed_at <= previous.observed_at:
+                return False
         self._readings[reading.platform_id] = reading
         return True
 
+    def replace_vehicle(self, info: PlatformInfo, reading: DashboardReading) -> bool:
+        """Применяет полную запись после проверки последовательности потока."""
+        if self._connection is not DashboardConnection.CONNECTED or info.id not in self._platforms:
+            return False
+        if reading.platform_id != info.id:
+            raise ValueError("Идентификаторы платформы и показания должны совпадать")
+        self._platforms[info.id] = info
+        self._readings[info.id] = reading
+        return True
+
+    def set_disconnected(self, message: str) -> None:
+        self._connection = DashboardConnection.DISCONNECTED
+        self._error = message
+
     def set_error(self, message: str) -> None:
-        self._status = DashboardStatus.ERROR
+        self._connection = DashboardConnection.ERROR
         self._error = message
 
     def view(self, now: datetime | None = None) -> DashboardView:
         now = datetime.now(timezone.utc) if now is None else _utc(now)
         platforms = tuple(self._platform_view(platform, now) for platform in self._platforms.values())
-        status = self._status
-        if status is DashboardStatus.READY:
+        if self._connection is DashboardConnection.CONNECTED:
             statuses = {platform.status for platform in platforms}
-            if DashboardStatus.READY not in statuses:
-                status = DashboardStatus.STALE if DashboardStatus.STALE in statuses else DashboardStatus.EMPTY
-        return DashboardView(self._source_label, status, platforms, self._error)
+            if DashboardStatus.READY in statuses:
+                status = DashboardStatus.READY
+            elif DashboardStatus.STALE in statuses:
+                status = DashboardStatus.STALE
+            else:
+                status = DashboardStatus.EMPTY
+        else:
+            status = DashboardStatus(self._connection.value)
+        return DashboardView(self._source_label, status, platforms, self._error, self._connection)
 
     def _platform_view(self, platform: PlatformInfo, now: datetime) -> DashboardPlatformView:
         reading = self._readings.get(platform.id)
         if reading is None or not reading.has_values:
             return DashboardPlatformView(platform, DashboardStatus.EMPTY)
-        age = now - reading.observed_at
-        fresh = self._status is DashboardStatus.READY and timedelta() <= age <= self._stale_after
-        status = DashboardStatus.READY if fresh else DashboardStatus.STALE
+        status = DashboardStatus.STALE
+        if self._connection is DashboardConnection.CONNECTED and reading.observed_at is not None:
+            age = now - reading.observed_at
+            if timedelta() <= age <= self._stale_after:
+                status = DashboardStatus.READY
         return DashboardPlatformView(platform, status, reading)
