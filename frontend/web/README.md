@@ -37,3 +37,17 @@ npm run preview
 ## Границы прототипа
 
 `src/components/` содержит график длительности и таблицу. `src/types/` хранит типы каталога, `src/data/` — фикстуру и её чтение, `tests/` — проверку отображения и валидации. React, TypeScript, Vite, Vitest с jsdom и Lucide зафиксированы в lockfile. Qt WebEngine и установка desktop относятся к отдельным этапам.
+
+## Браузерные тесты
+
+В `frontend/web/` установите Chromium для Playwright и запустите проверки:
+
+```sh
+npm ci
+npm exec -- playwright install chromium
+npm run test:e2e
+```
+
+Playwright соберёт панель и запустит Vite preview на `127.0.0.1:4179`. Тесты проверяют работу с локальной сборкой, загрузку, пустые данные, ошибку и повтор, историю, графики и узкую таблицу. Для пустого набора и сбоя тесты подменяют только ответ локального JSON.
+
+HTML-отчёт открывается командой `npm exec -- playwright show-report`. При падении теста сохраняются снимок и trace. Workflow **Web Playwright** прикладывает к проверке GitHub артефакт `playwright-report` с HTML-отчётом, JUnit XML и материалами ошибок.
