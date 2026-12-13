@@ -34,7 +34,8 @@
       "separateMembers": true,
       "members": [
         { "name": "Кривошеин Дмитрий Алексеевич", "role": "Backend Developer" },
-        { "name": "Кузьмин Матвей Сергеевич", "role": "Backend Developer" }
+        { "name": "Кузьмин Матвей Сергеевич", "role": "Backend Developer" },
+        { "name": "Долбышев Даниил Максимович", "role": "Backend Developer" }
       ],
       "description": "API, обработка данных, серверная логика и интеграция компонентов"
     },
@@ -46,7 +47,8 @@
         { "name": "Кузьмин Матвей Сергеевич", "role": "Robotics Simulation Engineer" },
         { "name": "Войтков Иван Юрьевич", "role": "Robotics Simulation Engineer" },
         { "name": "Сальников Лев Владимирович", "role": "Robotics Simulation Engineer" },
-        { "name": "Теняков", "role": "Robotics Simulation Engineer", "namePending": true }
+        { "name": "Теняков", "role": "Robotics Simulation Engineer", "namePending": true },
+        { "name": "Желобаев Кирилл Олегович", "role": "Robotics Simulation Engineer" }
       ],
       "description": "ROS 2, Gazebo, виртуальная учебная среда и моделирование"
     },
@@ -70,7 +72,7 @@
       "separateMembers": true,
       "members": [
         { "name": "Петряева Анна Сергеевна", "role": "Менеджер проекта · Project Manager" },
-        { "name": "Романовская", "role": "Менеджер проекта · Project Manager", "namePending": true }
+        { "name": "Романовская Анастасия Дмитриевна", "role": "Менеджер проекта · Project Manager" }
       ],
       "responsibilities": [
         { "icon": "users", "text": "Координация команды" },
@@ -84,11 +86,9 @@
     "title": "Участники проекта",
     "titleEn": "Project Contributors",
     "icon": "users",
-    "note": "Направления деятельности уточняются",
+    "note": "Направление деятельности уточняется",
     "members": [
-      { "name": "Желобаев Кирилл Олегович" },
-      { "name": "Викулов Иван Александрович" },
-      { "name": "Долбышев Даниил Максимович" }
+      { "name": "Викулов Иван Александрович" }
     ]
   }
 }
