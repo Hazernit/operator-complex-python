@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QScrollArea, QSlider, QSplitter, QTabWidget, QTableWidget, QTextEdit,
     QVBoxLayout, QWidget,
 )
-from .design import MOTION, PlatformDelegate, Sparkline, icon
+from .design import FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
 from .map_widget import MapWidget
 from .models import MISSION_RUNNING, Point
 from .presentation import metric_value, warnings_for
@@ -97,21 +97,25 @@ class WorkspaceMixin:
         self.map.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def _build_sidebar(self):
-        sidebar=QWidget(objectName='sidebar');sidebar.setMinimumWidth(215);sidebar.setMaximumWidth(240)
-        side=QVBoxLayout(sidebar);side.setContentsMargins(14,20,14,16);side.setSpacing(12)
-        brand=QHBoxLayout();mark=text('');mark.setPixmap(icon('route','#6257d5',26).pixmap(26,26));brand.addWidget(mark);brand.addWidget(text('Оператор','brand'));brand.addStretch();side.addLayout(brand)
+        sidebar=QWidget(objectName='sidebar');sidebar.setMinimumWidth(226);sidebar.setMaximumWidth(246)
+        side=QVBoxLayout(sidebar);side.setContentsMargins(14,16,14,14);side.setSpacing(6)
+        brand=QHBoxLayout();mark=text('');mark.setPixmap(icon('route','#6257d5',24).pixmap(24,24));brand.addWidget(mark);brand.addWidget(text('Оператор','brand'));brand.addStretch();side.addLayout(brand)
         side.addWidget(text('Университетский проект № 4','sidebarNote'))
-        side.addSpacing(14)
+        side.addSpacing(4)
         caption=QHBoxLayout();caption.addWidget(text('ПЛАТФОРМЫ','section'));caption.addStretch();self.fleet_count=text('','sidebarNote');caption.addWidget(self.fleet_count);side.addLayout(caption)
         self.platform_search=QLineEdit();self.platform_search.setPlaceholderText('Найти платформу…');self.platform_search.setClearButtonEnabled(True);self.platform_search.setAccessibleName('Поиск платформ по имени, типу и идентификатору');self.platform_search.textChanged.connect(self._filter_platforms);side.addWidget(self.platform_search)
-        self.platform_list=QListWidget();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(1)
-        self.platform_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);self.platform_list.setMinimumHeight(180)
+        self.platform_list=QListWidget();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(0)
+        self.platform_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.platform_list.setAccessibleName('Платформы комплекса')
         for platform_id,state in self.service.platforms.items():
-            item=QListWidgetItem();item.setSizeHint(QSize(200,112));item.setData(Qt.ItemDataRole.UserRole,platform_id);self.platform_list.addItem(item)
+            item=QListWidgetItem();item.setSizeHint(QSize(205,112));item.setData(Qt.ItemDataRole.UserRole,platform_id);self.platform_list.addItem(item)
             if platform_id==self.selected_id:self.platform_list.setCurrentItem(item)
-        self.platform_list.currentItemChanged.connect(self._selection_changed);side.addWidget(self.platform_list,1)
+        self.platform_list.setMinimumHeight(100)
+        side.addWidget(self.platform_list,1)
+        self.platform_list.currentItemChanged.connect(self._selection_changed)
         self.search_empty=text('Платформы не найдены','muted',True);self.search_empty.hide();side.addWidget(self.search_empty)
+        self.fleet_card=FleetCardWidget(lambda:self._set_workspace('fleet_map'),self._select_platform_by_kind)
+        side.addWidget(self.fleet_card)
         side.addWidget(divider())
         self.freshness=text('','sidebarNote',True);side.addWidget(self.freshness)
         side.addWidget(action('Подключить все демо',self._connect_all,'quiet','connect'))
@@ -124,7 +128,13 @@ class WorkspaceMixin:
     def _build_map_page(self):
         page=QFrame(objectName='surface');lay=QVBoxLayout(page);lay.setContentsMargins(0,0,0,0);lay.setSpacing(0)
         tools=QHBoxLayout();tools.setContentsMargins(14,10,12,8);tools.setSpacing(7)
-        tools.addWidget(text('Локальная карта','section'));tools.addStretch()
+        self.map_title=text('Локальная карта','section');tools.addWidget(self.map_title)
+        self.kind_filters={}
+        for kind in ('БПЛА','НРТК','БЭК'):
+            cb=QCheckBox(kind);cb.setChecked(True);cb.hide()
+            cb.toggled.connect(lambda checked,k=kind:self.map.set_kind_visible(k,checked))
+            self.kind_filters[kind]=cb;tools.addWidget(cb)
+        tools.addStretch()
         self.edit_checkbox=QCheckBox('Добавлять точки');self.edit_checkbox.setMinimumWidth(150);self.edit_checkbox.setChecked(True);self.edit_checkbox.toggled.connect(self._edit_toggled);tools.addWidget(self.edit_checkbox)
         self.map=MapWidget();self.map.embedded=True;self.map.setFocusPolicy(Qt.FocusPolicy.StrongFocus);self.map.setMinimumHeight(170);self.map.waypoint_requested.connect(self._add_waypoint);self.map.platform_selected.connect(self._select_platform)
         for caption,callback,tip,symbol in [ ('−',self.map.zoom_out,'Уменьшить масштаб',None),('+',self.map.zoom_in,'Увеличить масштаб',None),('',self.map.center_selected,'Центрировать платформу','center'),('Вписать',self.map.fit_map,'Показать всю рабочую область',None) ]:
@@ -210,10 +220,32 @@ class WorkspaceMixin:
         h=text(title,'inspectorTitle');h.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(h)
         d=text(description,'muted',True);d.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(d);v.addStretch();return w
 
+    def _select_platform_by_kind(self, kind):
+        for pid, state in self.service.platforms.items():
+            if state.info.kind == kind:
+                self._select_platform(pid)
+                return
+
+    def _sync_map_mode(self):
+        is_fleet = self._workspace_mode == 'fleet_map'
+        if hasattr(self, 'fleet_card'):
+            self.fleet_card.active = is_fleet
+            self.fleet_card.update()
+        if hasattr(self, 'map'):
+            self.map.multi_platform = is_fleet
+            self.map_title.setText('Общая карта (демо; TXT отдельно)' if is_fleet else 'Локальная карта')
+            for cb in self.kind_filters.values():
+                cb.setVisible(is_fleet)
+            self.map.update()
+
     def _set_workspace(self,mode):
+        if mode == 'fleet_map' and self.selected_id in self._replays:
+            self.statusBar().showMessage('Выберите демо-платформу для общей карты; TXT имеет отдельные координаты.', 5000)
+            return
         self._release_manual();self._workspace_mode=mode
-        for key,b in self.view_buttons.items():b.setChecked(key==mode)
-        if mode=='map':
+        for key,b in self.view_buttons.items():b.setChecked(key==mode or (mode=='fleet_map' and key=='map'))
+        self._sync_map_mode()
+        if mode in ('map','fleet_map'):
             self.tabs.hide();self.map_page.show();self.splitter.setSizes([max(self.splitter.height(),1),0])
         elif mode=='sensors':
             self.tabs.show();self.map_page.show();self.tabs.setCurrentWidget(self.sensor_page);self.splitter.setSizes([max(240,int(self.splitter.height()*.64)),max(215,int(self.splitter.height()*.36))])
@@ -221,9 +253,12 @@ class WorkspaceMixin:
             page={'telemetry':self.telemetry,'events':self.log_page,'camera':self.camera_page}[mode]
             self.tabs.show();self.map_page.hide();self.tabs.setCurrentWidget(page);self.splitter.setSizes([0,max(self.splitter.height(),1)])
         self._animate_context()
+        self._refresh()
 
     def _show_details(self,page):
         self._release_manual();self.tabs.show();self.map_page.hide();self.tabs.setCurrentWidget(page)
+        self._workspace_mode = 'details'
+        self._sync_map_mode()
         for b in self.view_buttons.values():b.setChecked(False)
         self._animate_context()
 
@@ -233,6 +268,7 @@ class WorkspaceMixin:
         page=self.tabs.widget(index);self.tabs.show()
         mode='sensors' if page is self.sensor_page else 'telemetry' if page is self.telemetry else 'events' if page is self.log_page else 'camera' if page is self.camera_page else 'details'
         self._workspace_mode=mode
+        self._sync_map_mode()
         for key,b in self.view_buttons.items():b.setChecked(key==mode)
         self.map_page.setVisible(mode=='sensors')
         if mode=='sensors':self.splitter.setSizes([max(240,int(self.splitter.height()*.64)),max(215,int(self.splitter.height()*.36))])
@@ -246,7 +282,8 @@ class WorkspaceMixin:
 
     def _control_context_changed(self,index):
         self._release_manual()
-        if index==1 and hasattr(self,'tabs'):self._set_workspace('map')
+        if index==1 and hasattr(self,'tabs') and self._workspace_mode not in ('map','fleet_map'):
+            self._set_workspace('map')
 
     def _animate_context(self):
         if not hasattr(self,'_fade'):return
@@ -289,6 +326,13 @@ class WorkspaceMixin:
             data={'kind':s.info.kind,'id':s.info.id,'name':s.info.name.replace(' — заглушка',''),'status':status,'color':color,'metrics':('Данные из файла' if rp else f'Заряд {self._percent_text(s,"battery_percent")}   ·   Связь {self._percent_text(s,"link_quality_percent")}')}
             if item.data(Qt.ItemDataRole.UserRole+1)!=data:item.setData(Qt.ItemDataRole.UserRole+1,data)
         self.platform_list.viewport().update()
+        if hasattr(self,'fleet_card'):
+            connected=sum(st.connected for st in self.service.platforms.values())
+            self.fleet_card.platform_count=len(self.service.platforms)
+            self.fleet_card.connected_count=connected
+            self.fleet_card.status_text=f'{connected} из {len(self.service.platforms)} подключено'
+            self.fleet_card.selected_kind=state.info.kind
+            self.fleet_card.update()
         result,error=(('TXT · управление отключено',False) if player else self._command_results.get(self.selected_id,('Ожидание команды',False)));self.command_status.setText(result);self.command_status.setToolTip(result)
         self.command_status.setStyleSheet('color: #b43d46; background: #fff1f2; padding: 9px; border-radius: 6px;' if error else '')
         self.route_points.setVisible(player is None)

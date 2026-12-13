@@ -38,3 +38,7 @@ id_ed25519
 # Local launcher runtime artifacts
 .runtime/
 .venv-backup-*/
+launcher/bin/
+launcher/obj/
+tests/launcher/bin/
+tests/launcher/obj/

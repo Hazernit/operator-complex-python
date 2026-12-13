@@ -1,4 +1,13 @@
-# Единый операторский комплекс — Python desktop 0.4
+# Единый операторский комплекс — этап разработки 0.5 (desktop runtime 0.4)
+
+> [!TIP]
+> **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
+
+> **Этап разработки 0.5:** переход к гибридной компонентно-модульной структуре. [ADR-001: границы и правила миграции](docs/ADR-001-component-architecture.md). Текущий desktop runtime и опубликованные беты остаются 0.4/0.3; резервные каталоги не означают готовые сервисы. Архив исходного состояния: [archive/v0.4-old](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old).
+
+**[Методичка стажёра](docs/INTERN_PLAYBOOK.md) · [Задачи по ролям и версиям](docs/TEAM_ROADMAP.md)**
+
+**Технологии и обучение:** [стек по направлениям](docs/TECH_STACK.md) · [новая схема архитектуры](docs/SYSTEM_ARCHITECTURE.md) · [Launcher](launcher/README.md) · [установщик](installer/README.md) · [DevOps](infrastructure/README.md). Python, TypeScript, C#, Go и C++ вводятся постепенно для практики командной разработки, тестирования и выпуска ПО; новые технологии пока не означают готовые функции.
 
 [![Python tests](https://github.com/Hazernit/operator-complex-python/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Hazernit/operator-complex-python/actions/workflows/tests.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
@@ -14,7 +23,9 @@
 
 [Карта и датчики](docs/screenshots/sensors.png) · [Телеметрия](docs/screenshots/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
 
-## Скачать приложение — две бета-версии
+## Скачать приложение — DEV и две бета-версии
+
+**Автоматические DEV-сборки:** [Releases → prereleases](https://github.com/Hazernit/operator-complex-python/releases) · [статус сборки](https://github.com/Hazernit/operator-complex-python/actions/workflows/desktop-dev.yml) · [формат версий и пакетов](docs/RELEASES.md#автоматические-dev-сборки-из-main). После успешных тестов каждого push в `main` CI собирает Windows x64, macOS Apple Silicon и Linux x64. DEV — экспериментальные сборки, Beta остаются отдельными.
 
 **Обе редакции уже опубликованы** в [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases) и доступны независимо друг от друга. **Technical 0.3** сохраняет техническое представление, **New Interface 0.4** предлагает новый рабочий интерфейс. Пока это **два отдельных направления**, а не замена старой функциональности новым дизайном.
 
@@ -247,6 +258,12 @@ Mock-платформы / Gazebo / ROS 2 / реальные аппараты
 ```
 
 Для реальных аппаратов необходимо отдельно согласовать единицы команд, координаты, подтверждения, watchdog и safety. Нормированное управление локальным прототипом не является готовым протоколом физического контроллера.
+
+## Развитие архитектуры — этап 0.5
+
+С 29.11.2026 принято направление постепенной адаптации архитектуры: сохраняем локальный PySide6-прототип и развиваем независимые адаптеры, серверный слой и учебную симуляцию. Это план развития, а не список уже реализованных возможностей.
+
+[Архитектурное решение и дорожная карта](docs/ARCHITECTURE_ROADMAP.md) · [Объявление команде #27](https://github.com/Hazernit/operator-complex-python/issues/27)
 
 ## План разработки
 
