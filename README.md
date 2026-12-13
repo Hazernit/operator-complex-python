@@ -1,5 +1,9 @@
 # Единый операторский комплекс — этап разработки 0.5 (desktop runtime 0.4)
 
+> [!IMPORTANT]
+> **Презентации и выступления:** [Актуальные материалы (PPTX, PDF, DOCX) и история редакций](docs/presentations/README.md) · [Постоянная задача #86](https://github.com/Hazernit/operator-complex-python/issues/86). Статус и последняя принятая редакция — на странице материалов.
+
+
 > [!TIP]
 > **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
 
