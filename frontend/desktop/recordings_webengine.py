@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 
-from PySide6.QtCore import QByteArray, QFile, QIODevice, QTimer, QUrl
+from PySide6.QtCore import QByteArray, QEvent, QFile, QIODevice, QTimer, QUrl
 from PySide6.QtWebEngineCore import (
     QWebEnginePage,
     QWebEngineProfile,
@@ -227,7 +227,7 @@ def main() -> int:
         QTimer.singleShot(0, lambda: run_smoke(app, view, args.screenshot))
     result = app.exec()
     view.deleteLater()
-    app.sendPostedEvents()
+    app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     return result
 
 
