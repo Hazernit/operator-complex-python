@@ -7,7 +7,7 @@ namespace OperatorComplex.Launcher.Services;
 public sealed class StartupLog(string? path = null)
 {
     public string FilePath { get; } = path ?? Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
         "OperatorComplex", "logs", "launcher.log");
 
     // Never log manifest contents, command lines or exception messages.
