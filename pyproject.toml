@@ -15,5 +15,5 @@ operator-stub = "operator_stub.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["operator_stub*"]
+include = ["operator_stub*", "frontend", "frontend.desktop"]
 exclude = ["tests*"]
