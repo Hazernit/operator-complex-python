@@ -1,11 +1,11 @@
 # Единый операторский комплекс — этап разработки 0.5 (desktop runtime 0.4)
 
+> [!TIP]
+> **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
+
 | **Проект 4. Единый операторский комплекс** |
 | :---: |
 | [Участники проекта — список ФИО в Google Таблицах](https://docs.google.com/spreadsheets/d/1Cy7BPlP-4MaFKriTcPAysUTcuEQMEclteKEDpK4UyWw/edit#gid=0) |
-
-> [!TIP]
-> **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
 
 > **Этап разработки 0.5:** переход к гибридной компонентно-модульной структуре. [ADR-001: границы и правила миграции](docs/ADR-001-component-architecture.md). Текущий desktop runtime и опубликованные беты остаются 0.4/0.3; резервные каталоги не означают готовые сервисы. Архив исходного состояния: [archive/v0.4-old](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old).
 

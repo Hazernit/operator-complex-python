@@ -8,7 +8,9 @@ import sys
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description='Python-заглушка единого операторского комплекса. Только локальные тестовые данные.')
-    parser.add_argument('--config',type=Path,help='JSON-профили демонстрационных источников')
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--config',type=Path,help='JSON-профили демонстрационных источников')
+    source.add_argument('--dashboard-fixture', action='store_true', help='Показать учебную телеметрию из локальных фикстур')
     parser.add_argument('--screenshot',type=Path,help='Сохранить снимок окна без дисплея и завершить работу')
     parser.add_argument('--smoke-test',action='store_true',help='Проверить интерфейс без дисплея и завершить работу')
     args=parser.parse_args(argv)
@@ -26,10 +28,13 @@ def main(argv=None):
     plugins = Path(PySide6.__file__).parent / 'Qt' / 'plugins'
     if plugins.is_dir():
         QCoreApplication.addLibraryPath(str(plugins))
-    from .ui import OperatorWindow
     app=QApplication.instance() or QApplication([sys.argv[0]])
     app.setApplicationName('Operator Stub')
     app.setOrganizationName('Operator Complex')
+    if args.dashboard_fixture:
+        from .dashboard_fixture import run_fixture_dashboard
+        return run_fixture_dashboard(app, smoke_test=args.smoke_test, screenshot=args.screenshot)
+    from .ui import OperatorWindow
     try:
         window=OperatorWindow(args.config)
     except (OSError,ValueError,KeyError,TypeError) as error:
