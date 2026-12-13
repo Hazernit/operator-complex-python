@@ -70,7 +70,7 @@ public partial class MainWindow : Window
 
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs args)
     {
-        if (OperatingSystem.IsLinux()
+        if ((OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
             && args.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
         {
             BeginMoveDrag(args);
