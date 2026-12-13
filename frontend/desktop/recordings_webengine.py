@@ -87,8 +87,9 @@ class PanelAssets(QWebEngineUrlSchemeHandler):
             job.fail(QWebEngineUrlRequestJob.Error.UrlNotFound)
             return
         job.setAdditionalResponseHeaders({
-            QByteArray(b"Content-Security-Policy"): QByteArray(CSP),
-            QByteArray(b"X-Content-Type-Options"): QByteArray(b"nosniff"),
+            # Qt stores a list of values for each header, even for single-value headers.
+            QByteArray(b"Content-Security-Policy"): [QByteArray(CSP)],
+            QByteArray(b"X-Content-Type-Options"): [QByteArray(b"nosniff")],
         })
         job.reply(CONTENT_TYPES[requested.suffix], device)
 
