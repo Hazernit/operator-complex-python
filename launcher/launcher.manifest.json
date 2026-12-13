@@ -47,8 +47,9 @@
         { "name": "Кузьмин Матвей Сергеевич", "role": "Robotics Simulation Engineer" },
         { "name": "Войтков Иван Юрьевич", "role": "Robotics Simulation Engineer" },
         { "name": "Сальников Лев Владимирович", "role": "Robotics Simulation Engineer" },
-        { "name": "Теняков", "role": "Robotics Simulation Engineer", "namePending": true },
-        { "name": "Желобаев Кирилл Олегович", "role": "Robotics Simulation Engineer" }
+        { "name": "Теняков Егор Викторович", "role": "Robotics Simulation Engineer" },
+        { "name": "Желобаев Кирилл Олегович", "role": "Robotics Simulation Engineer" },
+        { "name": "Викулов Иван Александрович", "role": "Robotics Simulation Engineer" }
       ],
       "description": "ROS 2, Gazebo, виртуальная учебная среда и моделирование"
     },
@@ -81,14 +82,5 @@
         { "icon": "mic", "text": "Публичные выступления и защита проекта" }
       ]
     }
-  ],
-  "additionalParticipants": {
-    "title": "Участники проекта",
-    "titleEn": "Project Contributors",
-    "icon": "users",
-    "note": "Направление деятельности уточняется",
-    "members": [
-      { "name": "Викулов Иван Александрович" }
-    ]
-  }
+  ]
 }
