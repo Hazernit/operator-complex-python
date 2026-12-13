@@ -68,6 +68,16 @@ public partial class MainWindow : Window
 
     private void MinimizeWindow(object? sender, RoutedEventArgs args) => WindowState = WindowState.Minimized;
 
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs args)
+    {
+        if (OperatingSystem.IsLinux()
+            && args.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
+        {
+            BeginMoveDrag(args);
+            args.Handled = true;
+        }
+    }
+
     private void ToggleMaximize(object? sender, RoutedEventArgs args) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
