@@ -9,7 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding AppName, StringFormat='{}{0} — Launcher'}"
         Width="880" Height="730" MinWidth="360" MinHeight="420"
-        WindowDecorations="BorderOnly" WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly" ExtendClientAreaToDecorationsHint="True" WindowStartupLocation="CenterScreen"
         Background="{StaticResource KhokhlomaBackground}" Foreground="{StaticResource KhokhlomaText}" FontSize="14">
     <Window.Styles>
         <Style Selector="StackPanel.team">
@@ -203,7 +203,8 @@
     <Border BorderBrush="{StaticResource KhokhlomaBorder}" BorderThickness="1" CornerRadius="16">
         <Grid RowDefinitions="Auto,*,Auto">
             <Grid ColumnDefinitions="*,Auto" Margin="15,8,8,4" Height="40">
-                <Grid ColumnDefinitions="Auto,*" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+                <Grid ColumnDefinitions="Auto,*" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar"
+                      PointerPressed="OnTitleBarPointerPressed">
                     <Path Classes="symbol" Data="{StaticResource icon-network}" Width="15" Height="15" VerticalAlignment="Center"/>
                     <TextBlock Classes="muted" Grid.Column="1" VerticalAlignment="Center" Margin="10,0"
                                Text="{Binding AppName, StringFormat='{}{0} — Launcher'}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
