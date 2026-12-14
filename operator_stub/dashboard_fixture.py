@@ -104,6 +104,32 @@ def fixture_views(start: datetime) -> Iterator[DashboardView]:
     }))
     yield client.view(restored_at)
 
+    gap_at = restored_at + timedelta(seconds=1)
+    client.receive(json.dumps({
+        "schema_version": 1, "type": "vehicle_update", "stream_id": stream_id, "sequence": 20,
+        "vehicle": _fixture_vehicle("fixture-uav", "БПЛА", gap_at, point=(30, 50)),
+    }))
+    yield client.view(gap_at)
+    client.begin_sync()
+    yield client.view(gap_at)
+
+    resynced_at = gap_at + timedelta(seconds=1)
+    vehicles = vehicle_updates(resynced_at)
+    vehicles[0]["position"] = {"x_m": 31, "y_m": 50}
+    client.accept_snapshot(json.dumps({
+        "schema_version": 1, "stream_id": stream_id, "sequence": 20, "vehicles": vehicles,
+    }))
+    yield client.view(resynced_at)
+
+    next_at = resynced_at + timedelta(seconds=1)
+    client.receive(json.dumps({
+        "schema_version": 1, "type": "vehicle_update", "stream_id": stream_id, "sequence": 21,
+        "vehicle": _fixture_vehicle(
+            "fixture-uav", "БПЛА", next_at, point=(32, 50), heading=90, speed=2, battery=85, link=90,
+        ),
+    }))
+    yield client.view(next_at)
+
 
 def _number(value: float | None) -> str:
     return "—" if value is None else f"{value:g}"
@@ -115,6 +141,7 @@ class DashboardFixtureWindow(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Оператор · Учебная телеметрия")
+        self.setObjectName("workspace")
         self.setStyleSheet(STYLE)
         self.resize(880, 320)
         self.setMinimumSize(720, 270)
@@ -127,6 +154,7 @@ class DashboardFixtureWindow(QWidget):
         self.source = QLabel()
         self.source.setObjectName("muted")
         self.status = QLabel()
+        self.status.setObjectName("commandStatus")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.source)
         layout.addWidget(self.status)
@@ -136,7 +164,9 @@ class DashboardFixtureWindow(QWidget):
         )
         self.table.verticalHeader().hide()
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
+        status_width = max(self.table.fontMetrics().horizontalAdvance(text) for text in STATUS_TEXT.values())
+        self.table.setColumnWidth(1, status_width + 28)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
@@ -207,7 +237,7 @@ def run_fixture_dashboard(app: QApplication, *, smoke_test: bool, screenshot: Pa
                 tuple(window.table.item(row, column).text() for column in (1, 2))
                 for row in range(window.table.rowCount())
             ]
-            observed.append((view.status, rows))
+            observed.append((view.status, rows, window.status.text()))
 
         window.view_changed.connect(capture)
         try:
@@ -219,10 +249,12 @@ def run_fixture_dashboard(app: QApplication, *, smoke_test: bool, screenshot: Pa
                     app.processEvents()
                     if not window.grab().save(str(screenshot)):
                         raise OSError(f"Не удалось сохранить снимок {screenshot}")
-            assert [status for status, _ in observed] == [
+            assert [status for status, _, _ in observed] == [
                 DashboardStatus.LOADING, DashboardStatus.READY, DashboardStatus.READY,
                 DashboardStatus.STALE, DashboardStatus.DISCONNECTED,
                 DashboardStatus.LOADING, DashboardStatus.READY,
+                DashboardStatus.DISCONNECTED, DashboardStatus.LOADING,
+                DashboardStatus.READY, DashboardStatus.READY,
             ]
             assert observed[1][1][2] == ("Нет данных", "—")
             assert observed[2][1] == [
@@ -231,8 +263,12 @@ def run_fixture_dashboard(app: QApplication, *, smoke_test: bool, screenshot: Pa
             ]
             assert all(status == "Данные устарели" for status, _ in observed[3][1])
             assert observed[3][1] == observed[4][1]
-            assert observed[-1][1] == observed[2][1]
-            print("Dashboard v1 fixture smoke passed: three platforms, missing values, stale data and reconnect.")
+            assert observed[6][1] == observed[2][1]
+            assert observed[7][2] == "Пропущено обновление учебных данных"
+            assert observed[7][1] == observed[8][1] == observed[3][1]
+            assert observed[9][1] == [("Данные актуальны", "31 / 50"), *observed[2][1][1:]]
+            assert observed[10][1] == [("Данные актуальны", "32 / 50"), *observed[2][1][1:]]
+            print("Dashboard v1 fixture smoke passed: missing values, staleness, reconnect, sequence gap and resync.")
             result = 0
         except (AssertionError, OSError):
             traceback.print_exc()
