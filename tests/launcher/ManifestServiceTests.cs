@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
+using System.Threading.Tasks;
 using OperatorComplex.Launcher.Services;
 using OperatorComplex.Launcher.ViewModels;
 using Xunit;
@@ -15,10 +16,11 @@ public sealed class ManifestServiceTests : IDisposable
     private static string FixturePath => Path.Combine(AppContext.BaseDirectory, "fixtures", "team-groups.json");
 
     [Fact]
-    public void ReadsRequiredValuesAndEnablesLaunchPreview()
+    public async Task ReadsRequiredValuesAndChecksTheSameManifestOnStart()
     {
         File.Copy(FixturePath, ManifestPath);
-        var viewModel = new MainWindowViewModel(new ManifestService(ManifestPath));
+        var viewModel = new MainWindowViewModel(new ManifestService(ManifestPath),
+            new StartupLog(Path.Combine(_directory.FullName, "launcher.log")));
 
         Assert.False(viewModel.HasError);
         Assert.Equal("Operator Complex", viewModel.AppName);
@@ -40,10 +42,18 @@ public sealed class ManifestServiceTests : IDisposable
         Assert.Equal("Направление уточняется", viewModel.Groups[^1].Note);
         Assert.True(viewModel.StartCommand.CanExecute(null));
 
-        viewModel.StartCommand.Execute(null);
+        await viewModel.StartCommand.ExecuteAsync(null);
 
-        Assert.True(viewModel.HasLaunchStatus);
-        Assert.NotEmpty(viewModel.LaunchStatus!);
+        Assert.True(viewModel.Startup.IsVisible);
+        Assert.False(viewModel.Startup.IsRunning);
+        Assert.False(viewModel.Startup.HasError);
+        Assert.Equal(3, viewModel.Startup.Completed);
+        Assert.All(viewModel.Startup.Steps, step => Assert.True(step.IsPassed));
+        Assert.Contains("проверить конфигурацию", viewModel.Startup.Message);
+        Assert.False(viewModel.StartCommand.CanExecute(null));
+        viewModel.Startup.BackCommand.Execute(null);
+        Assert.False(viewModel.Startup.IsVisible);
+        Assert.True(viewModel.StartCommand.CanExecute(null));
     }
 
     [Fact]
