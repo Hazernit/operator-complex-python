@@ -3,6 +3,10 @@ name: Weekly project report
 on:
   push:
     branches-ignore: [old, weekly-reports, 'docs/readme-gallery-**']
+  issues:
+    types: [opened, edited, assigned, unassigned, closed, reopened, deleted]
+  issue_comment:
+    types: [created, edited, deleted]
   schedule:
     - cron: '7 21 * * 0' # Monday 00:07 Moscow, including weeks without pushes.
   workflow_run:
@@ -16,6 +20,8 @@ on:
       - '.github/workflows/weekly-report.yml'
       - '.github/workflows/readme-gallery.yml'
       - 'scripts/*report*.py'
+      - 'scripts/report_templates/*.xlsx'
+      - 'launcher/launcher.manifest.json'
       - 'scripts/*docs*.py'
       - 'scripts/readme_gallery.py'
       - 'README.md'
@@ -37,11 +43,13 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install reportlab==4.4.9
       - run: python -m unittest discover -s scripts -p 'test_project_docs.py' -v
+      - run: python -m unittest discover -s scripts -p 'test_team_report.py' -v
 
   publish:
     if: >-
       github.repository == 'Hazernit/operator-complex-python' &&
       github.event_name != 'pull_request' && !github.event.deleted &&
+      (github.event_name != 'issue_comment' || github.event.issue.number == 113) &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request') &&
       (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     concurrency:
@@ -51,6 +59,7 @@ jobs:
       contents: write
       actions: read
       pull-requests: read
+      issues: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
