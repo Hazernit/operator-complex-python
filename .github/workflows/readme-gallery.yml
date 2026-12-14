@@ -16,6 +16,8 @@ on:
       - '.github/workflows/readme-gallery.yml'
       - 'scripts/capture_readme_web.mjs'
       - 'scripts/readme_gallery.py'
+      - 'scripts/gallery_review.py'
+      - 'scripts/test_gallery_review.py'
 
 permissions:
   contents: read
@@ -61,9 +63,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: frontend/web/.nvmrc
+      - name: Test review tasks without GitHub writes
+        run: python -m unittest discover -s scripts -p 'test_gallery_review.py' -v
       - name: Capture the offline desktop
         env:
           QT_QPA_PLATFORM: offscreen
+          QT_SCALE_FACTOR: '1'
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libdbus-1-3 libx11-xcb1
@@ -76,7 +81,11 @@ jobs:
           npm exec -- playwright install --with-deps chromium
           npm run build
           node ../../scripts/capture_readme_web.mjs
-      - run: python scripts/readme_gallery.py
+      - name: Check committed and newly captured PNGs at their native sizes
+        run: |
+          python scripts/gallery_review.py --check
+          python scripts/readme_gallery.py
+          python scripts/gallery_review.py --check
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
@@ -130,3 +139,29 @@ jobs:
             --title 'README · обновить галерею интерфейса' \
             --body "Снимки Desktop и веб-панели из $GITHUB_SHA. Для Launcher использован снимок из репозитория. [Открыть README с новыми окнами]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$branch/README.md). Проверьте снимки и подписи. При запросе GitHub разрешите запуск проверок. Слияние выполняет владелец вручную." \
             >> "$GITHUB_STEP_SUMMARY"
+
+  visual-review:
+    needs: propose
+    if: >-
+      github.repository == 'Hazernit/operator-complex-python' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    concurrency:
+      group: assign-readme-gallery-review
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Only run reviewed code from main. Read the PR images as Git objects.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assign a single visual review for each gallery PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/gallery_review.py --assign >> "$GITHUB_STEP_SUMMARY"

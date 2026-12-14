@@ -10,14 +10,24 @@ const folder = resolve('../../output/screenshots');
 await mkdir(folder, { recursive: true });
 const server = await preview({ preview: { host: '127.0.0.1', port: 4179, strictPort: true } });
 try {
-  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
+  // Use software rendering to keep minor GPU raster differences out of review tasks.
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined, args: ['--disable-gpu'] });
   try {
     const page = await browser.newPage({ locale: 'ru-RU', reducedMotion: 'reduce',
       viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
-    const capture = name => page.screenshot({ path: resolve(folder, name + '.png'), animations: 'disabled', fullPage: name === 'web' });
+    const capture = async name => {
+      await page.evaluate(() => document.fonts.ready);
+      const overflow = await page.evaluate(() => {
+        const root = document.documentElement;
+        const modal = document.querySelector('[role="dialog"], dialog[open]')?.getBoundingClientRect();
+        return root.scrollWidth > root.clientWidth ||
+          (modal && (modal.left < 0 || modal.top < 0 || modal.right > innerWidth || modal.bottom > innerHeight));
+      });
+      if (overflow) throw new Error(`Clipped gallery view: ${name}`);
+      await page.screenshot({ path: resolve(folder, name + '.png'), animations: 'disabled', fullPage: name === 'web' });
+    };
     await page.goto('http://127.0.0.1:4179/');
     await page.getByRole('table', { name: 'История записей' }).waitFor();
-    await page.evaluate(() => document.fonts.ready);
     await capture('web');
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.getByRole('link', { name: 'Отчёты' }).click();
