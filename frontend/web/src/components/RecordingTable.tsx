@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { formatDuration, formatNumber } from '../data/format';
 import { sensorLabels, type Recording, type Sensor } from '../types/recording';
 import { RecordingIcon } from './DurationChart';
@@ -9,13 +9,15 @@ const filters: ReadonlyArray<{ id: Filter; label: string }> = [
   { id: 'all', label: 'Все' }, { id: 'lidar', label: 'LiDAR' }, { id: 'sonar', label: 'Сонар' },
 ];
 
-export function RecordingTable({ recordings, pageSize }: {
+export const RecordingTable = memo(function RecordingTable({ recordings, pageSize }: {
   recordings: readonly Recording[];
   pageSize: number;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(0);
-  const filtered = filter === 'all' ? recordings : recordings.filter(recording => recording.sensors.includes(filter));
+  const filtered = useMemo(() => filter === 'all'
+    ? recordings
+    : recordings.filter(recording => recording.sensors.includes(filter)), [recordings, filter]);
   const lastPage = Math.max(0, Math.ceil(filtered.length / pageSize) - 1);
   const activePage = Math.min(page, lastPage);
   const offset = activePage * pageSize;
@@ -76,4 +78,4 @@ export function RecordingTable({ recordings, pageSize }: {
       )}
     </section>
   );
-}
+});

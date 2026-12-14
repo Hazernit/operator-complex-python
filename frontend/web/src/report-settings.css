@@ -17,6 +17,9 @@
 .settings-button svg { color: var(--accent); }
 
 .report { margin-top: 20px; padding: 16px; }
+/* Keep the control stable without measuring every option on selection. */
+.report-toolbar .field { width: min(100%, 20rem); min-width: 0; }
+.report-toolbar select { field-sizing: content; width: 100%; min-width: 0; }
 .report-header { margin-bottom: 16px; }
 .report-toolbar { justify-content: space-between; align-items: flex-end; gap: 16px; }
 .field { display: grid; gap: 5px; font-size: 13px; font-weight: 650; color: #252733; }
