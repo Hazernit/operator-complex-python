@@ -157,7 +157,12 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self._open_sensor_file(path)
 
     def _load_sensor_example(self):
-        self._open_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / self.example_choice.currentData())
+        package = Path(__file__).resolve().parent
+        examples = package / 'examples'
+        if not examples.is_dir():
+            # Source checkouts and the existing desktop bundle keep examples next to the package.
+            examples = package.parent / 'examples'
+        self._open_sensor_file(examples / self.example_choice.currentData())
 
     def _open_sensor_file(self, path):
         request_id = self.recording_loader.start(path, self.selected_id)

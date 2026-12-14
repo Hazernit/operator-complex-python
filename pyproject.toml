@@ -16,7 +16,11 @@ dependencies = [
 [project.scripts]
 operator-stub = "operator_stub.__main__:main"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["operator_stub*", "frontend", "frontend.desktop"]
-exclude = ["tests*"]
+[tool.setuptools]
+packages = ["operator_stub", "operator_stub.adapters", "operator_stub.examples", "frontend", "frontend.desktop"]
+
+[tool.setuptools.package-dir]
+"operator_stub.examples" = "examples"
+
+[tool.setuptools.package-data]
+"operator_stub.examples" = ["*.txt"]
