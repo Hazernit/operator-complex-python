@@ -139,6 +139,10 @@ thead th:last-child, td:last-child { text-align: right; }
   .topbar strong { font-size: 12px; }
   .page-heading { align-items: flex-start; flex-direction: column; }
   .stats { gap: 8px; }
+  .stats--long { grid-template-columns: minmax(0, 1fr); }
+  .stats--long .stat { grid-template-columns: auto 1fr; column-gap: 9px; min-height: 0; align-items: center; }
+  .stats--long .metric-icon { grid-row: span 2; margin-bottom: 0; }
+  .stats--long strong { overflow-wrap: anywhere; }
   .stat { min-height: 105px; padding: 9px; }
   .metric-icon { position: static; width: 27px; height: 27px; margin-bottom: 5px; }
   .metric-icon svg { width: 15px; height: 15px; }

@@ -126,7 +126,8 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
           )}
           {hasRecordings && (
             <>
-              <section className="stats" aria-label="Сводка по каталогу">
+              <section className={stats.some(stat => stat.value.length > 5) ? 'stats stats--long' : 'stats'}
+                aria-label="Сводка по каталогу">
                 {stats.map(({ label, value, detail, icon: Icon }) => (
                   <article className="card stat" key={label}>
                     <span className="metric-icon"><Icon size={20} aria-hidden="true" /></span>
