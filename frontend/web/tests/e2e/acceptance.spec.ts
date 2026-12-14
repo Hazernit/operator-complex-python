@@ -73,7 +73,12 @@ for (const viewport of viewports) {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Кадры в записях' })).toBeVisible();
     await expect(history.getByRole('row')).toHaveCount(4);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+    expect(await page.evaluate(() => window.innerWidth)).toBe(viewport.width);
+    const { scrollWidth, clientWidth } = await page.evaluate(() => {
+      const root = document.documentElement;
+      return { scrollWidth: root.scrollWidth, clientWidth: root.clientWidth };
+    });
+    expect(scrollWidth).toBe(clientWidth);
   });
 }
 
