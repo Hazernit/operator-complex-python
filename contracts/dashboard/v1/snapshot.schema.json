@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/dashboard/v1/snapshot.schema.json",
+  "title": "Dashboard v1 — снимок GET /api/v1/vehicles",
+  "type": "object",
+  "required": ["schema_version", "stream_id", "sequence", "vehicles"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "stream_id": {"type": "string", "pattern": "\\S"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "vehicles": {
+      "description": "Допустим пустой список. Отдельно проверить уникальность по id.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "vehicle.schema.json"}
+    }
+  }
+}

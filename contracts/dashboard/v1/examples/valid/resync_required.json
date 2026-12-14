@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "type": "resync_required",
+  "stream_id": "fixture-session-02",
+  "reason": "cursor_unavailable"
+}
