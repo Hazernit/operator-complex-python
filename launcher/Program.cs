@@ -1,5 +1,5 @@
-﻿using Avalonia;
-using System;
+﻿using System;
+using Avalonia;
 
 namespace OperatorComplex.Launcher;
 
@@ -11,12 +11,20 @@ sealed class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        return args switch
+        try
         {
-            ["--verify-bundle"] => LauncherChecks.VerifyBundle(),
-            ["--smoke-test"] => LauncherChecks.SmokeTest(),
-            _ => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args),
-        };
+            return args switch
+            {
+                ["--verify-bundle"] => LauncherChecks.VerifyBundle(),
+                ["--smoke-test"] => LauncherChecks.SmokeTest(),
+                _ => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args),
+            };
+        }
+        catch (ArgumentException error)
+        {
+            Console.Error.WriteLine(error.Message);
+            return 2;
+        }
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.

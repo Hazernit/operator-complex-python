@@ -1,3 +1,6 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -18,14 +21,21 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = CreateMainWindow(new ManifestService());
+            var options = DesktopLaunchOptions.Parse(desktop.Args ?? []);
+            var launch = options is null ? null : new DesktopLaunch(options);
+            desktop.MainWindow = CreateMainWindow(new ManifestService(),
+                launchDesktop: launch is null ? null : launch.StartAsync);
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
-    internal static MainWindow CreateMainWindow(ManifestService manifestService) => new()
+    internal static MainWindow CreateMainWindow(ManifestService manifestService, StartupLog? log = null,
+        Func<CancellationToken, Task<DesktopStartStatus>>? launchDesktop = null)
     {
-        DataContext = new MainWindowViewModel(manifestService),
-    };
+        var viewModel = new MainWindowViewModel(manifestService, log, launchDesktop);
+        var window = new MainWindow { DataContext = viewModel };
+        viewModel.Startup.DesktopReady += window.Close;
+        return window;
+    }
 }
