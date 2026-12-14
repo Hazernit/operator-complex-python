@@ -105,11 +105,14 @@ try {
         const before = await metric();
         await exercise(page, scenario, batchSize);
         const after = await metric();
-        batches.push(['ScriptDuration', 'TaskDuration'].map(key => (after[key] - before[key]) * 1000 / (batchSize)));
+        batches.push(['ScriptDuration', 'TaskDuration', 'LayoutDuration'].map(key =>
+          (after[key] - before[key]) * 1000 / batchSize,
+        ));
       }
       interactions[name] = {
         scriptMs: round(median(batches.map(batch => batch[0]))),
         taskMs: round(median(batches.map(batch => batch[1]))),
+        layoutMs: round(median(batches.map(batch => batch[2]))),
       };
     }
     result[size] = { catalogReadyMs: round(median(load)), interactions };

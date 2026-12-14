@@ -89,7 +89,8 @@ h1 { font-size: clamp(29px, 3.2vw, 40px); line-height: 1.12; font-weight: 730; l
 .card-header p { color: var(--muted); font-size: 13px; margin-top: 3px; line-height: 1.45; }
 .chart, .guide { padding: 16px; }
 .outline-icon { display: grid; place-items: center; color: var(--accent); background: var(--canvas); border: 1px solid var(--border); width: 32px; height: 32px; border-radius: 7px; flex-shrink: 0; }
-.chart-list { list-style: none; margin: 17px 0 0; padding: 0; display: grid; gap: 12px; }
+.chart-list { list-style: none; margin: 17px 0 0; padding: 0; }
+.chart-row + .chart-row { margin-top: 12px; }
 .bar-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 5px; font-size: 13px; }
 .bar-label strong { white-space: nowrap; }
 .bar-track { background: var(--accent-soft); border-radius: 5px; height: 8px; }
@@ -180,6 +181,10 @@ thead th:last-child, td:last-child { text-align: right; }
   .topbar strong { font-size: 12px; }
   .page-heading { align-items: flex-start; flex-direction: column; }
   .stats { gap: 8px; }
+  .stats--long { grid-template-columns: minmax(0, 1fr); }
+  .stats--long .stat { grid-template-columns: auto 1fr; column-gap: 9px; min-height: 0; align-items: center; }
+  .stats--long .metric-icon { grid-row: span 2; margin-bottom: 0; }
+  .stats--long strong { overflow-wrap: anywhere; }
   .stat { min-height: 105px; padding: 9px; }
   .metric-icon { position: static; width: 27px; height: 27px; margin-bottom: 5px; }
   .metric-icon svg { width: 15px; height: 15px; }

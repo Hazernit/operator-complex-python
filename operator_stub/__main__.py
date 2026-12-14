@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path
 import sys
+from uuid import UUID
 
 
 def main(argv=None):
@@ -13,7 +14,16 @@ def main(argv=None):
     source.add_argument('--dashboard-fixture', action='store_true', help='Показать учебную телеметрию из локальных фикстур')
     parser.add_argument('--screenshot',type=Path,help='Сохранить снимок окна без дисплея и завершить работу')
     parser.add_argument('--smoke-test',action='store_true',help='Проверить интерфейс без дисплея и завершить работу')
+    parser.add_argument('--launcher-ready-file', type=Path, help=argparse.SUPPRESS)
+    parser.add_argument('--launcher-launch-id', type=UUID, help=argparse.SUPPRESS)
     args=parser.parse_args(argv)
+    if (args.launcher_ready_file is None) != (args.launcher_launch_id is None):
+        parser.error('Для сигнала готовности Launcher нужны оба параметра протокола')
+    if args.launcher_ready_file is not None:
+        if not args.launcher_ready_file.is_absolute():
+            parser.error('Путь к файлу готовности Launcher должен быть абсолютным')
+        if args.smoke_test or args.screenshot or args.dashboard_fixture:
+            parser.error('Сигнал готовности Launcher доступен только при обычном запуске Desktop')
     if args.screenshot or args.smoke_test:
         os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
     try:
@@ -42,6 +52,21 @@ def main(argv=None):
         return 2
     window.show()
     result=[0]
+    if args.launcher_ready_file is not None:
+        from .launcher_ready import publish_ready
+
+        def notify_launcher() -> None:
+            try:
+                if not window.isVisible():
+                    raise RuntimeError('Окно Desktop ещё не видимо')
+                publish_ready(args.launcher_ready_file, args.launcher_launch_id)
+            except (OSError, RuntimeError):
+                print('Не удалось передать Launcher сигнал готовности Desktop.', file=sys.stderr)
+                result[0] = 3
+                window.close()
+                app.quit()
+
+        QTimer.singleShot(0, notify_launcher)
     if args.smoke_test or args.screenshot:
         def inspect():
             try:
