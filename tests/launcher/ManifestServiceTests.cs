@@ -63,13 +63,14 @@ public sealed class ManifestServiceTests : IDisposable
 
         Assert.False(viewModel.HasError);
         Assert.False(viewModel.IsDemoTeam);
-        Assert.Equal("11 участников · ФИО части участников уточняются", viewModel.TeamCaption);
+        Assert.Equal("11 участников", viewModel.TeamCaption);
+        Assert.False(viewModel.HasPendingNames);
         var lead = viewModel.Leadership!;
         Assert.Equal("Project Leadership & Architecture", lead.TitleEn);
         Assert.Equal("Team Lead & Software Architect", Assert.Single(lead.Members).Role);
         Assert.Equal("DevOps Engineer · Release Engineering", lead.Members[0].AdditionalRole);
         Assert.Equal(new[] { "Frontend Engineering", "Backend Engineering", "Robotics Simulation Engineering",
-            "Quality Assurance (QA)", "Project Managers", "Project Contributors" },
+            "Quality Assurance (QA)", "Project Managers" },
             viewModel.Groups.Select(group => group.TitleEn));
         Assert.Equal("Frontend Developer", Assert.Single(viewModel.Groups[0].Members).Role);
         Assert.All(viewModel.Groups[1].Members, member => Assert.Equal("Backend Developer", member.Role));
@@ -82,7 +83,8 @@ public sealed class ManifestServiceTests : IDisposable
         Assert.All(managers.Members, member => Assert.Equal("Менеджер проекта · Project Manager", member.Role));
         Assert.Equal(new[] { "users", "clipboard-list", "presentation", "mic" },
             managers.Responsibilities.Select(item => item.Icon));
-        Assert.All(viewModel.Groups[5].Members, member => Assert.Null(member.Role));
+        Assert.Contains(viewModel.Groups[2].Members, member => member.Name == "Теняков Егор Викторович");
+        Assert.Contains(viewModel.Groups[2].Members, member => member.Name == "Викулов Иван Александрович");
     }
 
     [Fact]
