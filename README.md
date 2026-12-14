@@ -1,0 +1,47 @@
+# Отчёт за 51-ю неделю
+
+**Проект 4 · Единый операторский комплекс**  
+14.12.2026 — 20.12.2026 · Обновлено 14.12.2026 в 05:35 МСК
+
+[Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
+
+## Принято в main · 16
+
+| Ссылка | Изменение или проверка | Время (МСК) или статус |
+| --- | --- | --- |
+| [PR #83](https://github.com/Hazernit/operator-complex-python/pull/83) | test(ui): verify panel acceptance and narrow Qt layout (refs &#35;43) | 14.12  05:27 |
+| [PR #82](https://github.com/Hazernit/operator-complex-python/pull/82) | feat(web): unify controls and keyboard access (refs &#35;43) | 14.12  05:23 |
+| [PR #81](https://github.com/Hazernit/operator-complex-python/pull/81) | perf(web): profile and optimize the recordings panel (refs &#35;43) | 14.12  05:19 |
+| [PR #79](https://github.com/Hazernit/operator-complex-python/pull/79) | feat(web): add training reports and panel settings (refs &#35;42) | 14.12  05:15 |
+| [PR #78](https://github.com/Hazernit/operator-complex-python/pull/78) | test(web): add Playwright coverage and CI reports (refs &#35;53) | 14.12  05:09 |
+| [PR #73](https://github.com/Hazernit/operator-complex-python/pull/73) | feat(launcher): start Desktop and wait for UI readiness (refs &#35;39) | 14.12  05:09 |
+| [PR #77](https://github.com/Hazernit/operator-complex-python/pull/77) | feat(desktop): prototype recording history in Qt WebEngine (refs &#35;41) | 14.12  05:03 |
+| [PR #72](https://github.com/Hazernit/operator-complex-python/pull/72) | fix(launcher): enable dragging the title bar | 14.12  05:02 |
+| [PR #70](https://github.com/Hazernit/operator-complex-python/pull/70) | Добавить список участников проекта 4 в README | 14.12  01:39 |
+| [PR #23](https://github.com/Hazernit/operator-complex-python/pull/23) | feat(linux): source launcher with Qt diagnostics and headless CI | 14.12  01:38 |
+| [PR #74](https://github.com/Hazernit/operator-complex-python/pull/74) | refactor(frontend): migrate Qt design with legacy imports (refs &#35;33) | 14.12  01:38 |
+| [PR #87](https://github.com/Hazernit/operator-complex-python/pull/87) | docs: постоянная страница презентаций и материалов проекта (&#35;86) | 14.12  01:37 |
+| [PR #88](https://github.com/Hazernit/operator-complex-python/pull/88) | docs: актуализировать правила распределения задач (замена &#35;22) | 14.12  01:37 |
+| [PR #76](https://github.com/Hazernit/operator-complex-python/pull/76) | feat(web): add the offline training recordings panel (refs &#35;40) | 14.12  01:31 |
+| [PR #80](https://github.com/Hazernit/operator-complex-python/pull/80) | fix(dashboard): verify resync after a missed update (refs &#35;7) | 14.12  01:29 |
+| [PR #75](https://github.com/Hazernit/operator-complex-python/pull/75) | docs(qa): compare Technical 0.3 and New Interface 0.4 (refs &#35;18) | 14.12  01:29 |
+
+## Проверки и сборки · 4
+
+| Ссылка | Изменение или проверка | Время (МСК) или статус |
+| --- | --- | --- |
+| [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198756147) | Desktop dev releases | Успешно |
+| [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555216) | Linux source launcher | Успешно |
+| [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555237) | Python tests | Успешно |
+| [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
+
+## Открытые PR · 4
+
+| Ссылка | Изменение или проверка | Время (МСК) или статус |
+| --- | --- | --- |
+| [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | Открыт |
+| [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | Черновик |
+| [PR #94](https://github.com/Hazernit/operator-complex-python/pull/94) | feat(backend): снимок Dashboard v1 через GET /api/v1/vehicles | Открыт |
+| [PR #93](https://github.com/Hazernit/operator-complex-python/pull/93) | Добавить поток учебной телеметрии Dashboard v1 (&#35;3) | Черновик |
+
+Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
