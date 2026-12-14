@@ -135,7 +135,12 @@ for (const width of [320, 390]) {
     await expect(history(page)).toBeVisible();
     const region = page.getByRole('region', { name: 'Таблица учебных записей' });
     expect(await region.evaluate(element => element.scrollWidth)).toBe(await region.evaluate(element => element.clientWidth));
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(() => window.innerWidth)).toBe(width);
+    const { scrollWidth, clientWidth } = await page.evaluate(() => {
+      const root = document.documentElement;
+      return { scrollWidth: root.scrollWidth, clientWidth: root.clientWidth };
+    });
+    expect(scrollWidth).toBe(clientWidth);
     await expect(history(page).getByRole('columnheader', { name: 'Кадры' })).toBeVisible();
   });
 }
