@@ -11,7 +11,10 @@ import math
 from numbers import Real
 from typing import Any
 
-from operator_stub.models import PlatformInfo, Pose, TelemetryField
+from operator_stub.models import (
+    FLIGHT_FLYING, FLIGHT_GROUND, FLIGHT_LABELS, FLIGHT_RETURN, FLIGHT_TAKEOFF,
+    PlatformInfo, Pose, TelemetryField, flight_text,
+)
 from operator_stub.motion import MotionModel
 from operator_stub.world import raycast, water_depth
 from .base import AdapterSnapshot, RobotAdapter
@@ -116,7 +119,9 @@ class MockAdapter(RobotAdapter):
                     raise ValueError(f"Поле {key}: демонстрационный процент должен оставаться в диапазоне [0; 100]")
                 self._generators[key] = {"base": base, "amplitude": amplitude, "period_s": period}
         self._pose = deepcopy(self.initial_pose)
-        self._motion = MotionModel(self.info.kind, self.initial_pose)
+        self._battery = next((field for field in self.field_specs.values()
+                              if field.semantic == "battery_percent"), None)
+        self._motion = self._new_motion()
         self._pose = self._motion.pose
         self._elapsed = 0.0
         self._forward = 0.0
@@ -124,14 +129,22 @@ class MockAdapter(RobotAdapter):
         self._speed = 0.0
         self._connected = False
 
+    def _new_motion(self) -> MotionModel:
+        return MotionModel(self.info.kind, self.initial_pose,
+                           self._battery.value if self._battery else None)
+
     def connect(self) -> AdapterSnapshot:
         self._connected = True
-        self.halt()
+        # A restored link must not cancel a return in progress; only the operator does.
+        if not self._motion.airborne:
+            self.halt()
         return self._snapshot()
 
     def disconnect(self) -> None:
         self.halt()
         self._connected = False
+        if self._motion.airborne:
+            self._motion.return_home("потеря связи")
 
     def halt(self) -> None:
         """Явный STOP учебной среды, отличающийся от отпускания газа/руля."""
@@ -147,11 +160,35 @@ class MockAdapter(RobotAdapter):
             raise ValueError("Платформа отключена")
         self._forward, self._turn = forward, turn
 
+    def _require_phase(self, *allowed: str) -> None:
+        if not self._motion.flight:
+            raise ValueError("Адаптер платформы не поддерживает полёт")
+        if not self._connected:
+            raise ValueError("Платформа отключена")
+        if self._motion.flight not in allowed:
+            raise ValueError(f"Команда недоступна в фазе «{FLIGHT_LABELS[self._motion.flight]}»")
+
+    def takeoff(self, altitude: float) -> None:
+        self._require_phase(FLIGHT_GROUND)
+        battery = self._motion.battery
+        if battery is not None and battery <= MotionModel.LOW_BATTERY:
+            raise ValueError("Заряд не выше порога возврата: взлёт запрещён")
+        self._motion.takeoff(altitude)
+
+    def land(self) -> None:
+        self._require_phase(FLIGHT_TAKEOFF, FLIGHT_FLYING, FLIGHT_RETURN)
+        self._motion.land()
+
+    def set_altitude(self, altitude: float) -> None:
+        self._require_phase(FLIGHT_FLYING)
+        self._motion.target_altitude = altitude
+
     def tick(self, dt: float) -> AdapterSnapshot:
         dt = finite_number(dt, "Шаг времени")
         if not 0 <= dt <= 60:
             raise ValueError("Шаг времени должен быть в диапазоне [0; 60] секунд")
-        if not self._connected or dt == 0:
+        # A drone that lost the link mid-air keeps flying its onboard return.
+        if dt == 0 or not (self._connected or self._motion.airborne):
             return self._snapshot()
         self._elapsed += dt
         self._motion.step(self._forward, self._turn, dt)
@@ -159,7 +196,7 @@ class MockAdapter(RobotAdapter):
         return self._snapshot()
 
     def reset(self) -> AdapterSnapshot:
-        self._motion = MotionModel(self.info.kind, self.initial_pose)
+        self._motion = self._new_motion()
         self._pose = self._motion.pose
         self._elapsed = self._forward = self._turn = self._speed = 0.0
         return self._snapshot()
@@ -176,8 +213,6 @@ class MockAdapter(RobotAdapter):
         # These known demo channels are now derived from the model. Arbitrary
         # configured channels retain their provided values/generators.
         derived = {
-            "demo_altitude": 8.0,
-            "demo_flight_state": "Удержание высоты 8 м / движение в плоскости",
             "demo_obstacle_distance": min((r.range_m for r in frame.readings
                                             if abs(r.angle_deg) <= 20 and r.hit), default=30.0),
             "demo_chassis_state": "Контакт с препятствием" if self._motion.collision else "Модель дифференциального привода",
@@ -186,9 +221,15 @@ class MockAdapter(RobotAdapter):
             "model_yaw_rate": round(self._motion.yaw_rate_deg_s, 2),
             "model_speed": round(self._speed, 3),
         }
+        if self._motion.flight:
+            derived["demo_altitude"] = round(self._motion.altitude, 2)
+            derived["demo_flight_state"] = flight_text(self._motion.flight, self._motion.failsafe)
         values.update({key: value for key, value in derived.items() if key in self.field_specs})
+        if self._motion.battery is not None:
+            values[self._battery.key] = round(self._motion.battery)
         return AdapterSnapshot(frame.pose, self._speed, values, frame, deepcopy(self._pose),
-                               self._motion.yaw_rate_deg_s, self._motion.collision)
+                               self._motion.yaw_rate_deg_s, self._motion.collision,
+                               self._motion.altitude, self._motion.flight, self._motion.failsafe)
 
     def _sensor_frame(self):
         from operator_stub.sensor_data import RangeReading, SensorFrame

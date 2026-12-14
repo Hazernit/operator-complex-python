@@ -19,10 +19,10 @@ from PySide6.QtWidgets import (
 )
 
 from .map_widget import MapWidget
-from .models import Point
+from .models import FLIGHT_GROUND, FLIGHT_LANDING, Point, flight_text
 from .playback import RecordingPlayer
 from .recording_loader import RecordingLoader
-from .presentation import metric_value, profile_for, warnings_for
+from .presentation import metric_value, mode_text, profile_for, warnings_for
 from .sensor_data import load_recording
 from .service import OperatorService
 
@@ -252,7 +252,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         if player:
             frame = player.frame
             return replace(self.state, pose=frame.pose, sensor_frame=frame, true_pose=None, connected=True,
-                           fields={}, speed=player.measured_speed, mode='Запись датчиков')
+                           fields={}, speed=player.measured_speed, mode='Запись датчиков', flight_state=None)
         return self.state
 
     def _placeholder(self, title, description):
@@ -387,6 +387,9 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self._release_manual()
         self._call(action)
 
+    def _command_altitude(self):
+        self._call('takeoff' if self.state.flight_state==FLIGHT_GROUND else 'set_altitude',self.altitude.value())
+
     def _pause_resume(self):
         self._mission_action('resume_mission' if self.state.mission_status=='PAUSED' else 'pause_mission')
 
@@ -489,8 +492,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             battery = self._percent_text(source, 'battery_percent')
             link = self._percent_text(source, 'link_quality_percent')
             status = '● Подключено' if source.connected else '○ Отключено'
-            item.setText(f'{source.info.name}\n{source.info.kind} · {source.info.id}\n' + (f'TXT · {Path(replay.recording.source_path).name}\nПросмотр записи датчиков' if replay else f'Заряд {battery} · связь {link}\n{status} · {source.mode}'))
-            item.setToolTip(f'{source.info.name}\n{source.mode}\nИсточник: {source.info.source}')
+            item.setText(f'{source.info.name}\n{source.info.kind} · {source.info.id}\n' + (f'TXT · {Path(replay.recording.source_path).name}\nПросмотр записи датчиков' if replay else f'Заряд {battery} · связь {link}\n{status} · {mode_text(source)}'))
+            item.setToolTip(f'{source.info.name}\n{mode_text(source)}\nИсточник: {source.info.source}')
         self.platform_title.setText(f'{state.info.kind} · {state.info.id}')
         self.profile_label.setText(f'{profile.title} · {profile.environment}')
         self.manual_hint.setText('Просмотр записи. Для управления моделью нажмите «К симуляции».' if player else profile.manual_hint)
@@ -527,7 +530,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             bar.setValue(round(value) if value is not None and state.connected else 0)
             bar.setEnabled(state.connected and value is not None and not stale)
             bar.setStyleSheet(f'QProgressBar::chunk {{ background: {color}; }}')
-        self.metric_values['mode'].setText(state.mode)
+        self.metric_values['mode'].setText(mode_text(state))
         self.metric_values['mission'].setText('Запись · ' + ('идёт' if player.playing else 'пауза') if player else STATUS.get(state.mission_status, state.mission_status))
         self.metric_values['position'].setText(f'{state.pose.x:.1f} / {state.pose.y:.1f}')
         self.metric_values['position'].setToolTip(f'Демонстрационная локальная система. X={state.pose.x:.2f}, Y={state.pose.y:.2f}, курс={state.pose.heading:.1f}°.' + (' Последнее известное положение.' if not state.connected else ''))
@@ -543,7 +546,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         manual = player is None and 'manual' in state.info.capabilities
         mission = player is None and 'mission' in state.info.capabilities
         idle = state.mission_status not in ('RUNNING', 'PAUSED')
-        self.start_button.setEnabled(mission and state.connected and not stale and bool(state.route) and idle)
+        self.start_button.setEnabled(mission and state.connected and not stale and bool(state.route) and idle and state.steerable)
         self.pause_button.setText('Продолжить' if state.mission_status == 'PAUSED' else 'Пауза')
         self.pause_button.setEnabled(mission and state.connected and not stale and not idle)
         self.cancel_button.setEnabled(player is None and not idle)
@@ -551,7 +554,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.load_route_button.setEnabled(mission and idle)
         self.save_route_button.setEnabled(mission and bool(state.route))
         self.edit_checkbox.setEnabled(mission and idle)
-        manual_enabled = manual and state.connected and not stale and idle
+        manual_enabled = manual and state.connected and not stale and idle and state.steerable
         self.keyboard_checkbox.setEnabled(manual_enabled)
         if not manual_enabled:
             self._release_manual()
@@ -560,6 +563,15 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             control.setToolTip(('Вперёд', 'Поворот влево', 'Назад', 'Поворот вправо')[index] + ' · ' + state.info.kind if manual else 'Адаптер не поддерживает ручное управление')
         if not manual:
             self.keyboard_checkbox.setToolTip('Ручное управление недоступно в возможностях адаптера.')
+        flight = state.flight_state is not None
+        self.flight_box.setVisible(flight)
+        if flight:
+            ready = state.connected and not stale and bool(state.info.capabilities)
+            grounded = state.flight_state == FLIGHT_GROUND
+            self.altitude_button.setText(f'{"Взлёт" if grounded else "Высота"} · {self.altitude.value()} м')
+            self.altitude_button.setEnabled(ready and (grounded or state.steerable))
+            self.land_button.setEnabled(ready and state.airborne and state.flight_state != FLIGHT_LANDING)
+            self.flight_info.setText(f'{flight_text(state.flight_state, state.failsafe)} · высота {state.altitude:.1f} м' if state.connected else f'Нет связи · последняя высота {state.altitude:.1f} м')
         self.freshness.setText(f'Выбрано: {state.info.id}\nДанные не поступали' if age is None else f'Выбрано: {state.info.id}\nВозраст данных: {age:.1f} с\nКурс на карте: {state.pose.heading:.0f}°')
         if player:
             self.freshness.setText(f'TXT: {Path(player.recording.source_path).name}\nВремя записи: {player.time_s - player.times[0]:.1f} / {player.recording.duration:g} с\nКурс из файла: {state.pose.heading:.0f}°')
@@ -737,7 +749,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
     def _keyboard_allowed(self, widget=None, *, stop=False):
         if not hasattr(self, 'keyboard_checkbox') or not self.keyboard_checkbox.isChecked():
             return False
-        stopping_mission = stop and (self.state.mission_status in ('RUNNING', 'PAUSED') or self.selected_id in getattr(self, '_replays', {}))
+        stopping_mission = stop and (self.state.mission_status in ('RUNNING', 'PAUSED') or self.selected_id in getattr(self, '_replays', {}) or self.state.airborne)
         if not self.keyboard_checkbox.isEnabled() and not stopping_mission:
             return False
         widget = widget or QApplication.focusWidget() or self
