@@ -1,0 +1,78 @@
+name: Weekly project report
+
+on:
+  push:
+    branches-ignore: [old, weekly-reports, 'docs/readme-gallery-**']
+  schedule:
+    - cron: '7 21 * * 0' # Monday 00:07 Moscow, including weeks without pushes.
+  workflow_run:
+    workflows: [Python tests, Linux source launcher, Web Playwright, Desktop dev releases]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/weekly-report.yml'
+      - '.github/workflows/readme-gallery.yml'
+      - 'scripts/*report*.py'
+      - 'scripts/*docs*.py'
+      - 'scripts/readme_gallery.py'
+      - 'README.md'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install reportlab==4.4.9
+      - run: python -m unittest discover -s scripts -p 'test_project_docs.py' -v
+
+  publish:
+    if: >-
+      github.repository == 'Hazernit/operator-complex-python' &&
+      github.event_name != 'pull_request' && !github.event.deleted &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request') &&
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    concurrency:
+      group: publish-weekly-report
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # A push in another branch is a signal only. Never run its Python code here.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build from reviewed main and publish only to weekly-reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! -f scripts/weekly_report.py && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "Waiting for the initial installation in main."
+            exit 0
+          fi
+          python -m pip install reportlab==4.4.9
+          python scripts/weekly_report.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/publish_docs.py report
+          echo '[Открыть отчёт](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports)' >> "$GITHUB_STEP_SUMMARY"
