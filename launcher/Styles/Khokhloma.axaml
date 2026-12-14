@@ -68,6 +68,19 @@
         </Style>
     </ControlTheme>
 
+    <ControlTheme x:Key="KhokhlomaSecondaryButton" TargetType="Button" BasedOn="{StaticResource KhokhlomaPrimaryButton}">
+        <Setter Property="Background" Value="{StaticResource KhokhlomaSurface}"/>
+        <Setter Property="Foreground" Value="{StaticResource KhokhlomaText}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource KhokhlomaMutedText}"/>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{StaticResource KhokhlomaLeadSurface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource KhokhlomaGold}"/>
+        </Style>
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="{StaticResource KhokhlomaBackground}"/>
+        </Style>
+    </ControlTheme>
+
     <DataTemplate x:Key="KhokhlomaHeaderOrnament">
         <Viewbox Width="150" Height="36" IsHitTestVisible="False">
             <Canvas Width="212" Height="50">
