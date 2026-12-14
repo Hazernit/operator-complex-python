@@ -24,7 +24,7 @@ export const RecordingTable = memo(function RecordingTable({ recordings, pageSiz
   const visible = filtered.slice(offset, offset + pageSize);
 
   return (
-    <section className="card records" id="recordings" aria-labelledby="recordings-title">
+    <section className="card records" id="recordings" tabIndex={-1} aria-labelledby="recordings-title">
       <div className="card-header records-header">
         <div>
           <h2 id="recordings-title">История записей</h2>
@@ -68,11 +68,11 @@ export const RecordingTable = memo(function RecordingTable({ recordings, pageSiz
         <div className="pagination">
           <span role="status">Записи {offset + 1}–{offset + visible.length} из {filtered.length}</span>
           <div className="page-buttons" role="group" aria-label="Страницы истории">
-            <button type="button" aria-label="Предыдущая страница" disabled={activePage === 0}
-              onClick={() => setPage(activePage - 1)}><ChevronLeft size={17} aria-hidden="true" /></button>
+            <button type="button" aria-label="Предыдущая страница" aria-disabled={activePage === 0}
+              onClick={() => { if (activePage > 0) setPage(activePage - 1); }}><ChevronLeft size={17} aria-hidden="true" /></button>
             <span>{activePage + 1} / {lastPage + 1}</span>
-            <button type="button" aria-label="Следующая страница" disabled={activePage === lastPage}
-              onClick={() => setPage(activePage + 1)}><ChevronRight size={17} aria-hidden="true" /></button>
+            <button type="button" aria-label="Следующая страница" aria-disabled={activePage === lastPage}
+              onClick={() => { if (activePage < lastPage) setPage(activePage + 1); }}><ChevronRight size={17} aria-hidden="true" /></button>
           </div>
         </div>
       )}
