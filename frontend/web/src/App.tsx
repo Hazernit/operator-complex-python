@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
   Activity, BookOpen, CircleHelp, Database, FileSearch, FolderOpen, Layers3, LayoutDashboard,
-  LoaderCircle, Radio, Radar, Timer, TriangleAlert, Waves,
+  FileText, LoaderCircle, Radio, Radar, Settings, Timer, TriangleAlert, Waves,
 } from 'lucide-react';
 import { DurationChart } from './components/DurationChart';
 import { RecordingTable } from './components/RecordingTable';
+import { ReportPanel } from './components/ReportPanel';
+import { SettingsDialog } from './components/SettingsDialog';
 import { formatDuration, formatNumber } from './data/format';
+import { defaultPreferences, readPreferences, savePreferences, type Preferences } from './data/preferences';
 import { loadRecordings } from './data/recordings';
 import type { Recording } from './types/recording';
 
@@ -16,14 +19,32 @@ type CatalogState =
 
 const nav = [
   { label: 'Обзор', anchor: 'overview', icon: LayoutDashboard },
-  { label: 'Каталог записей', anchor: 'recordings', icon: FolderOpen },
+  { label: 'История записей', anchor: 'recordings', icon: FolderOpen },
+  { label: 'Отчёты', anchor: 'reports', icon: FileText },
   { label: 'О данных', anchor: 'about', icon: BookOpen },
 ] as const;
 
 export function App({ load = loadRecordings }: { load?: () => Promise<readonly Recording[]> }) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [section, setSection] = useState<string>('overview');
+  const [section, setSection] = useState(() => window.location.hash.slice(1));
+  const embedded = window.location.protocol === 'operator-recordings:';
+  const [preferences, setPreferences] = useState(() => embedded ? defaultPreferences : readPreferences());
+  const [metric, setMetric] = useState(preferences.chartMetric);
+  const [settingsVisible, setSettingsVisible] = useState(false);
+
+  function applyPreferences(next: Preferences) {
+    if (!savePreferences(next)) return false;
+    setPreferences(next);
+    setMetric(next.chartMetric);
+    return true;
+  }
+
+  useEffect(() => {
+    const updateSection = () => setSection(window.location.hash.slice(1));
+    window.addEventListener('hashchange', updateSection);
+    return () => window.removeEventListener('hashchange', updateSection);
+  }, []);
 
   useEffect(() => {
     let current = true;
@@ -40,6 +61,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
 
   const recordings = catalog.status === 'ready' ? catalog.recordings : [];
   const hasRecordings = recordings.length > 0;
+  const currentSection = hasRecordings && nav.some(item => item.anchor === section) ? section : 'overview';
   const stats = [
     { label: 'Всего записей', value: formatNumber(recordings.length), detail: 'В учебном каталоге', icon: FolderOpen },
     { label: 'Общая длительность', value: formatDuration(recordings.reduce((sum, item) => sum + item.durationSeconds, 0)), detail: 'По времени измерений', icon: Timer },
@@ -50,14 +72,13 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
     <div className="shell">
       <a className="skip-link" href="#overview">К содержимому</a>
       <aside className="sidebar">
-        <a className="brand" href="#overview" onClick={() => setSection('overview')}>
+        <a className="brand" href="#overview">
           <span className="brand-icon"><Activity size={21} aria-hidden="true" /></span>
           <span><strong>Operator Complex</strong><small>Московский Политех</small></span>
         </a>
         <nav className="navigation" aria-label="Разделы панели">
           {nav.filter(item => hasRecordings || item.anchor === 'overview').map(({ label, anchor, icon: Icon }) => (
-            <a key={anchor} href={`#${anchor}`} aria-current={section === anchor ? 'location' : undefined}
-              onClick={() => setSection(anchor)}>
+            <a key={anchor} href={`#${anchor}`} aria-current={currentSection === anchor ? 'location' : undefined}>
               <Icon size={18} aria-hidden="true" />{label}
             </a>
           ))}
@@ -71,9 +92,14 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
       <div className="content">
         <header className="topbar">
           <span>Рабочее пространство <span aria-hidden="true">/</span> <strong>Учебные записи</strong></span>
-          <span className="mode"><span aria-hidden="true" />Только просмотр</span>
+          <div className="topbar-actions">
+            <span className="mode"><span aria-hidden="true" />Только просмотр</span>
+            {!embedded && <button className="settings-button" type="button" onClick={() => setSettingsVisible(true)}>
+              <Settings size={16} aria-hidden="true" />Настройки
+            </button>}
+          </div>
         </header>
-        <main className="main" id="overview">
+        <main className="main" id="overview" tabIndex={-1}>
           <header className="page-heading">
             <div>
               <h1>Учебные записи</h1>
@@ -106,7 +132,8 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
           )}
           {hasRecordings && (
             <>
-              <section className="stats" aria-label="Сводка по каталогу">
+              <section className={stats.some(stat => stat.value.length > 5) ? 'stats stats--long' : 'stats'}
+                aria-label="Сводка по каталогу">
                 {stats.map(({ label, value, detail, icon: Icon }) => (
                   <article className="card stat" key={label}>
                     <span className="metric-icon"><Icon size={20} aria-hidden="true" /></span>
@@ -115,8 +142,8 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
                 ))}
               </section>
               <div className="summary">
-                <DurationChart recordings={recordings} />
-                <section className="card guide" id="about" aria-labelledby="about-title">
+                <DurationChart recordings={recordings} metric={metric} onMetricChange={setMetric} />
+                <section className="card guide" id="about" tabIndex={-1} aria-labelledby="about-title">
                   <div className="card-header">
                     <div><h2 id="about-title">Что в данных</h2><p>Как читать учебные записи</p></div>
                     <span className="outline-icon"><CircleHelp size={17} aria-hidden="true" /></span>
@@ -128,12 +155,15 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
                   <div className="guide-note"><Radio size={16} aria-hidden="true" /><p>В каталоге учебные примеры из проекта. Живая телеметрия сюда не поступает.</p></div>
                 </section>
               </div>
-              <RecordingTable recordings={recordings} />
+              <RecordingTable recordings={recordings} pageSize={preferences.historyPageSize} />
+              <ReportPanel recordings={recordings} allowExport={!embedded} />
             </>
           )}
           <footer className="footer"><span>Operator Complex</span><span>Учебные данные · Московский Политех</span></footer>
         </main>
       </div>
+      {settingsVisible && <SettingsDialog preferences={preferences} onSave={applyPreferences}
+        onDismiss={() => setSettingsVisible(false)} />}
     </div>
   );
 }
