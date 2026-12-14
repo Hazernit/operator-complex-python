@@ -205,6 +205,10 @@ python scripts/release_preflight.py
 
 HTTPX обращается к приложению через ASGI. Тесты передают байты ответа в
 `DashboardV1Client`, проверяют конкурирующие операции, ошибки и схему OpenAPI.
+В [Python tests](../.github/workflows/tests.yml) отдельное задание Backend проверяет
+установленный пакет без Desktop и запускает pytest на Python 3.11 и 3.12.
+При наличии общих схем оно также проверяет HTTP-ответы по Dashboard v1.
+
 Для совместной проверки с [#1](https://github.com/Hazernit/operator-complex-python/issues/1)
 нужны `contracts/dashboard/v1/` и тестовые зависимости той ветки. После появления
 этих файлов в общей копии выполните отдельный прогон

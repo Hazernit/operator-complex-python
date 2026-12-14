@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import datetime, timezone
+import json
 from threading import Event
 
 import httpx
@@ -73,6 +74,30 @@ async def test_empty_injected_snapshot():
     dashboard = DashboardV1Client()
     assert dashboard.accept_snapshot(response.content)
     assert dashboard.cursor == StreamCursor("empty", 0)
+
+
+async def test_local_recording_reaches_dashboard_without_losing_zeros_or_missing_values(tmp_path):
+    record = {
+        "id": "recording-01", "label": "Учебная запись", "source": "recording",
+        "observed_at": "2026-12-12T12:00:01.250Z", "position": None,
+        "heading_deg": 0, "speed_mps": 0, "battery_pct": 0, "link_pct": None,
+    }
+    data = {"schema_version": 1, "stream_id": "lesson 1/a", "sequence": 12, "vehicles": [record]}
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    store = InMemoryVehicleRepository(VehiclesSnapshot.model_validate_json(path.read_bytes()))
+    async with client_for(store) as client:
+        response = await client.get(PATH)
+    assert response.status_code == 200
+    assert response.json() == data
+    dashboard = DashboardV1Client()
+    assert dashboard.accept_snapshot(response.content)
+    assert dashboard.cursor == StreamCursor("lesson 1/a", 12)
+    card, = dashboard.view(datetime(2026, 12, 12, 12, 0, 2, tzinfo=timezone.utc)).platforms
+    assert card.platform.source == "recording"
+    assert card.reading.battery_percent == 0
+    assert card.reading.link_quality_percent is None
+    assert card.reading.position is None
 
 
 @pytest.mark.parametrize(("method", "path", "status"), [
