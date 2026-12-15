@@ -1,5 +1,6 @@
 """Offline checks for attribution, GitHub boundaries and the saved public Excel files."""
 import datetime as dt
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -8,7 +9,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import team_report as team
-from report_members import OWNER_ID, confirmed, members
+from report_members import MANIFEST, OWNER_ID, confirmed, members
 from report_text import task_text
 from report_xlsx import X
 from weekly_report import URL, Row, Week, pull_row
@@ -61,6 +62,75 @@ class AccountLinks(unittest.TestCase):
         self.assertEqual(confirmed(first + [comment("other", "Участник 4"), approve(4, "other")]), {})
         self.assertEqual(confirmed(first + [comment("other", "Участник 4")]), {4: "user"})
 
+    def test_full_name_replies_from_issue_113(self):
+        cases = [
+            (5, "Apillene", "Войтков Иван Юрьевич"),
+            (6, "Ssonamy", "Сальников Лев Владимирович"),
+            (8, "Wisysr", "Желобаев Кирилл Олегович"),
+        ]
+        replies = [comment(login, name) for _, login, name in cases]
+        approvals = [approve(n, login) for n, login, _ in cases]
+        self.assertEqual(confirmed(replies), {})
+        self.assertEqual(confirmed(approvals), {})
+        self.assertEqual(confirmed(approvals + replies), {
+            n: login.lower() for n, login, _ in cases})
+        roster = members(approvals + replies)
+        for n, login, name in cases:
+            self.assertEqual((roster[n - 1].name, roster[n - 1].login),
+                             (name, login.lower()))
+            self.assertEqual(members(replies)[n - 1].login, "")
+
+    def test_full_name_requires_exact_match_and_valid_owner(self):
+        name = "Сальников Лев Владимирович"
+        reply, ok = comment("user", name), approve(6, "user")
+        self.assertEqual(confirmed([comment("USER", "  " + name.upper() + "  "), ok]),
+                         {6: "user"})
+        for body in ["Сальников", "Сальников Лев", "Сальников Лев Иванович",
+                     name + " @user", "ФИО: " + name, name.replace(" ", "\n", 1),
+                     "Кривошеин Дмитрий Алексеевич", "Неизвестный Иван Иванович"]:
+            with self.subTest(body=body):
+                self.assertEqual(confirmed([comment("user", body), ok]), {})
+        for claim in [comment("user", name, kind="Bot"),
+                      comment("nefrvpene", name),
+                      dict(reply, updated_at=WEEK.now.isoformat()),
+                      comment("user", name, START)]:
+            with self.subTest(claim=claim):
+                self.assertEqual(confirmed([claim, approve(6, claim["user"]["login"])]), {})
+        for approval in [approve(5, "user"), approve(6, "other"),
+                         comment("Hazernit", ok["body"], START),
+                         comment("other", ok["body"], START, OWNER_ID),
+                         comment("Hazernit", ok["body"], START, OWNER_ID, "Bot")]:
+            with self.subTest(approval=approval):
+                self.assertEqual(confirmed([reply, approval]), {})
+
+    def test_mixed_claim_formats_keep_conflict_protection(self):
+        first = [comment("user", "Сальников Лев Владимирович"), approve(6, "user")]
+        self.assertEqual(confirmed(first + [comment("user", "Участник 6")]), {6: "user"})
+        self.assertEqual(confirmed(first + [comment("other", "Участник 6")]), {6: "user"})
+        self.assertEqual(confirmed(first + [comment("other", "Участник 6"),
+                                           approve(6, "other")]), {})
+        self.assertEqual(confirmed(first + [comment("user", "Участник 5"),
+                                           approve(5, "user")]), {})
+
+    def test_full_name_uses_the_same_validated_manifest_as_report(self):
+        data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        old, new = "Сальников Лев Владимирович", "Сальников Лев Александрович"
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.json"
+            manifest.write_text(json.dumps(data, ensure_ascii=False).replace(old, new),
+                                encoding="utf-8")
+            ok = approve(6, "user")
+            self.assertEqual(confirmed([comment("user", old), ok], manifest), {})
+            self.assertEqual(confirmed([comment("user", new), ok], manifest), {6: "user"})
+            roster = members([comment("user", new), ok], manifest)
+            self.assertEqual((roster[5].name, roster[5].login), (new, "user"))
+            data["leadership"]["members"].append({"name": new})
+            manifest.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                confirmed([comment("user", old), ok], manifest)
+            with self.assertRaises(ValueError):
+                members([comment("user", old), ok], manifest)
+
     def test_manifest_has_unique_full_names(self):
         roster = members([comment("user", "Участник 9"), approve(9, "user")])
         self.assertEqual(len(set(m.name for m in roster)), 11)
@@ -109,6 +179,24 @@ class WeeklyExcel(unittest.TestCase):
         self.assertEqual(tasks["E9"], "")
         self.assertNotIn("Подтверждаю", str(report))
         self.assertIn("Черновик", sheet(self.team, 3).values())
+
+    def test_full_name_claim_controls_excel_attribution(self):
+        reply = comment("Ssonamy", "Сальников Лев Владимирович")
+        pr = dict(number=41, title="feat: обновить отчёты", user={"login": "Ssonamy"},
+                  created_at=EARLY)
+        done = pull_row(pr, "14.12 01:00")
+        items = [issue(90, "Ssonamy")]
+        for comments, expected in [([reply], False), ([reply, approve(6, "Ssonamy")], True)]:
+            with self.subTest(approved=expected):
+                with patch.object(team, "pages", side_effect=[comments, items]):
+                    team.build(self.out, WEEK, [done], [])
+                report, tasks = sheet(self.team), sheet(self.tasks)
+                self.assertEqual(report["B11"], "Сальников Лев Владимирович")
+                self.assertEqual(report["D11"], "Обновил отчёты." if expected else "")
+                self.assertEqual("#90" in tasks["D11"], expected)
+                self.assertEqual("не подтверждён" in report["H11"], not expected)
+                self.assertEqual(report["D10"], "")
+                self.assertEqual(report["D12"], "")
 
     def test_direct_commits_exclude_unmatched_merges(self):
         rows = [Row(s, "Изменения", "", f"{URL}/commit/{s * 40}") for s in "abc"]

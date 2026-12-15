@@ -33,9 +33,14 @@ class Member:
     role: str
 
 
-def confirmed(comments):
-    """Match a self-claim to a later owner reply. Never accept names from free text."""
+def confirmed(comments, manifest=MANIFEST):
+    """Match a numbered or exact manifest-name claim to a later owner reply."""
+    return _confirmed(comments, _manifest_names(manifest))
+
+
+def _confirmed(comments, names):
     fixed = {login for _, login, _ in ROSTER.values() if login}
+    by_name = {names[n].lower(): n for n in range(4, 10)}
     claims, approvals = {}, {}
     for comment in comments:
         user = comment.get("user") or {}
@@ -45,8 +50,9 @@ def confirmed(comments):
         body = (comment.get("body") or "").strip().lower()
         claim = re.fullmatch(r"участник ([4-9])", body)
         approval = re.fullmatch(r"подтверждаю ([4-9]) @([a-z0-9-]{1,39})", body)
-        if claim and login not in fixed:
-            pair = int(claim[1]), login
+        number = int(claim[1]) if claim else by_name.get(body)
+        if number is not None and login not in fixed:
+            pair = number, login
             claims[pair] = min(claims.get(pair, comment["updated_at"]), comment["updated_at"])
         if approval and user.get("id") == OWNER_ID and login == "hazernit":
             pair = int(approval[1]), approval[2]
@@ -67,7 +73,7 @@ def confirmed(comments):
     return result
 
 
-def members(comments, manifest=MANIFEST):
+def _manifest_names(manifest):
     data = json.loads(manifest.read_text(encoding="utf-8"))
     names = defaultdict(set)
     for group in [data["leadership"], *data["groups"]]:
@@ -76,6 +82,11 @@ def members(comments, manifest=MANIFEST):
             names[name.split()[0]].add(name)
     if set(names) != {entry[0] for entry in ROSTER.values()} or any(len(v) != 1 for v in names.values()):
         raise ValueError("Check the updated Launcher roster before assigning report rows")
-    bindings = confirmed(comments)
-    return [Member(n, next(iter(names[surname])), login or bindings.get(n, ""), role)
-            for n, (surname, login, role) in ROSTER.items()]
+    return {n: next(iter(names[surname])) for n, (surname, _, _) in ROSTER.items()}
+
+
+def members(comments, manifest=MANIFEST):
+    names = _manifest_names(manifest)
+    bindings = _confirmed(comments, names)
+    return [Member(n, names[n], login or bindings.get(n, ""), role)
+            for n, (_, login, role) in ROSTER.items()]
