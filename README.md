@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 16.12.2026 в 01:32 МСК
+14.12.2026 — 20.12.2026 · Обновлено 18.12.2026 в 23:49 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -36,10 +36,11 @@
 | [028d9e1](https://github.com/Hazernit/operator-complex-python/actions/runs/49203480825) | Python tests | Успешно |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
-## Открытые PR · 7
+## Открытые PR · 8
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #131](https://github.com/Hazernit/operator-complex-python/pull/131) | feat: учебная симуляция жизненного цикла БПЛА и состояния аккумулятора | Открыт |
 | [PR #114](https://github.com/Hazernit/operator-complex-python/pull/114) | Отчёт команды и распределение задач в Excel | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
 | [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | Открыт |
