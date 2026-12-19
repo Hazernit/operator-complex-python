@@ -63,10 +63,10 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #149](https://github.com/Hazernit/operator-complex-python/pull/149) | feat: добавить источник Simulation в Dashboard v2 (Refs &#35;104, &#35;27) | Открыт |
 | [PR #151](https://github.com/Hazernit/operator-complex-python/pull/151) | fix(desktop): показывать источник координат TXT на карте (Refs &#35;6) | Открыт |
 | [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | Открыт |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Открыт |
-| [PR #149](https://github.com/Hazernit/operator-complex-python/pull/149) | feat: добавить источник Simulation в Dashboard v2 (Refs &#35;104, &#35;27) | Открыт |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
