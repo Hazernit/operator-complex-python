@@ -23,6 +23,24 @@ MISSION_LABELS = {
     MISSION_COMPLETED: "Завершена",
     MISSION_CANCELLED: "Отменена",
 }
+FLIGHT_GROUND = "GROUND"
+FLIGHT_TAKEOFF = "TAKEOFF"
+FLIGHT_FLYING = "FLYING"
+FLIGHT_RETURN = "RETURN"
+FLIGHT_LANDING = "LANDING"
+FLIGHT_LABELS = {
+    FLIGHT_GROUND: "На земле",
+    FLIGHT_TAKEOFF: "Взлёт",
+    FLIGHT_FLYING: "Полёт",
+    FLIGHT_RETURN: "Возврат",
+    FLIGHT_LANDING: "Посадка",
+}
+
+
+def flight_text(flight_state: str, failsafe: str | None) -> str:
+    """Фаза полёта для показа; причина добавляется, если сработала бортовая защита."""
+    label = FLIGHT_LABELS[flight_state]
+    return f"{label}: {failsafe}" if failsafe else label
 
 
 @dataclass(frozen=True)
@@ -78,6 +96,9 @@ class State:
     true_pose: Pose | None = None
     yaw_rate_deg_s: float = 0.0
     collision: bool = False
+    altitude: float = 0.0
+    flight_state: str | None = None
+    failsafe: str | None = None
 
     @property
     def active_target(self) -> Point | None:
@@ -85,6 +106,15 @@ class State:
             if self.waypoint_index < len(self.route):
                 return self.route[self.waypoint_index]
         return None
+
+    @property
+    def airborne(self) -> bool:
+        return self.flight_state not in (None, FLIGHT_GROUND)
+
+    @property
+    def steerable(self) -> bool:
+        """Принимает команды движения: наземные платформы всегда, БПЛА только в полёте."""
+        return self.flight_state in (None, FLIGHT_FLYING)
 
 
 @dataclass(frozen=True)
