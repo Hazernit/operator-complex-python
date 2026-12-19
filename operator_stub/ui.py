@@ -10,7 +10,7 @@ import sys
 import time
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QKeyEvent, QTextCursor
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeyEvent, QTextCursor
 from PySide6.QtWidgets import (
     QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout,
     QHBoxLayout, QHeaderView, QLabel, QListWidget, QListWidgetItem, QMainWindow,
@@ -100,19 +100,18 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(10, 8, 10, 5)
         layout.setSpacing(5)
-        files = QHBoxLayout()
         self.load_sensor_button = button('Загрузить TXT', self._choose_sensor_file, 'primary')
-        files.addWidget(self.load_sensor_button)
         self.example_choice = QComboBox()
         for name, filename in [('LiDAR · комната', 'lidar-room.txt'), ('Сонар · поворот катера', 'sonar-route.txt'), ('LiDAR + сонар', 'mixed-route.txt')]:
             self.example_choice.addItem(name, filename)
-        files.addWidget(self.example_choice)
         self.sensor_example_button = button('Открыть пример', self._load_sensor_example)
-        files.addWidget(self.sensor_example_button)
         self.return_simulation_button = button('К симуляции', self._leave_replay)
-        files.addWidget(self.return_simulation_button)
-        files.addStretch()
-        layout.addLayout(files)
+        self.sensor_files = QHBoxLayout()
+        for control in (self.load_sensor_button, self.example_choice,
+                        self.sensor_example_button, self.return_simulation_button):
+            self.sensor_files.addWidget(control)
+        self.sensor_files.addStretch()
+        layout.addLayout(self.sensor_files)
         self.sensor_source = label('', 'muted', True)
         layout.addWidget(self.sensor_source)
         playback = QHBoxLayout()
@@ -139,14 +138,19 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.layer_controls[key] = control
             layers.addWidget(control)
         layers.addStretch()
+        self.sensor_layers = layers
         layout.addLayout(layers)
         self.sensor_table = QTableWidget(0, 5)
         self.sensor_table.setHorizontalHeaderLabels(['Датчик', 't измерения, с', 'Угол, °', 'Дальность, м', 'Ширина луча, °'])
-        self.sensor_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header = self.sensor_table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header.setMinimumSectionSize(max(header.sectionSizeHint(i) for i in range(header.count())))
         self.sensor_table.verticalHeader().setVisible(False)
         self.sensor_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         layout.addWidget(self.sensor_table, 1)
-        return self._scroll_page(page)
+        area = self._scroll_page(page)
+        self.sensor_viewport = area.viewport()
+        return area
 
     def _set_map_layer(self, name, value):
         setattr(self.map, name, value)
@@ -486,6 +490,21 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             return '—'
         return 'Нет данных' if value is None else f'{value:.0f}%'
 
+    @staticmethod
+    def _fit_position(label, color):
+        # A recording can contain signed coordinates wider than an entire demo field.
+        # Fit each number intact and let Qt wrap at the separator when necessary.
+        width = max(1, label.contentsRect().width())
+        font = label.font()
+        for size in range(18, 10, -1):
+            font.setPixelSize(size)
+            metrics = QFontMetrics(font)
+            if all(metrics.horizontalAdvance(part) <= width - 2 for part in label.text().split()):
+                break
+        style = f'color: {color}; font-size: {size}px;'
+        if label.styleSheet() != style:
+            label.setStyleSheet(style)
+
     def _refresh(self):
         state = self._display_state()
         player = self._replays.get(self.selected_id)
@@ -532,7 +551,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             color = '#8a98a8' if not state.connected or stale or value is None else (
                 '#b43d46' if value <= 10 else '#976715' if value <= warning_threshold else '#23735c'
             )
-            self.metric_values[key].setStyleSheet(f'color: {color};')
+            compact = 'font-size: 17px;' if value is None else ''
+            self.metric_values[key].setStyleSheet(f'color: {color}; {compact}')
             bar = self.metric_bars[key]
             bar.setValue(round(value) if value is not None and state.connected else 0)
             bar.setEnabled(state.connected and value is not None and not stale)
@@ -543,12 +563,19 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.metric_values['position'].setToolTip(f'Демонстрационная локальная система. X={state.pose.x:.2f}, Y={state.pose.y:.2f}, курс={state.pose.heading:.1f}°.' + (' Последнее известное положение.' if not state.connected else ''))
         if player:
             self.metric_values['position'].setToolTip(f'Положение из TXT в локальной системе, метры. X={state.pose.x:.2f}, Y={state.pose.y:.2f}, курс={state.pose.heading:.1f}°. Между отсчётами применяется интерполяция.')
-        self.metric_values['position'].setStyleSheet('color: #213c55;' if state.connected else 'color: #8a98a8;')
         self.metric_values['speed'].setText(f'{state.speed:.2f}')
         for key in ('speed', 'position'):
-            self.metric_values[key].setStyleSheet('color: #9295a1;' if not state.connected or stale else 'color: #252733;')
+            color = '#9295a1' if not state.connected or stale else '#252733'
+            label = self.metric_values[key]
+            if key == 'position':
+                self._fit_position(label, color)
+            else:
+                label.setStyleSheet(f'color: {color};')
             if not state.connected or stale:
                 self.metric_values[key].setToolTip('Последнее полученное значение. Данные не актуальны.')
+        # Values can wrap differently after a source or font change without a resize.
+        for key in ('battery', 'link', 'speed', 'position'):
+            self.metric_values[key].fit_height()
         self.route_info.setText(f'Точек: {len(state.route)}   ·   Пройдено: {min(state.waypoint_index, len(state.route))}')
         manual = player is None and 'manual' in state.info.capabilities
         mission = player is None and 'mission' in state.info.capabilities
@@ -804,6 +831,18 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             super().keyReleaseEvent(event)
 
     def eventFilter(self,watched,event):
+        if event.type() == QEvent.Type.Resize and watched is self.inspector:
+            self._fit_inspector(event.size().height())
+        if event.type() == QEvent.Type.Resize and watched is self.sensor_viewport:
+            # Fit to the viewport, not to the child page's previous minimum width.
+            margins = self.sensor_page.widget().layout().contentsMargins()
+            available = event.size().width() - margins.left() - margins.right()
+            direction = QHBoxLayout.Direction
+            for row in (self.sensor_files, self.sensor_layers):
+                count = row.count() - 1  # trailing stretch
+                needed = sum(row.itemAt(i).sizeHint().width() for i in range(count))
+                needed += row.spacing() * (count - 1)
+                row.setDirection(direction.TopToBottom if available < needed else direction.LeftToRight)
         # Filtering at application level also works when a read-only table or
         # a direction button has focus. Separate windows and editors keep typing.
         if event.type() == QEvent.Type.FocusIn and isinstance(watched, QWidget):
