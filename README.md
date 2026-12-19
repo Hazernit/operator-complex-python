@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 23:26 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 23:27 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -60,7 +60,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [536309b](https://github.com/Hazernit/operator-complex-python/actions/runs/50535764270) | Desktop dev releases | В очереди |
+| [536309b](https://github.com/Hazernit/operator-complex-python/actions/runs/50535764270) | Desktop dev releases | В работе |
 | [536309b](https://github.com/Hazernit/operator-complex-python/actions/runs/50535525732) | Linux source launcher | Успешно |
 | [536309b](https://github.com/Hazernit/operator-complex-python/actions/runs/50535525765) | Python tests | Успешно |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
@@ -69,10 +69,10 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #151](https://github.com/Hazernit/operator-complex-python/pull/151) | fix(desktop): показывать источник координат TXT на карте (Refs &#35;6) | Открыт |
 | [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
 | [PR #157](https://github.com/Hazernit/operator-complex-python/pull/157) | docs: обязательный визуальный референс Khokhloma для &#35;141 и &#35;155 | Открыт |
 | [PR #156](https://github.com/Hazernit/operator-complex-python/pull/156) | docs: подтвердить отображение TurtleBot3 на Ubuntu (Refs &#35;24) | Открыт |
-| [PR #151](https://github.com/Hazernit/operator-complex-python/pull/151) | fix(desktop): показывать источник координат TXT на карте (Refs &#35;6) | Открыт |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
