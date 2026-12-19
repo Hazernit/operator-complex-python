@@ -1,5 +1,6 @@
 """Отдельный прогон с JSON Schema и примерами из #1, см. backend/README.md."""
 
+from datetime import datetime
 import json
 from pathlib import Path
 
@@ -11,9 +12,13 @@ from referencing import Registry, Resource
 from starlette.testclient import TestClient
 
 from backend.main import create_app
-from backend.vehicles.memory import InMemoryVehicleRepository
-from backend.vehicles.models import Vehicle, VehiclesSnapshot, VehicleUpdate
+from backend.vehicles.memory import InMemoryVehicleRepository, InMemoryVehicleRepositoryV2
+from backend.vehicles.models import (
+    ResyncRequiredV2, Vehicle, VehicleV2, VehiclesSnapshot, VehiclesSnapshotV2, VehicleUpdate, VehicleUpdateV2,
+)
 from operator_stub.dashboard_v1 import DashboardV1Client, StreamCursor
+from operator_stub.dashboard_v2 import DashboardV2Client, UpdateResult
+from test_telemetry_live import backend_http, connect
 
 
 ROOT = Path(__file__).resolve().parents[2] / "contracts/dashboard/v1"
@@ -99,3 +104,156 @@ def test_actual_websocket_frame_matches_shared_schema(vehicle_schema_registry, k
         load(f"{kind}.schema.json"), registry=vehicle_schema_registry, format_checker=FormatChecker(["date-time"]),
     )
     validator.validate(frame)
+
+
+V2 = ROOT.with_name("v2")
+V2_MODELS = {
+    "vehicle": VehicleV2, "snapshot": VehiclesSnapshotV2, "vehicle_update": VehicleUpdateV2,
+    "resync_required": ResyncRequiredV2,
+}
+
+
+@pytest.fixture(scope="module")
+def v2_schemas():
+    documents = {
+        kind: json.loads((V2 / f"{kind}.schema.json").read_bytes()) for kind in V2_MODELS
+    }
+    registry = Registry().with_resources(
+        (schema["$id"], Resource.from_contents(schema)) for schema in documents.values()
+    )
+    for schema in documents.values():
+        Draft202012Validator.check_schema(schema)
+    return {
+        kind: Draft202012Validator(schema, registry=registry, format_checker=FormatChecker(["date-time"]))
+        for kind, schema in documents.items()
+    }
+
+
+@pytest.mark.parametrize("path", sorted(V2.glob("examples/*/*.json")), ids=lambda path: path.stem)
+def test_v2_examples_agree_with_backend_models(v2_schemas, path):
+    kind = path.stem.split("-")[0]
+    raw = path.read_bytes()
+    if path.parent.name == "valid":
+        v2_schemas[kind].validate(json.loads(raw))
+        V2_MODELS[kind].model_validate_json(raw)
+    else:
+        assert not v2_schemas[kind].is_valid(json.loads(raw))
+        with pytest.raises(ValidationError):
+            V2_MODELS[kind].model_validate_json(raw)
+
+
+def test_v2_snapshot_and_update_preserve_source_and_reject_cross_version(v2_schemas, schema):
+    raw = (V2 / "examples/valid/snapshot.json").read_bytes()
+    snapshot = json.loads(raw)
+    legacy_version = dict(snapshot, schema_version=1)
+    assert not schema.is_valid(legacy_version)
+    with pytest.raises(ValidationError):
+        VehiclesSnapshot.model_validate(legacy_version)
+    legacy_client = DashboardV1Client()
+    assert not legacy_client.accept_snapshot(raw)
+    assert not legacy_client.accept_snapshot(json.dumps(legacy_version))
+
+    client = DashboardV2Client()
+    assert not client.accept_snapshot(json.dumps(load("examples/valid/snapshot.json")))
+    assert client.accept_snapshot(raw)
+    expect_cursor = StreamCursor("simulation-lesson", 12, schema_version=2)
+    assert client.cursor == expect_cursor
+    assert client.cursor.subscription_path == "/api/v2/telemetry/live?stream_id=simulation-lesson&after=12"
+    update = json.loads((V2 / "examples/valid/vehicle_update.json").read_bytes())
+    with pytest.raises(ValidationError):
+        VehicleUpdateV2.model_validate(dict(update, schema_version=2.0))
+    wrong_source = dict(update, vehicle=dict(update["vehicle"], source="unknown"))
+    assert not v2_schemas["vehicle_update"].is_valid(wrong_source)
+    assert client.receive(json.dumps(wrong_source)) == UpdateResult.ERROR
+    assert client.cursor is None
+
+    assert client.accept_snapshot(raw)
+    assert client.receive(json.dumps(dict(update, schema_version=1))) == UpdateResult.ERROR
+    assert client.cursor is None
+
+
+@pytest.mark.parametrize("source", ["fixture", "recording", "simulation"])
+def test_v2_client_recognizes_each_training_source(source):
+    snapshot = json.loads((V2 / "examples/valid/snapshot.json").read_bytes())
+    snapshot["vehicles"][0]["source"] = source
+    client = DashboardV2Client()
+    assert client.accept_snapshot(json.dumps(snapshot))
+    observation = client.view(datetime.fromisoformat(snapshot["vehicles"][0]["observed_at"]))
+    assert observation.platforms[0].platform.source == source
+
+
+@pytest.mark.anyio
+async def test_v2_routes_are_opt_in_and_guard_against_a_mismatched_store():
+    async with backend_http(create_app()) as client:
+        assert (await client.get("/api/v2/vehicles")).status_code == 404
+
+    initial = VehiclesSnapshotV2.model_validate_json((V2 / "examples/valid/snapshot.json").read_bytes())
+    app = create_app(InMemoryVehicleRepositoryV2(initial))
+    async with backend_http(app) as client:
+        assert (await client.get("/api/v1/vehicles")).status_code == 500
+    async with connect(app, "/api/v1/telemetry/live?stream_id=expired&after=0") as socket:
+        await socket.closed(code=1011)
+
+
+@pytest.mark.anyio
+async def test_v2_wire_messages_match_shared_schemas(v2_schemas):
+    examples = V2 / "examples/valid"
+    initial = VehiclesSnapshotV2.model_validate_json((examples / "snapshot.json").read_bytes())
+    update = VehicleUpdateV2.model_validate_json((examples / "vehicle_update.json").read_bytes())
+    repository = InMemoryVehicleRepositoryV2(initial)
+    app = create_app(simulation_repository=repository)
+    async with backend_http(app) as client:
+        response = await client.get("/api/v2/vehicles")
+        assert response.status_code == 200 and response.headers["Cache-Control"] == "no-store"
+        assert (await client.post("/api/v2/vehicles", json={})).status_code == 405
+        v2_schemas["snapshot"].validate(response.json())
+        spec = (await client.get("/openapi.json")).json()
+        models = spec["components"]["schemas"]
+        assert models["Vehicle"]["properties"]["source"]["enum"] == ["fixture", "recording"]
+        assert models["VehicleV2"]["properties"]["source"]["enum"] == ["fixture", "recording", "simulation"]
+    repository.replace(update.vehicle)
+    async with connect(app, "/api/v2/telemetry/live?stream_id=simulation-lesson&after=12") as socket:
+        v2_schemas["vehicle_update"].validate(json.loads(await socket.receive()))
+        await socket.disconnect()
+    async with connect(app, "/api/v2/telemetry/live?stream_id=expired&after=12") as socket:
+        v2_schemas["resync_required"].validate(json.loads(await socket.receive()))
+        await socket.closed()
+
+
+@pytest.mark.parametrize("version,client_type", [(1, DashboardV1Client), (2, DashboardV2Client)])
+@pytest.mark.parametrize("field", ["stream_id", "label"])
+def test_clients_reject_non_utf8_text_before_display_or_subscription(version, client_type, field):
+    examples = ROOT if version == 1 else V2
+    snapshot = json.loads((examples / "examples/valid/snapshot.json").read_bytes())
+    target = snapshot if field == "stream_id" else snapshot["vehicles"][0]
+    target[field] = "invalid\ud800"
+    client = client_type()
+    assert not client.accept_snapshot(json.dumps(snapshot))
+    assert client.cursor is None
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("changes", [{"sequence": 14}, {"stream_id": "other"}, {"vehicle": None}, {"schema_version": 1}])
+async def test_v2_stream_revalidates_repository_frames(changes):
+    initial = VehiclesSnapshotV2.model_validate_json((V2 / "examples/valid/snapshot.json").read_bytes())
+    update = VehicleUpdateV2.model_validate_json((V2 / "examples/valid/vehicle_update.json").read_bytes())
+
+    class InvalidSource(InMemoryVehicleRepositoryV2):
+        async def next_message(self, stream_id, after):
+            return update.model_copy(update=changes)
+
+    app = create_app(simulation_repository=InvalidSource(initial))
+    async with connect(app, "/api/v2/telemetry/live?stream_id=simulation-lesson&after=12") as socket:
+        await socket.closed(code=1011)
+
+
+@pytest.mark.anyio
+async def test_v2_read_only_stream_releases_waiter_after_client_frame():
+    initial = VehiclesSnapshotV2.model_validate_json((V2 / "examples/valid/snapshot.json").read_bytes())
+    repo = InMemoryVehicleRepositoryV2(initial)
+    app = create_app(simulation_repository=repo)
+    async with connect(app, "/api/v2/telemetry/live?stream_id=simulation-lesson&after=12") as socket:
+        socket.incoming.put_nowait({"type": "websocket.receive", "text": "{}"})
+        await socket.closed(code=1008)
+    assert repo.snapshot() == initial
+    assert not repo._waiters
