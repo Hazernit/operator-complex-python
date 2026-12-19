@@ -28,12 +28,13 @@ for (const viewport of viewports) {
     const chart = page.getByRole('group', { name: 'Показатель графика' });
     const filters = page.getByRole('group', { name: 'Фильтр по датчику' });
     const report = page.getByRole('region', { name: 'Отчёт по записи' });
-    await expect(history).toBeVisible();
+    await expect(chart).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'К содержимому' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
 
+    await page.getByRole('link', { name: 'История записей', exact: true }).click();
     const sonar = filters.getByRole('button', { name: 'Сонар' });
     await expectInsideViewport(sonar, viewport);
     await sonar.click();
@@ -42,11 +43,13 @@ for (const viewport of viewports) {
     await expect(history.getByRole('rowheader', { name: /Сканирование помещения/ })).toHaveCount(0);
     expect(await history.evaluate(table => table.scrollWidth)).toBe(await history.evaluate(table => table.clientWidth));
 
+    await page.getByRole('link', { name: 'Обзор', exact: true }).click();
     const frames = chart.getByRole('button', { name: 'Кадры' });
     await expectInsideViewport(frames, viewport);
     await frames.click();
     await expect(page.getByRole('heading', { name: 'Кадры в записях' })).toBeVisible();
 
+    await page.getByRole('link', { name: 'Отчёты', exact: true }).click();
     const recording = report.getByRole('combobox', { name: 'Учебная запись' });
     await expectInsideViewport(recording, viewport);
     await recording.selectOption('mixed-route');
@@ -71,7 +74,10 @@ for (const viewport of viewports) {
     await modal.getByRole('button', { name: 'Сохранить', exact: true }).click();
     await expect(settings).toBeFocused();
     await page.reload();
+    await expect(report).toBeVisible();
+    await page.getByRole('link', { name: 'Обзор', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Кадры в записях' })).toBeVisible();
+    await page.getByRole('link', { name: 'История записей', exact: true }).click();
     await expect(history.getByRole('row')).toHaveCount(4);
     expect(await page.evaluate(() => window.innerWidth)).toBe(viewport.width);
     const { scrollWidth, clientWidth } = await page.evaluate(() => {
@@ -82,6 +88,44 @@ for (const viewport of viewports) {
   });
 }
 
+test('switches sections without resetting the history page or report selection', async ({ page }) => {
+  await page.goto('/');
+  const table = page.getByRole('table', { name: 'История записей' });
+  const guide = page.getByRole('region', { name: 'Что в данных' });
+  const recording = page.getByRole('combobox', { name: 'Учебная запись' });
+  await expect(page.getByRole('region', { name: 'Сводка по каталогу' })).toBeVisible();
+  await expect(table).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'История записей', exact: true }).click();
+  await page.getByRole('button', { name: 'Следующая страница' }).click();
+  await page.getByRole('link', { name: 'Отчёты', exact: true }).click();
+  await recording.selectOption('mixed-route');
+  await page.getByRole('link', { name: 'О данных', exact: true }).click();
+  await expect(guide).toBeVisible();
+  await expect(recording).toHaveCount(0);
+  await expect(table).toHaveCount(0);
+  await page.goBack();
+  await expect(recording).toHaveValue('mixed-route');
+  await page.goForward();
+  await expect(guide).toBeVisible();
+  await page.getByRole('link', { name: 'История записей', exact: true }).click();
+  await expect(table.getByRole('rowheader', { name: /Смешанный маршрут/ })).toBeVisible();
+  await expect(table.getByRole('row')).toHaveCount(2);
+});
+
+test('keeps the footer at the bottom of short sections without covering their content', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#about');
+  const guide = page.getByRole('region', { name: 'Что в данных' });
+  await expect(guide).toBeVisible();
+  const footer = page.locator('footer');
+  await expect(footer).toBeInViewport({ ratio: 1 });
+  const box = (await footer.boundingBox())!;
+  expect(box.y + box.height).toBeCloseTo(900, 0);
+  const content = (await guide.boundingBox())!;
+  expect(content.y + content.height).toBeLessThanOrEqual(box.y);
+});
+
 test('exposes Russian landmark, report and settings names in the accessibility tree', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'Разделы панели' })).toMatchAriaSnapshot(`
@@ -89,7 +133,9 @@ test('exposes Russian landmark, report and settings names in the accessibility t
       - link "Обзор"
       - link "История записей"
       - link "Отчёты"
+      - link "О данных"
   `);
+  await page.getByRole('link', { name: 'Отчёты', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Отчёт по записи' })).toMatchAriaSnapshot(`
     - region "Отчёт по записи":
       - heading "Отчёт по записи" [level=2]
