@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Version>0.1.0</Version>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Local session lifecycle manager for Operator Complex Desktop and Simulation.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="JsonSchema.Net" Version="9.5.0" />
+    <EmbeddedResource Include="../contracts/runtime/v1/*.schema.json" LogicalName="RuntimeSchemas.%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Runtime.Contracts.Checks" />
+  </ItemGroup>
+</Project>
