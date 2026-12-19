@@ -46,8 +46,14 @@ jobs:
       - name: Repeat RecordingLoader tests 20 times (zero skipped)
         if: runner.os == 'Linux'
         run: python scripts/ci_test_runner.py --pattern test_recording_loader.py --repeat 20
-      - name: GUI smoke test (headless)
-        run: python main.py --smoke-test
+      - name: Smoke-test source entry points (headless)
+        shell: bash
+        run: |
+          python main.py --smoke-test
+          python -m frontend --smoke-test
+          python -m operator_stub --smoke-test
+      - name: Build, install and smoke-test wheel outside checkout
+        run: python scripts/check_wheel.py
       - name: Verify launcher build is reproducible
         run: |
           python scripts/build_project_launcher.py

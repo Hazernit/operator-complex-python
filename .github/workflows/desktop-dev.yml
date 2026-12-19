@@ -101,9 +101,10 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import os, pathlib, shutil, subprocess, sys, tarfile, zipfile
+          import json, os, pathlib, plistlib, subprocess, tarfile, tomllib, zipfile
           root = pathlib.Path("packages").resolve()
           platform = os.environ["PLATFORM"]
+          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
           ext = "tar.gz" if platform == "Linux-x64" else "zip"
           archive = root / f"OperatorComplex-{os.environ['TAG']}-new-interface-{platform}.{ext}"
           assert archive.is_file()
@@ -114,21 +115,31 @@ jobs:
               subprocess.run(["ditto", "-x", "-k", str(archive), str(target)], check=True)
               bundle = target / f"{app}.app"
               subprocess.run(["codesign", "--verify", "--deep", str(bundle)], check=True)
+              with (bundle / "Contents" / "Info.plist").open("rb") as stream:
+                  plist = plistlib.load(stream)
+              assert plist["CFBundleVersion"] == plist["CFBundleShortVersionString"] == version, plist
+              info = bundle / "Contents" / "Resources" / "RELEASE_INFO.json"
               exe = bundle / "Contents" / "MacOS" / app
           elif platform == "Windows-x64":
               with zipfile.ZipFile(archive) as z:
                   assert z.testzip() is None
                   z.extractall(target)
               exe = target / app / f"{app}.exe"
+              info = exe.parent / "RELEASE_INFO.json"
           else:
               with tarfile.open(archive, "r:gz") as tar:
                   tar.extractall(target, filter="data")
               exe = target / app / app
+              info = exe.parent / "RELEASE_INFO.json"
+          metadata = json.loads(info.read_text(encoding="utf-8"))
+          assert metadata["version"] == version, metadata
+          assert metadata["release_tag"] == os.environ["TAG"], metadata
+          assert metadata["source_commit"] == os.environ["SOURCE_SHA"], metadata
           assert exe.is_file()
           for flag in ("--verify-bundle", "--smoke-test"):
-              subprocess.run([str(exe), flag], check=True, timeout=120)
+              subprocess.run([str(exe), flag], cwd=target, check=True, timeout=120)
           if platform == "Windows-x64":
-              subprocess.run(["cmd", "/c", str(target / app / f"Start-{app}.bat"), "--verify-bundle"], check=True, timeout=120)
+              subprocess.run(["cmd", "/c", f"Start-{app}.bat", "--verify-bundle"], cwd=exe.parent, check=True, timeout=120)
           PY
       - uses: actions/setup-dotnet@v5
         if: needs.prepare.outputs.dotnet_sdk != ''

@@ -17,6 +17,7 @@ import tarfile
 import shutil
 import subprocess
 import sys
+import tomllib
 import zipfile
 
 TOOLS = Path(__file__).resolve().parent
@@ -46,6 +47,11 @@ def main() -> None:
         parser.error("source-sha must be a full lowercase Git commit SHA")
 
     source = args.source.resolve(strict=True)
+    version = args.tag[1:].split("-", 1)[0]
+    if "-dev." in args.tag:
+        project_version = tomllib.loads((source / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+        if version != project_version:
+            parser.error(f"DEV tag version {version} does not match pyproject.toml ({project_version})")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     for required in ("operator_stub/__main__.py", "config/demo_platforms.json", "examples/lidar-room.txt"):
@@ -84,7 +90,7 @@ def main() -> None:
     command.append(str(TOOLS / "desktop_release_entry.py"))
     run(command)
 
-    release_info = {"edition": args.edition, "release_tag": args.tag, "source_commit": args.source_sha,
+    release_info = {"edition": args.edition, "version": version, "release_tag": args.tag, "source_commit": args.source_sha,
                     "built_on": os_name, "architecture": arch, "unsigned_beta": True}
     platform_name = {"Windows": "Windows-x64", "Darwin": "macOS-arm64", "Linux": "Linux-x64"}[os_name]
     extension = "tar.gz" if os_name == "Linux" else "zip"
@@ -125,8 +131,7 @@ def main() -> None:
         info_path = bundle / "Contents" / "Info.plist"
         with info_path.open("rb") as stream:
             info = plistlib.load(stream)
-        base_version = args.tag[1:].split("-", 1)[0]
-        info.update(CFBundleShortVersionString=base_version, CFBundleVersion=base_version,
+        info.update(CFBundleShortVersionString=version, CFBundleVersion=version,
                     CFBundleIdentifier=bundle_id, CFBundleName=exe_name)
         with info_path.open("wb") as stream:
             plistlib.dump(info, stream)
