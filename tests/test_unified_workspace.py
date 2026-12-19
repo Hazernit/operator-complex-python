@@ -9,7 +9,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from PySide6.QtCore import QByteArray, QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
 from operator_stub.ui import OperatorWindow
 from operator_stub.workspace import SECTIONS
@@ -62,6 +62,63 @@ class UnifiedWorkspaceTests(unittest.TestCase):
                     origin = window.pages.mapTo(window, QPoint())
                     self.assertLessEqual(origin.x() + window.pages.width(), width)
 
+    def test_lesson_picker_and_view_preserve_the_five_reference_zones(self):
+        window = self.window()
+        window._set_section('simulation')
+        for launch in (False, True):
+            if launch:
+                window._open_gazebo_lesson()
+            page = window.pages.currentWidget()
+            for width, height in ((1280, 800), (1440, 900), (1920, 1080)):
+                with self.subTest(width=width, launch=launch):
+                    window.resize(width, height)
+                    self.app.processEvents()
+
+                    def bounds(widget):
+                        return widget.rect().translated(widget.mapTo(window, QPoint()))
+
+                    header, nav, scene, inspector, footer = map(bounds, (
+                        window.workspace_header, window.navigation_panel,
+                        page.scene, page.inspector, page.footer,
+                    ))
+                    self.assertEqual(header.width(), width)
+                    self.assertAlmostEqual(header.height() / height, 0.10, delta=0.03)
+                    self.assertAlmostEqual(nav.width() / width, 0.24, delta=0.025)
+                    self.assertAlmostEqual(scene.width() / width, 0.52, delta=0.04)
+                    self.assertAlmostEqual(inspector.width() / width, 0.20, delta=0.03)
+                    self.assertAlmostEqual(footer.height() / height, 0.20, delta=0.05)
+                    self.assertLess(header.bottom(), nav.top())
+                    self.assertLess(nav.right(), scene.left())
+                    self.assertLess(scene.right(), inspector.left())
+                    self.assertEqual(scene.top(), inspector.top())
+                    self.assertLess(max(scene.bottom(), inspector.bottom()), footer.top())
+                    self.assertEqual((footer.left(), footer.right()), (scene.left(), inspector.right()))
+                    for label in page.findChildren(QLabel):
+                        if label.isVisible() and label.wordWrap():
+                            self.assertLessEqual(label.heightForWidth(label.width()), label.height() + 1,
+                                                 label.text())
+
+    def test_telemetry_deduplicates_cursors_and_breaks_the_graph_on_disconnect(self):
+        window = self.window()
+        window._open_gazebo_lesson()
+        page = window._gazebo_page
+        history = page.history
+        changes = []
+        page.live_changed.connect(changes.append)
+        for cursor in range(110):
+            page._set_live(True)
+            history.record(cursor, 0.25)
+            history.record(cursor, 0.25)
+        self.assertEqual(len(history.samples), 100)
+        self.assertIn('подключён', window.backend_status.text())
+        page._show_unavailable('Потеря связи')
+        page._show_unavailable('Потеря связи')
+        self.assertEqual(changes, [True, False])
+        self.assertEqual(history.samples.count(None), 1)
+        self.assertIn('нет данных', window.gazebo_status.text())
+        history.record(110, -0.5)
+        self.assertEqual(list(history.samples)[-3:], [0.25, None, -0.5])
+
     def test_restore_preferences_and_fall_back_for_unknown_platform_or_section(self):
         first = self.window(self.settings)
         selected = next(key for key in first.service.platforms if key != first.selected_id)
@@ -111,7 +168,8 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         window._set_section('analytics')
         self.assertIn('недоступна', window.recordings_page._status.text())
         window._set_section('simulation')
-        self.assertIn('недоступна', window.simulation_page.status.text())
+        self.assertEqual(window.simulation_page.status.text(), 'Остановлена')
+        self.assertTrue(window.gazebo_lesson_button.isVisible())
         for state, expected in (('loading', 'Загружается'), ('empty', 'Нет данных'), ('error', 'Ошибка')):
             window.simulation_page.show_state(state)
             self.assertEqual(window.simulation_page.status.text(), expected)
@@ -119,6 +177,20 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         self.assertIs(window._replays[window.selected_id], player)
         self.assertEqual(player.time_s, before)
         self.assertFalse(window.keyboard_checkbox.isEnabled())
+
+    def test_leaving_pendulum_via_navigation_stops_it_and_keeps_replay(self):
+        window = self.window()
+        window.load_sensor_file(ROOT / 'examples' / 'lidar-room.txt')
+        player = window._replays[window.selected_id]
+        window._set_section('simulation')
+        QTest.mouseClick(window.gazebo_lesson_button, Qt.MouseButton.LeftButton)
+        self.assertIs(window.pages.currentWidget(), window._gazebo_page)
+        self.assertFalse(window._keyboard_allowed())
+        with patch.object(window._gazebo_page, 'stop') as stop:
+            QTest.mouseClick(window.section_buttons['sensors'], Qt.MouseButton.LeftButton)
+            stop.assert_called_once_with()
+        self.assertIs(window._replays[window.selected_id], player)
+        self.assertEqual(window._active_section, 'sensors')
 
     def test_fleet_and_local_map_hold_their_own_view_across_section_changes(self):
         window = self.window()
@@ -133,6 +205,22 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         self.assertEqual(window.map.zoom, local)
         window._set_section('fleet_map')
         self.assertEqual(window.map.zoom, fleet)
+
+    def test_map_footer_and_fit_control_are_readable_at_minimum_width(self):
+        window = self.window()
+        window.resize(1100, 720)
+        for section in ('desktop', 'fleet_map', 'sensors'):
+            window._set_section(section)
+            window.main_splitter.setSizes([850, 330])
+            self.app.processEvents()
+            with self.subTest(section=section):
+                self.assertGreaterEqual(window.edit_checkbox.width(), window.edit_checkbox.sizeHint().width())
+                button = window.fit_map_button
+                self.assertGreaterEqual(button.width(), button.sizeHint().width())
+                self.assertEqual(button.visibleRegion().boundingRect(), button.rect())
+                for label in (window.map_units, window.map_gestures):
+                    self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
+                    self.assertEqual(label.visibleRegion().boundingRect(), label.rect())
 
     def test_long_platform_title_wraps_without_covering_the_workspace_or_stop(self):
         config = json.loads((ROOT / 'config' / 'demo_platforms.json').read_text(encoding='utf-8'))

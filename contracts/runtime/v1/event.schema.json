@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/runtime/v1/event.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "installation_id",
+    "launch_id",
+    "generation",
+    "sequence",
+    "component",
+    "event"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "installation_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "launch_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "generation": {
+      "$ref": "common.schema.json#/$defs/counter"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/counter"
+    },
+    "component": {
+      "$ref": "common.schema.json#/$defs/component_id"
+    },
+    "event": {
+      "enum": [
+        "ready",
+        "health",
+        "error",
+        "stop_requested",
+        "stopped"
+      ]
+    },
+    "health": {
+      "$ref": "common.schema.json#/$defs/health"
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/error"
+    },
+    "reason": {
+      "enum": [
+        "user",
+        "desktop_exit",
+        "cancelled",
+        "timeout",
+        "failure",
+        "recovery"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "graceful",
+        "forced",
+        "already_exited"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "health"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "required": [
+          "health"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "error"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "stop_requested"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "stopped"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "required": [
+          "outcome"
+        ]
+      }
+    }
+  ]
+}

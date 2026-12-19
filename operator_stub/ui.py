@@ -122,6 +122,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.resize(1440, 900)
         self.setMinimumSize(1100, 720)
         self.setStyleSheet(STYLE)
+        self._gazebo_page = None
         self._build()
         # Scope the input filter to native controls. Qt WebEngine constructs private
         # objects whose creation events must never be wrapped by a Python app-wide filter.
@@ -688,6 +689,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.map.platforms = {**self.service.platforms, self.selected_id: state}
             self.map.trails = {**self.trails, self.selected_id: player.trajectory}
         self.map.bounds = player.bounds if player else (0, 100, 0, 70)
+        self.map.is_recording = player is not None
         self.map.draw_plan = player is None
         self.layer_controls['draw_world'].setEnabled(player is None)
         self.map.draw_world = player is None and self.layer_controls['draw_world'].isChecked()
@@ -918,6 +920,11 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self._release_manual()
         super().changeEvent(event)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, 'workspace_header'):
+            self.workspace_header.setFixedHeight(max(60, round(event.size().height() * .095)))
+
     def closeEvent(self,event):
         if self._closing:
             super().closeEvent(event)
@@ -925,6 +932,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self._closing = True
         self._save_workspace()
         self.recordings_page.release()
+        if self._gazebo_page is not None:
+            self._gazebo_page.shutdown()
         self._pending_imports.clear()
         self._release_manual()
         self.timer.stop()

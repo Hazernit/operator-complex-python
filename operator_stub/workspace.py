@@ -122,19 +122,36 @@ class WorkspaceMixin:
         self._history_panel = 'events'
         self._analytics_panel = 'overview'
         central=QWidget(objectName='workspace');self.setCentralWidget(central)
-        root=QHBoxLayout(central);root.setContentsMargins(0,0,0,0);root.setSpacing(0)
-        root.addWidget(self._build_navigation())
-        main=QWidget();outer=QVBoxLayout(main);outer.setContentsMargins(24,15,20,10);outer.setSpacing(12)
-        top=QHBoxLayout();top.setSpacing(10)
-        self.section_title = text(SECTIONS['desktop'][0], 'heading')
-        top.addWidget(self.section_title, 1)
+        shell = QVBoxLayout(central)
+        shell.setContentsMargins(0, 0, 0, 0)
+        shell.setSpacing(0)
+        self.workspace_header = QFrame(objectName='workspaceHeader')
+        top = QHBoxLayout(self.workspace_header)
+        top.setContentsMargins(24, 10, 20, 10)
+        top.setSpacing(18)
+        top.addWidget(text('OPERATOR COMPLEX', 'workspaceName'))
+        self.section_title = text(SECTIONS['desktop'][0], 'sceneTitle')
+        top.addWidget(self.section_title)
+        top.addStretch()
+        self.mode_status = text('Локальный режим', 'muted')
+        top.addWidget(self.mode_status)
         self.overall_status=text('','muted');top.addWidget(self.overall_status)
         self.workspace_stop = action('Стоп демо', self._stop, 'stop')
         self.workspace_stop.setProperty('workspaceNavigation', True)
         self.workspace_stop.hide()
         top.addWidget(self.workspace_stop)
         full=action('',self._toggle_fullscreen,symbol='fullscreen');full.setToolTip('Полный экран · Ctrl+Shift+F');full.setAccessibleName('Переключить полноэкранный режим');full.setFixedSize(30,30);top.addWidget(full)
-        outer.addLayout(top)
+        shell.addWidget(self.workspace_header)
+        root = QHBoxLayout()
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        shell.addLayout(root, 1)
+        self.navigation_panel = self._build_navigation()
+        root.addWidget(self.navigation_panel, 6)
+        main = QWidget()
+        outer = QVBoxLayout(main)
+        outer.setContentsMargins(18, 14, 18, 12)
+        outer.setSpacing(12)
         self.subnav = QWidget()
         subnav = QHBoxLayout(self.subnav)
         subnav.setContentsMargins(0, 0, 0, 0)
@@ -202,11 +219,13 @@ class WorkspaceMixin:
         self.pages.addWidget(self.native_page)
         self.simulation_page = SimulationPage()
         self.pages.addWidget(self.simulation_page)
+        self.gazebo_lesson_button = self.simulation_page.lesson_button
+        self.gazebo_lesson_button.clicked.connect(self._open_gazebo_lesson)
         self.settings_page = self._build_settings_page()
         self.pages.addWidget(self.settings_page)
         self.recordings_page = RecordingsPanel()
         self.pages.addWidget(self.recordings_page)
-        root.addWidget(main,1)
+        root.addWidget(main, 19)
         self._fade_effect=QGraphicsOpacityEffect(self.splitter);self.splitter.setGraphicsEffect(self._fade_effect)
         self._fade=QPropertyAnimation(self._fade_effect,b'opacity',self);self._fade.setDuration(MOTION['context']);self._fade.setEasingCurve(QEasingCurve.Type.OutCubic)
         shortcut=QAction(self);shortcut.setShortcut(QKeySequence('Ctrl+Shift+F'));shortcut.triggered.connect(self._toggle_fullscreen);self.addAction(shortcut)
@@ -219,16 +238,14 @@ class WorkspaceMixin:
 
     def _build_navigation(self):
         panel = QFrame(objectName='navigation')
-        panel.setFixedWidth(180)
+        panel.setMinimumWidth(180)
+        panel.setMaximumWidth(180)
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(12, 17, 12, 14)
         layout.setSpacing(5)
-        layout.addWidget(text('Operator Complex', 'brand', True))
-        layout.addSpacing(14)
         self.section_buttons = {}
-        for key, (caption, symbol) in SECTIONS.items():
+        for key, (caption, _) in SECTIONS.items():
             control = _SectionButton(caption, objectName='workspaceNav')
-            control.setIcon(icon(symbol))
             control.setCheckable(True)
             control.setChecked(key == 'desktop')
             control.setProperty('workspaceNavigation', True)
@@ -237,9 +254,10 @@ class WorkspaceMixin:
             layout.addWidget(control)
         layout.addStretch()
         layout.addWidget(divider())
-        layout.addWidget(text('Локальные данные', 'section', True))
-        layout.addWidget(text('Mock и Replay', 'muted', True))
-        layout.addWidget(text('Gazebo · недоступен', 'muted', True))
+        self.backend_status = text('Backend · нет связи', 'muted', True)
+        self.gazebo_status = text('Gazebo · нет данных', 'muted', True)
+        layout.addWidget(self.backend_status)
+        layout.addWidget(self.gazebo_status)
         return panel
 
     def _focus_platform_search(self):
@@ -275,11 +293,37 @@ class WorkspaceMixin:
         side.addWidget(reset)
         return sidebar
 
+    def _lesson_live(self, live):
+        self.mode_status.setText('Телеметрия Gazebo' if live else 'Локальный режим')
+        self.backend_status.setText('Backend · подключён' if live else 'Backend · нет связи')
+        self.gazebo_status.setText('Gazebo · данные' if live else 'Gazebo · нет данных')
+        for label in (self.backend_status, self.gazebo_status):
+            label.setStyleSheet("color: " + COLORS['success'] if live else "")
+
+    def _open_gazebo_lesson(self):
+        from .gazebo_lesson import GazeboLessonPage
+
+        self._release_manual()
+        if self._gazebo_page is None:
+            self._gazebo_page = GazeboLessonPage(self._close_gazebo_lesson)
+            self._gazebo_page.live_changed.connect(self._lesson_live)
+            self.pages.addWidget(self._gazebo_page)
+        self._show_section('simulation', self._gazebo_page)
+        self.statusBar().showMessage("Учебная сцена Gazebo · Dashboard v2")
+        self._gazebo_page.launch_button.setFocus()
+
+    def _close_gazebo_lesson(self):
+        self._set_section('sensors' if self.selected_id in self._replays else 'desktop')
+        self.section_buttons[self._active_section].setFocus()
+
     def _build_map_page(self):
         page=QFrame(objectName='surface');lay=QVBoxLayout(page);lay.setContentsMargins(0,0,0,0);lay.setSpacing(0)
         tools=QHBoxLayout();tools.setContentsMargins(14,10,12,8);tools.setSpacing(7)
         self.map_title = text('Локальная карта', 'section', True)
-        tools.addWidget(self.map_title, 1)
+        map_context = QVBoxLayout()
+        map_context.setSpacing(3)
+        map_context.addWidget(self.map_title)
+        tools.addLayout(map_context, 1)
         filters = QHBoxLayout()
         filters.setSpacing(12)
         self.kind_filters={}
@@ -287,13 +331,15 @@ class WorkspaceMixin:
             cb=QCheckBox(kind);cb.setChecked(True);cb.hide()
             cb.toggled.connect(lambda checked,k=kind:self.map.set_kind_visible(k,checked))
             self.kind_filters[kind]=cb;filters.addWidget(cb)
-        self.edit_checkbox=QCheckBox('Добавлять точки');self.edit_checkbox.setMinimumWidth(150);self.edit_checkbox.setChecked(True);self.edit_checkbox.toggled.connect(self._edit_toggled);tools.addWidget(self.edit_checkbox)
+        self.edit_checkbox=QCheckBox('Добавлять точки');self.edit_checkbox.setChecked(True);self.edit_checkbox.toggled.connect(self._edit_toggled);map_context.addWidget(self.edit_checkbox)
         self.map=MapWidget();self.map.embedded=True;self.map.setFocusPolicy(Qt.FocusPolicy.StrongFocus);self.map.setMinimumHeight(170);self.map.waypoint_requested.connect(self._add_waypoint);self.map.platform_selected.connect(self._select_platform)
         for caption,callback,tip,symbol in [ ('−',self.map.zoom_out,'Уменьшить масштаб',None),('+',self.map.zoom_in,'Увеличить масштаб',None),('',self.map.center_selected,'Центрировать платформу','center'),('Вписать',self.map.fit_map,'Показать всю рабочую область',None) ]:
             b=action(caption,callback,symbol=symbol);b.setToolTip(tip);b.setAccessibleName(tip)
             if caption != 'Вписать':
                 b.setObjectName('mapTool')
                 b.setFixedSize(29, 29)
+            else:
+                self.fit_map_button = b
             tools.addWidget(b)
         lay.addLayout(tools)
         filters.addStretch()
@@ -302,7 +348,12 @@ class WorkspaceMixin:
         lay.addWidget(divider())
         lay.addWidget(self.map, 1)
         footer=QHBoxLayout();footer.setContentsMargins(13,5,13,9)
-        footer.addWidget(text('XY · метры · условная область','muted'));footer.addStretch();footer.addWidget(text('Колесо — масштаб  ·  ПКМ — сдвиг','muted'));lay.addLayout(footer)
+        self.map_units = text('X/Y · метры', 'muted', True)
+        self.map_gestures = text('Колесо — масштаб · ПКМ — сдвиг', 'muted', True)
+        self.map_gestures.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        footer.addWidget(self.map_units)
+        footer.addWidget(self.map_gestures, 1)
+        lay.addLayout(footer)
         return page
 
     def _build_inspector(self):
@@ -439,7 +490,12 @@ class WorkspaceMixin:
 
     def _show_section(self, section, page):
         self._release_manual()
+        if self._gazebo_page is not None and self.pages.currentWidget() is self._gazebo_page and page is not self._gazebo_page:
+            self._gazebo_page.stop()
+            self.statusBar().clearMessage()
         self._active_section = section
+        # Reserve the wider navigation rail for scenes. Map and replay keep their native tools.
+        self.navigation_panel.setMaximumWidth(16777215 if section == 'simulation' else 180)
         self.section_title.setText(SECTIONS[section][0])
         secondary = page is self.native_page and self._workspace_mode in ('camera', 'details')
         for key, control in self.section_buttons.items():

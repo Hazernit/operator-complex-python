@@ -11,6 +11,7 @@ from websockets.exceptions import ConnectionClosedError, ConnectionClosedOK
 from dashboard_test_backend import TIMEOUT, local_backend
 from operator_stub.dashboard_data import DashboardConnection, DashboardStatus
 from operator_stub.dashboard_v1 import DashboardV1Client, StreamCursor, UpdateResult
+from operator_stub.dashboard_v2 import DashboardV2Client
 from operator_stub.models import Point
 
 
@@ -348,3 +349,45 @@ def test_standalone_dashboard_without_backend():
         cwd=ROOT, timeout=30, check=True, capture_output=True, text=True, encoding="utf-8",
     )
     assert "Dashboard v1 fixture smoke passed" in result.stdout
+
+
+def test_simulation_source_through_versioned_rest_websocket_and_desktop():
+    examples = ROOT / "contracts/dashboard/v2/examples/valid"
+    initial = json.loads((examples / "snapshot.json").read_bytes())
+    update = json.loads((examples / "vehicle_update.json").read_bytes())
+    client = DashboardV2Client()
+    with local_backend(initial, ROOT) as backend:
+        status, _, snapshot = backend.read_snapshot("/api/v2/vehicles")
+        assert status == 200 and json.loads(snapshot) == initial
+        legacy_status, _, legacy_snapshot = backend.read_snapshot()
+        assert legacy_status == 200
+        legacy_client = DashboardV1Client()
+        assert legacy_client.accept_snapshot(legacy_snapshot)
+        assert not legacy_client.accept_snapshot(snapshot)
+
+        # Publish between GET and subscription to exercise v2 replay.
+        backend.command("publish", update)
+        assert client.accept_snapshot(snapshot)
+        with backend.subscribe(client.cursor) as websocket:
+            receive_event(websocket, client, update)
+            next_update = dict(update, sequence=14, vehicle=dict(update["vehicle"], speed_mps=2))
+            backend.command("publish", next_update)
+            receive_event(websocket, client, next_update)
+            assert client.cursor.sequence == 14
+            now = datetime.fromisoformat(next_update["vehicle"]["observed_at"])
+            card, = client.view(now).platforms
+            assert card.platform.source == "simulation"
+            assert card.reading.speed_mps == 2
+            assert card.reading.battery_percent == 0
+
+            next_stream = backend.command("change_session", initial)
+            receive_event(websocket, client, {
+                "schema_version": 2, "type": "resync_required", "stream_id": next_stream,
+                "reason": "cursor_unavailable",
+            }, UpdateResult.RESYNC)
+            assert client.cursor is None
+            assert client.view(now).platforms[0].status == DashboardStatus.STALE
+        status, _, snapshot = backend.read_snapshot("/api/v2/vehicles")
+        assert status == 200 and client.accept_snapshot(snapshot)
+        assert client.cursor == StreamCursor(next_stream, 0, schema_version=2)
+        assert backend.read_snapshot()[2] == legacy_snapshot

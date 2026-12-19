@@ -2,6 +2,19 @@
 
 Дата решения: 07.12.2026. Согласовано с руководителем проекта. Это целевой стек этапов 0.5–1.0, а не перечень уже установленных зависимостей. Новые технологии вводятся по отдельным PR после проверки совместимости. Действующий desktop 0.4 и релизы 0.3/0.4 сохраняются. Робототехническая часть ограничена учебной виртуальной средой и синтетическими/записанными данными.
 
+## Что требуется для запуска
+
+| Компонент | Сборка и запуск из исходников | Поставка пользователю |
+| --- | --- | --- |
+| [Desktop](../pyproject.toml) | Python ≥3.11, PySide6-Essentials, системные библиотеки Qt. Для Python 3.11 исключён Qt 6.12.0. Основной CI использует Python 3.12 | PyInstaller включает Python, Qt и примеры. Прямой запуск не требует .NET, Node, WebEngine, backend, ROS 2, Gazebo, Docker или PostgreSQL |
+| [Launcher](../launcher/OperatorComplex.Launcher.csproj) | .NET 10, Avalonia 12.0.1, [SDK](../global.json), NuGet lock по RID | Self-contained для целевой ОС. SDK нужен сборщику. Версия в `launcher.manifest.json` относится к Desktop |
+| [Web](../frontend/web/package.json) | Node 24, `npm ci`, React 19, TypeScript, Vite | [DEV-сборка](../.github/workflows/desktop-dev.yml) включает dist и WebEngine. Для запуска панели из исходников нужны `.[webengine]` и `npm run build` |
+| [Backend](../backend/pyproject.toml) | Python ≥3.11, FastAPI, Pydantic 2, Uvicorn, websockets | Loopback, по умолчанию память. Для PostgreSQL нужны зависимости `postgres` и миграции |
+| [Runtime Manager](../runtime/README.md) | .NET 10, схемы Runtime v1, NuGet | Библиотека и тестовый хост для проверки профилей. Поставляемый хост в работе |
+| [Занятие Simulation](../simulation/README.md) | Linux x64, Gazebo Harmonic, Transport 13, Msgs 10 и Backend с расширением `simulation` | Для маятника окружение настраивается отдельно. Универсальный профиль установки в плане |
+
+[Фактические версии и границы проверок](COMPONENT_READINESS.md) · [Профили установки](SYSTEM_ARCHITECTURE.md) · [Контракт выпуска](RELEASES.md#контракт-выпуска-исполняемых-компонентов)
+
 ## Направления команды
 
 | Направление | Базовый стек | Расширение | Практический результат |

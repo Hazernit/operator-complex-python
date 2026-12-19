@@ -1,0 +1,94 @@
+{
+  "distribution": {
+    "schema_version": 1,
+    "kind": "distribution",
+    "release_id": "v0.4.0-dev.20261219T190822Z.r144.a1.3130e91b449d",
+    "target": "Linux-x64",
+    "profiles": {
+      "desktop": {
+        "required_components": [
+          "desktop"
+        ],
+        "optional_components": [
+          "report-viewer"
+        ]
+      }
+    },
+    "components": {
+      "desktop": {
+        "version": "0.4.0",
+        "depends_on": [],
+        "entrypoint": {
+          "path": "OperatorComplexNewInterface/OperatorComplexNewInterface",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "resources": [
+          {
+            "path": "OperatorComplexNewInterface/_internal/config/demo_platforms.json",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "report-viewer": {
+        "version": "1.0.0",
+        "depends_on": [],
+        "entrypoint": {
+          "path": "tools/report-viewer",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "resources": []
+      }
+    }
+  },
+  "installation": {
+    "schema_version": 1,
+    "kind": "installation",
+    "installation_id": "ca1f10b0-b711-462a-9e03-9271e044a760",
+    "release_id": "v0.4.0-dev.20261219T190822Z.r144.a1.3130e91b449d",
+    "target": "Linux-x64",
+    "profile": "desktop",
+    "components": {
+      "desktop": "0.4.0",
+      "report-viewer": "1.0.0"
+    }
+  },
+  "configuration": {
+    "schema_version": 1,
+    "kind": "configuration",
+    "installation_id": "ca1f10b0-b711-462a-9e03-9271e044a760",
+    "profile": "desktop",
+    "enabled_optional_components": [],
+    "ready_timeout_seconds": 60,
+    "stop_timeout_seconds": 10
+  },
+  "session": {
+    "schema_version": 1,
+    "kind": "session",
+    "installation_id": "ca1f10b0-b711-462a-9e03-9271e044a760",
+    "launch_id": "0306b0e3-7ace-42b8-a47d-e15e2d219b03",
+    "generation": 2,
+    "release_id": "v0.4.0-dev.20261219T190822Z.r144.a1.3130e91b449d",
+    "profile": "desktop",
+    "components": {
+      "desktop": {
+        "state": "starting",
+        "health": "unknown"
+      }
+    },
+    "phase": "starting"
+  },
+  "event": {
+    "schema_version": 1,
+    "installation_id": "ca1f10b0-b711-462a-9e03-9271e044a760",
+    "launch_id": "0306b0e3-7ace-42b8-a47d-e15e2d219b03",
+    "generation": 2,
+    "sequence": 1,
+    "component": "desktop",
+    "event": "ready"
+  },
+  "legacy-ready": {
+    "schema_version": 1,
+    "event": "ready",
+    "launch_id": "0306b0e3-7ace-42b8-a47d-e15e2d219b03"
+  }
+}

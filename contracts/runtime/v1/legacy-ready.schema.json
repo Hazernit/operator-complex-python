@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/runtime/v1/legacy-ready.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event",
+    "launch_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "event": {
+      "const": "ready"
+    },
+    "launch_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    }
+  }
+}

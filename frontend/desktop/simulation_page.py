@@ -1,50 +1,35 @@
 """Presentation for the optional, local training scene."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 
-class SimulationPage(QWidget):
-    states = {
-        "unavailable": ("Среда недоступна", "Запуск учебной сцены пока не подключён · #104"),
-        "loading": ("Загружается", "Ожидаем сведения о состоянии учебной среды."),
-        "empty": ("Нет данных", "Учебная среда ещё не передала данные сцены."),
-        "error": ("Ошибка", "Не удалось получить состояние учебной среды."),
-    }
+class SceneLayout(QWidget):
+    """The lesson picker and live view share the same inspection and telemetry zones."""
 
-    def __init__(self):
-        super().__init__()
-        layout = QGridLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
-        scene, stage = self._card("Учебная сцена")
-        stage.addStretch()
-        self.message = self._label("", "inspectorTitle")
-        self.detail = self._label("", "muted")
-        for label in (self.message, self.detail):
-            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            stage.addWidget(label)
-        stage.addStretch()
-        layout.addWidget(scene, 0, 0)
-        inspector, state = self._card("Состояние")
-        inspector.setMinimumWidth(225)
-        for title, value in (("Источник", "Локальная учебная среда"), ("Сцена", None),
-                             ("Gazebo / ROS 2", "Интеграция ожидается"), ("Режим", "Наблюдение")):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        grid = QGridLayout(self)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setSpacing(16)
+        self.scene, self.stage = self._card("Учебная сцена · Gazebo", canvas=True)
+        grid.addWidget(self.scene, 0, 0)
+        self.inspector, state = self._card("Состояние")
+        self.inspector.setMinimumWidth(204)
+        self.values = {}
+        for title, value in (("Источник", "Gazebo Harmonic"), ("Платформа", "Учебный маятник"),
+                             ("Данные", "Нет показаний"), ("Сессия", "Остановлена")):
+            state.addStretch()
             state.addWidget(self._label(title, "muted"))
-            label = self._label(value or "", "section")
-            state.addWidget(label)
-            if value is None:
-                self.status = label
-            state.addSpacing(10)
+            self.values[title] = self._label(value, "sceneValue")
+            state.addWidget(self.values[title])
         state.addStretch()
-        layout.addWidget(inspector, 0, 1)
-        for column, title in enumerate(("Телеметрия", "Журнал событий")):
-            panel, content = self._card(title)
-            content.addWidget(self._label("Данные учебной сессии пока не поступали.", "muted"))
-            layout.addWidget(panel, 1, column)
-        layout.setColumnStretch(0, 3)
-        layout.setColumnStretch(1, 1)
-        layout.setRowStretch(0, 1)
-        self.show_state("unavailable")
+        grid.addWidget(self.inspector, 0, 1)
+        self.footer, self.events = self._card("Телеметрия и журнал событий")
+        grid.addWidget(self.footer, 1, 0, 1, 2)
+        grid.setColumnStretch(0, 181)
+        grid.setColumnStretch(1, 69)
+        grid.setRowStretch(0, 158)
+        grid.setRowStretch(1, 52)
 
     @staticmethod
     def _label(value, style):
@@ -54,15 +39,42 @@ class SimulationPage(QWidget):
         return label
 
     @classmethod
-    def _card(cls, title):
-        frame = QFrame(objectName="surface")
+    def _card(cls, title, *, canvas=False):
+        frame = QFrame(objectName="sceneCanvas" if canvas else "surface")
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(16, 16, 16, 16)
-        layout.addWidget(cls._label(title, "section"))
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(8)
+        layout.addWidget(cls._label(title, "sceneTitle"))
         return frame, layout
+
+
+class SimulationPage(SceneLayout):
+    states = {
+        "idle": ("Маятник", "Для занятия нужны Linux, Gazebo Harmonic и локальный Backend.\nДоступна проекция отклонения груза. Встроенный 3D-вид пока недоступен."),
+        "unavailable": ("Среда недоступна", "Проверьте установку Gazebo и Backend на Linux."),
+        "loading": ("Загружается", "Ожидаем сведения о состоянии учебной среды."),
+        "empty": ("Нет данных", "Учебная среда ещё не передала данные сцены."),
+        "error": ("Ошибка", "Не удалось получить состояние учебной среды."),
+    }
+
+    def __init__(self):
+        super().__init__()
+        self.stage.addStretch()
+        self.message = self._label("", "heading")
+        self.detail = self._label("", "muted")
+        for label in (self.message, self.detail):
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.stage.addWidget(label)
+        self.lesson_button = QPushButton("Учебная сцена Gazebo", objectName="primary")
+        self.stage.addWidget(self.lesson_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+        self.stage.addStretch()
+        self.status = self.values["Сессия"]
+        self.events.addWidget(self._label("После запуска здесь появятся координаты груза и время измерения.", "muted"))
+        self.events.addStretch()
+        self.show_state("idle")
 
     def show_state(self, state, detail=None):
         title, default = self.states[state]
-        self.status.setText(title)
+        self.status.setText("Остановлена" if state == "idle" else title)
         self.message.setText(title)
         self.detail.setText(default if detail is None else detail)
