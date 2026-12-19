@@ -64,7 +64,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [781e38a](https://github.com/Hazernit/operator-complex-python/actions/runs/50537266129) | Desktop dev releases | В работе |
+| [781e38a](https://github.com/Hazernit/operator-complex-python/actions/runs/50537266129) | Desktop dev releases | Успешно |
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481251) | Linux source launcher | В работе |
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481165) | Python tests | В работе |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
