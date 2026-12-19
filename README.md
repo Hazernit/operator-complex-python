@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:32 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:36 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 26
+## Принято в main · 27
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #134](https://github.com/Hazernit/operator-complex-python/pull/134) | fix(ui): координаты без обрезки в правой панели (refs &#35;130) | 19.12  21:35 |
 | [PR #131](https://github.com/Hazernit/operator-complex-python/pull/131) | feat: учебная симуляция жизненного цикла БПЛА и состояния аккумулятора | 19.12  21:20 |
 | [PR #135](https://github.com/Hazernit/operator-complex-python/pull/135) | docs(qa): приёмка Ubuntu 24.04 x64 и Launcher &#8594; Desktop на DEV r115 | 19.12  21:03 |
 | [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | 19.12  20:42 |
@@ -43,15 +44,14 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [294d598](https://github.com/Hazernit/operator-complex-python/actions/runs/50523026759) | Desktop dev releases | Успешно |
-| [294d598](https://github.com/Hazernit/operator-complex-python/actions/runs/50522817142) | Linux source launcher | Успешно |
-| [294d598](https://github.com/Hazernit/operator-complex-python/actions/runs/50522817049) | Python tests | Успешно |
+| [4ba859c](https://github.com/Hazernit/operator-complex-python/actions/runs/50524495838) | Linux source launcher | В очереди |
+| [4ba859c](https://github.com/Hazernit/operator-complex-python/actions/runs/50524495868) | Python tests | В очереди |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
-## Открытые PR · 4
+## Открытые PR · 3
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #134](https://github.com/Hazernit/operator-complex-python/pull/134) | fix(ui): координаты без обрезки в правой панели (refs &#35;130) | Открыт |
 | [PR #136](https://github.com/Hazernit/operator-complex-python/pull/136) | feat(desktop): чёрно-золотая тема Khokhloma для основного окна и телеметрии (refs &#35;27, &#35;43) | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
