@@ -86,11 +86,12 @@ def check(bundle, evidence):
     caller.mkdir()
     profile = evidence.parent / "local profile"
     profile.mkdir()
-    env = dict(os.environ, HOME=str(profile), XDG_DATA_HOME=str(profile / "share"),
-               TMPDIR=str(profile))
+    home = Path.home() if MACOS else profile
+    env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(profile / "share"), TMPDIR=str(profile))
     env["QT_QPA_PLATFORM"] = "cocoa" if MACOS else "xcb"
-    candidates = (profile / "share", profile / ".local" / "share", profile / "Library" / "Application Support")
+    candidates = (profile / "share", home / ".local" / "share", home / "Library" / "Application Support", caller)
     journals = [base / "OperatorComplex" / "logs" / "launcher.log" for base in candidates]
+    log_offsets = {path: path.stat().st_size if path.is_file() else 0 for path in journals}
     driver = evidence.parent / "macos-ui"
     if MACOS:
         subprocess.run(["swiftc", str(Path(__file__).with_name("macos_ui.swift")), "-o", driver], check=True, timeout=90)
@@ -112,13 +113,12 @@ def check(bundle, evidence):
             pid, launch_id = poll(lambda: desktop_process(desktop), "Desktop started from the bundle with a launch UUID")
             assert process.wait(timeout=65) == 0, f"Launcher exit code {process.returncode}"
             visible = poll(lambda: window(pid, driver), "the Desktop window after Launcher exited")
-            startup = next((path for path in journals if path.is_file()), None)
-            assert startup is not None, f"Launcher journal missing: {journals}"
-            lines = startup.read_text(encoding="utf-8").splitlines()
-            assert lines and lines[-1].endswith("checks=3/3 outcome=ready"), lines
-            assert not list(profile.glob("operator-complex-ready-*")), "Launcher left a ready directory"
-            print(f"Launcher exit=0 | Desktop {pid} visible {visible} | launch_id={launch_id} | {lines[-1]}", flush=True)
+            print(f"Launcher exit=0 | Desktop {pid} visible {visible} | launch_id={launch_id}", flush=True)
             screenshot(visible, evidence / "desktop.png")
+            lines = [line for path, offset in log_offsets.items() if path.is_file()
+                     for line in path.read_bytes()[offset:].decode("utf-8").splitlines()]
+            assert lines and lines[-1].endswith("checks=3/3 outcome=ready"), (journals, lines)
+            assert not list(profile.glob("operator-complex-ready-*")), "Launcher left a ready directory"
         finally:
             try:
                 os.killpg(process.pid, signal.SIGTERM)
@@ -126,12 +126,13 @@ def check(bundle, evidence):
                 pass
             if process.poll() is None:
                 process.wait(timeout=10)
-            for journal in journals:
-                if journal.is_file():
-                    shutil.copyfile(journal, evidence / "launcher.log")
-                    print(journal.read_text(encoding="utf-8").strip(), flush=True)
+            for journal, offset in log_offsets.items():
+                if journal.is_file() and journal.stat().st_size > offset:
+                    data = journal.read_bytes()[offset:]
+                    (evidence / "launcher.log").write_bytes(data)
+                    print(data.decode("utf-8").strip(), flush=True)
                     break
-            desktop_log = (profile / "Library" / "Logs" / "OperatorComplex" / "application.log"
+            desktop_log = (home / "Library" / "Logs" / "OperatorComplex" / "application.log"
                            if MACOS else profile / ".local" / "state" / "OperatorComplex" / "logs" / "application.log")
             if desktop_log.is_file():
                 shutil.copyfile(desktop_log, evidence / "desktop.log")
