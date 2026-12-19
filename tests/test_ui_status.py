@@ -198,10 +198,33 @@ class UiStatusTests(unittest.TestCase):
                     label = window.metric_values["position"]
                     self.assertEqual(label.text(), f"{x:.1f} / {y:.1f}")
                     self.assertTrue(label.wordWrap())
-                    self.assertTrue(label.parentWidget().rect().contains(label.geometry()))
+                    self.assertTrue(label.parentWidget().rect().contains(label.geometry()),
+                                    (label.parentWidget().rect(), label.geometry(), window.inspector.size()))
                     self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
                     for part in label.text().split():
                         self.assertLessEqual(label.fontMetrics().horizontalAdvance(part), label.contentsRect().width())
+
+    def test_large_metric_fonts_stay_inside_short_inspector(self):
+        window = self.window
+        window.setStyleSheet(window.styleSheet() + """
+            QLabel#metricCaption { font-size: 15px; }
+            QLabel#metricValue { font-size: 27px; }
+        """)
+        window.show()
+        window.resize(1100, 720)
+        window.main_splitter.setSizes([850, 270])
+        self.app.processEvents()
+        window.state.pose.x, window.state.pose.y = -1234.5, -6789.0
+        window._refresh()
+        self.app.processEvents()
+        self.app.processEvents()
+        for key in ("battery", "link", "speed", "position"):
+            value = window.metric_values[key]
+            cell = value.parentWidget()
+            for label in (cell.layout().itemAt(0).widget(), value):
+                self.assertTrue(cell.rect().contains(label.geometry()), (key, cell.rect(), label.geometry()))
+                self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()), key)
+        self.assertTrue(window.inspector.rect().contains(window.stop_button.geometry()))
 
     def test_narrow_recording_controls_and_metric_captions_fit(self) -> None:
         window = self.window

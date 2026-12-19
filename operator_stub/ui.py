@@ -831,6 +831,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             super().keyReleaseEvent(event)
 
     def eventFilter(self,watched,event):
+        if event.type() == QEvent.Type.Resize and watched is self.inspector:
+            self._fit_inspector(event.size().height())
         if event.type() == QEvent.Type.Resize and watched is self.sensor_viewport:
             # Fit to the viewport, not to the child page's previous minimum width.
             margins = self.sensor_page.widget().layout().contentsMargins()

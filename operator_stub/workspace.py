@@ -60,6 +60,14 @@ def divider():
 
 
 class WorkspaceMixin:
+    def _fit_inspector(self, height):
+        compact = height < 540
+        shell = self.inspector.layout()
+        shell.setContentsMargins(14, 6 if compact else 14, 14, 5 if compact else 10)
+        shell.setSpacing(4 if compact else 9)
+        self.control_tabs.setMinimumHeight(92 if compact else 110)
+        self.metric_grid.setVerticalSpacing(6 if compact else 11)
+
     def _build(self):
         self._reduced_motion=False
         self._last_sample=0.0
@@ -195,6 +203,7 @@ class WorkspaceMixin:
             if key in ('battery','link'):
                 bar=QProgressBar();bar.setTextVisible(False);bar.setRange(0,100);bar.setFixedHeight(4);self.metric_bars[key]=bar;v.addWidget(bar)
             metrics.addWidget(cell,i//2,i%2)
+        self.metric_grid = metrics
         metrics.setColumnStretch(0, 1)
         metrics.setColumnStretch(1, 1)
         shell.addLayout(metrics)
