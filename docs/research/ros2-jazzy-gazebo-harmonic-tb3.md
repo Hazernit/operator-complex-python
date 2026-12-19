@@ -3,7 +3,7 @@
 - **Проект:** Operator Complex
 - **Связанная задача:** [Issue #24](https://github.com/Hazernit/operator-complex-python/issues/24)
 - **Ответственный за эксперимент:** Ssonamy
-- **Статус:** практический эксперимент и документальное сравнение LTS-стеков описаны; независимое воспроизведение и дополнительные проверки не завершены.
+- **Статус исходного прогона:** практический эксперимент и документальное сравнение LTS-стеков описаны. Независимый серверный повтор — [QA #135](../qa/linux-2026-12-19/README.md). Отображение на нативной Ubuntu и актуальное решение по стеку — [контрольный прогон 19.12.2026](gazebo-display-baseline-2026-12-19.md).
 - **Дата фиксации результатов:** 2026-12-18
 
 ## 1. Цель исследования
@@ -153,6 +153,7 @@ export GZ_SIM_RESOURCE_PATH="$PKG_PATH/models:$GZ_SIM_RESOURCE_PATH"
 
 ```bash
 xacro "$PKG_PATH/worlds/tb3_sandbox.sdf.xacro" \
+  headless:=false \
   -o /tmp/tb3_sandbox.sdf
 ```
 
@@ -164,7 +165,7 @@ xacro "$PKG_PATH/worlds/tb3_sandbox.sdf.xacro" \
   -o /tmp/tb3_sandbox_headless.sdf
 ```
 
-В headless-варианте отключён SceneBroadcaster, необходимый для визуализации сцены в GUI.
+В пакете `nav2_minimal_tb3_sim` 1.0.1 по умолчанию `headless:=true`. Для GUI задайте `headless:=false` явно, чтобы включить SceneBroadcaster.
 
 ## 5. Запуск симуляции в headless-режиме
 

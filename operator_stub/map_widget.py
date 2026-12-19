@@ -41,6 +41,7 @@ class MapWidget(QWidget):
         self.embedded = False
         self.edit_route = True
         self.multi_platform = False
+        self.is_recording = False
         self.visible_kinds = {'БПЛА': True, 'НРТК': True, 'БЭК': True}
         self.zoom = 1.0
         self.pan = QPointF()
@@ -136,9 +137,11 @@ class MapWidget(QWidget):
             x += 90 if text == 'Маршрут' else (68 if self.multi_platform else 73)
 
     @classmethod
-    def _data_status(cls, state, multi=False):
+    def _data_status(cls, state, multi=False, *, recording=False):
         """Reflect received state only; painting never advances simulation time."""
         base_color = cls._kind_color(state.info.kind) if multi else cls.ACCENT
+        if recording:
+            return 'Позиция из TXT', base_color, False
         if not state.connected:
             return 'Нет связи', COLORS['neutral'], True
         age = state.telemetry_age_s
@@ -354,7 +357,8 @@ class MapWidget(QWidget):
             painter.drawText(QRectF(point.x() - 8, point.y() - 8, 16, 16), Qt.AlignmentFlag.AlignCenter, str(i + 1))
     def _draw_marker(self, painter, platform_id, platform, is_selected=False):
         point = self.world_to_screen(platform.pose.x, platform.pose.y)
-        status, status_color, old = self._data_status(platform, multi=self.multi_platform)
+        status, status_color, old = self._data_status(
+            platform, multi=self.multi_platform, recording=self.is_recording)
         color = QColor(status_color)
         halo = QColor(status_color)
         halo.setAlpha(44 if (self.multi_platform and is_selected) else 22)
@@ -408,9 +412,11 @@ class MapWidget(QWidget):
         painter.setPen(QColor(COLORS['muted']))
         if self._hover is not None:
             x, world_y = self.screen_to_world(self._hover)
-            text = f'X {x:.1f}   Y {world_y:.1f} м   ·   {self.zoom:.0%}'
+            source = 'TXT · ' if self.is_recording else ''
+            text = f'{source}X {x:.1f}   Y {world_y:.1f} м   ·   {self.zoom:.0%}'
         else:
-            text = f'Локальные координаты (ДЕМО)   ·   {self.zoom:.0%}'
+            source = 'TXT' if self.is_recording else 'ДЕМО'
+            text = f'Локальные координаты ({source})   ·   {self.zoom:.0%}'
         painter.drawText(QRectF(105, self.height() - 36, self.width() - 125, 28),
                          Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, text)
 
@@ -449,7 +455,7 @@ class MapWidget(QWidget):
         state = self._visible_selected()
         if state is not None:
             painter.save()
-            if self._data_status(state, multi=self.multi_platform)[2]:
+            if self._data_status(state, multi=self.multi_platform, recording=self.is_recording)[2]:
                 painter.setOpacity(0.5)
             self._draw_sensor_layers(painter)
             painter.restore()

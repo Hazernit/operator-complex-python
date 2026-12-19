@@ -1,6 +1,84 @@
-# Simulation
+# Учебная Simulation
 
-Зарезервированная граница учебной виртуальной среды. В этом PR нет новой реализации симулятора или интеграции с оборудованием. Существующая локальная демонстрация сохраняется без изменения.
+[Issue #104](https://github.com/Hazernit/operator-complex-python/issues/104) · [Dashboard v2](../docs/dashboard-v2.md) · [Целевой UX](../docs/UNIFIED_DESKTOP_SIMULATION_UX.md)
 
+## Маятник
 
-Согласованный стек, ограничения и этапы: [TECH_STACK](../docs/TECH_STACK.md). Целевая схема: [SYSTEM_ARCHITECTURE](../docs/SYSTEM_ARCHITECTURE.md).
+Одна локальная сцена для Ubuntu x64 с Gazebo Harmonic. Груз на шарнире стартует
+с отклонением и колеблется под действием физики Gazebo. В Desktop видны
+горизонтальное отклонение X, координата Y, время получения показания в UTC и состояние
+источника. Масштаб индикатора от −1 до +1 м. Это проекция измеренной координаты X.
+Нормальный результат в первые секунды — смена знака X, размах более 0,4 м и Y вблизи
+нуля. [Сцена SDF](../backend/simulation/pendulum.sdf) содержит все свои ресурсы.
+
+### Запуск из Desktop
+
+Подготовьте Python, совместимый с установленными модулями Gazebo Transport 13 и
+Gazebo Msgs 10. Установите Gazebo Harmonic и соответствующие Python-модули.
+Для поставки Gazebo через ROS 2 Jazzy на Ubuntu 24.04 активируйте окружение поставщика
+командой `source /opt/ros/jazzy/setup.bash` перед открытием Desktop. Сцена использует
+Gazebo Transport напрямую. Запуск ROS-узлов ей не требуется.
+
+Из корня репозитория в подготовленном Python 3.12:
+
+```sh
+python -m pip install . './backend[simulation]'
+gz sim --force-version 8 --versions
+python -c 'from gz.transport13 import Node; from gz.msgs10.odometry_pb2 import Odometry'
+python main.py
+```
+
+1. В боковой панели нажмите **Учебная сцена Gazebo**.
+2. Нажмите **Запустить маятник**. Статус Simulation появится после первого свежего
+   показания, а точка начнёт перемещаться по оси.
+3. Нажмите **Завершить занятие**, вернитесь к локальным моделям и записям или
+   закройте Desktop. Любой из этих способов завершает процессы занятия.
+
+Для распакованного Desktop укажите абсолютный путь к подготовленному Python через
+`OPERATOR_SIMULATION_PYTHON`. Установите Backend с расширением `simulation` в это
+окружение. В исходниках по умолчанию используется Python, запустивший Desktop.
+Опция нужна только для Gazebo. Локальные модели и TXT доступны без Backend,
+Gazebo, ROS 2, Docker, PostgreSQL и дополнительных модулей Python.
+
+### Как идут данные
+
+Desktop запускает локального провайдера в отдельной группе процессов. Он
+создаёт собственную сессию Gazebo Transport на loopback и подписывается на
+`/model/lesson_pendulum/odometry`. Когда
+[OdometryPublisher Gazebo 8](https://gazebosim.org/api/sim/8/classgz_1_1sim_1_1systems_1_1OdometryPublisher.html)
+публикует координаты, провайдер записывает их с `source: "simulation"` в репозиторий
+Dashboard v2. Desktop читает снимки `GET /api/v2/vehicles` через локальный случайный
+порт и передаёт их `DashboardV2Client`. Публикация WebSocket доступна потребителям v2.
+У этой сцены в Desktop опрос REST-снимков каждые 160 мс.
+
+Если провайдер недоступен или показание устарело, Desktop снимает маркер и сообщает
+почему. Следующий успешный старт получает отдельный `stream_id`. При штатном
+закрытии Desktop закрывает канал дочернего процесса, после чего провайдер останавливает
+Gazebo и локальный API. Если провайдер завис, Desktop завершает выделенную группу
+этого занятия. Это временная граница для одной сцены до подключения Runtime Manager
+из [#99](https://github.com/Hazernit/operator-complex-python/issues/99).
+
+## Проверка
+
+```sh
+python -m pip install './backend[simulation,test]'
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_QPA_PLATFORM=offscreen \
+  python -m pytest -q -s tests/integration/gazebo_pendulum_smoke.py
+```
+
+Тест реально открывает сцену из окна Desktop, проверяет три запуска с разными
+курсорами, изменение координат, поток v2 и завершение процессов. В первом цикле
+он временно останавливает только свой локальный провайдер, проверяет потерю связи
+и продолжение после восстановления. Обычная регрессия Desktop дополнительно
+проверяет возврат к открытой TXT-записи при недоступном Gazebo.
+
+Пауза физики, сохранение результата занятия, встроенный 3D-просмотр и полный
+каталог остаются в [#104](https://github.com/Hazernit/operator-complex-python/issues/104).
+Установка полного профиля и перенос на Windows/macOS требуют отдельных проверок.
+
+## Отдельная проверка отображения TurtleBot3
+
+- [Отображение контрольной сцены TurtleBot3 на Ubuntu](../docs/research/gazebo-display-baseline-2026-12-19.md) — команды, версии, скриншоты, ограничения и выбор базового стека для #24.
+- [Первичное исследование Jazzy/Harmonic](../docs/research/ros2-jazzy-gazebo-harmonic-tb3.md) — опыт WSL2, мост ROS–Gazebo и проверка штатной телеметрии.
+
+[Стек проекта](../docs/TECH_STACK.md) · [Архитектура](../docs/SYSTEM_ARCHITECTURE.md)
