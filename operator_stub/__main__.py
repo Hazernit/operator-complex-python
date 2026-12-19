@@ -28,7 +28,7 @@ def main(argv=None):
         os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
     try:
         import PySide6
-        from PySide6.QtCore import QCoreApplication, QTimer
+        from PySide6.QtCore import QCoreApplication, QTimer, Qt
         from PySide6.QtWidgets import QApplication
     except ImportError:
         print('Не найден PySide6. Установите зависимости: python -m pip install -r requirements.txt',file=sys.stderr)
@@ -39,6 +39,7 @@ def main(argv=None):
     if plugins.is_dir():
         QCoreApplication.addLibraryPath(str(plugins))
     app=QApplication.instance() or QApplication([sys.argv[0]])
+    app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
     app.setApplicationName('Operator Stub')
     app.setOrganizationName('Operator Complex')
     if args.dashboard_fixture:
