@@ -8,23 +8,24 @@ from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPen, QP
 from PySide6.QtWidgets import QStyledItemDelegate, QStyle, QWidget
 
 COLORS = {
-    # Shared Khokhloma surfaces and actions, aligned with the Launcher and web panel.
-    'canvas': '#14110e', 'surface': '#211b15', 'sidebar': '#191510',
-    'text': '#f5dfb3', 'muted': '#c5a675', 'neutral': '#aa9b90',
-    'line': '#71502c', 'control': '#9d8466',
-    'accent': '#ddb35e', 'accent_strong': '#f0c67d', 'accent_soft': '#2d2217',
-    'hover': '#3b2b1d', 'alternate': '#281f17',
+    # Khokhloma workspace reference. Keep action, alert and sensor colours distinct.
+    'header': '#25272b',
+    'canvas': '#141619', 'surface': '#202226', 'sidebar': '#202226',
+    'text': '#eeeeee', 'muted': '#999999', 'neutral': '#abb1b5',
+    'line': '#41474b', 'control': '#80878d',
+    'accent': '#d5b36c', 'accent_strong': '#e6c37a', 'accent_soft': '#51452e',
+    'hover': '#353b40', 'alternate': '#262b2e',
     'action': '#a92721', 'action_hover': '#b6352b', 'action_pressed': '#862018',
     'on_action': '#fff3dc', 'disabled': '#40342b', 'on_disabled': '#d4b98a',
-    'success': '#b6d598', 'success_soft': '#263021',
-    'warning': '#f0c67d', 'warning_soft': '#362816',
+    'success': '#6ee7a4', 'success_soft': '#263021',
+    'warning': '#e6c37a', 'warning_soft': '#362816',
     'danger': '#ffd4d2', 'danger_soft': '#321d20', 'danger_border': '#d68b89',
     'danger_hover': '#462427', 'danger_pressed': '#542b2d',
     'info': '#a9c7eb', 'info_soft': '#252936',
     # Keep map layers and platform types visually distinguishable.
     'map': '#17130f', 'map_minor': '#302619', 'map_major': '#51402d',
     'map_obstacle': '#433426', 'track': '#b6a3e4', 'lidar': '#7cc0b3',
-    'sonar': '#e79d86', 'drone': '#8db1ed', 'boat': '#b6d598',
+    'sonar': '#e79d86', 'drone': '#8db1ed', 'boat': '#6ee7a4',
 }
 SPACE = (4, 8, 12, 16, 24, 32)
 MOTION = {'micro': 120, 'context': 180, 'layout': 220}
@@ -33,6 +34,12 @@ STYLE = Template('''
 QWidget { font-family: ".AppleSystemUIFont", "Segoe UI", "DejaVu Sans"; font-size: 13px; color: $text; }
 QMainWindow, QWidget#workspace { background: $canvas; }
 QWidget#sidebar { background: $sidebar; border-right: 1px solid $line; }
+QFrame#workspaceHeader { background: $header; border-bottom: 1px solid $line; }
+QLabel#workspaceName { font-size: 24px; font-weight: 700; color: $accent; }
+QLabel#sceneTitle { font-size: 18px; font-weight: 600; color: $accent; }
+QLabel#sceneValue { font-size: 17px; color: $text; }
+QFrame#sceneCanvas { background: $alternate; border: 1px solid $line; border-radius: 12px; }
+QFrame#navigation { background: $sidebar; border-right: 1px solid $line; }
 QWidget#inspector, QWidget#commandPage, QFrame#surface { background: $surface; }
 QFrame#surface { border: 1px solid $line; border-radius: 10px; }
 QFrame#metric { background: transparent; border: none; }
@@ -72,6 +79,10 @@ QPushButton#nav { background: transparent; border-color: transparent; color: $mu
 QPushButton#nav:checked { background: $accent_soft; color: $accent_strong; border-color: $control; }
 QPushButton#nav:checked:focus { border-color: $accent_strong; }
 QPushButton#nav:hover { background: $hover; }
+QPushButton#workspaceNav { background: transparent; border-color: transparent; color: $text; padding: 9px; font-size: 15px; text-align: left; }
+QPushButton#workspaceNav:hover { background: $hover; }
+QPushButton#workspaceNav:checked { background: $accent_soft; color: $accent_strong; border-color: $control; }
+QPushButton#workspaceNav:focus { border-color: $accent_strong; }
 QLineEdit, QComboBox {
     background: $surface; border: 1px solid $control; border-radius: 6px; padding: 7px 9px;
     selection-background-color: $accent; selection-color: $canvas;
@@ -80,6 +91,8 @@ QComboBox::drop-down { border: none; width: 19px; }
 QComboBox QAbstractItemView { background: $surface; selection-background-color: $accent_soft; selection-color: $text; }
 QListWidget { background: transparent; border: none; outline: none; }
 QListWidget::item { border: none; }
+QListView#lessonJournal { background: $surface; border: 1px solid $line; border-radius: 6px; }
+QListView#lessonJournal::item { padding: 3px 6px; }
 QScrollArea { background: transparent; border: none; }
 QScrollArea > QWidget > QWidget { background: transparent; }
 QTabWidget::pane { background: $surface; border: none; }

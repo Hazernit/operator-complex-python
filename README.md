@@ -27,8 +27,10 @@
 >
 > **Безопасность:** кнопка **СТОП** останавливает локальную модель; это не аппаратная аварийная остановка физического робота.
 
+[Критерии виртуальных испытаний трёх платформ](docs/ADR-117-virtual-acceptance.md) · Проект решения для обсуждения. Согласование моделей и сквозные испытания ещё предстоят.
+
 <!-- readme-gallery:start -->
-<!-- sha256: 5a1a92c51da1d922ef234b0dba9f53c0d4dcf57f3306c368a2252f1d8a3530b1 -->
+<!-- sha256: e823a7cdfe658d9142e0732c2eea1c059d0947c6a420eb59b417bcda0477f5cd -->
 ![Скриншот нового рабочего пространства 0.4](docs/readme-gallery/overview-1440x900.png)
 
 [Карта и датчики](docs/readme-gallery/sensors.png) · [Телеметрия](docs/readme-gallery/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
@@ -296,7 +298,7 @@ PySide6 UI: список, карта, телеметрия, миссии, дат
 
 ## Развитие архитектуры — этап 0.5
 
-В Desktop доступны локальные модели и TXT. На Linux с настроенным провайдером можно открыть [занятие с маятником Gazebo](simulation/README.md) и увидеть проекцию координаты груза. [Единое рабочее пространство](https://github.com/Hazernit/operator-complex-python/pull/155) проходит отдельную визуальную приёмку по [первому макету](docs/KHOKHLOMA_VISUAL_ACCEPTANCE.md).
+В [едином окне Desktop](docs/qa/issue-141-workspace/README.md) доступны локальные модели и TXT. В DEV-комплекте разделы «История» и «Аналитика» используют локальную React-панель. На Linux с настроенным провайдером можно открыть [занятие с маятником Gazebo](simulation/README.md) в разделе «3D-симуляция». На экране видна проекция координаты груза.
 
 [Библиотека Runtime Manager](runtime/README.md) и [контракты Runtime v1](docs/runtime-v1.md) проверяются отдельно. Общий мастер установки двух профилей Desktop и Simulation и подключение менеджера к штатному Launcher остаются в плане. Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
 

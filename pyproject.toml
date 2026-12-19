@@ -35,8 +35,8 @@ release = [
     "uvicorn==0.56.0",
     "httpx==0.29.0",
     "websockets==17.4",
-    "PyInstaller==6.16.0",
-    "PySide6-Essentials==6.12.0; python_version >= '3.12'",
+    "PyInstaller==6.22.3",
+    "PySide6-Essentials==6.12.1; python_version >= '3.12'",
 ]
 
 [tool.setuptools]

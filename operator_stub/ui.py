@@ -14,7 +14,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeyEvent, QTextCursor
 from PySide6.QtWidgets import (
     QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout,
     QHBoxLayout, QHeaderView, QLabel, QListWidget, QListWidgetItem, QMainWindow,
-    QLineEdit, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSlider, QSplitter, QTabWidget, QTableWidget,
+    QLineEdit, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSlider, QSplitter, QTabWidget, QTableWidget,
     QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget,
 )
 
@@ -55,11 +55,57 @@ def button(text, callback=None, name=None):
     return result
 
 
+class SensorScrollArea(QScrollArea):
+    def __init__(self, page, rows):
+        super().__init__()
+        self._rows = rows
+        # A wide data table must scroll within its own viewport. Its preferred
+        # width cannot make the page underneath the playback controls wider.
+        page.setSizePolicy(QSizePolicy.Policy.Ignored, page.sizePolicy().verticalPolicy())
+        self.setWidgetResizable(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setWidget(page)
+        page.installEventFilter(self)
+
+    def fit_controls(self):
+        page = self.widget()
+        if page is None:
+            return
+        margins = page.layout().contentsMargins()
+        available = self.viewport().width() - margins.left() - margins.right()
+        for row in self._rows:
+            items = [row.itemAt(i) for i in range(row.count())]
+            widths = [item.sizeHint().expandedTo(item.minimumSize()).width()
+                      for item in items if item.widget() is not None]
+            needed = sum(widths) + row.spacing() * (len(widths) - 1)
+            direction = QHBoxLayout.Direction.TopToBottom if available < needed else QHBoxLayout.Direction.LeftToRight
+            if row.direction() != direction:
+                row.setDirection(direction)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fit_controls()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.fit_controls()
+
+    def eventFilter(self, watched, event):
+        if watched is self.widget() and event.type() == QEvent.Type.LayoutRequest:
+            self.fit_controls()
+        return super().eventFilter(watched, event)
+
+
 class OperatorWindow(WorkspaceMixin, QMainWindow):
-    def __init__(self, config_path=None):
+    def __init__(self, config_path=None, *, workspace_settings=None):
         super().__init__()
         self.service = OperatorService(config_path)
+        self._workspace_settings = workspace_settings
         self.selected_id = next((p for p,s in self.service.platforms.items() if s.info.kind == 'НРТК'), next(iter(self.service.platforms)))
+        if workspace_settings is not None:
+            selected = workspace_settings.value('workspace/platform', '', type=str)
+            if selected in self.service.platforms:
+                self.selected_id = selected
         self.trails = defaultdict(lambda: deque(maxlen=2000))
         self._manual = None
         self._keys = set()
@@ -79,9 +125,15 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self._gazebo_page = None
         self._live_dashboard = None
         self._build()
-        QApplication.instance().installEventFilter(self)
+        # Scope the input filter to native controls. Qt WebEngine constructs private
+        # objects whose creation events must never be wrapped by a Python app-wide filter.
+        for widget in (self.native_page, *self.native_page.findChildren(QWidget)):
+            widget.installEventFilter(self)
+        QApplication.instance().focusChanged.connect(self._focus_changed)
         for platform_id in self.service.platforms:
             self.service.connect(platform_id)
+        self._sync_map_mode()
+        self._restore_workspace()
         self._refresh()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
@@ -104,16 +156,21 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         layout.setSpacing(5)
         self.load_sensor_button = button('Загрузить TXT', self._choose_sensor_file, 'primary')
         self.example_choice = QComboBox()
+        self.example_choice.setAccessibleName('Пример записи датчиков')
+        self.example_choice.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.example_choice.setMinimumContentsLength(12)
         for name, filename in [('LiDAR · комната', 'lidar-room.txt'), ('Сонар · поворот катера', 'sonar-route.txt'), ('LiDAR + сонар', 'mixed-route.txt')]:
             self.example_choice.addItem(name, filename)
+        self.example_choice.setToolTip(self.example_choice.currentText())
+        self.example_choice.currentTextChanged.connect(self.example_choice.setToolTip)
         self.sensor_example_button = button('Открыть пример', self._load_sensor_example)
         self.return_simulation_button = button('К симуляции', self._leave_replay)
-        self.sensor_files = QHBoxLayout()
+        files = QHBoxLayout()
         for control in (self.load_sensor_button, self.example_choice,
                         self.sensor_example_button, self.return_simulation_button):
-            self.sensor_files.addWidget(control)
-        self.sensor_files.addStretch()
-        layout.addLayout(self.sensor_files)
+            files.addWidget(control, int(control is self.example_choice))
+        files.addStretch()
+        layout.addLayout(files)
         self.sensor_source = label('', 'muted', True)
         layout.addWidget(self.sensor_source)
         playback = QHBoxLayout()
@@ -140,9 +197,9 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.layer_controls[key] = control
             layers.addWidget(control)
         layers.addStretch()
-        self.sensor_layers = layers
         layout.addLayout(layers)
         self.sensor_table = QTableWidget(0, 5)
+        self.sensor_table.setSizePolicy(QSizePolicy.Policy.Ignored, self.sensor_table.sizePolicy().verticalPolicy())
         self.sensor_table.setHorizontalHeaderLabels(['Датчик', 't измерения, с', 'Угол, °', 'Дальность, м', 'Ширина луча, °'])
         header = self.sensor_table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -150,9 +207,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.sensor_table.verticalHeader().setVisible(False)
         self.sensor_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         layout.addWidget(self.sensor_table, 1)
-        area = self._scroll_page(page)
-        self.sensor_viewport = area.viewport()
-        return area
+        return SensorScrollArea(page, (files, playback, layers))
 
     def _set_map_layer(self, name, value):
         setattr(self.map, name, value)
@@ -311,9 +366,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self._set_workspace('sensors')
             self.statusBar().showMessage('TXT показывается отдельно от общей демо-карты.', 4000)
         else:
+            self._sync_map_mode()
             self._animate_context()
-        if not self.map.multi_platform:
-            self.map.fit_map()
         self._refresh()
 
     def _select_platform(self, platform_id):
@@ -676,6 +730,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.load_sensor_button.setEnabled(not loading)
         self.sensor_example_button.setEnabled(not loading)
         self.return_simulation_button.setEnabled(player is not None or loading)
+        previous_time = self.play_time.text()
+        previous_action = self.play_button.text()
         if player:
             self.play_button.setText('Пауза' if player.playing else 'Воспроизвести')
             elapsed, duration = player.time_s - player.times[0], player.recording.duration
@@ -689,6 +745,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.sensor_source.setText('Имитируемые датчики · Трек по локализации · LiDAR — точки, сонар — дуги · Для загрузки файла нажмите «Загрузить TXT».')
         if loading:
             self.sensor_source.setText('Подготовка TXT в фоне… Текущий источник сохранён. «К симуляции» отменяет загрузку.')
+        if self.sensor_page.isVisible() and (self.play_time.text(), self.play_button.text()) != (previous_time, previous_action):
+            self.sensor_page.fit_controls()
         readings = frame.readings[:500] if frame else ()
         self.sensor_table.setRowCount(len(readings))
         for row, reading in enumerate(readings):
@@ -786,6 +844,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
     @staticmethod
     def _is_text_input(widget):
         while isinstance(widget, QWidget):
+            if widget.property('workspaceNavigation'):
+                return True
             if isinstance(widget, (QLineEdit, QAbstractSpinBox)):
                 return True
             if isinstance(widget, (QTextEdit, QPlainTextEdit)) and not widget.isReadOnly():
@@ -796,7 +856,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         return False
 
     def _keyboard_allowed(self, widget=None, *, stop=False):
-        if self._workspace_pages.currentIndex() != 0:
+        if self.pages.currentWidget() is not self.native_page:
             return False
         if not hasattr(self, 'keyboard_checkbox') or not self.keyboard_checkbox.isChecked():
             return False
@@ -839,21 +899,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
     def eventFilter(self,watched,event):
         if event.type() == QEvent.Type.Resize and watched is self.inspector:
             self._fit_inspector(event.size().height())
-        if event.type() == QEvent.Type.Resize and watched is self.sensor_viewport:
-            # Fit to the viewport, not to the child page's previous minimum width.
-            margins = self.sensor_page.widget().layout().contentsMargins()
-            available = event.size().width() - margins.left() - margins.right()
-            direction = QHBoxLayout.Direction
-            for row in (self.sensor_files, self.sensor_layers):
-                count = row.count() - 1  # trailing stretch
-                needed = sum(row.itemAt(i).sizeHint().width() for i in range(count))
-                needed += row.spacing() * (count - 1)
-                row.setDirection(direction.TopToBottom if available < needed else direction.LeftToRight)
-        # Filtering at application level also works when a read-only table or
-        # a direction button has focus. Separate windows and editors keep typing.
-        if event.type() == QEvent.Type.FocusIn and isinstance(watched, QWidget):
-            if watched.window() is not self or self._is_text_input(watched):
-                self._release_manual()
+        # Read-only native tables and direction buttons still receive demo input.
         if event.type() in (QEvent.Type.KeyPress,QEvent.Type.KeyRelease):
             shortcut_modifiers = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier
             key = self._control_key(event)
@@ -866,21 +912,35 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
                 return True
         return super().eventFilter(watched,event)
 
+    def _focus_changed(self, previous, current):
+        if current is None or current.window() is not self or self._is_text_input(current):
+            self._release_manual()
+
     def changeEvent(self,event):
         if event.type()==QEvent.Type.ActivationChange and not self.isActiveWindow() and hasattr(self,'service'):
             self._release_manual()
         super().changeEvent(event)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, 'workspace_header'):
+            self.workspace_header.setFixedHeight(max(60, round(event.size().height() * .095)))
+
     def closeEvent(self,event):
+        if self._closing:
+            super().closeEvent(event)
+            return
         self._closing = True
         if self._live_dashboard is not None:
             self._live_dashboard.close()
+        self._save_workspace()
+        self.recordings_page.release()
         if self._gazebo_page is not None:
             self._gazebo_page.shutdown()
         self._pending_imports.clear()
         self._release_manual()
         self.timer.stop()
-        QApplication.instance().removeEventFilter(self)
+        QApplication.instance().focusChanged.disconnect(self._focus_changed)
         for platform_id in self.service.platforms:
             self.service.disconnect(platform_id)
         super().closeEvent(event)
