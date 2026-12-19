@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 23:39 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 23:40 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -64,7 +64,7 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [5150aac](https://github.com/Hazernit/operator-complex-python/actions/runs/50536827576) | Desktop dev releases | В работе |
-| [781e38a](https://github.com/Hazernit/operator-complex-python/actions/runs/50537019207) | Linux source launcher | В работе |
+| [781e38a](https://github.com/Hazernit/operator-complex-python/actions/runs/50537019207) | Linux source launcher | Успешно |
 | [781e38a](https://github.com/Hazernit/operator-complex-python/actions/runs/50537019030) | Python tests | В работе |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
@@ -72,7 +72,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | Открыт |
+| [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
