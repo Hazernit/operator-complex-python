@@ -148,10 +148,21 @@ class UiStatusTests(unittest.TestCase):
         window.service.tick(4)
         window._refresh()
         self.assertIn("высота 4.0 м", window.flight_info.text())
+        self.assertEqual(window.context_mode.text(), "Полёт")
+        self.assertNotIn("Взлёт", window.manual_hint.text())
         QTest.mouseClick(window.land_button, Qt.MouseButton.LeftButton)
         self.assertEqual(state.flight_state, FLIGHT_LANDING)
         self.assertFalse(window.land_button.isEnabled())
         self.assertFalse(any(control.isEnabled() for control in window.direction_buttons))
+
+    def test_uav_takeoff_button_matches_battery_threshold(self):
+        window = self.window
+        window._select_platform("demo-uav")
+        for value in (0, 20, 20.1, 85, None):
+            with self.subTest(value=value):
+                self.set_metric(window.state, "battery_percent", value)
+                window._refresh()
+                self.assertEqual(window.altitude_button.isEnabled(), value is None or value > 20)
 
     def test_resume_button_reflects_local_demo_state(self) -> None:
         window = self.window

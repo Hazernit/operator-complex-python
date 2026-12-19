@@ -1,0 +1,160 @@
+{
+  "backend": "project",
+  "endpoint": "127.0.0.1:41153",
+  "rest_status": 200,
+  "snapshot": {
+    "schema_version": 1,
+    "stream_id": "lesson / A",
+    "sequence": 12,
+    "vehicles": [
+      {
+        "id": "lesson-uav",
+        "label": "БПЛА",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:00Z",
+        "position": {
+          "x_m": 18.5,
+          "y_m": 50.0
+        },
+        "heading_deg": 90.0,
+        "speed_mps": 1.25,
+        "battery_pct": 85.0,
+        "link_pct": 90.0
+      },
+      {
+        "id": "lesson-ugv",
+        "label": "НРТК",
+        "source": "recording",
+        "observed_at": "2026-12-12T12:00:00Z",
+        "position": {
+          "x_m": 0.0,
+          "y_m": -3.0
+        },
+        "heading_deg": 0.0,
+        "speed_mps": 0.0,
+        "battery_pct": 76.0,
+        "link_pct": 0.0
+      },
+      {
+        "id": "lesson-usv",
+        "label": "БЭК",
+        "source": "fixture",
+        "observed_at": null,
+        "position": null,
+        "heading_deg": null,
+        "speed_mps": null,
+        "battery_pct": null,
+        "link_pct": null
+      }
+    ]
+  },
+  "subscription": "/api/v1/telemetry/live?stream_id=lesson+%2F+A&after=12",
+  "replayed_frame": {
+    "schema_version": 1,
+    "stream_id": "lesson / A",
+    "type": "vehicle_update",
+    "sequence": 13,
+    "vehicle": {
+      "id": "lesson-uav",
+      "label": "БПЛА",
+      "source": "fixture",
+      "observed_at": "2026-12-12T12:00:01.250Z",
+      "position": {
+        "x_m": 20.25,
+        "y_m": 50.0
+      },
+      "heading_deg": null,
+      "speed_mps": 0.0,
+      "battery_pct": 80.0,
+      "link_pct": null
+    }
+  },
+  "live_frame": {
+    "schema_version": 1,
+    "stream_id": "lesson / A",
+    "type": "vehicle_update",
+    "sequence": 14,
+    "vehicle": {
+      "id": "lesson-usv",
+      "label": "БЭК",
+      "source": "fixture",
+      "observed_at": "2026-12-12T12:00:02Z",
+      "position": {
+        "x_m": 8.0,
+        "y_m": 11.0
+      },
+      "heading_deg": 15.0,
+      "speed_mps": 0.8,
+      "battery_pct": 92.0,
+      "link_pct": 86.0
+    }
+  },
+  "qt_headers": [
+    "Платформа",
+    "Состояние",
+    "X / Y, м",
+    "Курс, °",
+    "Скорость, м/с",
+    "Заряд, %",
+    "Связь, %"
+  ],
+  "qt_initial_rows": [
+    [
+      "БПЛА",
+      "Данные актуальны",
+      "18.5 / 50",
+      "90",
+      "1.25",
+      "85",
+      "90"
+    ],
+    [
+      "НРТК",
+      "Данные актуальны",
+      "0 / -3",
+      "0",
+      "0",
+      "76",
+      "0"
+    ],
+    [
+      "БЭК",
+      "Нет данных",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—"
+    ]
+  ],
+  "qt_live_rows": [
+    [
+      "БПЛА",
+      "Данные актуальны",
+      "20.25 / 50",
+      "—",
+      "0",
+      "80",
+      "—"
+    ],
+    [
+      "НРТК",
+      "Данные актуальны",
+      "0 / -3",
+      "0",
+      "0",
+      "76",
+      "0"
+    ],
+    [
+      "БЭК",
+      "Данные актуальны",
+      "8 / 11",
+      "15",
+      "0.8",
+      "92",
+      "86"
+    ]
+  ],
+  "backend_exit_code": 0
+}

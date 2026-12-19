@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from .map_widget import MapWidget
+from .motion import MotionModel
 from .models import FLIGHT_GROUND, FLIGHT_LANDING, Point, flight_text
 from .playback import RecordingPlayer
 from .recording_loader import RecordingLoader
@@ -257,7 +258,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         if player:
             frame = player.frame
             return replace(self.state, pose=frame.pose, sensor_frame=frame, true_pose=None, connected=True,
-                           fields={}, speed=player.measured_speed, mode='Запись датчиков', flight_state=None)
+                           fields={}, speed=player.measured_speed, mode='Запись датчиков',
+                           flight_state=None, failsafe=None, altitude=0.0, collision=False, yaw_rate_deg_s=0.0)
         return self.state
 
     def _placeholder(self, title, description):
@@ -575,7 +577,17 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             ready = state.connected and not stale and bool(state.info.capabilities)
             grounded = state.flight_state == FLIGHT_GROUND
             self.altitude_button.setText(f'{"Взлёт" if grounded else "Высота"} · {self.altitude.value()} м')
-            self.altitude_button.setEnabled(ready and (grounded or state.steerable))
+            charge = metric_value(state, 'battery_percent')
+            low = grounded and charge is not None and charge <= MotionModel.LOW_BATTERY
+            self.altitude_button.setEnabled(ready and not low and (grounded or state.steerable))
+            self.altitude_button.setToolTip('Заряд не выше 20 %. Для нового демо выполните сброс.' if low else '')
+            if state.connected:
+                if low:
+                    self.manual_hint.setText('Заряд не выше 20 %. Для нового демо выполните сброс.')
+                elif state.steerable:
+                    self.manual_hint.setText('W/S — движение, A/D — курс.')
+                elif not grounded:
+                    self.manual_hint.setText('Ручное движение доступно в фазе «Полёт».')
             self.land_button.setEnabled(ready and state.airborne and state.flight_state != FLIGHT_LANDING)
             self.flight_info.setText(f'{flight_text(state.flight_state, state.failsafe)} · высота {state.altitude:.1f} м' if state.connected else f'Нет связи · последняя высота {state.altitude:.1f} м')
         self.freshness.setText(f'Выбрано: {state.info.id}\nДанные не поступали' if age is None else f'Выбрано: {state.info.id}\nВозраст данных: {age:.1f} с\nКурс на карте: {state.pose.heading:.0f}°')

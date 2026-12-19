@@ -226,7 +226,8 @@ class MockAdapter(RobotAdapter):
             derived["demo_flight_state"] = flight_text(self._motion.flight, self._motion.failsafe)
         values.update({key: value for key, value in derived.items() if key in self.field_specs})
         if self._motion.battery is not None:
-            values[self._battery.key] = round(self._motion.battery)
+            # Keep the threshold comparison consistent with the model, even at 20.1%.
+            values[self._battery.key] = self._motion.battery
         return AdapterSnapshot(frame.pose, self._speed, values, frame, deepcopy(self._pose),
                                self._motion.yaw_rate_deg_s, self._motion.collision,
                                self._motion.altitude, self._motion.flight, self._motion.failsafe)

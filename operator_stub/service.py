@@ -363,8 +363,6 @@ class OperatorService:
                     "pose_source": "Синтетическая локализация: одометрия + курс",
                     "yaw_rate_deg_s": state.yaw_rate_deg_s,
                     "collision": state.collision,
-                    "altitude": state.altitude, "flight_state": state.flight_state,
-                    "failsafe": state.failsafe,
                     "speed": state.speed, "telemetry_age_s": state.telemetry_age_s,
                     "fields": {key: {"label": value.label, "unit": value.unit,
                                      "value": value.value, "semantic": value.semantic}

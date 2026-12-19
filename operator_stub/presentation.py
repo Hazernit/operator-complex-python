@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import math
 from numbers import Real
 
-from .models import FLIGHT_LABELS, MISSION_PAUSED, State, flight_text
+from .models import FLIGHT_FLYING, FLIGHT_LABELS, MISSION_PAUSED, State, flight_text
 
 
 @dataclass(frozen=True)
@@ -81,6 +81,8 @@ def mode_text(state: State) -> str:
     """Режим для показа: фаза полёта БПЛА важнее общего режима управления."""
     if state.connected and not state.steerable:
         return flight_text(state.flight_state, state.failsafe)
+    if state.connected and state.flight_state == FLIGHT_FLYING and state.mode == "Ожидание":
+        return FLIGHT_LABELS[FLIGHT_FLYING]
     return state.mode
 
 
@@ -95,7 +97,7 @@ def warnings_for(state: State) -> list[Warning]:
             message += " БПЛА был в воздухе: он сам возвращается к точке взлёта и садится."
         result.append(Warning("offline", "WARNING", message))
     else:
-        if state.failsafe:
+        if state.failsafe and state.flight_state in FLIGHT_LABELS:
             result.append(Warning(
                 "failsafe", "CRITICAL" if state.airborne else "WARNING",
                 f"Бортовая защита БПЛА: {state.failsafe} — {FLIGHT_LABELS[state.flight_state].lower()}.",

@@ -297,6 +297,25 @@ class OperatorServiceTests(unittest.TestCase):
         self.tick_until(service, lambda: state.flight_state == FLIGHT_GROUND)
         self.assertLess(math.dist((state.pose.x, state.pose.y), home), 0.5)
 
+    def test_session_v1_keeps_flight_telemetry_in_configured_fields(self):
+        for config in (None, Path(__file__).resolve().parents[1] / "config/demo_platforms.json"):
+            service = OperatorService(config)
+            uav = next(s for s in service.platforms.values() if s.info.kind == "БПЛА")
+            service.connect(uav.info.id)
+            service.takeoff(uav.info.id)
+            service.tick(1)
+            snapshot = json.loads(json.dumps(service.export_snapshot(), allow_nan=False))
+            self.assertEqual(snapshot["schema_version"], 1)
+            for platform in snapshot["platforms"]:
+                self.assertFalse({"altitude", "flight_state", "failsafe"} & platform.keys())
+                fields = platform["fields"]
+                if platform["kind"] == "БПЛА":
+                    self.assertEqual(fields["demo_flight_state"]["value"], "Взлёт")
+                    self.assertEqual(fields["demo_altitude"]["unit"], "м")
+                    self.assertEqual(fields["demo_altitude"]["value"], round(uav.altitude, 2))
+                else:
+                    self.assertFalse({"demo_altitude", "demo_flight_state"} & fields.keys())
+
     def test_invalid_configuration_is_rejected(self) -> None:
         duplicate_id = example_config()
         duplicate_id["platforms"].append(dict(duplicate_id["platforms"][0]))

@@ -342,7 +342,7 @@ class WorkspaceMixin:
         self.route_points.setVisible(player is None)
         self.mission_progress.setVisible(player is None)
         if player:self.route_info.setText('TXT · траектория из файла')
-        self.route_hint.setText('Просмотр записи. Маршрут симулятора скрыт; для управления нажмите «К симуляции».' if player else 'Маршрут запускается в полёте: сначала «Взлёт» на вкладке «Ручное».' if not state.steerable else 'Включите «Добавлять точки» и укажите их на карте. Одна точка — переход к цели.')
+        self.route_hint.setText('Просмотр записи. Маршрут симулятора скрыт; для управления нажмите «К симуляции».' if player else 'Запуск маршрута доступен в фазе «Полёт».' if not state.steerable else 'Включите «Добавлять точки» и укажите их на карте. Одна точка — переход к цели.')
         self.mission_progress.setRange(0,max(len(state.route),1));self.mission_progress.setValue(min(state.waypoint_index,len(state.route)))
         signature=(self.selected_id,tuple((p.x,p.y) for p in state.route),state.waypoint_index,state.mission_status)
         if getattr(self,'_route_signature',None)!=signature:
