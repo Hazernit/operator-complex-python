@@ -7,10 +7,11 @@
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 39
+## Принято в main · 40
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | 19.12  23:04 |
 | [PR #149](https://github.com/Hazernit/operator-complex-python/pull/149) | feat: добавить источник Simulation в Dashboard v2 (Refs &#35;104, &#35;27) | 19.12  22:59 |
 | [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | 19.12  22:50 |
 | [PR #148](https://github.com/Hazernit/operator-complex-python/pull/148) | Добавить опциональное хранение учебных сессий в PostgreSQL | 19.12  22:44 |
@@ -56,17 +57,16 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [6dd10f5](https://github.com/Hazernit/operator-complex-python/actions/runs/50533237303) | Desktop dev releases | В работе |
-| [6dd10f5](https://github.com/Hazernit/operator-complex-python/actions/runs/50532967672) | Linux source launcher | Успешно |
-| [6dd10f5](https://github.com/Hazernit/operator-complex-python/actions/runs/50532967912) | Python tests | Успешно |
+| [db8b1bd](https://github.com/Hazernit/operator-complex-python/actions/runs/50533486765) | Linux source launcher | В работе |
+| [db8b1bd](https://github.com/Hazernit/operator-complex-python/actions/runs/50533486758) | Python tests | В очереди |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
-## Открытые PR · 7
+## Открытые PR · 6
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
 | [PR #154](https://github.com/Hazernit/operator-complex-python/pull/154) | feat: запускать сцену маятника Gazebo из Desktop (Refs &#35;104) | Открыт |
-| [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Открыт |
 | [PR #153](https://github.com/Hazernit/operator-complex-python/pull/153) | Добавить модель воспроизведения учебной записи (Refs &#35;8) | Открыт |
 | [PR #151](https://github.com/Hazernit/operator-complex-python/pull/151) | fix(desktop): показывать источник координат TXT на карте (Refs &#35;6) | Открыт |
 | [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | Открыт |
