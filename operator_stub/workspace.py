@@ -39,6 +39,20 @@ def divider():
     return QFrame(objectName='divider')
 
 
+class _PlatformList(QListWidget):
+    def keyPressEvent(self, event):
+        # Native item activation differs on macOS. Handle both Enter keys here
+        # so only the platform list consumes them, never search or dialog fields.
+        if (event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                and event.modifiers() in (Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.KeypadModifier)):
+            item = self.currentItem()
+            if item is not None and not item.isHidden() and not event.isAutoRepeat():
+                self.itemActivated.emit(item)
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+
 class WorkspaceMixin:
     def _build(self):
         self._reduced_motion=False
@@ -104,7 +118,7 @@ class WorkspaceMixin:
         side.addSpacing(4)
         caption=QHBoxLayout();caption.addWidget(text('ПЛАТФОРМЫ','section'));caption.addStretch();self.fleet_count=text('','sidebarNote');caption.addWidget(self.fleet_count);side.addLayout(caption)
         self.platform_search=QLineEdit();self.platform_search.setPlaceholderText('Найти платформу…');self.platform_search.setClearButtonEnabled(True);self.platform_search.setAccessibleName('Поиск платформ по имени, типу и идентификатору');self.platform_search.textChanged.connect(self._filter_platforms);side.addWidget(self.platform_search)
-        self.platform_list=QListWidget();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(0)
+        self.platform_list=_PlatformList();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(0)
         self.platform_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.platform_list.setAccessibleName('Платформы комплекса')
         for platform_id,state in self.service.platforms.items():

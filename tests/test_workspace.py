@@ -114,11 +114,23 @@ class WorkspaceTests(unittest.TestCase):
     def test_enter_opens_local_map_for_the_already_selected_platform(self):
         window = self.window
         selected = window.selected_id
+        for key, modifiers in ((Qt.Key.Key_Return, Qt.KeyboardModifier.NoModifier),
+                               (Qt.Key.Key_Enter, Qt.KeyboardModifier.KeypadModifier)):
+            with self.subTest(key=key):
+                window._set_workspace('fleet_map')
+                window.platform_list.setFocus()
+                QTest.keyClick(window.platform_list, key, modifiers)
+                self.assertEqual(window._workspace_mode, 'map')
+                self.assertEqual(set(window.map._visible_platforms()), {selected})
+
+    def test_enter_does_not_open_a_card_hidden_by_search(self):
+        window = self.window
         window._set_workspace('fleet_map')
+        window.platform_search.setText('no-such-platform')
+        self.assertEqual(self.visible_ids(), [])
         window.platform_list.setFocus()
         QTest.keyClick(window.platform_list, Qt.Key.Key_Return)
-        self.assertEqual(window._workspace_mode, 'map')
-        self.assertEqual(set(window.map._visible_platforms()), {selected})
+        self.assertEqual(window._workspace_mode, 'fleet_map')
 
     def test_fleet_icons_and_map_markers_keep_shared_view_and_zoom(self):
         window = self.window
