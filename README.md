@@ -55,10 +55,11 @@
 | [ed29d50](https://github.com/Hazernit/operator-complex-python/actions/runs/50528550887) | Python tests | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 4
+## Открытые PR · 5
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #147](https://github.com/Hazernit/operator-complex-python/pull/147) | Укрепить WebSocket учебной телеметрии Dashboard v1 | Открыт |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Черновик |
 | [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
 | [PR #145](https://github.com/Hazernit/operator-complex-python/pull/145) | fix(backend): стабилизировать read-only API Dashboard v1 (Refs &#35;2) | Открыт |
