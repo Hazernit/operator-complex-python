@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:43 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:44 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 36
+## Принято в main · 37
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #148](https://github.com/Hazernit/operator-complex-python/pull/148) | Добавить опциональное хранение учебных сессий в PostgreSQL | 19.12  22:44 |
 | [PR #147](https://github.com/Hazernit/operator-complex-python/pull/147) | Укрепить WebSocket учебной телеметрии Dashboard v1 | 19.12  22:41 |
 | [PR #145](https://github.com/Hazernit/operator-complex-python/pull/145) | fix(backend): стабилизировать read-only API Dashboard v1 (Refs &#35;2) | 19.12  22:25 |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | 19.12  22:15 |
@@ -52,18 +53,17 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [432d21e](https://github.com/Hazernit/operator-complex-python/actions/runs/50531419331) | Desktop dev releases | В очереди |
-| [432d21e](https://github.com/Hazernit/operator-complex-python/actions/runs/50531205568) | Linux source launcher | Успешно |
-| [432d21e](https://github.com/Hazernit/operator-complex-python/actions/runs/50531205574) | Python tests | Успешно |
+| [432d21e](https://github.com/Hazernit/operator-complex-python/actions/runs/50531419331) | Desktop dev releases | В работе |
+| [02f6825](https://github.com/Hazernit/operator-complex-python/actions/runs/50531484962) | Linux source launcher | В работе |
+| [02f6825](https://github.com/Hazernit/operator-complex-python/actions/runs/50531484953) | Python tests | В очереди |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 6
+## Открытые PR · 5
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | Открыт |
 | [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
-| [PR #148](https://github.com/Hazernit/operator-complex-python/pull/148) | Добавить опциональное хранение учебных сессий в PostgreSQL | Открыт |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Открыт |
 | [PR #149](https://github.com/Hazernit/operator-complex-python/pull/149) | feat: добавить источник Simulation в Dashboard v2 (Refs &#35;104, &#35;27) | Открыт |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | Открыт |
