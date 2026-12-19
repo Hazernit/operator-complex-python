@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:24 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:26 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 34
+## Принято в main · 35
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #145](https://github.com/Hazernit/operator-complex-python/pull/145) | fix(backend): стабилизировать read-only API Dashboard v1 (Refs &#35;2) | 19.12  22:25 |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | 19.12  22:15 |
 | [PR #142](https://github.com/Hazernit/operator-complex-python/pull/142) | README &#183; актуальная галерея Desktop и разделов веб-панели после &#35;138–140 | 19.12  22:11 |
 | [PR #140](https://github.com/Hazernit/operator-complex-python/pull/140) | Автозапуск локального Desktop из штатного комплекта Launcher | 19.12  22:06 |
@@ -51,18 +52,17 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [ed29d50](https://github.com/Hazernit/operator-complex-python/actions/runs/50528739841) | Desktop dev releases | Успешно |
-| [ed29d50](https://github.com/Hazernit/operator-complex-python/actions/runs/50528550912) | Linux source launcher | Успешно |
-| [ed29d50](https://github.com/Hazernit/operator-complex-python/actions/runs/50528550887) | Python tests | Успешно |
+| [5d0fb81](https://github.com/Hazernit/operator-complex-python/actions/runs/50529631649) | Linux source launcher | В работе |
+| [5d0fb81](https://github.com/Hazernit/operator-complex-python/actions/runs/50529631631) | Python tests | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #147](https://github.com/Hazernit/operator-complex-python/pull/147) | Укрепить WebSocket учебной телеметрии Dashboard v1 | Открыт |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Черновик |
 | [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
-| [PR #145](https://github.com/Hazernit/operator-complex-python/pull/145) | fix(backend): стабилизировать read-only API Dashboard v1 (Refs &#35;2) | Открыт |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
