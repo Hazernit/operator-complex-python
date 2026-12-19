@@ -31,7 +31,7 @@
 
 ## Снимки и согласование
 
-[README gallery](https://github.com/Hazernit/operator-complex-python/actions/workflows/readme-gallery.yml) запускается по понедельникам в 09:17 МСК. Владелец также может выбрать **Run workflow → main**. Снимки Desktop создаёт Qt в режиме offscreen, веб-панели — Chromium на локальной сборке. Для Launcher берётся проверенный файл `launcher/screenshots/launcher-waiting-39.png`. Когда появятся новые окна, добавьте сценарии съёмки и подписи в `scripts/readme_gallery.py` и соответствующий скрипт захвата.
+[README gallery](https://github.com/Hazernit/operator-complex-python/actions/workflows/readme-gallery.yml) запускается по понедельникам в 09:17 МСК. Владелец также может выбрать **Run workflow → main**. Снимки Desktop создаёт Qt в режиме offscreen, веб-панели — Chromium на локальной сборке. Для Launcher берётся проверенный файл `launcher/screenshots/launcher-waiting-linux.png`. Когда появятся новые окна, добавьте сценарии съёмки и подписи в `scripts/readme_gallery.py` и соответствующий скрипт захвата.
 
 1. Если появились изменения, бот создаст отдельную ветку и PR. Открытый PR останется нетронутым. В сводке запуска есть ссылка для сравнения, в том числе на случай ошибки открытия PR.
 2. Откройте ссылку на README в описании PR. Проверьте снимки, подписи и вкладку **Files changed**. Бот меняет только область между маркерами `readme-gallery:start` и `readme-gallery:end` и файлы в `docs/readme-gallery/`.

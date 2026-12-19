@@ -33,6 +33,8 @@ try {
     await page.getByRole('link', { name: 'Отчёты' }).click();
     await page.getByRole('combobox', { name: 'Учебная запись' }).selectOption('mixed-route');
     await page.getByText('mixed-route.txt', { exact: true }).waitFor();
+    // Keep the preceding chart labels clear of the viewport edge.
+    await page.evaluate(() => window.scrollBy(0, -9));
     await capture('report');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('link', { name: 'История записей' }).click();

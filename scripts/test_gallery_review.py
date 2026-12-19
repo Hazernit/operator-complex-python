@@ -1,4 +1,5 @@
 """Exercise review content, resolution checks and GitHub retries without network access."""
+import hashlib
 import struct
 import unittest
 from pathlib import Path
@@ -23,6 +24,17 @@ class VisualReview(unittest.TestCase):
         folder = Path(__file__).resolve().parents[1] / review.DEST
         cls.new = {name: (f"https://example.invalid/{name}.png", (folder / f"{name}.png").read_bytes())
                    for name in review.SCREENS}
+
+    def test_readme_digest_and_launcher_match_committed_images(self):
+        root = Path(__file__).resolve().parents[1]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        block = readme.split("<!-- readme-gallery:start -->")[1].split("<!-- readme-gallery:end -->")[0]
+        digest = hashlib.sha256()
+        for name in review.SOURCES:
+            self.assertIn(f"docs/readme-gallery/{name}.png", block)
+            digest.update(self.new[name][1])
+        self.assertIn(f"<!-- sha256: {digest.hexdigest()} -->", block)
+        self.assertEqual(self.new["launcher"][1], (root / review.SOURCES["launcher"]).read_bytes())
 
     def test_real_gallery_and_bad_dimensions(self):
         self.assertEqual(review.SCREENS.keys(), review.SOURCES.keys())
