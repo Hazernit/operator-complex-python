@@ -75,3 +75,10 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_QPA_PLATFORM=offscreen \
 Пауза физики, сохранение результата занятия, встроенный 3D-просмотр и полный
 каталог остаются в [#104](https://github.com/Hazernit/operator-complex-python/issues/104).
 Установка полного профиля и перенос на Windows/macOS требуют отдельных проверок.
+
+## Отдельная проверка отображения TurtleBot3
+
+- [Отображение контрольной сцены TurtleBot3 на Ubuntu](../docs/research/gazebo-display-baseline-2026-12-19.md) — команды, версии, скриншоты, ограничения и выбор базового стека для #24.
+- [Первичное исследование Jazzy/Harmonic](../docs/research/ros2-jazzy-gazebo-harmonic-tb3.md) — опыт WSL2, мост ROS–Gazebo и проверка штатной телеметрии.
+
+[Стек проекта](../docs/TECH_STACK.md) · [Архитектура](../docs/SYSTEM_ARCHITECTURE.md)
