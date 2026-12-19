@@ -182,6 +182,25 @@ class UiStatusTests(unittest.TestCase):
         self.assertEqual(window.pause_button.text(), "Пауза")
         self.assertTrue(window.pause_button.isEnabled())
 
+    def test_theme_keeps_flight_phase_and_compact_position_in_sync(self):
+        from frontend.desktop.design import COLORS
+
+        window = self.window
+        window.show()
+        window._select_platform("demo-uav")
+        self.app.processEvents()
+        item = window.platform_list.currentItem()
+        data = item.data(Qt.ItemDataRole.UserRole + 1)
+        self.assertEqual(data["status"], "На земле")
+        self.assertEqual(data["color"], COLORS["success"])
+        position = window.metric_values["position"]
+        self.assertLess(position.font().pixelSize(), window.metric_values["speed"].font().pixelSize())
+        self.assertIn(COLORS["text"], position.styleSheet())
+        window.service.disconnect("demo-uav")
+        window._refresh()
+        self.assertIn(COLORS["neutral"], position.styleSheet())
+        self.assertEqual(item.data(Qt.ItemDataRole.UserRole + 1)["status"], "Отключено")
+
     def test_position_metric_is_readable_in_narrow_inspector(self) -> None:
         window = self.window
         window.show()
