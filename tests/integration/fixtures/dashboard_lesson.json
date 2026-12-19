@@ -1,0 +1,112 @@
+{
+  "snapshot": {
+    "schema_version": 1,
+    "stream_id": "lesson / A",
+    "sequence": 12,
+    "vehicles": [
+      {
+        "id": "lesson-uav",
+        "label": "БПЛА",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:00Z",
+        "position": {"x_m": 18.5, "y_m": 50},
+        "heading_deg": 90,
+        "speed_mps": 1.25,
+        "battery_pct": 85,
+        "link_pct": 90
+      },
+      {
+        "id": "lesson-ugv",
+        "label": "НРТК",
+        "source": "recording",
+        "observed_at": "2026-12-12T12:00:00Z",
+        "position": {"x_m": 0, "y_m": -3},
+        "heading_deg": 0,
+        "speed_mps": 0,
+        "battery_pct": 76,
+        "link_pct": 0
+      },
+      {
+        "id": "lesson-usv",
+        "label": "БЭК",
+        "source": "fixture",
+        "observed_at": null,
+        "position": null,
+        "heading_deg": null,
+        "speed_mps": null,
+        "battery_pct": null,
+        "link_pct": null
+      }
+    ]
+  },
+  "updates": [
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "lesson / A",
+      "sequence": 13,
+      "vehicle": {
+        "id": "lesson-uav",
+        "label": "БПЛА",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:01.250Z",
+        "position": {"x_m": 20.25, "y_m": 50},
+        "heading_deg": null,
+        "speed_mps": 0,
+        "battery_pct": 80,
+        "link_pct": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "lesson / A",
+      "sequence": 14,
+      "vehicle": {
+        "id": "lesson-usv",
+        "label": "БЭК",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:02Z",
+        "position": {"x_m": 8, "y_m": 11},
+        "heading_deg": 15,
+        "speed_mps": 0.8,
+        "battery_pct": 92,
+        "link_pct": 86
+      }
+    },
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "lesson / A",
+      "sequence": 15,
+      "vehicle": {
+        "id": "lesson-ugv",
+        "label": "НРТК",
+        "source": "recording",
+        "observed_at": "2026-12-12T12:00:03Z",
+        "position": {"x_m": 0, "y_m": -2.5},
+        "heading_deg": 5,
+        "speed_mps": 0.5,
+        "battery_pct": 75,
+        "link_pct": 95
+      }
+    },
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "lesson / A",
+      "sequence": 16,
+      "vehicle": {
+        "id": "lesson-uav",
+        "label": "БПЛА",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:04Z",
+        "position": {"x_m": 22.5, "y_m": 50},
+        "heading_deg": 90,
+        "speed_mps": 1.5,
+        "battery_pct": 79,
+        "link_pct": 90
+      }
+    }
+  ]
+}

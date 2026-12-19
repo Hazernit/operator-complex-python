@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 import json
+import re
 from urllib.parse import urlencode
 
 from .dashboard_data import DashboardData, DashboardReading, DashboardSnapshot, DashboardView
@@ -13,6 +14,10 @@ from .models import PlatformInfo, Point, TEST_DATA_SOURCE
 
 
 LIVE_PATH = "/api/v1/telemetry/live"
+# The wire schema uses the extended form. Keep accepting the compact form for compatibility.
+UTC_TIMESTAMP = re.compile(
+    r"(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}|[0-9]{8}T[0-9]{6})(?:[.][0-9]+)?Z"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +73,7 @@ def _cursor(payload: dict) -> StreamCursor:
 def _observed_at(raw: object) -> datetime | None:
     if raw is None:
         return None
-    if isinstance(raw, str) and raw.endswith("Z"):
+    if isinstance(raw, str) and UTC_TIMESTAMP.fullmatch(raw):
         try:
             timestamp = datetime.fromisoformat(raw)
         except ValueError:

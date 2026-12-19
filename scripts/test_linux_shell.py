@@ -20,7 +20,7 @@ class LinuxShellTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory(prefix="operator shell tests ")
         self.addCleanup(self.directory.cleanup)
-        self.base = Path(self.directory.name)
+        self.base = Path(self.directory.name).resolve()
         self.project = self.base / "source project with spaces"
         self.project.mkdir()
         shutil.copyfile(ROOT / "run-linux.sh", self.project / "run-linux.sh")
