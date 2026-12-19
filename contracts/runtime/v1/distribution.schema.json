@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/runtime/v1/distribution.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "release_id",
+    "target",
+    "profiles",
+    "components"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "kind": {
+      "const": "distribution"
+    },
+    "release_id": {
+      "$ref": "common.schema.json#/$defs/release_id"
+    },
+    "target": {
+      "$ref": "common.schema.json#/$defs/target"
+    },
+    "profiles": {
+      "type": "object",
+      "required": [
+        "desktop"
+      ],
+      "properties": {
+        "desktop": {
+          "type": "object",
+          "required": [
+            "required_components",
+            "optional_components"
+          ],
+          "properties": {
+            "required_components": {
+              "$ref": "common.schema.json#/$defs/component_ids"
+            },
+            "optional_components": {
+              "$ref": "common.schema.json#/$defs/component_ids"
+            }
+          }
+        },
+        "simulation": {
+          "type": "object",
+          "required": [
+            "required_components",
+            "optional_components"
+          ],
+          "properties": {
+            "required_components": {
+              "$ref": "common.schema.json#/$defs/component_ids"
+            },
+            "optional_components": {
+              "$ref": "common.schema.json#/$defs/component_ids"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/component_id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "version",
+          "depends_on",
+          "entrypoint",
+          "resources"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "common.schema.json#/$defs/component_version"
+          },
+          "depends_on": {
+            "$ref": "common.schema.json#/$defs/component_ids"
+          },
+          "entrypoint": {
+            "$ref": "common.schema.json#/$defs/asset"
+          },
+          "resources": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "common.schema.json#/$defs/asset"
+            }
+          }
+        }
+      }
+    }
+  }
+}

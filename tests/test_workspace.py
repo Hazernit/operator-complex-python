@@ -172,6 +172,33 @@ class WorkspaceTests(unittest.TestCase):
         self.assertFalse(window.map.multi_platform)
         self.assertFalse(window.start_button.isEnabled())
 
+    def test_gazebo_timeout_clears_reading_and_ignores_late_poll(self):
+        window = self.window
+        window._open_gazebo_lesson()
+        page = window._gazebo_page
+        from PySide6.QtCore import QProcess
+
+        page._started_at = 10.0
+        page._port = 12345
+        with patch.object(page, "_process") as worker, patch.object(page, "_network") as network:
+            worker.state.return_value = QProcess.ProcessState.Running
+            worker.canReadLine.return_value = False
+            with patch("operator_stub.gazebo_lesson.monotonic", return_value=11.0 + page.START_TIMEOUT_S):
+                page._poll()
+            self.assertIn("одометрию", page.status.text())
+            self.assertIsNone(page.track.x_m)
+            worker.closeWriteChannel.assert_called_once()
+            page._ready = True
+            page._poll()
+            worker.state.return_value = QProcess.ProcessState.NotRunning
+            page._finished()
+            page._stopping = False
+            page._poll()
+            network.get.assert_not_called()
+        self.assertTrue(page.launch_button.isEnabled())
+        self.assertIsNone(page._group)
+        window._close_gazebo_lesson()
+
     def test_unavailable_gazebo_does_not_replace_a_local_recording(self):
         window = self.window
         window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')

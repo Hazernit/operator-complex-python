@@ -168,6 +168,8 @@ class GazeboLessonPage(QWidget):
                 self._port = port
 
     def _poll(self):
+        if self._stopping or self._process.state() == QProcess.ProcessState.NotRunning:
+            return
         if not self._ready and monotonic() - self._started_at > self.START_TIMEOUT_S:
             self._failure = "Gazebo не передал одометрию за отведённое время."
             self.stop()

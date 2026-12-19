@@ -1,5 +1,11 @@
 # Общие контракты данных
 
+## Runtime v1
+
+[Дополнение к ADR-001](../docs/runtime-v1.md) определяет локальный Runtime для Desktop и
+Simulation. Схемы и примеры лежат в [runtime/v1](runtime/v1/). Python и .NET проверяют
+[один набор fixtures](../tests/runtime/cases.json).
+
 ## Dashboard v1
 
 [Решение #7](https://github.com/Hazernit/operator-complex-python/issues/7#issuecomment-7651975550)
@@ -43,3 +49,15 @@ desktop используйте `python main.py --dashboard-fixture --smoke-test`
 учебного занятия. Схемы имеют отдельные идентификаторы и примеры
 [валидных](dashboard/v2/examples/valid/) и [невалидных](dashboard/v2/examples/invalid/)
 документов. [Маршруты, подключение и проверка совместимости](../docs/dashboard-v2.md).
+
+## Проект учебного формата v1 для #1
+
+[Схема Draft 2020-12](training-v1.schema.json) описывает телеметрию, события, состояния и учебные миссии для локального просмотра. [Набор fixtures](training-v1.fixtures.json) содержит ожидаемый результат для каждого документа. [Инвентаризация, правила перехода и команды TypeScript, C# и Go](../docs/training-data-v1.md) подготовлены для согласования командой.
+
+Прогон схемы включён в существующий шаг CI для контрактов Backend. Адаптеры проверяются в штатном unittest.
+
+```sh
+python -m pip install './backend[test]' -r tests/requirements-contracts.txt
+python -m pytest -q tests/backend/contract_checks.py tests/dashboard_schema_test.py
+python -m unittest discover -s tests -p test_training_contract.py -v
+```
