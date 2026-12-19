@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Hazernit/operator-complex-python/contracts/training-v1.schema.json",
+  "title": "Operator Complex · локальные учебные документы v1",
+  "description": "Проект формата просмотра и воспроизведения для согласования в #1.",
+  "oneOf": [
+    {"$ref": "#/$defs/telemetry"},
+    {"$ref": "#/$defs/event"},
+    {"$ref": "#/$defs/state"},
+    {"$ref": "#/$defs/mission"}
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "[^ \\t\\r\\n]"},
+    "document": {
+      "type": "object",
+      "required": ["schema_version", "dataset_id", "source"],
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "dataset_id": {"$ref": "#/$defs/id"},
+        "source": {"enum": ["fixture", "recording"]}
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": ["scene_id", "coordinate_system"],
+      "properties": {
+        "scene_id": {"$ref": "#/$defs/id"},
+        "coordinate_system": {"const": "demo-local"}
+      }
+    },
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?Z$",
+      "not": {"pattern": "^0000|[\\r\\n]"}
+    },
+    "nullable_utc": {"anyOf": [{"$ref": "#/$defs/utc"}, {"type": "null"}]},
+    "number": {"type": "number", "minimum": -1.7976931348623157e308, "maximum": 1.7976931348623157e308},
+    "nonnegative": {"type": "number", "$ref": "#/$defs/number", "minimum": 0},
+    "nullable_nonnegative": {"anyOf": [{"$ref": "#/$defs/nonnegative"}, {"type": "null"}]},
+    "nullable_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "point": {
+      "type": "object",
+      "required": ["x_m", "y_m"],
+      "properties": {
+        "x_m": {"$ref": "#/$defs/number"},
+        "y_m": {"$ref": "#/$defs/number"}
+      }
+    },
+    "range": {
+      "type": "object",
+      "required": ["sensor", "angle_deg", "range_m", "max_range_m", "fov_deg", "x_offset_m", "y_offset_m", "yaw_offset_deg"],
+      "properties": {
+        "sensor": {"enum": ["lidar", "sonar"]},
+        "angle_deg": {"$ref": "#/$defs/number"},
+        "range_m": {"$ref": "#/$defs/nullable_nonnegative"},
+        "max_range_m": {"type": "number", "$ref": "#/$defs/number", "exclusiveMinimum": 0},
+        "fov_deg": {"type": "number", "minimum": 0, "maximum": 180},
+        "x_offset_m": {"$ref": "#/$defs/number"},
+        "y_offset_m": {"$ref": "#/$defs/number"},
+        "yaw_offset_deg": {"$ref": "#/$defs/number"}
+      },
+      "if": {"required": ["sensor"], "properties": {"sensor": {"const": "lidar"}}},
+      "then": {"properties": {"fov_deg": {"const": 0}}},
+      "else": {"properties": {"fov_deg": {"type": "number", "exclusiveMinimum": 0}}}
+    },
+    "telemetry": {
+      "type": "object",
+      "allOf": [{"$ref": "#/$defs/document"}, {"$ref": "#/$defs/scene"}],
+      "required": ["type", "platform_id", "label", "observed_at", "elapsed_s", "position", "heading_deg", "speed_mps", "battery_pct", "link_pct", "ranges"],
+      "properties": {
+        "type": {"const": "telemetry"},
+        "platform_id": {"$ref": "#/$defs/id"},
+        "label": {"type": "string"},
+        "observed_at": {"$ref": "#/$defs/nullable_utc"},
+        "elapsed_s": {"$ref": "#/$defs/nullable_nonnegative"},
+        "position": {"anyOf": [{"$ref": "#/$defs/point"}, {"type": "null"}]},
+        "heading_deg": {"type": ["number", "null"], "minimum": 0, "exclusiveMaximum": 360},
+        "speed_mps": {"$ref": "#/$defs/nullable_nonnegative"},
+        "battery_pct": {"$ref": "#/$defs/percent"},
+        "link_pct": {"$ref": "#/$defs/percent"},
+        "ranges": {"type": ["array", "null"], "items": {"$ref": "#/$defs/range"}}
+      }
+    },
+    "event": {
+      "type": "object",
+      "$ref": "#/$defs/document",
+      "required": ["type", "event_id", "platform_id", "mission_id", "occurred_at", "level", "message"],
+      "properties": {
+        "type": {"const": "event"},
+        "event_id": {"$ref": "#/$defs/id"},
+        "platform_id": {"$ref": "#/$defs/nullable_id"},
+        "mission_id": {"$ref": "#/$defs/nullable_id"},
+        "occurred_at": {"$ref": "#/$defs/utc"},
+        "level": {"enum": ["INFO", "WARNING", "ERROR", "CRITICAL"]},
+        "message": {"type": "string"}
+      }
+    },
+    "state": {
+      "type": "object",
+      "$ref": "#/$defs/document",
+      "required": ["type", "platform_id", "observed_at", "connected", "mode", "collision", "telemetry_age_s"],
+      "properties": {
+        "type": {"const": "state"},
+        "platform_id": {"$ref": "#/$defs/id"},
+        "observed_at": {"$ref": "#/$defs/nullable_utc"},
+        "connected": {"type": "boolean"},
+        "mode": {"type": "string"},
+        "collision": {"type": "boolean"},
+        "telemetry_age_s": {"$ref": "#/$defs/nullable_nonnegative"}
+      }
+    },
+    "mission": {
+      "type": "object",
+      "allOf": [{"$ref": "#/$defs/document"}, {"$ref": "#/$defs/scene"}],
+      "required": ["type", "mission_id", "platform_id", "observed_at", "status", "waypoint_index", "waypoints"],
+      "properties": {
+        "type": {"const": "mission"},
+        "mission_id": {"$ref": "#/$defs/id"},
+        "platform_id": {"$ref": "#/$defs/nullable_id"},
+        "observed_at": {"$ref": "#/$defs/nullable_utc"},
+        "status": {"enum": ["IDLE", "RUNNING", "PAUSED", "COMPLETED", "CANCELLED", null]},
+        "waypoint_index": {"type": ["integer", "null"], "minimum": 0, "maximum": 500},
+        "waypoints": {"type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/point"}}
+      },
+      "if": {"required": ["status"], "properties": {"status": {"type": "null"}}},
+      "then": {"properties": {"waypoint_index": {"type": "null"}}},
+      "else": {"properties": {"waypoint_index": {"type": "integer"}}}
+    }
+  }
+}

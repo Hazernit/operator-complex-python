@@ -76,6 +76,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.resize(1440, 900)
         self.setMinimumSize(1100, 720)
         self.setStyleSheet(STYLE)
+        self._gazebo_page = None
         self._build()
         QApplication.instance().installEventFilter(self)
         for platform_id in self.service.platforms:
@@ -794,6 +795,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         return False
 
     def _keyboard_allowed(self, widget=None, *, stop=False):
+        if self._workspace_pages.currentIndex() != 0:
+            return False
         if not hasattr(self, 'keyboard_checkbox') or not self.keyboard_checkbox.isChecked():
             return False
         stopping_mission = stop and (self.state.mission_status in ('RUNNING', 'PAUSED') or self.selected_id in getattr(self, '_replays', {}) or self.state.airborne)
@@ -869,6 +872,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
 
     def closeEvent(self,event):
         self._closing = True
+        if self._gazebo_page is not None:
+            self._gazebo_page.shutdown()
         self._pending_imports.clear()
         self._release_manual()
         self.timer.stop()
