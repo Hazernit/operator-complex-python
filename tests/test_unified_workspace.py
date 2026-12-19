@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -30,8 +31,8 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
         self.settings = QSettings(str(Path(scratch.name) / 'desktop.ini'), QSettings.Format.IniFormat)
 
-    def window(self, settings=None):
-        window = OperatorWindow(workspace_settings=settings)
+    def window(self, settings=None, *, config=None):
+        window = OperatorWindow(config, workspace_settings=settings)
         self.addCleanup(window.close)
         window.timer.stop()
         window.set_reduced_motion(True)
@@ -132,3 +133,20 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         self.assertEqual(window.map.zoom, local)
         window._set_section('fleet_map')
         self.assertEqual(window.map.zoom, fleet)
+
+    def test_long_platform_title_wraps_without_covering_the_workspace_or_stop(self):
+        config = json.loads((ROOT / 'config' / 'demo_platforms.json').read_text(encoding='utf-8'))
+        title = 'Наземная учебная платформа для проверки длинного русского названия в компактном окне'
+        config['platforms'][1]['name'] = title
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'fleet.json'
+            path.write_text(json.dumps(config, ensure_ascii=False), encoding='utf-8')
+            window = self.window(config=path)
+            window._select_platform(config['platforms'][1]['id'])
+            window.resize(1280, 800)
+            self.app.processEvents()
+            label = window.context_title
+            self.assertEqual(label.text(), title)
+            self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
+            self.assertEqual(window.stop_button.visibleRegion().boundingRect(), window.stop_button.rect())
+            self.assertEqual((window.width(), window.height()), (1280, 800))

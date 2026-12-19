@@ -552,6 +552,8 @@ class WorkspaceMixin:
         layout.addWidget(text('Локальная учебная среда', 'section'))
         layout.addWidget(text('Координаты заданы в метрах внутри условного поля.', 'muted', True))
         buttons = QDialogButtonBox(accept_button | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(accept_button).setText('Сохранить')
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText('Отмена')
         layout.addWidget(buttons)
         layout.addStretch()
         return reduced, buttons
