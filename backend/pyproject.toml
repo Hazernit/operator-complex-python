@@ -20,7 +20,16 @@ test = [
     "httpx==0.29.0",
     "pytest==8.4.2",
 ]
+postgres = [
+    "SQLAlchemy==2.0.59",
+    "alembic==1.20.1",
+    "psycopg[binary]==3.3.10",
+]
 
 [tool.setuptools]
-packages = ["backend", "backend.vehicles"]
+packages = ["backend", "backend.vehicles", "backend.migrations", "backend.migrations.versions"]
 package-dir = {backend = "."}
+
+[tool.setuptools.package-data]
+backend = ["alembic.ini"]
+"backend.migrations" = ["script.py.mako"]
