@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libopengl0 libxcbcommon-x11-0 libxcb-cursor0 libdbus-1-3 libx11-xcb1
+          sudo apt-get install -y libegl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libdbus-1-3 libx11-xcb1
           python -m pip install -e .
           python tests/runtime-host/check_processes.py "$RUNNER_TEMP/runtime-host/Runtime.Host.Fixture" \
             | tee "$RUNNER_TEMP/runtime-cycles.log"
