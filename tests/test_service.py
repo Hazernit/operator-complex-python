@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 import tempfile
 import unittest
 
+from operator_stub.adapters.mock import MockAdapter
 from operator_stub.models import (
+    FLIGHT_FLYING,
+    FLIGHT_GROUND,
+    FLIGHT_RETURN,
     MISSION_COMPLETED,
     MISSION_PAUSED,
     MISSION_RUNNING,
@@ -35,10 +40,28 @@ def example_config() -> dict:
     }
 
 
+def uav_with_battery(percent: float) -> MockAdapter:
+    return MockAdapter({
+        "id": "uav", "name": "БПЛА", "kind": "БПЛА",
+        "initial_pose": {"x": 20, "y": 50, "heading": 0},
+        "telemetry_fields": [
+            {"key": "charge", "label": "Заряд", "unit": "%", "value": percent, "semantic": "battery_percent"},
+        ],
+    })
+
+
 class OperatorServiceTests(unittest.TestCase):
     def setUp(self) -> None:
         self.service = OperatorService()
-        self.platform_id = next(iter(self.service.platforms))
+        # БПЛА до взлёта не принимает команды движения, поэтому общий сценарий — на наземной платформе.
+        self.platform_id = "demo-ugv"
+
+    def tick_until(self, service: OperatorService, reached) -> None:
+        for _ in range(200):
+            if reached():
+                return
+            service.tick(0.2)
+        self.fail("Состояние не достигнуто за 40 с модельного времени")
 
     def load_config(self, config: dict) -> OperatorService:
         with tempfile.TemporaryDirectory() as directory:
@@ -106,7 +129,7 @@ class OperatorServiceTests(unittest.TestCase):
         self.assertEqual((state.pose.x, state.pose.y, state.pose.heading), position)
 
     def test_motion_of_one_platform_does_not_move_another(self) -> None:
-        first_id, second_id = list(self.service.platforms)[:2]
+        first_id, second_id = "demo-ugv", "demo-usv"
         self.service.connect(first_id)
         self.service.connect(second_id)
         first = self.service.platforms[first_id]
@@ -186,6 +209,112 @@ class OperatorServiceTests(unittest.TestCase):
             with self.subTest(forward=forward, turn=turn):
                 with self.assertRaises(ValueError):
                     self.service.set_velocity(self.platform_id, forward, turn)
+
+    def test_uav_flies_only_between_takeoff_and_landing(self) -> None:
+        service, uav = self.service, "demo-uav"
+        service.connect(uav)
+        service.connect("demo-ugv")
+        state = service.platforms[uav]
+        start_x = state.pose.x
+        service.set_route(uav, [Point(30, 50)])
+        for rejected in (
+            lambda: service.set_velocity(uav, 0.5, 0),
+            lambda: service.start_mission(uav),
+            lambda: service.set_altitude(uav, 5),
+            lambda: service.land(uav),
+            lambda: service.takeoff(uav, 1),
+            lambda: service.takeoff(uav, float("nan")),
+            lambda: service.takeoff("demo-ugv"),
+        ):
+            with self.assertRaises(ValueError):
+                rejected()
+        self.assertEqual((state.flight_state, state.altitude), (FLIGHT_GROUND, 0))
+
+        service.takeoff(uav, 6)
+        service.tick(1.5)
+        service.stop(uav)
+        hover = state.altitude
+        self.assertEqual(state.flight_state, FLIGHT_FLYING)
+        self.assertTrue(0.5 < hover < 5)
+        service.tick(1)
+        self.assertEqual(state.altitude, hover)
+
+        service.set_altitude(uav, 3)
+        self.tick_until(service, lambda: abs(state.altitude - 3) < 0.1)
+        service.set_velocity(uav, 0.5, 0)
+        service.tick(0.3)
+        self.assertGreater(state.pose.x, start_x)
+        self.assertEqual(state.fields["demo_altitude"].value, round(state.altitude, 2))
+
+        service.land(uav)
+        with self.assertRaises(ValueError):
+            service.set_velocity(uav, 0.5, 0)
+        self.tick_until(service, lambda: state.flight_state == FLIGHT_GROUND)
+        self.assertEqual((state.altitude, state.speed), (0, 0))
+        self.assertLess(state.fields["demo_battery"].value, 85)
+        self.assertTrue(any("Посадка завершена" in event.message for event in service.events))
+
+    def test_low_battery_pauses_mission_and_brings_uav_back_to_takeoff_point(self) -> None:
+        service = OperatorService(adapters=[uav_with_battery(22)])
+        service.connect("uav")
+        state = service.platforms["uav"]
+        service.takeoff("uav", 3)
+        self.tick_until(service, lambda: state.flight_state == FLIGHT_FLYING)
+        service.set_route("uav", [Point(90, 50)])
+        service.start_mission("uav")
+        self.tick_until(service, lambda: state.failsafe)
+        self.assertEqual((state.flight_state, state.failsafe), (FLIGHT_RETURN, "низкий заряд"))
+        self.assertEqual(state.mission_status, MISSION_PAUSED)
+        self.assertGreater(state.pose.x, 25)
+        self.assertLessEqual(state.fields["charge"].value, 20)
+        self.assertTrue(any("низкий заряд" in event.message for event in service.events))
+        with self.assertRaises(ValueError):
+            service.resume_mission("uav")
+        self.tick_until(service, lambda: state.flight_state == FLIGHT_GROUND)
+        self.assertLess(math.dist((state.pose.x, state.pose.y), (20, 50)), 0.5)
+        with self.assertRaises(ValueError):
+            service.takeoff("uav")
+
+    def test_uav_returns_and_lands_on_its_own_after_link_loss(self) -> None:
+        service, uav = self.service, "demo-uav"
+        service.connect(uav)
+        state = service.platforms[uav]
+        home = (state.pose.x, state.pose.y)
+        service.takeoff(uav, 3)
+        self.tick_until(service, lambda: state.flight_state == FLIGHT_FLYING)
+        for _ in range(15):
+            service.set_velocity(uav, 0.5, 0)
+            service.tick(0.2)
+        service.disconnect(uav)
+        last_known = (state.pose.x, state.pose.y)
+        self.assertGreater(math.dist(last_known, home), 3)
+        service.tick(1.5)
+        self.assertEqual((state.pose.x, state.pose.y), last_known)
+        service.connect(uav)
+        self.assertEqual((state.flight_state, state.failsafe), (FLIGHT_RETURN, "потеря связи"))
+        self.assertLess(math.dist((state.pose.x, state.pose.y), home), math.dist(last_known, home) - 0.5)
+        self.assertTrue(any("потеря связи" in event.message for event in service.events))
+        self.tick_until(service, lambda: state.flight_state == FLIGHT_GROUND)
+        self.assertLess(math.dist((state.pose.x, state.pose.y), home), 0.5)
+
+    def test_session_v1_keeps_flight_telemetry_in_configured_fields(self):
+        for config in (None, Path(__file__).resolve().parents[1] / "config/demo_platforms.json"):
+            service = OperatorService(config)
+            uav = next(s for s in service.platforms.values() if s.info.kind == "БПЛА")
+            service.connect(uav.info.id)
+            service.takeoff(uav.info.id)
+            service.tick(1)
+            snapshot = json.loads(json.dumps(service.export_snapshot(), allow_nan=False))
+            self.assertEqual(snapshot["schema_version"], 1)
+            for platform in snapshot["platforms"]:
+                self.assertFalse({"altitude", "flight_state", "failsafe"} & platform.keys())
+                fields = platform["fields"]
+                if platform["kind"] == "БПЛА":
+                    self.assertEqual(fields["demo_flight_state"]["value"], "Взлёт")
+                    self.assertEqual(fields["demo_altitude"]["unit"], "м")
+                    self.assertEqual(fields["demo_altitude"]["value"], round(uav.altitude, 2))
+                else:
+                    self.assertFalse({"demo_altitude", "demo_flight_state"} & fields.keys())
 
     def test_invalid_configuration_is_rejected(self) -> None:
         duplicate_id = example_config()
