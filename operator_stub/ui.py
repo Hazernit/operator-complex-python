@@ -634,6 +634,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.map.platforms = {**self.service.platforms, self.selected_id: state}
             self.map.trails = {**self.trails, self.selected_id: player.trajectory}
         self.map.bounds = player.bounds if player else (0, 100, 0, 70)
+        self.map.is_recording = player is not None
         self.map.draw_plan = player is None
         self.layer_controls['draw_world'].setEnabled(player is None)
         self.map.draw_world = player is None and self.layer_controls['draw_world'].isChecked()
