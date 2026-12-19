@@ -479,6 +479,10 @@ class WorkspaceMixin:
 
     def _set_section(self, section):
         if section == 'simulation':
+            lesson = self._gazebo_page
+            if lesson is not None and self.pages.currentWidget() is lesson and lesson.session_active:
+                self.section_buttons[section].setChecked(True)
+                return
             self._show_section(section, self.simulation_page)
         elif section == 'settings':
             self.settings_motion.setChecked(self._reduced_motion)

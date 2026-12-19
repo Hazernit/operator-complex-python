@@ -318,6 +318,8 @@ flowchart LR
 
 **Desktop** можно проверять через прямой запуск и Launcher. [Runtime v1](runtime-v1.md) и [библиотека менеджера](../runtime/README.md) проверяются на общих примерах и тестовых процессах. [Маятник](../simulation/README.md) запускается из Desktop при наличии окружения Linux. Таблица описывает условия завершения этапов, включая поставку и восстановление.
 
+Контракты Runtime v1 ([#150](https://github.com/Hazernit/operator-complex-python/pull/150)), библиотека менеджера ([#152](https://github.com/Hazernit/operator-complex-python/pull/152)) и первый сквозной урок Gazebo ([#154](https://github.com/Hazernit/operator-complex-python/pull/154)) вошли в main. Запуск обоих профилей через Launcher остаётся в #102, сохранение результата и каталог занятий — в #104. Визуальная приёмка единого рабочего пространства ведётся по [критериям #141](KHOKHLOMA_VISUAL_ACCEPTANCE.md).
+
 | Этап и задачи | Что должно быть готово на входе | Что передать дальше |
 | --- | --- | --- |
 | 0.5 → 0.6 · P0 · [#97](https://github.com/Hazernit/operator-complex-python/issues/97) RT-02 | #27, #34, #39, [упаковка](RELEASES.md) | Схемы установки и событий, совместимость с ready v1, общие примеры и одинаковые решения Python/.NET. Черновик разблокирует ядро и UI |

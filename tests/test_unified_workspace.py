@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from PySide6.QtCore import QByteArray, QPoint, QSettings, Qt
+from PySide6.QtCore import QByteArray, QPoint, QProcess, QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
@@ -208,6 +208,22 @@ class UnifiedWorkspaceTests(unittest.TestCase):
             stop.assert_called_once_with()
         self.assertIs(window._replays[window.selected_id], player)
         self.assertEqual(window._active_section, 'sensors')
+
+    def test_selecting_simulation_again_keeps_the_running_lesson(self):
+        window = self.window()
+        window._open_gazebo_lesson()
+        page = window._gazebo_page
+        simulation = window.section_buttons['simulation']
+        with (
+            patch.object(page._process, 'state', return_value=QProcess.ProcessState.Running),
+            patch.object(page, 'stop') as stop,
+        ):
+            QTest.mouseClick(simulation, Qt.MouseButton.LeftButton)
+            self.assertIs(window.pages.currentWidget(), page)
+            QTest.keyClick(simulation, Qt.Key.Key_Return)
+            stop.assert_not_called()
+        self.assertIs(window.pages.currentWidget(), page)
+        self.assertTrue(simulation.isChecked())
 
     def test_fleet_and_local_map_hold_their_own_view_across_section_changes(self):
         window = self.window()

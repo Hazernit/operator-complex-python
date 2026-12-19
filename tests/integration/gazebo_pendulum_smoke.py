@@ -59,6 +59,8 @@ def test_desktop_runs_real_pendulum_three_times():
                 return len(readings) >= 5 and min(readings) < -0.2 and max(readings) > 0.2
 
             wait_for(observe_motion)
+            QTest.mouseClick(window.section_buttons["simulation"], Qt.MouseButton.LeftButton)
+            assert window.pages.currentWidget() is page and page.session_active
             assert events() == ["start", "first_reading"]
             assert page._stream_live and "подключён" in window.backend_status.text()
             assert page.history.samples[-1] == page.track.x_m

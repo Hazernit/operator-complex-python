@@ -196,8 +196,12 @@ class GazeboLessonPage(SceneLayout):
         self._show_unavailable(message)
         self._record_event("error", "Ошибка запуска занятия", message)
 
+    @property
+    def session_active(self):
+        return self._process.state() != QProcess.ProcessState.NotRunning
+
     def start(self):
-        if self._process.state() != QProcess.ProcessState.NotRunning:
+        if self.session_active:
             return
         if sys.platform != "linux":
             self._reject_start("Провайдер этого занятия доступен на Linux.")
@@ -343,7 +347,7 @@ class GazeboLessonPage(SceneLayout):
             reply.deleteLater()
 
     def stop(self):
-        if self._process.state() == QProcess.ProcessState.NotRunning or self._stopping:
+        if not self.session_active or self._stopping:
             return
         self._stopping = True
         self._cancel_polling()
