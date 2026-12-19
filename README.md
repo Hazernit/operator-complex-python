@@ -55,12 +55,13 @@
 | [ed29d50](https://github.com/Hazernit/operator-complex-python/actions/runs/50528550887) | Python tests | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 3
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #145](https://github.com/Hazernit/operator-complex-python/pull/145) | fix(backend): стабилизировать read-only API Dashboard v1 (Refs &#35;2) | Открыт |
+| [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Черновик |
 | [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
+| [PR #145](https://github.com/Hazernit/operator-complex-python/pull/145) | fix(backend): стабилизировать read-only API Dashboard v1 (Refs &#35;2) | Открыт |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
