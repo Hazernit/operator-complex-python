@@ -10,7 +10,7 @@
 |---|---|
 | [Отчёт Ssonamy, PR #133](https://github.com/Hazernit/operator-complex-python/pull/133) | Уже выбраны штатный мир `tb3_sandbox` и TurtleBot3 Waffle из `nav2_minimal_tb3_sim`. На Ubuntu 24.04.5 в WSL2/WSLg автор открыл GUI, зафиксировал его аварийный выход и продолжил проверку штатного моста, телеметрии и движения в серверном режиме. |
 | [Независимый прогон, PR #135](https://github.com/Hazernit/operator-complex-python/pull/135) | На нативной Ubuntu 24.04.5 x64 создали ту же сущность и получили `/scan`, `/odom` и `/imu`. GUI в том протоколе не проверялся. [Журнал QA](../qa/linux-2026-12-19/run.txt). |
-| [Граница Simulation](../../simulation/README.md) и [ADR-001](../ADR-001-component-architecture.md) | ROS 2 и Gazebo относятся к изолированному учебному сценарию. Открытый [PR #154](https://github.com/Hazernit/operator-complex-python/pull/154) использует другую сцену, маятник, для отдельной работы по #104. |
+| [Граница Simulation](../../simulation/README.md) и [ADR-001](../ADR-001-component-architecture.md) | ROS 2 и Gazebo относятся к изолированному учебному сценарию. [PR #154](https://github.com/Hazernit/operator-complex-python/pull/154) использует другую сцену, маятник, для отдельной работы по #104. |
 
 ## Официальные сведения и проверка на 19.12.2026
 

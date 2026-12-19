@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+simulation = ["protobuf>=4.21"]
 test = [
     "httpx==0.29.0",
     "pytest==8.4.2",
@@ -27,9 +28,10 @@ postgres = [
 ]
 
 [tool.setuptools]
-packages = ["backend", "backend.vehicles", "backend.migrations", "backend.migrations.versions"]
+packages = ["backend", "backend.vehicles", "backend.migrations", "backend.migrations.versions", "backend.simulation"]
 package-dir = {backend = "."}
 
 [tool.setuptools.package-data]
 backend = ["alembic.ini"]
 "backend.migrations" = ["script.py.mako"]
+"backend.simulation" = ["*.sdf"]

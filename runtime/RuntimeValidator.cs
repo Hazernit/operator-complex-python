@@ -3,12 +3,13 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Json.Schema;
 
+namespace OperatorComplex.Runtime;
+
 sealed class ContractException(string code, string detail) : Exception(detail)
 {
     public string Code { get; } = code;
 }
 
-// Reference consumer for conformance checks, independent of Launcher and Avalonia.
 sealed class RuntimeValidator
 {
     private static readonly string[] IdentityFields = ["installation_id", "launch_id", "generation"];
@@ -18,18 +19,28 @@ sealed class RuntimeValidator
     ];
     private readonly Dictionary<string, JsonSchema> schemas = [];
 
-    public RuntimeValidator(string directory)
+    public RuntimeValidator(string? directory = null)
     {
+        const string prefix = "RuntimeSchemas.";
+        var assembly = typeof(RuntimeValidator).Assembly;
         var options = new BuildOptions { Dialect = Dialect.Draft202012, SchemaRegistry = new() };
+        var names = directory is null
+            ? assembly.GetManifestResourceNames().Where(name => name.StartsWith(prefix, StringComparison.Ordinal))
+                .Select(name => name[prefix.Length..])
+            : Directory.GetFiles(directory, "*.schema.json").Select(Path.GetFileName);
         // Register definitions before the schemas that refer to them.
-        var files = Directory.GetFiles(directory, "*.schema.json");
-        foreach (var file in files.OrderBy(path => Path.GetFileName(path) != "common.schema.json"))
+        foreach (var name in names.OrderBy(name => name != "common.schema.json"))
         {
-            using var json = JsonDocument.Parse(File.ReadAllText(file));
-            var name = Path.GetFileName(file)[..^".schema.json".Length];
-            schemas.Add(name, JsonSchema.Build(json.RootElement.Clone(), options));
+            using var stream = directory is null
+                ? assembly.GetManifestResourceStream(prefix + name)!
+                : File.OpenRead(Path.Combine(directory, name!));
+            using var json = JsonDocument.Parse(stream);
+            schemas.Add(name![..^".schema.json".Length], JsonSchema.Build(json.RootElement.Clone(), options));
         }
     }
+
+    internal static JsonNode? Parse(string json) =>
+        JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false });
 
     private static void Require(bool condition, string code, string detail)
     {
@@ -177,25 +188,28 @@ sealed class RuntimeValidator
     public static void CheckAssetPaths(JsonNode distribution, IEnumerable<string> selected, string root)
     {
         foreach (var name in selected)
+            CheckComponentPaths(distribution["components"]![name]!, root);
+    }
+
+    internal static void CheckComponentPaths(JsonNode component, string root)
+    {
+        foreach (var relative in AssetPaths(component))
         {
-            foreach (var relative in AssetPaths(distribution["components"]![name]!))
+            var path = root;
+            var attributes = default(FileAttributes);
+            try
             {
-                var path = root;
-                var attributes = default(FileAttributes);
-                try
+                foreach (var part in relative.Split('/'))
                 {
-                    foreach (var part in relative.Split('/'))
-                    {
-                        path = Path.Combine(path, part);
-                        attributes = File.GetAttributes(path);
-                        Require(!attributes.HasFlag(FileAttributes.ReparsePoint), "path_escape", relative);
-                    }
-                    Require(!attributes.HasFlag(FileAttributes.Directory), "asset_unavailable", relative);
+                    path = Path.Combine(path, part);
+                    attributes = File.GetAttributes(path);
+                    Require(!attributes.HasFlag(FileAttributes.ReparsePoint), "path_escape", relative);
                 }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-                {
-                    throw new ContractException("asset_unavailable", relative);
-                }
+                Require(!attributes.HasFlag(FileAttributes.Directory), "asset_unavailable", relative);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                throw new ContractException("asset_unavailable", relative);
             }
         }
     }
@@ -229,7 +243,7 @@ sealed class RuntimeValidator
         }
     }
 
-    public void ValidateEvent(JsonNode message, JsonNode session, long lastSequence = 0)
+    public void ValidateEvent(JsonNode message, JsonNode session, long lastSequence = 0, bool optional = false)
     {
         ValidateDocument("event", message);
         Require(SameUuid(message, session, "installation_id"), "foreign_installation", "Event is for another installation");
@@ -242,7 +256,7 @@ sealed class RuntimeValidator
         var kind = Text(message, "event");
         var phase = Text(session, "phase");
         if (kind == "ready")
-            Require(phase == "starting" && Text(component!, "state") == "starting",
+            Require((phase == "starting" || (optional && phase == "ready")) && Text(component!, "state") == "starting",
                 "unexpected_ready", "Component is no longer waiting for readiness");
         else if (kind is "stop_requested" or "stopped")
             Require(phase is "stopping" or "recovering", "unexpected_event", "There is no active stop");
