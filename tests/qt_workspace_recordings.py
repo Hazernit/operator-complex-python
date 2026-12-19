@@ -49,6 +49,25 @@ class WorkspaceRecordingsTests(unittest.TestCase):
             timeout=5,
         ))
 
+    def test_missing_react_bundle_offers_retry_and_recovers_after_repair(self):
+        # A successful index.html load does not imply the module script executed.
+        with tempfile.TemporaryDirectory() as directory:
+            incomplete = Path(directory)
+            (incomplete / 'index.html').write_bytes((recordings_dist() / 'index.html').read_bytes())
+            with patch('frontend.desktop.recordings_panel.recordings_dist', return_value=incomplete):
+                self.window._select_subpanel('reports')
+                self.assertTrue(wait_until(lambda: self.panel._retry.isVisible(), timeout=20),
+                                self.panel._status.text())
+                self.assertFalse(self.panel._loaded)
+                self.assertTrue(self.panel._status.isVisible())
+            self.panel._retry.click()
+            self.assertTrue(wait_until(lambda: self.panel._loaded, timeout=15))
+            self.assertTrue(wait_until(
+                lambda: self.js("Boolean(document.querySelector('.workspace-panel .report select option'))"),
+                timeout=5,
+            ))
+            self.assertFalse(self.panel._retry.isVisible())
+
     def test_existing_react_panels_share_one_view_and_preserve_section_state(self):
         self.show('recordings')
         self.assertTrue(wait_until(lambda: self.js("Boolean(document.querySelector('table'))"), timeout=5))

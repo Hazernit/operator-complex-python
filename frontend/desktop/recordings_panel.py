@@ -29,6 +29,8 @@ class RecordingsPanel(QFrame):
         self._view = None
         self._section = 'recordings'
         self._loaded = False
+        self._startup = QTimer(self, singleShot=True, interval=15000)
+        self._startup.timeout.connect(self._load_failed)
         self._pages = QStackedLayout(self)
         self._notice = QWidget()
         layout = QVBoxLayout(self._notice)
@@ -79,6 +81,7 @@ class RecordingsPanel(QFrame):
         self._view.loadFinished.connect(self._load_finished)
         self._view.page().renderProcessTerminated.connect(self._render_failed)
         self._show_notice('Загружаем учебные записи')
+        self._startup.start()
         self._view.load(workspace_url(self._section))
 
     def _navigate(self):
@@ -88,24 +91,43 @@ class RecordingsPanel(QFrame):
         self._view.page().runJavaScript(f"window.location.hash = {target!r};")
 
     def _load_finished(self, ok):
-        if self.sender() is not self._view:
+        if self.sender() is not self._view or not self._startup.isActive():
             return
-        if ok:
-            self._loaded = True
-            self._pages.setCurrentWidget(self._view)
-            self._navigate()
-        else:
+        if not ok:
             self._load_failed()
+            return
+        # A local index can load successfully while its React module is absent.
+        # Wait for the shell, including valid loading, empty and error states.
+        self._check_shell(self._view)
+
+    def _check_shell(self, view):
+        if view is not self._view or not self._startup.isActive():
+            return
+
+        def checked(ready):
+            if view is not self._view or not self._startup.isActive():
+                return
+            if not ready:
+                QTimer.singleShot(100, view, lambda: self._check_shell(view))
+                return
+            self._startup.stop()
+            self._loaded = True
+            self._pages.setCurrentWidget(view)
+            self._navigate()
+
+        view.page().runJavaScript("Boolean(document.querySelector('#root > .workspace-panel'))", checked)
 
     def _render_failed(self, _status, _exit_code):
         if self._view is not None and self.sender() is self._view.page():
             self._load_failed()
 
     def _load_failed(self):
+        self._startup.stop()
         self._loaded = False
-        self._show_notice('Не удалось открыть панель записей', 'Повторите загрузку локальной панели.', retry=True)
+        self._show_notice('Не удалось открыть панель записей', 'Проверьте файлы локальной панели и повторите загрузку.', retry=True)
 
     def release(self):
+        self._startup.stop()
         if self._view is not None:
             self._pages.removeWidget(self._view)
             self._view.hide()
