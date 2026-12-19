@@ -28,7 +28,7 @@
 > **Безопасность:** кнопка **СТОП** останавливает локальную модель; это не аппаратная аварийная остановка физического робота.
 
 <!-- readme-gallery:start -->
-<!-- sha256: 67f34318d6c9c72be14f168d47a55d58a1356fdc8b64a229c0edc9edb6b4e6e9 -->
+<!-- sha256: 5a1a92c51da1d922ef234b0dba9f53c0d4dcf57f3306c368a2252f1d8a3530b1 -->
 ![Скриншот нового рабочего пространства 0.4](docs/readme-gallery/overview-1440x900.png)
 
 [Карта и датчики](docs/readme-gallery/sensors.png) · [Телеметрия](docs/readme-gallery/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
@@ -37,8 +37,8 @@
 
 | [Запуск приложения](launcher/README.md) | [Веб-панель учебных записей](frontend/web/README.md) |
 | :---: | :---: |
-| [![Проверки перед запуском Desktop](docs/readme-gallery/launcher.png)](docs/readme-gallery/launcher.png) | [![График длительности и таблица записей](docs/readme-gallery/web.png)](docs/readme-gallery/web.png) |
-| Перед открытием рабочего окна Launcher показывает ход проверок. | График помогает сравнить записи. Под ним доступны фильтры, история и отчёт. |
+| [![Проверки перед запуском Desktop](docs/readme-gallery/launcher.png)](docs/readme-gallery/launcher.png) | [![Сводка и график длительности записей](docs/readme-gallery/web.png)](docs/readme-gallery/web.png) |
+| Перед открытием рабочего окна Launcher показывает ход проверок. | На вкладке «Обзор» можно сравнить длительность записей. Фильтры и отчёты открываются в отдельных разделах. |
 
 <details>
 <summary><b>Рабочее окно</b> · Датчики и телеметрия</summary>
