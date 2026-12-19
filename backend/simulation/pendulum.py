@@ -1,6 +1,7 @@
 """Опубликовать одометрию учебного маятника Gazebo через локальный Dashboard v2."""
 
 import asyncio
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
 import math
@@ -26,7 +27,7 @@ def report(**message):
     print(json.dumps(message, ensure_ascii=False), flush=True)
 
 
-async def stop_gazebo(process):
+async def stop_process(process):
     if process.returncode is not None:
         return
     try:
@@ -39,6 +40,37 @@ async def stop_gazebo(process):
         await process.wait()
 
 
+@asynccontextmanager
+async def odometry(session_id, publish):
+    transport = os.environ.get("OPERATOR_PENDULUM_TRANSPORT", "gazebo")
+    if transport == "ros2":
+        from .pendulum_ros import ros_odometry
+
+        async with ros_odometry(session_id, TOPIC, publish, stop_process) as watching:
+            yield watching
+        return
+    if transport != "gazebo":
+        raise RuntimeError("OPERATOR_PENDULUM_TRANSPORT должен быть gazebo или ros2.")
+    try:
+        from gz.msgs10.odometry_pb2 import Odometry
+        from gz.transport13 import Node
+    except ImportError as error:
+        print(error, file=sys.stderr)
+        raise RuntimeError("Недоступны модули Gazebo. Проверьте Transport 13, Msgs 10 и protobuf.") from error
+
+    def receive(message):
+        if message.pose.HasField("position"):
+            publish(message.pose.position)
+
+    node = Node()
+    if not node.subscribe(Odometry, TOPIC, receive):
+        raise RuntimeError("Не удалось подписаться на одометрию Gazebo.")
+    try:
+        yield None
+    finally:
+        node.unsubscribe(TOPIC)
+
+
 async def run():
     if sys.platform != "linux":
         raise RuntimeError("Учебный провайдер Gazebo доступен на Linux.")
@@ -49,12 +81,7 @@ async def run():
     session_id = uuid4().hex
     os.environ["GZ_PARTITION"] = f"operator-pendulum-{session_id}"
     os.environ["GZ_IP"] = "127.0.0.1"
-    try:
-        from gz.msgs10.odometry_pb2 import Odometry
-        from gz.transport13 import Node
-    except ImportError as error:
-        print(error, file=sys.stderr)
-        raise RuntimeError("Недоступны модули Gazebo. Проверьте Transport 13, Msgs 10 и protobuf.") from error
+    os.environ.pop("GZ_RELAY", None)
 
     ball = VehicleV2(
         id="pendulum-bob", label="Груз маятника", source="simulation",
@@ -64,10 +91,7 @@ async def run():
         schema_version=2, stream_id=session_id, sequence=0, vehicles=(ball,),
     ))
 
-    def publish(message):
-        if not message.pose.HasField("position"):
-            return
-        point = message.pose.position
+    def publish(point):
         if not (math.isfinite(point.x) and math.isfinite(point.y)):
             return
         repository.replace(ball.model_copy(update={
@@ -75,29 +99,25 @@ async def run():
             "observed_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         }))
 
-    node = Node()
-    if not node.subscribe(Odometry, TOPIC, publish):
-        raise RuntimeError("Не удалось подписаться на одометрию Gazebo.")
-
     loop = asyncio.get_running_loop()
     stop = asyncio.Event()
     # QProcess closes its write channel on stop. Losing the parent also closes the pipe.
     loop.add_reader(sys.stdin.fileno(), stop.set)
     try:
-        process = await asyncio.create_subprocess_exec(
-            gz, "sim", "--force-version", "8", "-s", "-r", "-v", "1", str(WORLD),
-            stdin=asyncio.subprocess.DEVNULL, stdout=sys.stderr,
-        )
-        try:
-            await serve(repository, process, stop)
-        finally:
-            await stop_gazebo(process)
+        async with odometry(session_id, publish) as watching:
+            process = await asyncio.create_subprocess_exec(
+                gz, "sim", "--force-version", "8", "-s", "-r", "-v", "1", str(WORLD),
+                stdin=asyncio.subprocess.DEVNULL, stdout=sys.stderr,
+            )
+            try:
+                await serve(repository, process, stop, watching)
+            finally:
+                await stop_process(process)
     finally:
         loop.remove_reader(sys.stdin.fileno())
-        node.unsubscribe(TOPIC)
 
 
-async def serve(repository, process, stop):
+async def serve(repository, process, stop, watching):
     server = uvicorn.Server(uvicorn.Config(
         create_app(simulation_repository=repository), ws="websockets-sansio", access_log=False,
         log_level="warning", timeout_graceful_shutdown=1,
@@ -109,7 +129,12 @@ async def serve(repository, process, stop):
         stopped = asyncio.create_task(stop.wait())
         try:
             report(port=listener.getsockname()[1])
-            done, _ = await asyncio.wait((serving, exited, stopped), return_when=asyncio.FIRST_COMPLETED)
+            tasks = [serving, exited, stopped]
+            if watching is not None:
+                tasks.append(watching)
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            if watching in done and not stop.is_set():
+                await watching
             if exited in done and not stop.is_set():
                 raise RuntimeError(f"Gazebo завершился. Код {process.returncode}.")
             if serving in done and not stop.is_set():
