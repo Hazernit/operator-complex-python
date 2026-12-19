@@ -33,6 +33,7 @@ STYLE = Template('''
 QWidget { font-family: ".AppleSystemUIFont", "Segoe UI", "DejaVu Sans"; font-size: 13px; color: $text; }
 QMainWindow, QWidget#workspace { background: $canvas; }
 QWidget#sidebar { background: $sidebar; border-right: 1px solid $line; }
+QFrame#navigation { background: $sidebar; border-right: 1px solid $line; }
 QWidget#inspector, QWidget#commandPage, QFrame#surface { background: $surface; }
 QFrame#surface { border: 1px solid $line; border-radius: 10px; }
 QFrame#metric { background: transparent; border: none; }
@@ -72,6 +73,10 @@ QPushButton#nav { background: transparent; border-color: transparent; color: $mu
 QPushButton#nav:checked { background: $accent_soft; color: $accent_strong; border-color: $control; }
 QPushButton#nav:checked:focus { border-color: $accent_strong; }
 QPushButton#nav:hover { background: $hover; }
+QPushButton#workspaceNav { background: transparent; border-color: transparent; color: $muted; padding: 8px; text-align: left; }
+QPushButton#workspaceNav:hover { background: $hover; }
+QPushButton#workspaceNav:checked { background: $accent_soft; color: $accent_strong; border-color: $control; }
+QPushButton#workspaceNav:focus { border-color: $accent_strong; }
 QLineEdit, QComboBox {
     background: $surface; border: 1px solid $control; border-radius: 6px; padding: 7px 9px;
     selection-background-color: $accent; selection-color: $canvas;

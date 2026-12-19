@@ -56,10 +56,15 @@ def button(text, callback=None, name=None):
 
 
 class OperatorWindow(WorkspaceMixin, QMainWindow):
-    def __init__(self, config_path=None):
+    def __init__(self, config_path=None, *, workspace_settings=None):
         super().__init__()
         self.service = OperatorService(config_path)
+        self._workspace_settings = workspace_settings
         self.selected_id = next((p for p,s in self.service.platforms.items() if s.info.kind == 'НРТК'), next(iter(self.service.platforms)))
+        if workspace_settings is not None:
+            selected = workspace_settings.value('workspace/platform', '', type=str)
+            if selected in self.service.platforms:
+                self.selected_id = selected
         self.trails = defaultdict(lambda: deque(maxlen=2000))
         self._manual = None
         self._keys = set()
@@ -77,9 +82,15 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.setMinimumSize(1100, 720)
         self.setStyleSheet(STYLE)
         self._build()
-        QApplication.instance().installEventFilter(self)
+        # Scope the input filter to native controls. Qt WebEngine constructs private
+        # objects whose creation events must never be wrapped by a Python app-wide filter.
+        for widget in (self.native_page, *self.native_page.findChildren(QWidget)):
+            widget.installEventFilter(self)
+        QApplication.instance().focusChanged.connect(self._focus_changed)
         for platform_id in self.service.platforms:
             self.service.connect(platform_id)
+        self._sync_map_mode()
+        self._restore_workspace()
         self._refresh()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
@@ -309,9 +320,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self._set_workspace('sensors')
             self.statusBar().showMessage('TXT показывается отдельно от общей демо-карты.', 4000)
         else:
+            self._sync_map_mode()
             self._animate_context()
-        if not self.map.multi_platform:
-            self.map.fit_map()
         self._refresh()
 
     def _select_platform(self, platform_id):
@@ -783,6 +793,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
     @staticmethod
     def _is_text_input(widget):
         while isinstance(widget, QWidget):
+            if widget.property('workspaceNavigation'):
+                return True
             if isinstance(widget, (QLineEdit, QAbstractSpinBox)):
                 return True
             if isinstance(widget, (QTextEdit, QPlainTextEdit)) and not widget.isReadOnly():
@@ -793,6 +805,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         return False
 
     def _keyboard_allowed(self, widget=None, *, stop=False):
+        if self.pages.currentWidget() is not self.native_page:
+            return False
         if not hasattr(self, 'keyboard_checkbox') or not self.keyboard_checkbox.isChecked():
             return False
         stopping_mission = stop and (self.state.mission_status in ('RUNNING', 'PAUSED') or self.selected_id in getattr(self, '_replays', {}) or self.state.airborne)
@@ -844,11 +858,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
                 needed = sum(row.itemAt(i).sizeHint().width() for i in range(count))
                 needed += row.spacing() * (count - 1)
                 row.setDirection(direction.TopToBottom if available < needed else direction.LeftToRight)
-        # Filtering at application level also works when a read-only table or
-        # a direction button has focus. Separate windows and editors keep typing.
-        if event.type() == QEvent.Type.FocusIn and isinstance(watched, QWidget):
-            if watched.window() is not self or self._is_text_input(watched):
-                self._release_manual()
+        # Read-only native tables and direction buttons still receive demo input.
         if event.type() in (QEvent.Type.KeyPress,QEvent.Type.KeyRelease):
             shortcut_modifiers = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier
             key = self._control_key(event)
@@ -861,17 +871,26 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
                 return True
         return super().eventFilter(watched,event)
 
+    def _focus_changed(self, previous, current):
+        if current is None or current.window() is not self or self._is_text_input(current):
+            self._release_manual()
+
     def changeEvent(self,event):
         if event.type()==QEvent.Type.ActivationChange and not self.isActiveWindow() and hasattr(self,'service'):
             self._release_manual()
         super().changeEvent(event)
 
     def closeEvent(self,event):
+        if self._closing:
+            super().closeEvent(event)
+            return
         self._closing = True
+        self._save_workspace()
+        self.recordings_page.release()
         self._pending_imports.clear()
         self._release_manual()
         self.timer.stop()
-        QApplication.instance().removeEventFilter(self)
+        QApplication.instance().focusChanged.disconnect(self._focus_changed)
         for platform_id in self.service.platforms:
             self.service.disconnect(platform_id)
         super().closeEvent(event)

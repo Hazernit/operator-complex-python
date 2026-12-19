@@ -14,6 +14,7 @@ def main(argv=None):
     source.add_argument('--dashboard-fixture', action='store_true', help='Показать учебную телеметрию из локальных фикстур')
     parser.add_argument('--screenshot',type=Path,help='Сохранить снимок окна без дисплея и завершить работу')
     parser.add_argument('--smoke-test',action='store_true',help='Проверить интерфейс без дисплея и завершить работу')
+    parser.add_argument('--smoke-recordings', action='store_true', help='Проверить встроенную панель записей без дисплея')
     parser.add_argument('--launcher-ready-file', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--launcher-launch-id', type=UUID, help=argparse.SUPPRESS)
     args=parser.parse_args(argv)
@@ -22,9 +23,11 @@ def main(argv=None):
     if args.launcher_ready_file is not None:
         if not args.launcher_ready_file.is_absolute():
             parser.error('Путь к файлу готовности Launcher должен быть абсолютным')
-        if args.smoke_test or args.screenshot or args.dashboard_fixture:
+        if args.smoke_test or args.smoke_recordings or args.screenshot or args.dashboard_fixture:
             parser.error('Сигнал готовности Launcher доступен только при обычном запуске Desktop')
-    if args.screenshot or args.smoke_test:
+    if args.smoke_recordings and (args.smoke_test or args.screenshot or args.dashboard_fixture):
+        parser.error('Для проверки панели записей используйте только --smoke-recordings.')
+    if args.screenshot or args.smoke_test or args.smoke_recordings:
         os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
     try:
         import PySide6
@@ -38,6 +41,9 @@ def main(argv=None):
     plugins = Path(PySide6.__file__).parent / 'Qt' / 'plugins'
     if plugins.is_dir():
         QCoreApplication.addLibraryPath(str(plugins))
+    if not args.dashboard_fixture and QApplication.instance() is None:
+        from .panels import prepare_webengine
+        prepare_webengine()
     app=QApplication.instance() or QApplication([sys.argv[0]])
     app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
     app.setApplicationName('Operator Stub')
@@ -45,7 +51,7 @@ def main(argv=None):
     if args.dashboard_fixture:
         from .dashboard_fixture import run_fixture_dashboard
         return run_fixture_dashboard(app, smoke_test=args.smoke_test, screenshot=args.screenshot)
-    if args.smoke_test or args.screenshot:
+    if args.smoke_test or args.smoke_recordings or args.screenshot:
         return _run_window(args, app)
 
     directory = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
@@ -71,10 +77,11 @@ def main(argv=None):
 
 
 def _run_window(args, app):
-    from PySide6.QtCore import QTimer
+    from PySide6.QtCore import QEvent, QSettings, QTimer
     from .ui import OperatorWindow
     try:
-        window=OperatorWindow(args.config)
+        settings = None if args.smoke_test or args.smoke_recordings or args.screenshot else QSettings()
+        window=OperatorWindow(args.config, workspace_settings=settings)
     except (OSError,ValueError,KeyError,TypeError) as error:
         print(f'Ошибка конфигурации: {error}',file=sys.stderr)
         return 2
@@ -160,7 +167,11 @@ def _run_window(args, app):
                 window.close()
                 app.quit()
         QTimer.singleShot(350,inspect)
+    if args.smoke_recordings:
+        from .panels import smoke_recordings
+        QTimer.singleShot(0, lambda: smoke_recordings(window, result))
     app.exec()
+    app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     return result[0]
 
 
