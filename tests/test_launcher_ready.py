@@ -64,3 +64,26 @@ class LauncherReadyTests(unittest.TestCase):
                         main([*flags, *arguments])
                     self.assertEqual(result.exception.code, 2)
                 self.assertFalse(ready.exists())
+
+    def test_interactive_desktop_rejects_duplicate_and_releases_lock_on_exit(self):
+        import os
+        from PySide6.QtCore import QLockFile, QStandardPaths
+
+        with tempfile.TemporaryDirectory() as temporary, contextlib.redirect_stderr(io.StringIO()), \
+                patch.dict(os.environ, {"QT_QPA_PLATFORM": "offscreen"}), \
+                patch.object(QStandardPaths, "writableLocation", return_value=temporary), \
+                patch("operator_stub.__main__._run_window", return_value=0) as run_window:
+            ready = Path(temporary) / "ready.json"
+            arguments = ["--launcher-ready-file", str(ready), "--launcher-launch-id", str(uuid4())]
+            instance = QLockFile(str(Path(temporary) / "desktop.lock"))
+            self.assertTrue(instance.tryLock(0))
+            try:
+                self.assertEqual(main(arguments), 4)
+                self.assertFalse(ready.exists())
+                run_window.assert_not_called()
+            finally:
+                instance.unlock()
+
+            self.assertEqual(main(arguments), 0)
+            run_window.assert_called_once()
+            self.assertFalse(Path(temporary, "desktop.lock").exists())
