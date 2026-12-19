@@ -225,5 +225,7 @@ thead th:last-child, td:last-child { text-align: right; }
 @media (max-width: 700px) { .chart-icon { display: none; } }
 @media (max-width: 360px) {
   .chart .card-header { flex-direction: column; }
+  thead th, tbody th, td { padding-inline: 5px; }
+  .record-name { overflow-wrap: anywhere; }
   .pagination { padding-inline: 8px; }
 }

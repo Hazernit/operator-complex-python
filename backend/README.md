@@ -197,6 +197,22 @@ PY
 сервер пытается закрыть соединение с кодом `1013`. После перезапуска процесса открывается
 новая сессия. Прототип рассчитан на один Uvicorn worker и локальные учебные данные.
 
+При временной недоступности источника сервер завершает WebSocket с кодом `1013`, при
+ошибке DTO или последовательности — с `1011`. Кадр данных от клиента завершает
+соединение с кодом `1008`. После разрыва Dashboard помечает предыдущие показания как
+устаревшие и при восстановлении заново запрашивает REST-снимок перед подпиской. Клиент,
+сохранивший снимок и курсор, также может запросить пропущенные обновления из буфера.
+Сервер сохраняет `observed_at` записи и явные `null`. Свежесть показаний определяется
+относительно часов учебного воспроизведения, независимо от состояния соединения.
+
+## Dashboard v2
+
+Для наблюдений локальной учебной Simulation используется отдельная
+[версия контракта](../docs/dashboard-v2.md). Параметр
+`create_app(simulation_repository=...)` включает маршруты v2 рядом с обычным API v1.
+Учебный источник публикует данные внутри сервера через `InMemoryVehicleRepositoryV2`.
+Запуск обычного сервера сохраняет набор маршрутов v1.
+
 ## Проверки
 
 В окружении Backend из корня репозитория выполните
@@ -211,7 +227,7 @@ HTTPX обращается к приложению через ASGI. Тесты �
 `DashboardV1Client`, проверяют конкурирующие операции, ошибки и схему OpenAPI.
 В [Python tests](../.github/workflows/tests.yml) отдельное задание Backend проверяет
 установленный пакет без Desktop и запускает pytest на Python 3.11 и 3.12.
-При наличии общих схем оно также проверяет HTTP-ответы по Dashboard v1.
+При наличии общих схем оно также проверяет ответы REST и WebSocket по обеим версиям.
 
 Для проверки по схемам [#1](https://github.com/Hazernit/operator-complex-python/issues/1)
 установите тестовые зависимости и выполните
@@ -237,6 +253,58 @@ QT_QPA_PLATFORM=offscreen OPERATOR_INTEGRATION_BACKEND_ROOT="$PWD" python -m pyt
 python -m unittest discover -s tests -v
 python main.py --smoke-test
 python main.py --dashboard-fixture --smoke-test
+```
+
+## Опциональное хранение в PostgreSQL
+
+Профиль PostgreSQL использует те же REST и WebSocket Dashboard v1. Установите
+серверный extra и задайте `OPERATOR_POSTGRES_URL` в окружении. Для него подходит
+URL вида `postgresql+psycopg://user@127.0.0.1/dbname`. Обычная фабрика
+`backend.main:create_app` использует данные в памяти. Desktop запускается отдельно.
+
+```bash
+python -m pip install './backend[postgres]'
+python -m alembic -c backend/alembic.ini upgrade head
+python -m uvicorn backend.postgres:create_postgres_app --factory --host 127.0.0.1 --port 8000
+```
+
+Первый запуск создаёт сессию с тремя синтетическими объектами. При перезапуске
+сервер читает сохранённые снимок, курсор и историю. Учебный источник может передавать
+записи через `PostgresVehicleRepository.replace()` и менять состав через
+`start_session()`. Например, пока сервер запущен, можно записать одно синтетическое
+обновление из другого процесса и увидеть его в WebSocket.
+
+```python
+from backend.vehicles.postgres import PostgresVehicleRepository, create_postgres_engine
+
+engine = create_postgres_engine()
+try:
+    repository = PostgresVehicleRepository(engine)
+    snapshot = repository.snapshot()
+    example = snapshot.vehicles[0].model_copy(update={"battery_pct": 80})
+    repository.replace(example)
+    print(repository.history(snapshot.stream_id, after=snapshot.sequence))
+finally:
+    engine.dispose()
+```
+
+Текущий снимок и полное обновление записываются в одной транзакции. Блокировка
+строки активной сессии упорядочивает параллельные публикации. Первичный ключ истории
+`(stream_id, sequence)` обслуживает чтение следующего события и постраничное чтение
+завершённых сессий через `history()`. WebSocket проверяет наличие новых событий
+каждые 250 мс, освобождая соединение с БД между опросами. Старый курсор завершённой
+сессии получает `resync_required`, даже если её история доступна. Сеансы БД и метки
+записи используют UTC, а исходные `observed_at` и `null` сохраняются в данных.
+История хранится без автоматического удаления. `alembic downgrade base` удаляет
+таблицы этого профиля вместе с историей.
+
+Для тестов задайте `OPERATOR_TEST_POSTGRES_URL` на отдельный локальный тестовый
+сервер. Для каждой проверки роль с правом `CREATEDB` создаёт и удаляет отдельную
+случайно названную БД. Миграции и тесты используют эти временные БД.
+
+```bash
+python -m pip install './backend[test,postgres]'
+python -m pytest -q tests/backend/test_postgres_vehicle_repository.py
 ```
 
 [ADR-001](../docs/ADR-001-component-architecture.md) · [Стек](../docs/TECH_STACK.md) ·

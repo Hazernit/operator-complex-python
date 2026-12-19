@@ -1,0 +1,181 @@
+[
+  {
+    "name": "telemetry-dashboard-zero-and-null",
+    "valid": true,
+    "document": {
+      "type": "telemetry", "schema_version": 1, "dataset_id": "fixture-session", "source": "fixture",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "platform_id": "fixture-ugv", "label": "НРТК",
+      "observed_at": "2024-02-29T12:00:00.250Z", "elapsed_s": null, "position": {"x_m": 0, "y_m": -2},
+      "heading_deg": 0, "speed_mps": 0, "battery_pct": 0, "link_pct": null, "ranges": null
+    }
+  },
+  {
+    "name": "telemetry-relative-recording",
+    "valid": true,
+    "document": {
+      "type": "telemetry", "schema_version": 1, "dataset_id": "mixed-route", "source": "recording",
+      "scene_id": "recorded-room", "coordinate_system": "demo-local", "platform_id": "demo-ugv", "label": "Сцена 2",
+      "observed_at": null, "elapsed_s": 0, "position": {"x_m": 10, "y_m": 10},
+      "heading_deg": 359.9, "speed_mps": null, "battery_pct": null, "link_pct": null,
+      "ranges": [
+        {"sensor": "lidar", "angle_deg": 0, "range_m": 0, "max_range_m": 30, "fov_deg": 0,
+         "x_offset_m": 0, "y_offset_m": 0, "yaw_offset_deg": 0},
+        {"sensor": "sonar", "angle_deg": -10, "range_m": null, "max_range_m": 30, "fov_deg": 45,
+         "x_offset_m": 0.1, "y_offset_m": 0, "yaw_offset_deg": 2}
+      ],
+      "example_optional_extension": true
+    }
+  },
+  {
+    "name": "event-system-warning",
+    "valid": true,
+    "document": {
+      "type": "event", "schema_version": 1, "dataset_id": "lesson-export", "source": "fixture",
+      "event_id": "event:0", "platform_id": null, "mission_id": null,
+      "occurred_at": "2026-12-12T12:00:00Z", "level": "WARNING", "message": "Учебная запись недоступна"
+    }
+  },
+  {
+    "name": "state-disconnected",
+    "valid": true,
+    "document": {
+      "type": "state", "schema_version": 1, "dataset_id": "lesson-export", "source": "fixture",
+      "platform_id": "demo-ugv", "observed_at": null, "connected": false, "mode": "Отключена",
+      "collision": false, "telemetry_age_s": null
+    }
+  },
+  {
+    "name": "mission-plan-only",
+    "valid": true,
+    "document": {
+      "type": "mission", "schema_version": 1, "dataset_id": "lesson-route", "source": "recording",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "mission_id": "lesson-1", "platform_id": null,
+      "observed_at": null, "status": null, "waypoint_index": null,
+      "waypoints": [{"x_m": 0, "y_m": 4}, {"x_m": 7.5, "y_m": 8}]
+    }
+  },
+  {
+    "name": "mission-completed",
+    "valid": true,
+    "document": {
+      "type": "mission", "schema_version": 1, "dataset_id": "lesson-export", "source": "fixture",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "mission_id": "demo-ugv:mission",
+      "platform_id": "demo-ugv", "observed_at": null, "status": "COMPLETED", "waypoint_index": 1,
+      "waypoints": [{"x_m": 12, "y_m": 4}]
+    }
+  },
+  {
+    "name": "telemetry-missing-nullable-field",
+    "valid": false,
+    "document": {
+      "type": "telemetry", "schema_version": 1, "dataset_id": "sample", "source": "recording",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "platform_id": "demo-ugv", "label": "НРТК",
+      "observed_at": null, "elapsed_s": 0, "position": null, "heading_deg": null, "speed_mps": null,
+      "battery_pct": null, "ranges": null
+    }
+  },
+  {
+    "name": "telemetry-partial-position",
+    "valid": false,
+    "document": {
+      "type": "telemetry", "schema_version": 1, "dataset_id": "sample", "source": "recording",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "platform_id": "demo-ugv", "label": "НРТК",
+      "observed_at": null, "elapsed_s": 0, "position": {"x_m": 3}, "heading_deg": null, "speed_mps": null,
+      "battery_pct": null, "link_pct": null, "ranges": null
+    }
+  },
+  {
+    "name": "telemetry-numeric-string",
+    "valid": false,
+    "document": {
+      "type": "telemetry", "schema_version": 1, "dataset_id": "sample", "source": "fixture",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "platform_id": "demo-ugv", "label": "НРТК",
+      "observed_at": null, "elapsed_s": null, "position": null, "heading_deg": 0, "speed_mps": "0",
+      "battery_pct": null, "link_pct": null, "ranges": null
+    }
+  },
+  {
+    "name": "telemetry-sonar-zero-fov",
+    "valid": false,
+    "document": {
+      "type": "telemetry", "schema_version": 1, "dataset_id": "sample", "source": "recording",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "platform_id": "demo-ugv", "label": "НРТК",
+      "observed_at": null, "elapsed_s": 0, "position": null, "heading_deg": null, "speed_mps": null,
+      "battery_pct": null, "link_pct": null,
+      "ranges": [{"sensor": "sonar", "angle_deg": 0, "range_m": null, "max_range_m": 30, "fov_deg": 0,
+                  "x_offset_m": 0, "y_offset_m": 0, "yaw_offset_deg": 0}]
+    }
+  },
+  {
+    "name": "event-invalid-calendar-date",
+    "valid": false,
+    "document": {
+      "type": "event", "schema_version": 1, "dataset_id": "sample", "source": "fixture",
+      "event_id": "event:0", "platform_id": null, "mission_id": null,
+      "occurred_at": "2026-02-29T12:00:00Z", "level": "INFO", "message": "Учебное событие"
+    }
+  },
+  {
+    "name": "event-offset-instead-of-z",
+    "valid": false,
+    "document": {
+      "type": "event", "schema_version": 1, "dataset_id": "sample", "source": "fixture",
+      "event_id": "event:0", "platform_id": null, "mission_id": null,
+      "occurred_at": "2026-12-12T12:00:00+00:00", "level": "INFO", "message": "Учебное событие"
+    }
+  },
+  {
+    "name": "event-utc-trailing-line-break",
+    "valid": false,
+    "document": {
+      "type": "event", "schema_version": 1, "dataset_id": "sample", "source": "fixture",
+      "event_id": "event:0", "platform_id": null, "mission_id": null,
+      "occurred_at": "2026-12-12T12:00:00Z\n", "level": "INFO", "message": "Учебное событие"
+    }
+  },
+  {
+    "name": "state-unsupported-version",
+    "valid": false,
+    "document": {
+      "type": "state", "schema_version": 2, "dataset_id": "sample", "source": "fixture",
+      "platform_id": "demo-ugv", "observed_at": null, "connected": false, "mode": "Отключена",
+      "collision": false, "telemetry_age_s": null
+    }
+  },
+  {
+    "name": "state-unknown-source",
+    "valid": false,
+    "document": {
+      "type": "state", "schema_version": 1, "dataset_id": "sample", "source": "live",
+      "platform_id": "demo-ugv", "observed_at": null, "connected": false, "mode": "Отключена",
+      "collision": false, "telemetry_age_s": null
+    }
+  },
+  {
+    "name": "state-blank-id",
+    "valid": false,
+    "document": {
+      "type": "state", "schema_version": 1, "dataset_id": "sample", "source": "fixture",
+      "platform_id": " \t", "observed_at": null, "connected": false, "mode": "Отключена",
+      "collision": false, "telemetry_age_s": null
+    }
+  },
+  {
+    "name": "mission-geographic-frame",
+    "valid": false,
+    "document": {
+      "type": "mission", "schema_version": 1, "dataset_id": "sample", "source": "recording",
+      "scene_id": "lesson-map", "coordinate_system": "EPSG:4326", "mission_id": "lesson-1", "platform_id": null,
+      "observed_at": null, "status": null, "waypoint_index": null, "waypoints": []
+    }
+  },
+  {
+    "name": "mission-missing-progress",
+    "valid": false,
+    "document": {
+      "type": "mission", "schema_version": 1, "dataset_id": "sample", "source": "fixture",
+      "scene_id": "lesson-map", "coordinate_system": "demo-local", "mission_id": "lesson-1", "platform_id": "demo-ugv",
+      "observed_at": null, "status": "RUNNING", "waypoint_index": null, "waypoints": [{"x_m": 1, "y_m": 2}]
+    }
+  }
+]
