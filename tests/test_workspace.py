@@ -13,7 +13,7 @@ os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 
 try:
     import PySide6
-    from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QPoint, QRect, Qt, QTimer
+    from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QPoint, QRect, QRectF, Qt, QTimer
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QListWidget
 except ImportError:
@@ -87,14 +87,17 @@ class WorkspaceTests(unittest.TestCase):
         for platform_id, route in routes.items():
             self.assertEqual(window.service.platforms[platform_id].route, route)
 
-    def test_fleet_selection_keeps_view_and_synchronizes_sidebar(self):
+    def test_platform_cards_open_and_fit_local_map_from_fleet(self):
         window = self.window
-        window._set_workspace('fleet_map')
-        self.assertTrue(window.map.multi_platform)
-        self.assertEqual(set(window.map._visible_platforms()), set(window.service.platforms))
-        window.map.zoom_in()
-        zoom = window.map.zoom
+        card = window.fleet_card
+        fleet_title = QPoint(card.width() // 2, 20)
+        platform_ids = set(window.service.platforms)
         for row in range(window.platform_list.count()):
+            QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=fleet_title)
+            self.assertTrue(window.map.multi_platform)
+            self.assertEqual(set(window.map._visible_platforms()), platform_ids)
+            window.map.zoom_in()
+
             item = window.platform_list.item(row)
             window.platform_list.scrollToItem(item)
             self.app.processEvents()
@@ -103,15 +106,94 @@ class WorkspaceTests(unittest.TestCase):
             pid = item.data(Qt.ItemDataRole.UserRole)
             self.assertEqual(window.selected_id, pid)
             self.assertEqual(window.map.selected_id, pid)
+            self.assertEqual(window._workspace_mode, 'map')
+            self.assertFalse(window.map.multi_platform)
+            self.assertEqual(set(window.map._visible_platforms()), {pid})
+            self.assertEqual(window.map.zoom, 1.0)
+
+    def test_enter_opens_local_map_for_the_already_selected_platform(self):
+        window = self.window
+        selected = window.selected_id
+        for key, modifiers in ((Qt.Key.Key_Return, Qt.KeyboardModifier.NoModifier),
+                               (Qt.Key.Key_Enter, Qt.KeyboardModifier.KeypadModifier)):
+            with self.subTest(key=key):
+                window._set_workspace('fleet_map')
+                window.platform_list.setFocus()
+                QTest.keyClick(window.platform_list, key, modifiers)
+                self.assertEqual(window._workspace_mode, 'map')
+                self.assertEqual(set(window.map._visible_platforms()), {selected})
+
+    def test_enter_does_not_open_a_card_hidden_by_search(self):
+        window = self.window
+        window._set_workspace('fleet_map')
+        window.platform_search.setText('no-such-platform')
+        self.assertEqual(self.visible_ids(), [])
+        window.platform_list.setFocus()
+        QTest.keyClick(window.platform_list, Qt.Key.Key_Return)
+        self.assertEqual(window._workspace_mode, 'fleet_map')
+
+    def test_fleet_icons_and_map_markers_keep_shared_view_and_zoom(self):
+        window = self.window
+        card = window.fleet_card
+        platform_ids = set(window.service.platforms)
+        window._set_workspace('fleet_map')
+        window.map.zoom_in()
+        zoom = window.map.zoom
+        rect = QRectF(card.rect()).adjusted(1, 3, -1, -3)
+        for kind, icon_rect in card._icon_rects(rect):
+            QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=icon_rect.center().toPoint())
+            self.assertEqual(window.state.info.kind, kind)
+            self.assertEqual(window.map.selected_id, window.selected_id)
             self.assertEqual(window._workspace_mode, 'fleet_map')
+            self.assertEqual(set(window.map._visible_platforms()), platform_ids)
             self.assertEqual(window.map.zoom, zoom)
+
         first = window.platform_list.item(0)
-        window.map.platform_selected.emit(first.data(Qt.ItemDataRole.UserRole))
+        pid = first.data(Qt.ItemDataRole.UserRole)
+        pose = window.service.platforms[pid].pose
+        marker = window.map.world_to_screen(pose.x, pose.y).toPoint()
+        QTest.mouseClick(window.map, Qt.MouseButton.LeftButton, pos=marker)
+        self.assertEqual(window.selected_id, pid)
         self.assertIs(window.platform_list.currentItem(), first)
         self.assertEqual(window._workspace_mode, 'fleet_map')
-        window._set_workspace('map')
+        self.assertEqual(window.map.zoom, zoom)
+
+    def test_clicking_recording_card_reopens_sensors_from_telemetry(self):
+        window = self.window
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')
+        player = window._replays[window.selected_id]
+        window._set_workspace('telemetry')
+        items = window.platform_list
+        QTest.mouseClick(items.viewport(), Qt.MouseButton.LeftButton,
+                         pos=items.visualItemRect(items.currentItem()).center())
+        self.assertEqual(window._workspace_mode, 'sensors')
+        self.assertIs(window.tabs.currentWidget(), window.sensor_page)
+        self.assertIs(window._replays[window.selected_id], player)
         self.assertFalse(window.map.multi_platform)
-        self.assertEqual(len(window.map._visible_platforms()), 1)
+        self.assertFalse(window.start_button.isEnabled())
+
+    def test_enter_on_recording_card_keeps_playhead_and_read_only_controls(self):
+        window = self.window
+        window._select_platform('demo-uav')
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')
+        window._seek_recording(500)
+        player = window._replays[window.selected_id]
+        position = player.time_s
+        self.assertGreater(position, player.times[0])
+        window._set_workspace('telemetry')
+        window.platform_list.setFocus()
+        QTest.keyClick(window.platform_list, Qt.Key.Key_Return)
+        self.assertEqual(window._workspace_mode, 'sensors')
+        self.assertIs(window._replays[window.selected_id], player)
+        self.assertEqual(player.time_s, position)
+        self.assertFalse(player.playing)
+        self.assertFalse(window.start_button.isEnabled())
+        self.assertFalse(window.altitude_button.isEnabled())
+        self.assertFalse(any(button.isEnabled() for button in window.direction_buttons))
+        self.assertFalse(window.land_button.isEnabled())
+        self.assertFalse(window.altitude.isEnabled())
+        window._leave_replay()
+        self.assertTrue(window.altitude_button.isEnabled())
 
     def test_fleet_excludes_recordings_in_separate_coordinate_frame(self):
         window = self.window

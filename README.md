@@ -28,7 +28,7 @@
 > **Безопасность:** кнопка **СТОП** останавливает локальную модель; это не аппаратная аварийная остановка физического робота.
 
 <!-- readme-gallery:start -->
-<!-- sha256: 67f34318d6c9c72be14f168d47a55d58a1356fdc8b64a229c0edc9edb6b4e6e9 -->
+<!-- sha256: 5a1a92c51da1d922ef234b0dba9f53c0d4dcf57f3306c368a2252f1d8a3530b1 -->
 ![Скриншот нового рабочего пространства 0.4](docs/readme-gallery/overview-1440x900.png)
 
 [Карта и датчики](docs/readme-gallery/sensors.png) · [Телеметрия](docs/readme-gallery/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
@@ -37,8 +37,8 @@
 
 | [Запуск приложения](launcher/README.md) | [Веб-панель учебных записей](frontend/web/README.md) |
 | :---: | :---: |
-| [![Проверки перед запуском Desktop](docs/readme-gallery/launcher.png)](docs/readme-gallery/launcher.png) | [![График длительности и таблица записей](docs/readme-gallery/web.png)](docs/readme-gallery/web.png) |
-| Перед открытием рабочего окна Launcher показывает ход проверок. | График помогает сравнить записи. Под ним доступны фильтры, история и отчёт. |
+| [![Проверки перед запуском Desktop](docs/readme-gallery/launcher.png)](docs/readme-gallery/launcher.png) | [![Сводка и график длительности записей](docs/readme-gallery/web.png)](docs/readme-gallery/web.png) |
+| Перед открытием рабочего окна Launcher показывает ход проверок. | На вкладке «Обзор» можно сравнить длительность записей. Фильтры и отчёты открываются в отдельных разделах. |
 
 <details>
 <summary><b>Рабочее окно</b> · Датчики и телеметрия</summary>
@@ -73,7 +73,7 @@
 
 В [Releases](https://github.com/Hazernit/operator-complex-python/releases) выберите один DEV-тег и скачайте `*-new-interface-Linux-x64.tar.gz` и `SHA256SUMS.txt`. Сверьте SHA-256 по имени файла и распакуйте архив целиком. В GNOME Files откройте папку `OperatorComplexNewInterface`, нажмите правой кнопкой на одноимённый исполняемый файл и выберите **«Запустить» (Run)**. Оставьте рядом каталог `_internal`. На Ubuntu 24.04 x64 для этого не понадобились терминал, root или установка Python.
 
-Приветственное окно распространяется отдельно в `*-launcher-v0.1.0-Linux-x64.tar.gz`. Самостоятельно оно только проверяет манифест. Для перехода к Desktop распакуйте оба архива одного выпуска и [передайте Launcher абсолютный путь](launcher/README.md#linux-x64). Отдельная установка .NET для этого пакета не нужна. AppImage, DEB и ярлык меню пока не поставляются. [Результаты приёмки Ubuntu и ограничения](docs/qa/linux-2026-12-19/README.md).
+Приветственное окно распространяется отдельно в `*-launcher-v0.1.0-Linux-x64.tar.gz`. Распакуйте оба архива выпуска с автообнаружением в одну папку, откройте `launcher/OperatorComplex.Launcher` и нажмите **«Запустить приложение»**. После проверки манифеста Launcher дождётся готовности Desktop и закроется. .NET входит в пакет. Для прежних DEV-сборок доступен [запуск с явным путём](launcher/README.md#linux-x64). AppImage, DEB и ярлык меню пока не поставляются.
 
 **Обе редакции уже опубликованы** в [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases) и доступны независимо друг от друга. **Technical 0.3** сохраняет техническое представление, **New Interface 0.4** предлагает новый рабочий интерфейс. Пока это **два отдельных направления**, а не замена старой функциональности новым дизайном.
 

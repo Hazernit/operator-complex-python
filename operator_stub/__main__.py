@@ -28,7 +28,7 @@ def main(argv=None):
         os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
     try:
         import PySide6
-        from PySide6.QtCore import QCoreApplication, QTimer, Qt
+        from PySide6.QtCore import QCoreApplication, QLockFile, QStandardPaths, Qt
         from PySide6.QtWidgets import QApplication
     except ImportError:
         print('Не найден PySide6. Установите зависимости: python -m pip install -r requirements.txt',file=sys.stderr)
@@ -45,6 +45,33 @@ def main(argv=None):
     if args.dashboard_fixture:
         from .dashboard_fixture import run_fixture_dashboard
         return run_fixture_dashboard(app, smoke_test=args.smoke_test, screenshot=args.screenshot)
+    if args.smoke_test or args.screenshot:
+        return _run_window(args, app)
+
+    directory = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
+    try:
+        if not directory.is_absolute():
+            raise OSError('путь локального профиля недоступен')
+        directory.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        print(f'Не удалось подготовить локальный профиль Desktop: {error}', file=sys.stderr)
+        return 1
+    instance = QLockFile(str(directory / 'desktop.lock'))
+    instance.setStaleLockTime(0)  # Keep a live lock valid for the entire Desktop session.
+    if not instance.tryLock(0):
+        if instance.error() == QLockFile.LockError.LockFailedError:
+            print('Desktop уже открыт.', file=sys.stderr)
+            return 4  # Launcher distinguishes this from other exits before ready.
+        print('Не удалось заблокировать локальный профиль Desktop.', file=sys.stderr)
+        return 1
+    try:
+        return _run_window(args, app)
+    finally:
+        instance.unlock()
+
+
+def _run_window(args, app):
+    from PySide6.QtCore import QTimer
     from .ui import OperatorWindow
     try:
         window=OperatorWindow(args.config)

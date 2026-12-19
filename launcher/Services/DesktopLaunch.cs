@@ -13,12 +13,10 @@ using System.Threading.Tasks;
 
 namespace OperatorComplex.Launcher.Services;
 
-internal sealed record DesktopLaunchOptions(string Executable, IReadOnlyList<string> Arguments, TimeSpan ReadyTimeout)
+internal sealed record DesktopLaunchOptions(string? Executable, IReadOnlyList<string> Arguments, TimeSpan ReadyTimeout)
 {
-    internal static DesktopLaunchOptions? Parse(string[] args)
+    internal static DesktopLaunchOptions Parse(string[] args)
     {
-        if (args.Length == 0) return null;
-
         string? executable = null;
         var arguments = new List<string>();
         var seconds = 60;
@@ -45,8 +43,7 @@ internal sealed record DesktopLaunchOptions(string Executable, IReadOnlyList<str
             }
         }
 
-        if (executable is null || !Path.IsPathFullyQualified(executable)
-            || (OperatingSystem.IsWindows() && executable.StartsWith(@"\\", StringComparison.Ordinal)))
+        if (executable is null ? arguments.Count != 0 : !DesktopBundle.IsLocalAbsolutePath(executable))
             throw new ArgumentException("Укажите абсолютный локальный путь через --desktop-executable.");
         return new(executable, arguments.AsReadOnly(), TimeSpan.FromSeconds(seconds));
     }
@@ -56,14 +53,18 @@ public enum DesktopStartStatus
 {
     Ready,
     ExecutableMissing,
+    BundleMissing,
+    AlreadyRunning,
     StartFailed,
     ExitedBeforeReady,
     TimedOut,
     StopFailed,
 }
 
-internal sealed class DesktopLaunch(DesktopLaunchOptions options)
+internal sealed class DesktopLaunch(DesktopLaunchOptions options, string? launcherDirectory = null)
 {
+    // Interactive Desktop returns this code when another window owns its local session.
+    private const int DesktopAlreadyRunningExitCode = 4;
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
     private bool _stopFailed;
 
@@ -74,8 +75,6 @@ internal sealed class DesktopLaunch(DesktopLaunchOptions options)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (_stopFailed) return DesktopStartStatus.StopFailed;
-        if (!File.Exists(options.Executable)) return DesktopStartStatus.ExecutableMissing;
-
         DirectoryInfo? directory = null;
         using var process = new Process();
         var started = false;
@@ -83,13 +82,17 @@ internal sealed class DesktopLaunch(DesktopLaunchOptions options)
         var result = DesktopStartStatus.StartFailed;
         try
         {
+            var executable = options.Executable ?? DesktopBundle.Find(launcherDirectory ?? AppContext.BaseDirectory);
+            if (executable is null) return DesktopStartStatus.BundleMissing;
+            if (!File.Exists(executable)) return DesktopStartStatus.ExecutableMissing;
+
             directory = Directory.CreateTempSubdirectory("operator-complex-ready-");
             var id = Guid.NewGuid();
             var readyFile = Path.Combine(directory.FullName, "ready.json");
             process.StartInfo = new ProcessStartInfo
             {
-                FileName = options.Executable,
-                WorkingDirectory = Path.GetDirectoryName(options.Executable)!,
+                FileName = executable,
+                WorkingDirectory = Path.GetDirectoryName(executable)!,
                 UseShellExecute = false,
             };
             foreach (var argument in options.Arguments) process.StartInfo.ArgumentList.Add(argument);
@@ -104,6 +107,8 @@ internal sealed class DesktopLaunch(DesktopLaunchOptions options)
             {
                 result = await WaitForReadyAsync(readyFile, id, () => process.HasExited, options.ReadyTimeout, cancellationToken);
                 handedOff = result == DesktopStartStatus.Ready;
+                if (result == DesktopStartStatus.ExitedBeforeReady && process.ExitCode == DesktopAlreadyRunningExitCode)
+                    result = DesktopStartStatus.AlreadyRunning;
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
