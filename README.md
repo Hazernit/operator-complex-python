@@ -51,15 +51,16 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [ed29d50](https://github.com/Hazernit/operator-complex-python/actions/runs/50528739841) | Desktop dev releases | Успешно |
+| [5d0fb81](https://github.com/Hazernit/operator-complex-python/actions/runs/50529875142) | Desktop dev releases | В работе |
 | [5d0fb81](https://github.com/Hazernit/operator-complex-python/actions/runs/50529631649) | Linux source launcher | Успешно |
-| [5d0fb81](https://github.com/Hazernit/operator-complex-python/actions/runs/50529631631) | Python tests | В работе |
+| [5d0fb81](https://github.com/Hazernit/operator-complex-python/actions/runs/50529631631) | Python tests | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 6
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #149](https://github.com/Hazernit/operator-complex-python/pull/149) | feat: добавить источник Simulation в Dashboard v2 (Refs &#35;104, &#35;27) | Открыт |
 | [PR #147](https://github.com/Hazernit/operator-complex-python/pull/147) | Укрепить WebSocket учебной телеметрии Dashboard v1 | Открыт |
 | [PR #148](https://github.com/Hazernit/operator-complex-python/pull/148) | Добавить опциональное хранение учебных сессий в PostgreSQL | Открыт |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Черновик |
