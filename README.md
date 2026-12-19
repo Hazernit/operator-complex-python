@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 20:38 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 20:39 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 21
+## Принято в main · 22
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #93](https://github.com/Hazernit/operator-complex-python/pull/93) | Добавить поток учебной телеметрии Dashboard v1 (&#35;3) | 19.12  20:39 |
 | [PR #133](https://github.com/Hazernit/operator-complex-python/pull/133) | docs: результаты учебного исследования ROS 2 и Gazebo (refs &#35;24) | 19.12  20:38 |
 | [PR #94](https://github.com/Hazernit/operator-complex-python/pull/94) | feat(backend): снимок Dashboard v1 через GET /api/v1/vehicles | 19.12  20:35 |
 | [PR #114](https://github.com/Hazernit/operator-complex-python/pull/114) | Отчёт команды и распределение задач в Excel | 19.12  20:33 |
@@ -37,18 +38,17 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [9c0bec1](https://github.com/Hazernit/operator-complex-python/actions/runs/50518303264) | Desktop dev releases | В работе |
-| [9a82488](https://github.com/Hazernit/operator-complex-python/actions/runs/50518480671) | Linux source launcher | В очереди |
-| [9a82488](https://github.com/Hazernit/operator-complex-python/actions/runs/50518480668) | Python tests | В очереди |
+| [9c0bec1](https://github.com/Hazernit/operator-complex-python/actions/runs/50518303264) | Desktop dev releases | Успешно |
+| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554614) | Linux source launcher | В работе |
+| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554561) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | Открыт |
 | [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | Открыт |
-| [PR #93](https://github.com/Hazernit/operator-complex-python/pull/93) | Добавить поток учебной телеметрии Dashboard v1 (&#35;3) | Открыт |
 | [PR #131](https://github.com/Hazernit/operator-complex-python/pull/131) | feat: учебная симуляция жизненного цикла БПЛА и состояния аккумулятора | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
 
