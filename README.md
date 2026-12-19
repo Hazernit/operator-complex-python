@@ -7,10 +7,11 @@
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 22
+## Принято в main · 23
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | 19.12  20:41 |
 | [PR #93](https://github.com/Hazernit/operator-complex-python/pull/93) | Добавить поток учебной телеметрии Dashboard v1 (&#35;3) | 19.12  20:39 |
 | [PR #133](https://github.com/Hazernit/operator-complex-python/pull/133) | docs: результаты учебного исследования ROS 2 и Gazebo (refs &#35;24) | 19.12  20:38 |
 | [PR #94](https://github.com/Hazernit/operator-complex-python/pull/94) | feat(backend): снимок Dashboard v1 через GET /api/v1/vehicles | 19.12  20:35 |
@@ -39,7 +40,7 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518735494) | Desktop dev releases | В работе |
-| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554614) | Linux source launcher | Успешно |
+| [15d7883](https://github.com/Hazernit/operator-complex-python/actions/runs/50518763697) | Linux source launcher | В работе |
 | [15d7883](https://github.com/Hazernit/operator-complex-python/actions/runs/50518763655) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
