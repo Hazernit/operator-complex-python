@@ -156,7 +156,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.example_choice = QComboBox()
         self.example_choice.setAccessibleName('Пример записи датчиков')
         self.example_choice.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.example_choice.setMinimumContentsLength(len('LiDAR · комната'))
+        self.example_choice.setMinimumContentsLength(12)
         for name, filename in [('LiDAR · комната', 'lidar-room.txt'), ('Сонар · поворот катера', 'sonar-route.txt'), ('LiDAR + сонар', 'mixed-route.txt')]:
             self.example_choice.addItem(name, filename)
         self.example_choice.setToolTip(self.example_choice.currentText())
