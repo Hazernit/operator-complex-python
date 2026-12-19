@@ -7,7 +7,7 @@ END = "<!-- readme-gallery:end -->"
 DEST = Path("docs/readme-gallery")
 CAPTURES = ("overview-1440x900", "telemetry", "sensors", "web", "report", "history", "settings")
 SOURCES = {name: Path("output/screenshots") / f"{name}.png" for name in CAPTURES}
-SOURCES["launcher"] = Path("launcher/screenshots/launcher-waiting-39.png")
+SOURCES["launcher"] = Path("launcher/screenshots/launcher-waiting-linux.png")
 
 
 def gallery():

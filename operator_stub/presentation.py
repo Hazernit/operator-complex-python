@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import math
 from numbers import Real
 
-from .models import MISSION_PAUSED, State
+from .models import FLIGHT_FLYING, FLIGHT_LABELS, MISSION_PAUSED, State, flight_text
 
 
 @dataclass(frozen=True)
@@ -32,8 +32,8 @@ class Warning:
 _PROFILES = {
     "БПЛА": Profile(
         "БПЛА", "Воздушная среда",
-        "W/S — движение, A/D — курс. Высота автоматически удерживается.",
-        "Квадрокоптер: плавный разгон и торможение, инерция вектора скорости. Высота фиксирована: 8 м; полный 3D-полёт не моделируется.",
+        "Сначала «Взлёт». W/S — движение, A/D — курс.",
+        "Квадрокоптер: взлёт, удержание высоты, посадка. При низком заряде или потере связи сам возвращается и садится. Крен, тангаж и ветер не моделируются.",
     ),
     "НРТК": Profile(
         "НРТК", "Наземная среда",
@@ -77,17 +77,31 @@ def metric_value(state: State, semantic: str) -> float | None:
     return result if math.isfinite(result) and 0 <= result <= 100 else None
 
 
+def mode_text(state: State) -> str:
+    """Режим для показа: фаза полёта БПЛА важнее общего режима управления."""
+    if state.connected and not state.steerable:
+        return flight_text(state.flight_state, state.failsafe)
+    if state.connected and state.flight_state == FLIGHT_FLYING and state.mode == "Ожидание":
+        return FLIGHT_LABELS[FLIGHT_FLYING]
+    return state.mode
+
+
 def warnings_for(state: State) -> list[Warning]:
     """Вычислить активные предупреждения без изменения состояния платформы."""
     result: list[Warning] = []
     if state.collision:
         result.append(Warning('collision', 'WARNING', 'Контакт с препятствием в учебной среде. Движение остановлено; измените маршрут или отведите платформу.'))
     if not state.connected:
-        result.append(Warning(
-            "offline", "WARNING",
-            "Источник отключён. На карте сохранено последнее известное положение; показания не актуальны.",
-        ))
+        message = "Источник отключён. На карте сохранено последнее известное положение; показания не актуальны."
+        if state.airborne:
+            message += " БПЛА был в воздухе: он сам возвращается к точке взлёта и садится."
+        result.append(Warning("offline", "WARNING", message))
     else:
+        if state.failsafe and state.flight_state in FLIGHT_LABELS:
+            result.append(Warning(
+                "failsafe", "CRITICAL" if state.airborne else "WARNING",
+                f"Бортовая защита БПЛА: {state.failsafe} — {FLIGHT_LABELS[state.flight_state].lower()}.",
+            ))
         battery = metric_value(state, "battery_percent")
         link = metric_value(state, "link_quality_percent")
         if battery is None:

@@ -19,7 +19,7 @@ Desktop UI и представление данных. Пока совмести
 
 Зависимости оформления должны идти из `operator_stub.design` в `frontend.desktop.design`. Новый модуль не должен импортировать `operator_stub`. Логику воспроизведения, модели и источники данных этот перенос не затрагивает.
 
-В `pyproject.toml` к `operator_stub*` добавлены точные пакеты `frontend` и `frontend.desktop`. Это часть первого переноса, которую проверяем вместе с #34. Сборка PyInstaller следует отдельной точке входа `scripts/desktop_release_entry.py`, поэтому её проверяем отдельно от wheel. Успешный запуск из checkout сам по себе не проверяет состав установленных артефактов.
+В `pyproject.toml` явно перечислены пакеты desktop. Учебные записи из `examples/` входят в wheel как `operator_stub/examples/`. Команда `python scripts/check_wheel.py` устанавливает wheel во временное окружение вне checkout, проверяет точки входа и открытие всех записей из меню. Сборка PyInstaller проверяет отдельную точку входа `scripts/desktop_release_entry.py` и ресурсы распакованного архива.
 
 
 ## Учебная телеметрия dashboard (#7)

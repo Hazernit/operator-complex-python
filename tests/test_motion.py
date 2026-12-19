@@ -4,7 +4,10 @@ import math
 import unittest
 
 from operator_stub.adapters.mock import MockAdapter
-from operator_stub.models import MISSION_COMPLETED, MISSION_PAUSED, Point, Pose
+from operator_stub.models import (
+    FLIGHT_FLYING, FLIGHT_GROUND, FLIGHT_LANDING, FLIGHT_RETURN,
+    MISSION_COMPLETED, MISSION_PAUSED, Point, Pose,
+)
 from operator_stub.motion import MotionModel
 from operator_stub.service import OperatorService
 from operator_stub.world import raycast
@@ -14,6 +17,14 @@ def adapter(kind="БЭК", x=18, y=10):
     result = MockAdapter({"id": "test", "name": "Учебная модель", "kind": kind,
                           "initial_pose": {"x": x, "y": y, "heading": 0}})
     result.connect()
+    return result
+
+
+def model_ready_to_move(kind, x=10, y=10, battery=None):
+    result = MotionModel(kind, Pose(x, y, 0), battery)
+    if kind == "БПЛА":
+        result.takeoff(3)
+        result.step(0, 0, 4)
     return result
 
 
@@ -104,9 +115,10 @@ class MotionTests(unittest.TestCase):
         self.assertTrue(any("Истёк срок ручной команды" in event.message for event in service.events))
 
     def test_uav_yaw_does_not_instantly_rotate_world_velocity(self):
-        drone = MotionModel("БПЛА", Pose(10, 10, 0))
+        drone = model_ready_to_move("БПЛА")
         drone.step(1, 0, 2)
         before_vx = drone.vx
+        self.assertGreater(before_vx, 3)
         drone.step(1, 1, 0.05)
         self.assertGreater(drone.vx, before_vx - 0.11)
         self.assertLess(math.hypot(drone.vx - before_vx, drone.vy), 0.101)
@@ -114,15 +126,65 @@ class MotionTests(unittest.TestCase):
     def test_motion_is_consistent_across_public_time_steps(self):
         for kind in ("БПЛА", "НРТК", "БЭК"):
             with self.subTest(kind=kind):
-                a = MotionModel(kind, Pose(10, 10, 0))
-                b = MotionModel(kind, Pose(10, 10, 0))
+                a = model_ready_to_move(kind)
+                b = model_ready_to_move(kind)
                 for _ in range(20):
                     a.step(0.6, 0.2, 0.2)
                 for _ in range(80):
                     b.step(0.6, 0.2, 0.05)
+                self.assertGreater(a.distance_travelled, 1)
                 self.assertAlmostEqual(a.pose.x, b.pose.x, places=8)
                 self.assertAlmostEqual(a.pose.y, b.pose.y, places=8)
                 self.assertAlmostEqual(a.pose.heading, b.pose.heading, places=8)
+
+    def test_uav_ignores_input_on_the_ground_and_climbs_within_vertical_limits(self):
+        drone = MotionModel("БПЛА", Pose(10, 10, 0))
+        drone.step(1, 1, 1)
+        self.assertEqual((drone.pose, drone.altitude), (Pose(10, 10, 0), 0))
+        drone.takeoff(8)
+        for _ in range(160):
+            before = drone.altitude
+            drone.step(0, 0, 0.05)
+            self.assertLessEqual(drone.altitude - before, 2.0 * 0.05 + 1e-9)
+            self.assertLessEqual(drone.altitude, 8)
+        self.assertEqual(drone.flight, FLIGHT_FLYING)
+        self.assertAlmostEqual(drone.altitude, 8, delta=0.05)
+        drone.land()
+        for _ in range(200):
+            before = drone.altitude
+            drone.step(1, 0, 0.05)
+            self.assertLessEqual(before - drone.altitude, 1.5 * 0.05 + 1e-9)
+        self.assertEqual((drone.flight, drone.altitude, drone.pose.x), (FLIGHT_GROUND, 0, 10))
+
+    def test_uav_low_battery_returns_to_takeoff_point_and_lands(self):
+        drone = model_ready_to_move("БПЛА", battery=22)
+        drone.step(0.5, 0, 5.5)
+        self.assertEqual((drone.flight, drone.failsafe), (FLIGHT_FLYING, None))
+        self.assertGreater(drone.pose.x, 15)
+        drone.step(0.5, 0, 1)
+        self.assertEqual((drone.flight, drone.failsafe), (FLIGHT_RETURN, "низкий заряд"))
+        drone.step(0.5, 0, 30)
+        self.assertEqual((drone.flight, drone.altitude), (FLIGHT_GROUND, 0))
+        self.assertLess(math.hypot(drone.pose.x - 10, drone.pose.y - 10), 0.5)
+
+    def test_uav_critical_battery_forces_landing_that_halt_cannot_cancel(self):
+        drone = model_ready_to_move("БПЛА", battery=11)
+        drone.step(0, 0, 1.5)
+        self.assertEqual((drone.flight, drone.failsafe), (FLIGHT_LANDING, "критический заряд"))
+        drone.halt()
+        drone.step(0, 0, 0.05)
+        self.assertEqual(drone.flight, FLIGHT_LANDING)
+        drone.step(0, 0, 10)
+        self.assertEqual(drone.flight, FLIGHT_GROUND)
+
+    def test_uav_returning_into_obstacle_lands_instead_of_crossing_it(self):
+        drone = model_ready_to_move("БПЛА", x=66, y=43)
+        drone.home = Point(40, 43)
+        drone.return_home("потеря связи")
+        for _ in range(200):
+            drone.step(0, 0, 0.1)
+        self.assertEqual((drone.flight, drone.failsafe), (FLIGHT_GROUND, "потеря связи"))
+        self.assertGreater(drone.pose.x, 58)
 
     def test_lidar_echo_comes_from_geometric_obstacle(self):
         robot = adapter("НРТК", x=18, y=20)
@@ -153,6 +215,9 @@ class MotionTests(unittest.TestCase):
         for platform_id, state in service.platforms.items():
             service.connect(platform_id)
             service.set_route(platform_id, [Point(state.pose.x + 10, state.pose.y)])
+        service.takeoff("demo-uav", 3)
+        service.tick(4)
+        for platform_id in service.platforms:
             service.start_mission(platform_id)
         for _ in range(300):
             service.tick(0.05)

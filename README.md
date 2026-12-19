@@ -9,7 +9,7 @@
 
 | **Проект 4. Единый операторский комплекс** | [![Отчёт за текущую неделю](https://raw.githubusercontent.com/Hazernit/operator-complex-python/refs/heads/weekly-reports/week.svg)](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) |
 | :---: | :---: |
-| [Участники проекта — список ФИО в Google Таблицах](https://docs.google.com/spreadsheets/d/1Cy7BPlP-4MaFKriTcPAysUTcuEQMEclteKEDpK4UyWw/edit#gid=0) | [Посмотреть отчёт](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) · [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1) |
+| [Участники проекта — список ФИО в Google Таблицах](https://docs.google.com/spreadsheets/d/1Cy7BPlP-4MaFKriTcPAysUTcuEQMEclteKEDpK4UyWw/edit#gid=0) | [Посмотреть отчёт](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) · [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)<br>[Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Задачи (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1) |
 
 > **Этап разработки 0.5:** переход к гибридной компонентно-модульной структуре. [ADR-001: границы и правила миграции](docs/ADR-001-component-architecture.md). Текущий desktop runtime и опубликованные беты остаются 0.4/0.3; резервные каталоги не означают готовые сервисы. Архив исходного состояния: [archive/v0.4-old](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old).
 
@@ -23,12 +23,12 @@
 
 **Учебный прототип единого рабочего места оператора БПЛА (UAV), наземных роботов/НРТК (UGV) и безэкипажных катеров (USV/БЭК)**. Написан на Python и PySide6. Нужен для разработки UI, команд, телеметрии, маршрутов и сценариев до подключения реальных платформ.
 
-> **Сейчас:** локальное desktop-приложение с учебной симуляцией, демонстрационными датчиками и чтением записей. Реального управления оборудованием, FastAPI/backend, ROS 2, Gazebo, PostgreSQL и видеопровайдера **пока нет в `main`** — это следующие этапы командного проекта.
+> Desktop работает автономно с учебной симуляцией, демонстрационными датчиками и записями. Отдельный [локальный Backend на FastAPI](backend/README.md) возвращает учебный снимок Dashboard v1. Для запуска Desktop сервер не требуется.
 >
 > **Безопасность:** кнопка **СТОП** останавливает локальную модель; это не аппаратная аварийная остановка физического робота.
 
 <!-- readme-gallery:start -->
-<!-- sha256: 647a6f7517a8bd04a8223c7e8e571e07a1c5699845d5b58dfbc76186ab8f895d -->
+<!-- sha256: 67f34318d6c9c72be14f168d47a55d58a1356fdc8b64a229c0edc9edb6b4e6e9 -->
 ![Скриншот нового рабочего пространства 0.4](docs/readme-gallery/overview-1440x900.png)
 
 [Карта и датчики](docs/readme-gallery/sensors.png) · [Телеметрия](docs/readme-gallery/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
@@ -69,6 +69,12 @@
 
 **Автоматические DEV-сборки:** [Releases → prereleases](https://github.com/Hazernit/operator-complex-python/releases) · [статус сборки](https://github.com/Hazernit/operator-complex-python/actions/workflows/desktop-dev.yml) · [формат версий и пакетов](docs/RELEASES.md#автоматические-dev-сборки-из-main). После успешных тестов каждого push в `main` CI собирает Windows x64, macOS Apple Silicon и Linux x64. DEV — экспериментальные сборки, Beta остаются отдельными.
 
+### Linux x64 · готовая DEV-сборка
+
+В [Releases](https://github.com/Hazernit/operator-complex-python/releases) выберите один DEV-тег и скачайте `*-new-interface-Linux-x64.tar.gz` и `SHA256SUMS.txt`. Сверьте SHA-256 по имени файла и распакуйте архив целиком. В GNOME Files откройте папку `OperatorComplexNewInterface`, нажмите правой кнопкой на одноимённый исполняемый файл и выберите **«Запустить» (Run)**. Оставьте рядом каталог `_internal`. На Ubuntu 24.04 x64 для этого не понадобились терминал, root или установка Python.
+
+Приветственное окно распространяется отдельно в `*-launcher-v0.1.0-Linux-x64.tar.gz`. Самостоятельно оно только проверяет манифест. Для перехода к Desktop распакуйте оба архива одного выпуска и [передайте Launcher абсолютный путь](launcher/README.md#linux-x64). Отдельная установка .NET для этого пакета не нужна. AppImage, DEB и ярлык меню пока не поставляются. [Результаты приёмки Ubuntu и ограничения](docs/qa/linux-2026-12-19/README.md).
+
 **Обе редакции уже опубликованы** в [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases) и доступны независимо друг от друга. **Technical 0.3** сохраняет техническое представление, **New Interface 0.4** предлагает новый рабочий интерфейс. Пока это **два отдельных направления**, а не замена старой функциональности новым дизайном.
 
 | Редакция | Windows 10/11 x64 | macOS Apple Silicon |
@@ -105,18 +111,20 @@
 | Возможность | Состояние в `main` | Что важно знать |
 | --- | --- | --- |
 | Окно оператора на PySide6 | ✅ Прототип | Список платформ, поиск, карточки и общие органы управления |
-| БПЛА, НРТК и БЭК | ✅ Локальные модели | Независимая симуляция, **на карте видна одна выбранная** платформа, не три сразу |
+| БПЛА, НРТК и БЭК | ✅ Локальные модели | Обзор выбранной платформы и «Общая карта» с фильтрами трёх локальных моделей |
 | Ручное управление / WASD / маршруты | ✅ В симуляции | Инерция моделей, запуск, пауза, продолжение и отмена маршрута |
 | LiDAR, сонар, эхолот | ✅ Демонстрационные данные | Синтетические показания, не измерения реального оборудования |
 | Импорт TXT/CSV | ✅ | Воспроизведение записи без отправки команд роботу |
 | Предупреждения и offline/stale | ✅ Для локальной модели | Нет аппаратного подтверждения состояния |
 | Windows/macOS-запускатели | ✅ Исходники | `.bat` добавлены из 0.3; реальные сценарии установки на Windows ещё требуют проверки |
-| FastAPI, БД, WebSocket/live-флот | ⏳ В разработке | Отдельные направления команды, см. [Issues](https://github.com/Hazernit/operator-complex-python/issues) |
+| FastAPI · Dashboard v1 | ✅ Локальное чтение | [Запуск и проверка](backend/README.md) · `GET /api/v1/vehicles` на `127.0.0.1` без БД |
+| WebSocket · Dashboard v1 | ✅ Локальное чтение | Учебный поток с курсором, повтором и resync; штатное подключение Desktop ещё в #7 |
+| Постоянное хранение | ⏳ В разработке | [Отдельный этап #3](https://github.com/Hazernit/operator-complex-python/issues/3) |
 | ROS 2 / Gazebo / реальные платформы / видео | ⏳ Не подключены | Этапы интеграции, не готовые функции |
 
 ## Быстрый запуск из исходников
 
-Если нужно **просто открыть готовое приложение**, скачайте ZIP своей редакции и ОС в [разделе бета-сборок](#скачать-приложение--две-бета-версии): там уже есть EXE/APP, устанавливать Python не требуется.
+Для готового приложения см. [Linux x64 DEV и бета-сборки Windows/macOS](#скачать-приложение--dev-и-две-бета-версии).
 
 Ниже описан **запуск именно из исходного кода** (текущая ветка `main` — New Interface 0.4; техническая редакция развивается отдельно в [`develop/technical`](https://github.com/Hazernit/operator-complex-python/tree/develop/technical)). Сначала склонируйте проект:
 
@@ -177,6 +185,8 @@ sh run-linux.sh
 QT_QPA_PLATFORM=offscreen sh run-linux.sh --smoke-test
 sh run-linux.sh --setup-only
 ```
+
+На Ubuntu 24.04 с системным Python 3.12 проверьте наличие `python3.12-venv`. Если создание окружения прервалось из-за `ensurepip`, после установки пакета переименуйте оставшуюся неполную `.venv` и повторите запуск. Для X11 при сообщении об отсутствии `libxcb-cursor.so.0` нужен пакет `libxcb-cursor0`. Устанавливайте только недостающие зависимости. Это относится к исходникам.
 
 **Сам Python и системные библиотеки Qt не устанавливаются автоматически.** При ошибках запускатель выводит диагностику `venv`/`ensurepip`, `pip` или фактически отсутствующих библиотек Qt; для известных библиотек приводит названия пакетов Debian/Ubuntu. Установите необходимые пакеты средствами своего дистрибутива. Например, для создания окружения в Debian/Ubuntu может потребоваться `python3-venv` либо пакет `venv` для выбранной версии Python.
 

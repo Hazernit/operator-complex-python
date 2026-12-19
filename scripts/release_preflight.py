@@ -45,7 +45,8 @@ def native_platform():
 def runtime_version():
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     require(isinstance(version, str) and VERSION.fullmatch(version), "pyproject.toml: project.version must be X.Y.Z")
-    for path in ("operator_stub/__main__.py", "scripts/package_desktop.py", "scripts/desktop_release_entry.py",
+    for path in ("operator_stub/__main__.py", "frontend/__main__.py", "frontend/desktop/design.py",
+                 "scripts/package_desktop.py", "scripts/desktop_release_entry.py",
                  "config/demo_platforms.json", "examples/lidar-room.txt", "examples/sonar-route.txt", "examples/mixed-route.txt"):
         require((ROOT / path).is_file(), f"Python runtime: restore missing required file {path}")
     return version
@@ -105,8 +106,13 @@ def discover():
                 tfm = prop("TargetFramework")
                 match = re.fullmatch(r"net(\d+)\.\d+", tfm or "")
                 require(match and int(match.group(1)) >= 8, f"{project}: set a cross-platform net8.0+ TargetFramework or explicit manifest")
+                sdk = match.group(1) + ".0.x"
+                sdk_config = ROOT / "global.json"
+                if sdk_config.is_file():
+                    sdk = json.loads(sdk_config.read_text(encoding="utf-8"))["sdk"]["version"]
+                    require(isinstance(sdk, str) and VERSION.fullmatch(sdk), "global.json: sdk.version must be X.Y.Z")
                 components.append({"component": "launcher", "version": v, "kind": "dotnet",
-                                   "project": project.relative_to(ROOT).as_posix(), "assembly": name, "sdk": match.group(1) + ".0.x",
+                                   "project": project.relative_to(ROOT).as_posix(), "assembly": name, "sdk": sdk,
                                    "targets": {key: {} for key in PLATFORMS}})
                 statuses.append({"component": "launcher", "version": v, "status": "configured", "targets": list(PLATFORMS)})
                 continue
@@ -169,8 +175,13 @@ def build_extras(tag, target, out):
             shutil.rmtree(folder)
         if c["kind"] == "dotnet":
             require(shutil.which("dotnet"), "Launcher: install the .NET SDK matching TargetFramework/global.json")
-            run(["dotnet", "publish", str(ROOT / c["project"]), "-c", "Release", "-r", PLATFORMS[target],
+            project = ROOT / c["project"]
+            run(["dotnet", "publish", str(project), "-c", "Release", "-r", PLATFORMS[target],
                  "--self-contained", "true", "-o", str(folder)])
+            manifest_name = "launcher.manifest.json"
+            manifest = json.loads(project.with_name(manifest_name).read_text(encoding="utf-8"))
+            manifest["version"] = info["version"]
+            (folder / manifest_name).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             entry = c["assembly"] + (".exe" if target == "Windows-x64" else "")
             smoke = [["{entry}", "--verify-bundle"], ["{entry}", "--smoke-test"]]
         else:
@@ -209,6 +220,9 @@ def build_extras(tag, target, out):
         extracted = verify / name
         executable = checked_path(entry, extracted)
         require(executable.is_file(), f"{name}: missing extracted executable")
+        if c["kind"] == "dotnet":
+            actual = json.loads((extracted / manifest_name).read_text(encoding="utf-8")).get("version")
+            require(actual == info["version"], f"Launcher: extracted desktop version {actual!r}, expected {info['version']}")
         if target != "Windows-x64":
             require(os.access(executable, os.X_OK), f"{name}: extracted entry is not executable")
         for cmd in smoke:

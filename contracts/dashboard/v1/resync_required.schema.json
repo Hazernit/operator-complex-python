@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/dashboard/v1/resync_required.schema.json",
+  "title": "Dashboard v1 — требуется новый снимок",
+  "type": "object",
+  "required": ["schema_version", "type", "stream_id", "reason"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "type": {"const": "resync_required"},
+    "stream_id": {"type": "string", "pattern": "\\S"},
+    "reason": {"type": "string", "pattern": "\\S", "examples": ["cursor_unavailable"]}
+  }
+}

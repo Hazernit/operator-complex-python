@@ -45,13 +45,16 @@ class Row:
     title: str
     detail: str
     url: str
+    author: str = ""
+    created: str = ""
 
 
 def pages(path, key=None):
     """Use page numbers so we can stop reading closed PRs before the reporting period."""
     page = 1
     while True:
-        endpoint = f"repos/{REPO}/{path}&per_page=100&page={page}"
+        separator = "&" if "?" in path else "?"
+        endpoint = f"repos/{REPO}/{path}{separator}per_page=100&page={page}"
         result = json.loads(subprocess.check_output(["gh", "api", endpoint], timeout=60))
         items = result[key] if key else result
         yield from items
@@ -67,7 +70,8 @@ def clean(text):
 
 def pull_row(pr, when):
     number = int(pr["number"])
-    return Row(f"PR #{number}", clean(pr["title"]), when, f"{URL}/pull/{number}")
+    return Row(f"PR #{number}", clean(pr["title"]), when, f"{URL}/pull/{number}",
+               (pr.get("user") or {}).get("login", "").lower(), pr.get("created_at", ""))
 
 
 def changes(week):
@@ -121,7 +125,7 @@ def escape(text):
     return re.sub(r"[^\w .,:/()\-–—]", lambda m: f"&#{ord(m[0])};", text)
 
 
-def render(out, week, accepted, pending, runs):
+def render(out, week, accepted, pending, runs, *, excel=False):
     from weekly_report_pdf import write_pdf
 
     out.mkdir(parents=True, exist_ok=True)
@@ -134,6 +138,10 @@ def render(out, week, accepted, pending, runs):
     text = [f"# {week.title}", "", "**Проект 4 · Единый операторский комплекс**  ",
             f"{week.dates} · Обновлено {stamp}", "",
             f"[Скачать PDF]({URL}/raw/refs/heads/weekly-reports/report.pdf?download=1)", ""]
+    if excel:
+        base = f"{URL}/raw/refs/heads/weekly-reports"
+        text.extend([f"[Отчёт команды (Excel)]({base}/team.xlsx?download=1) · "
+                     f"[Распределение задач (Excel)]({base}/tasks.xlsx?download=1)", ""])
     for title, rows, empty in parts:
         text.extend([f"## {title} · {len(rows)}", ""])
         if rows:
@@ -160,5 +168,10 @@ def render(out, week, accepted, pending, runs):
 
 
 if __name__ == "__main__":
+    from team_report import build
+
     current = Week(dt.datetime.now(MSK))
-    render(Path("output/weekly"), current, *changes(current), checks(current))
+    folder = Path("output/weekly")
+    accepted, pending = changes(current)
+    render(folder, current, accepted, pending, checks(current), excel=True)
+    build(folder, current, accepted, pending)

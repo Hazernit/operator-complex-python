@@ -58,6 +58,12 @@ class DashboardV1Tests(unittest.TestCase):
         self.assertEqual(view.status, DashboardStatus.EMPTY)
         self.assertEqual(view.platforms, ())
 
+    def test_reads_compact_legacy_utc_timestamp(self):
+        record = dict(VEHICLE, observed_at="20261212T120001.250Z")
+        self.assertTrue(self.client.accept_snapshot(snapshot(record)))
+        card, = self.client.view(PLAYBACK_NOW).platforms
+        self.assertEqual(card.reading.observed_at, PLAYBACK_NOW + timedelta(milliseconds=250))
+
     def test_updates_are_full_replacements_ordered_by_sequence(self):
         self.client.accept_snapshot(snapshot(VEHICLE, dict(VEHICLE, id="test-2")))
         updated = dict(VEHICLE, label="Новое имя", position=None, heading_deg=None, speed_mps=0, battery_pct=80)
@@ -138,6 +144,9 @@ class DashboardV1Tests(unittest.TestCase):
             dict(VEHICLE, speed_mps=-1), dict(VEHICLE, link_pct=101),
             dict(VEHICLE, speed_mps=float("inf")), dict(VEHICLE, speed_mps=10**400),
             dict(VEHICLE, observed_at="2026-12-12T12:00:00+01:00"),
+            dict(VEHICLE, observed_at="2026-12-12 12:00:01.250Z"),
+            dict(VEHICLE, observed_at="2026-12-12T12:00Z"),
+            dict(VEHICLE, observed_at="2026-12-12T12:00:01,250Z"),
             {key: value for key, value in VEHICLE.items() if key != "link_pct"},
         )
         for vehicle in invalid_records:
