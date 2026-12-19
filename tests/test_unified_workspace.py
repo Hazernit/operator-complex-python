@@ -150,3 +150,17 @@ class UnifiedWorkspaceTests(unittest.TestCase):
             self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
             self.assertEqual(window.stop_button.visibleRegion().boundingRect(), window.stop_button.rect())
             self.assertEqual((window.width(), window.height()), (1280, 800))
+
+    def test_replay_controls_fit_at_minimum_width_with_larger_text(self):
+        window = self.window()
+        window.sensor_page.widget().setStyleSheet(
+            'QLabel, QPushButton, QComboBox, QCheckBox { font-size: 19px; }'
+        )
+        window.load_sensor_file(ROOT / 'examples' / 'lidar-room.txt')
+        window.resize(1100, 720)
+        window.main_splitter.setSizes([850, 270])
+        self.app.processEvents()
+        self.app.processEvents()
+        self.assertEqual(window.sensor_page.horizontalScrollBar().maximum(), 0)
+        for control in (window.play_button, window.play_speed, window.sensor_example_button):
+            self.assertGreaterEqual(control.width(), control.sizeHint().width())

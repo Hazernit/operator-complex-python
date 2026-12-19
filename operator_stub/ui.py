@@ -55,6 +55,38 @@ def button(text, callback=None, name=None):
     return result
 
 
+class SensorScrollArea(QScrollArea):
+    def __init__(self, page, rows):
+        super().__init__()
+        self._rows = rows
+        self.setWidgetResizable(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setWidget(page)
+
+    def fit_controls(self):
+        page = self.widget()
+        if page is None:
+            return
+        margins = page.layout().contentsMargins()
+        available = self.viewport().width() - margins.left() - margins.right()
+        for row in self._rows:
+            controls = [row.itemAt(i).widget() for i in range(row.count())]
+            widths = [max(control.sizeHint().width(), control.minimumWidth())
+                      for control in controls if control is not None]
+            needed = sum(widths) + row.spacing() * (len(widths) - 1)
+            direction = QHBoxLayout.Direction.TopToBottom if available < needed else QHBoxLayout.Direction.LeftToRight
+            if row.direction() != direction:
+                row.setDirection(direction)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fit_controls()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.fit_controls()
+
+
 class OperatorWindow(WorkspaceMixin, QMainWindow):
     def __init__(self, config_path=None, *, workspace_settings=None):
         super().__init__()
@@ -117,12 +149,12 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.example_choice.addItem(name, filename)
         self.sensor_example_button = button('Открыть пример', self._load_sensor_example)
         self.return_simulation_button = button('К симуляции', self._leave_replay)
-        self.sensor_files = QHBoxLayout()
+        files = QHBoxLayout()
         for control in (self.load_sensor_button, self.example_choice,
                         self.sensor_example_button, self.return_simulation_button):
-            self.sensor_files.addWidget(control)
-        self.sensor_files.addStretch()
-        layout.addLayout(self.sensor_files)
+            files.addWidget(control)
+        files.addStretch()
+        layout.addLayout(files)
         self.sensor_source = label('', 'muted', True)
         layout.addWidget(self.sensor_source)
         playback = QHBoxLayout()
@@ -149,7 +181,6 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.layer_controls[key] = control
             layers.addWidget(control)
         layers.addStretch()
-        self.sensor_layers = layers
         layout.addLayout(layers)
         self.sensor_table = QTableWidget(0, 5)
         self.sensor_table.setHorizontalHeaderLabels(['Датчик', 't измерения, с', 'Угол, °', 'Дальность, м', 'Ширина луча, °'])
@@ -159,9 +190,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.sensor_table.verticalHeader().setVisible(False)
         self.sensor_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         layout.addWidget(self.sensor_table, 1)
-        area = self._scroll_page(page)
-        self.sensor_viewport = area.viewport()
-        return area
+        return SensorScrollArea(page, (files, playback, layers))
 
     def _set_map_layer(self, name, value):
         setattr(self.map, name, value)
@@ -683,6 +712,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.load_sensor_button.setEnabled(not loading)
         self.sensor_example_button.setEnabled(not loading)
         self.return_simulation_button.setEnabled(player is not None or loading)
+        previous_time = self.play_time.text()
+        previous_action = self.play_button.text()
         if player:
             self.play_button.setText('Пауза' if player.playing else 'Воспроизвести')
             elapsed, duration = player.time_s - player.times[0], player.recording.duration
@@ -696,6 +727,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.sensor_source.setText('Имитируемые датчики · Трек по локализации · LiDAR — точки, сонар — дуги · Для загрузки файла нажмите «Загрузить TXT».')
         if loading:
             self.sensor_source.setText('Подготовка TXT в фоне… Текущий источник сохранён. «К симуляции» отменяет загрузку.')
+        if self.sensor_page.isVisible() and (self.play_time.text(), self.play_button.text()) != (previous_time, previous_action):
+            self.sensor_page.fit_controls()
         readings = frame.readings[:500] if frame else ()
         self.sensor_table.setRowCount(len(readings))
         for row, reading in enumerate(readings):
@@ -848,16 +881,6 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
     def eventFilter(self,watched,event):
         if event.type() == QEvent.Type.Resize and watched is self.inspector:
             self._fit_inspector(event.size().height())
-        if event.type() == QEvent.Type.Resize and watched is self.sensor_viewport:
-            # Fit to the viewport, not to the child page's previous minimum width.
-            margins = self.sensor_page.widget().layout().contentsMargins()
-            available = event.size().width() - margins.left() - margins.right()
-            direction = QHBoxLayout.Direction
-            for row in (self.sensor_files, self.sensor_layers):
-                count = row.count() - 1  # trailing stretch
-                needed = sum(row.itemAt(i).sizeHint().width() for i in range(count))
-                needed += row.spacing() * (count - 1)
-                row.setDirection(direction.TopToBottom if available < needed else direction.LeftToRight)
         # Read-only native tables and direction buttons still receive demo input.
         if event.type() in (QEvent.Type.KeyPress,QEvent.Type.KeyRelease):
             shortcut_modifiers = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier
