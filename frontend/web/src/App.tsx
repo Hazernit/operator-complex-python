@@ -32,6 +32,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
   const [navigation, setNavigation] = useState(() => ({ hash: window.location.hash, fromLink: false }));
   const main = useRef<HTMLElement>(null);
   const embedded = window.location.protocol === 'operator-recordings:';
+  const desktopPage = embedded && nav.find(item => `#desktop/${item.anchor}` === navigation.hash);
   const [preferences, setPreferences] = useState(() => embedded ? defaultPreferences : readPreferences());
   const [metric, setMetric] = useState(preferences.chartMetric);
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -71,7 +72,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
 
   const recordings = catalog.status === 'ready' ? catalog.recordings : [];
   const hasRecordings = recordings.length > 0;
-  const page = (hasRecordings && nav.find(item => `#${item.anchor}` === navigation.hash)) || nav[0];
+  const page = desktopPage || (hasRecordings && nav.find(item => `#${item.anchor}` === navigation.hash)) || nav[0];
   const currentSection = page.anchor;
   const stats = [
     { label: 'Всего записей', value: formatNumber(recordings.length), detail: 'В учебном каталоге', icon: FolderOpen },
@@ -80,12 +81,12 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
   ];
 
   return (
-    <div className="shell">
+    <div className={desktopPage ? 'shell workspace-panel' : 'shell'}>
       <a className="skip-link" href="#main-content" onClick={event => {
         event.preventDefault();
         main.current?.focus();
       }}>К содержимому</a>
-      <aside className="sidebar">
+      {!desktopPage && <aside className="sidebar">
         <a className="brand" href="#overview">
           <span className="brand-icon"><Activity size={21} aria-hidden="true" /></span>
           <span><strong>Operator Complex</strong><small>Московский Политех</small></span>
@@ -101,10 +102,10 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
           <span className="sidebar-note-icon"><Database size={16} aria-hidden="true" /></span>
           <span><strong>Учебная среда</strong><small>Локальный набор данных</small></span>
         </div>
-      </aside>
+      </aside>}
 
       <div className="content">
-        <header className="topbar">
+        {!desktopPage && <header className="topbar">
           <span>Рабочее пространство <span aria-hidden="true">/</span> <strong>{page.title}</strong></span>
           <div className="topbar-actions">
             <span className="mode"><span aria-hidden="true" />Только просмотр</span>
@@ -112,7 +113,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
               <Settings size={16} aria-hidden="true" />Настройки
             </button>}
           </div>
-        </header>
+        </header>}
         <main className="main" id="main-content" ref={main} tabIndex={-1} aria-labelledby="section-heading">
           <header className="page-heading">
             <div>
@@ -163,7 +164,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
                 <RecordingTable recordings={recordings} pageSize={preferences.historyPageSize} />
               </div>
               <div hidden={currentSection !== 'reports'}>
-                <ReportPanel recordings={recordings} allowExport={!embedded} />
+                <ReportPanel recordings={recordings} allowExport={!embedded || Boolean(desktopPage)} />
               </div>
               <div hidden={currentSection !== 'about'}>
                 <section className="card guide" aria-labelledby="about-title">
@@ -180,7 +181,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
               </div>
             </>
           )}
-          <footer className="footer"><span>Operator Complex</span><span>Учебные данные · Московский Политех</span></footer>
+          {!desktopPage && <footer className="footer"><span>Operator Complex</span><span>Учебные данные · Московский Политех</span></footer>}
         </main>
       </div>
       {settingsVisible && <SettingsDialog preferences={preferences} onSave={applyPreferences}

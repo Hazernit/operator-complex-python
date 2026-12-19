@@ -5,7 +5,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 import time
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QSize, Qt
+from PySide6.QtCore import QByteArray, QEasingCurve, QPointF, QPropertyAnimation, QSignalBlocker, QSize, Qt
 from PySide6.QtGui import QAction, QFont, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
@@ -17,7 +17,25 @@ from PySide6.QtWidgets import (
 from .design import COLORS, FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
 from .map_widget import MapWidget
 from .models import MISSION_RUNNING, Point
+from .panels import RecordingsPanel, SimulationPage, WrappingRow
 from .presentation import metric_value, mode_text, warnings_for
+
+
+SECTIONS = {
+    'desktop': ('Рабочий стол', 'map'),
+    'control': ('Управление', 'route'),
+    'fleet_map': ('Общая карта', 'map'),
+    'simulation': ('3D-симуляция', 'ground'),
+    'telemetry': ('Телеметрия', 'chart'),
+    'sensors': ('Датчики', 'sensor'),
+    'history': ('История', 'log'),
+    'analytics': ('Аналитика', 'chart'),
+    'settings': ('Настройки', 'settings'),
+}
+NATIVE_SECTION = {
+    'map': 'desktop', 'fleet_map': 'fleet_map', 'telemetry': 'telemetry',
+    'sensors': 'sensors', 'events': 'history', 'camera': 'desktop', 'details': 'desktop',
+}
 
 
 def text(value, name=None, wrap=False):
@@ -73,6 +91,16 @@ class _PlatformList(QListWidget):
         super().keyPressEvent(event)
 
 
+class _SectionButton(QPushButton):
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            if not event.isAutoRepeat():
+                self.click()
+            event.accept()
+        else:
+            super().keyPressEvent(event)
+
+
 class WorkspaceMixin:
     def _fit_inspector(self, height):
         compact = height < 540
@@ -88,41 +116,95 @@ class WorkspaceMixin:
         self._speed_history=defaultdict(lambda:deque(maxlen=150))
         self._command_results={}
         self._workspace_mode='map'
-        self._workspace_pages = QStackedWidget()
-        self.setCentralWidget(self._workspace_pages)
-        central = QWidget(objectName='workspace')
-        self._workspace_pages.addWidget(central)
-        root=QHBoxLayout(central);root.setContentsMargins(0,0,0,0);root.setSpacing(0)
-        root.addWidget(self._build_sidebar())
-        main=QWidget();outer=QVBoxLayout(main);outer.setContentsMargins(24,15,20,10);outer.setSpacing(12)
-        top=QHBoxLayout();top.setSpacing(10)
-        top.addWidget(text('Единый операторский комплекс','muted'))
-        top.addWidget(text('/','muted'));top.addWidget(text('Рабочее пространство','muted'));top.addStretch()
-        top.addWidget(text('DEMO / SIMULATION','badge'))
+        self._active_section = 'desktop'
+        self._map_view_key = None
+        self._map_views = {}
+        self._history_panel = 'events'
+        self._analytics_panel = 'overview'
+        central=QWidget(objectName='workspace');self.setCentralWidget(central)
+        shell = QVBoxLayout(central)
+        shell.setContentsMargins(0, 0, 0, 0)
+        shell.setSpacing(0)
+        self.workspace_header = QFrame(objectName='workspaceHeader')
+        top = QHBoxLayout(self.workspace_header)
+        top.setContentsMargins(24, 10, 20, 10)
+        top.setSpacing(18)
+        top.addWidget(text('OPERATOR COMPLEX', 'workspaceName'))
+        self.section_title = text(SECTIONS['desktop'][0], 'sceneTitle')
+        top.addWidget(self.section_title)
+        top.addStretch()
+        self.mode_status = text('Локальный режим', 'muted')
+        top.addWidget(self.mode_status)
         self.overall_status=text('','muted');top.addWidget(self.overall_status)
+        self.workspace_stop = action('Стоп демо', self._stop, 'stop')
+        self.workspace_stop.setProperty('workspaceNavigation', True)
+        self.workspace_stop.hide()
+        top.addWidget(self.workspace_stop)
         full=action('',self._toggle_fullscreen,symbol='fullscreen');full.setToolTip('Полный экран · Ctrl+Shift+F');full.setAccessibleName('Переключить полноэкранный режим');full.setFixedSize(30,30);top.addWidget(full)
-        outer.addLayout(top)
+        shell.addWidget(self.workspace_header)
+        root = QHBoxLayout()
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        shell.addLayout(root, 1)
+        self.navigation_panel = self._build_navigation()
+        root.addWidget(self.navigation_panel, 6)
+        main = QWidget()
+        outer = QVBoxLayout(main)
+        outer.setContentsMargins(18, 14, 18, 12)
+        outer.setSpacing(12)
+        self.subnav = QWidget()
+        subnav = QHBoxLayout(self.subnav)
+        subnav.setContentsMargins(0, 0, 0, 0)
+        self.subnav_buttons = {}
+        for key, caption in (('events', 'События сеанса'), ('recordings', 'Записи'),
+                             ('overview', 'Обзор записей'), ('reports', 'Отчёты'), ('about', 'О данных')):
+            control = _SectionButton(caption, objectName='nav')
+            control.clicked.connect(lambda checked=False, k=key: self._select_subpanel(k))
+            control.setProperty('workspaceNavigation', True)
+            control.setCheckable(True)
+            self.subnav_buttons[key] = control
+            subnav.addWidget(control)
+        subnav.addStretch()
+        self.subnav.hide()
+        outer.addWidget(self.subnav)
+        self.pages = QStackedWidget()
+        outer.addWidget(self.pages, 1)
+        self.native_page = QWidget()
+        body = QHBoxLayout(self.native_page)
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(12)
+        self.platform_sidebar = self._build_sidebar()
+        body.addWidget(self.platform_sidebar)
+        native = QWidget()
+        body.addWidget(native, 1)
+        native_layout = QVBoxLayout(native)
+        native_layout.setContentsMargins(0, 0, 0, 0)
+        native_layout.setSpacing(9)
         heading=QHBoxLayout();title=QVBoxLayout();title.setSpacing(4)
         self.context_title=text('Обзор платформы','heading');title.addWidget(self.context_title)
-        self.profile_label=text('','muted');title.addWidget(self.profile_label)
-        heading.addLayout(title);heading.addStretch()
+        self.context_title.setWordWrap(True)
+        self.profile_label=text('','muted',True);title.addWidget(self.profile_label)
+        heading.addLayout(title, 1)
         self.context_mode=text('','badge');heading.addWidget(self.context_mode)
-        outer.addLayout(heading)
-        self.source_banner=text('','warning',True);outer.addWidget(self.source_banner)
+        native_layout.addLayout(heading)
+        self.source_banner=text('','warning',True);native_layout.addWidget(self.source_banner)
         self.alert_summary=text('',wrap=True);self.alert_summary.setMinimumHeight(28)
         self.alert_summary.setMaximumHeight(55)
-        outer.addWidget(self.alert_summary)
-        nav=QHBoxLayout();nav.setSpacing(3);self.view_buttons={}
-        for key,caption,symbol in [('map','Обзор','map'),('telemetry','Телеметрия','chart'),('sensors','Датчики','sensor'),('events','События','log'),('camera','Камеры','camera')]:
-            b=action(caption,lambda checked=False,k=key:self._set_workspace(k),'nav',symbol)
-            b.setCheckable(True);self.view_buttons[key]=b;nav.addWidget(b)
-        self.view_buttons['map'].setChecked(True);nav.addStretch()
+        native_layout.addWidget(self.alert_summary)
+        self.view_buttons = {mode: self.section_buttons[NATIVE_SECTION[mode]]
+                             for mode in ('map', 'telemetry', 'sensors', 'events')}
+        camera = action('Камеры', lambda: self._set_workspace('camera'), 'nav', 'camera')
+        camera.setProperty('workspaceNavigation', True)
+        camera.setCheckable(True)
+        self.view_buttons['camera'] = camera
+        heading.addWidget(camera)
         extra=action('Ещё');menu=QMenu(extra)
+        extra.setAccessibleName('Дополнительные разделы платформы')
         for caption,attr in [('Предупреждения','warning_table'),('Особенности платформы','profile_details'),('Подключение оборудования','integration_page')]:
             a=menu.addAction(caption);a.triggered.connect(lambda checked=False,n=attr:self._show_details(getattr(self,n)))
         self.live_action = menu.addAction('Учебная телеметрия API')
         self.live_action.triggered.connect(self._show_live_dashboard)
-        extra.setMenu(menu);nav.addWidget(extra);outer.addLayout(nav)
+        extra.setMenu(menu);heading.addWidget(extra)
         self.main_splitter=QSplitter(Qt.Orientation.Horizontal);self.main_splitter.setChildrenCollapsible(False);self.main_splitter.setHandleWidth(8)
         self.splitter=QSplitter(Qt.Orientation.Vertical);self.splitter.setHandleWidth(7)
         self.map_page=self._build_map_page();self.splitter.addWidget(self.map_page)
@@ -133,22 +215,61 @@ class WorkspaceMixin:
         self.main_splitter.addWidget(self.splitter)
         self.inspector=self._build_inspector();self.main_splitter.addWidget(self.inspector)
         self.main_splitter.setStretchFactor(0,1);self.main_splitter.setStretchFactor(1,0);self.main_splitter.setSizes([850,288])
-        outer.addWidget(self.main_splitter,1)
+        native_layout.addWidget(self.main_splitter,1)
         foot=QHBoxLayout();self.platform_limitation=text('','muted',True);self.platform_limitation.setMaximumHeight(34)
-        foot.addWidget(self.platform_limitation,1);outer.addLayout(foot)
-        root.addWidget(main,1)
+        foot.addWidget(self.platform_limitation,1);native_layout.addLayout(foot)
+        self.pages.addWidget(self.native_page)
+        self.simulation_page = SimulationPage()
+        self.pages.addWidget(self.simulation_page)
+        self.gazebo_lesson_button = self.simulation_page.lesson_button
+        self.gazebo_lesson_button.clicked.connect(self._open_gazebo_lesson)
+        self.settings_page = self._build_settings_page()
+        self.pages.addWidget(self.settings_page)
+        self.recordings_page = RecordingsPanel()
+        self.pages.addWidget(self.recordings_page)
+        root.addWidget(main, 19)
         self._fade_effect=QGraphicsOpacityEffect(self.splitter);self.splitter.setGraphicsEffect(self._fade_effect)
         self._fade=QPropertyAnimation(self._fade_effect,b'opacity',self);self._fade.setDuration(MOTION['context']);self._fade.setEasingCurve(QEasingCurve.Type.OutCubic)
         shortcut=QAction(self);shortcut.setShortcut(QKeySequence('Ctrl+Shift+F'));shortcut.triggered.connect(self._toggle_fullscreen);self.addAction(shortcut)
-        search=QAction(self);search.setShortcut(QKeySequence.StandardKey.Find);search.triggered.connect(self.platform_search.setFocus);self.addAction(search)
+        search=QAction(self);search.setShortcut(QKeySequence.StandardKey.Find);search.triggered.connect(self._focus_platform_search);self.addAction(search)
+        navigation = QAction(self)
+        navigation.setShortcut(QKeySequence('F6'))
+        navigation.triggered.connect(lambda: self.section_buttons[self._active_section].setFocus())
+        self.addAction(navigation)
         self.map.setFocus(Qt.FocusReason.OtherFocusReason)
 
+    def _build_navigation(self):
+        panel = QFrame(objectName='navigation')
+        panel.setMinimumWidth(180)
+        panel.setMaximumWidth(180)
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(12, 17, 12, 14)
+        layout.setSpacing(5)
+        self.section_buttons = {}
+        for key, (caption, _) in SECTIONS.items():
+            control = _SectionButton(caption, objectName='workspaceNav')
+            control.setCheckable(True)
+            control.setChecked(key == 'desktop')
+            control.setProperty('workspaceNavigation', True)
+            control.clicked.connect(lambda checked=False, section=key: self._set_section(section))
+            self.section_buttons[key] = control
+            layout.addWidget(control)
+        layout.addStretch()
+        layout.addWidget(divider())
+        self.backend_status = text('Backend · нет связи', 'muted', True)
+        self.gazebo_status = text('Gazebo · нет данных', 'muted', True)
+        layout.addWidget(self.backend_status)
+        layout.addWidget(self.gazebo_status)
+        return panel
+
+    def _focus_platform_search(self):
+        if self.pages.currentWidget() is not self.native_page or self._active_section == 'control':
+            self._set_section('desktop')
+        self.platform_search.setFocus()
+
     def _build_sidebar(self):
-        sidebar=QWidget(objectName='sidebar');sidebar.setMinimumWidth(226);sidebar.setMaximumWidth(246)
-        side=QVBoxLayout(sidebar);side.setContentsMargins(14,16,14,14);side.setSpacing(6)
-        brand=QHBoxLayout();mark=text('');mark.setPixmap(icon('route',COLORS['accent'],24).pixmap(24,24));brand.addWidget(mark);brand.addWidget(text('Оператор','brand'));brand.addStretch();side.addLayout(brand)
-        side.addWidget(text('Университетский проект № 4','sidebarNote'))
-        side.addSpacing(4)
+        sidebar=QFrame(objectName='surface');sidebar.setMinimumWidth(214);sidebar.setMaximumWidth(234)
+        side=QVBoxLayout(sidebar);side.setContentsMargins(12,12,12,10);side.setSpacing(5)
         caption=QHBoxLayout();caption.addWidget(text('ПЛАТФОРМЫ','section'));caption.addStretch();self.fleet_count=text('','sidebarNote');caption.addWidget(self.fleet_count);side.addLayout(caption)
         self.platform_search=QLineEdit();self.platform_search.setPlaceholderText('Найти платформу…');self.platform_search.setClearButtonEnabled(True);self.platform_search.setAccessibleName('Поиск платформ по имени, типу и идентификатору');self.platform_search.textChanged.connect(self._filter_platforms);side.addWidget(self.platform_search)
         self.platform_list=_PlatformList();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(0)
@@ -172,10 +293,6 @@ class WorkspaceMixin:
         reset = action('Сбросить демо', self._reset, 'quiet', 'reset')
         reset.setToolTip('Сбросить выбранное демо')
         side.addWidget(reset)
-        side.addWidget(divider());side.addWidget(action('Настройки',self._open_settings,'quiet','settings'))
-        self.gazebo_lesson_button = action('Учебная сцена Gazebo', self._open_gazebo_lesson, 'quiet')
-        side.addWidget(self.gazebo_lesson_button)
-        side.addWidget(text('Локально · Python / Qt','sidebarNote'))
         return sidebar
 
     def _show_live_dashboard(self):
@@ -186,28 +303,41 @@ class WorkspaceMixin:
         self._live_dashboard.raise_()
         self._live_dashboard.activateWindow()
 
+    def _lesson_live(self, live):
+        self.mode_status.setText('Телеметрия Gazebo' if live else 'Локальный режим')
+        self.backend_status.setText('Backend · подключён' if live else 'Backend · нет связи')
+        self.gazebo_status.setText('Gazebo · данные' if live else 'Gazebo · нет данных')
+        for label in (self.backend_status, self.gazebo_status):
+            label.setStyleSheet("color: " + COLORS['success'] if live else "")
+
     def _open_gazebo_lesson(self):
         from .gazebo_lesson import GazeboLessonPage
 
         self._release_manual()
         if self._gazebo_page is None:
-            self._gazebo_page = GazeboLessonPage(self._close_gazebo_lesson)
-            self._workspace_pages.addWidget(self._gazebo_page)
-        self._workspace_pages.setCurrentWidget(self._gazebo_page)
+            self._gazebo_page = GazeboLessonPage(self._close_gazebo_lesson, journal=self.simulation_page.journal)
+            self._gazebo_page.live_changed.connect(self._lesson_live)
+            self.pages.addWidget(self._gazebo_page)
+        self._show_section('simulation', self._gazebo_page)
         self.statusBar().showMessage("Учебная сцена Gazebo · Dashboard v2")
         self._gazebo_page.launch_button.setFocus()
 
     def _close_gazebo_lesson(self):
-        self._gazebo_page.stop()
-        self._workspace_pages.setCurrentIndex(0)
-        self.statusBar().showMessage("Локальная симуляция и просмотр записей · физические роботы не подключены")
-        self.gazebo_lesson_button.setFocus()
+        self._set_section('sensors' if self.selected_id in self._replays else 'desktop')
+        self.section_buttons[self._active_section].setFocus()
 
     def _build_map_page(self):
         page=QFrame(objectName='surface');lay=QVBoxLayout(page);lay.setContentsMargins(0,0,0,0);lay.setSpacing(0)
-        tools=QHBoxLayout();tools.setContentsMargins(14,10,12,8);tools.setSpacing(7)
+        toolbar = WrappingRow()
+        toolbar.row.setContentsMargins(14, 10, 12, 8)
+        toolbar.row.setSpacing(7)
+        tools = QHBoxLayout()
+        tools.setSpacing(7)
         self.map_title = text('Локальная карта', 'section', True)
-        tools.addWidget(self.map_title, 1)
+        map_context = QVBoxLayout()
+        map_context.setSpacing(3)
+        map_context.addWidget(self.map_title)
+        toolbar.row.addLayout(map_context, 1)
         filters = QHBoxLayout()
         filters.setSpacing(12)
         self.kind_filters={}
@@ -215,22 +345,30 @@ class WorkspaceMixin:
             cb=QCheckBox(kind);cb.setChecked(True);cb.hide()
             cb.toggled.connect(lambda checked,k=kind:self.map.set_kind_visible(k,checked))
             self.kind_filters[kind]=cb;filters.addWidget(cb)
-        self.edit_checkbox=QCheckBox('Добавлять точки');self.edit_checkbox.setMinimumWidth(150);self.edit_checkbox.setChecked(True);self.edit_checkbox.toggled.connect(self._edit_toggled);tools.addWidget(self.edit_checkbox)
+        self.edit_checkbox=QCheckBox('Добавлять точки');self.edit_checkbox.setChecked(True);self.edit_checkbox.toggled.connect(self._edit_toggled);map_context.addWidget(self.edit_checkbox)
         self.map=MapWidget();self.map.embedded=True;self.map.setFocusPolicy(Qt.FocusPolicy.StrongFocus);self.map.setMinimumHeight(170);self.map.waypoint_requested.connect(self._add_waypoint);self.map.platform_selected.connect(self._select_platform)
         for caption,callback,tip,symbol in [ ('−',self.map.zoom_out,'Уменьшить масштаб',None),('+',self.map.zoom_in,'Увеличить масштаб',None),('',self.map.center_selected,'Центрировать платформу','center'),('Вписать',self.map.fit_map,'Показать всю рабочую область',None) ]:
             b=action(caption,callback,symbol=symbol);b.setToolTip(tip);b.setAccessibleName(tip)
             if caption != 'Вписать':
                 b.setObjectName('mapTool')
                 b.setFixedSize(29, 29)
+            else:
+                self.fit_map_button = b
             tools.addWidget(b)
-        lay.addLayout(tools)
+        toolbar.row.addLayout(tools)
+        lay.addWidget(toolbar)
         filters.addStretch()
         filters.insertSpacing(0, 14)
         lay.addLayout(filters)
         lay.addWidget(divider())
         lay.addWidget(self.map, 1)
         footer=QHBoxLayout();footer.setContentsMargins(13,5,13,9)
-        footer.addWidget(text('XY · метры · условная область','muted'));footer.addStretch();footer.addWidget(text('Колесо — масштаб  ·  ПКМ — сдвиг','muted'));lay.addLayout(footer)
+        self.map_units = text('X/Y · метры', 'muted', True)
+        self.map_gestures = text('Колесо — масштаб · ПКМ — сдвиг', 'muted', True)
+        self.map_gestures.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        footer.addWidget(self.map_units)
+        footer.addWidget(self.map_gestures, 1)
+        lay.addLayout(footer)
         return page
 
     def _build_inspector(self):
@@ -320,7 +458,7 @@ class WorkspaceMixin:
         was_fleet = self._workspace_mode == 'fleet_map'
         self.platform_list.setCurrentItem(item)
         mode = 'sensors' if self.selected_id in self._replays else 'map'
-        if self._workspace_mode != mode:
+        if self._workspace_mode != mode or self.pages.currentWidget() is not self.native_page:
             self._set_workspace(mode)
         if was_fleet and mode == 'map':
             self.map.fit_map()
@@ -337,46 +475,122 @@ class WorkspaceMixin:
             self.fleet_card.active = is_fleet
             self.fleet_card.update()
         if hasattr(self, 'map'):
+            key = ('fleet',) if is_fleet else (self.selected_id, self.selected_id in self._replays)
+            if self._map_view_key != key:
+                if self._map_view_key is not None:
+                    self._map_views[self._map_view_key] = (self.map.zoom, QPointF(self.map.pan))
+                self.map.zoom, self.map.pan = self._map_views.get(key, (1.0, QPointF()))
+                self._map_view_key = key
             self.map.multi_platform = is_fleet
             self.map_title.setText('Общая карта (демо; TXT отдельно)' if is_fleet else 'Локальная карта')
             for cb in self.kind_filters.values():
                 cb.setVisible(is_fleet)
             self.map.update()
 
-    def _set_workspace(self,mode):
+    def _set_section(self, section):
+        if section == 'simulation':
+            lesson = self._gazebo_page
+            if lesson is not None and self.pages.currentWidget() is lesson and lesson.session_active:
+                self.section_buttons[section].setChecked(True)
+                return
+            self._show_section(section, self.simulation_page)
+        elif section == 'settings':
+            self.settings_motion.setChecked(self._reduced_motion)
+            self._show_section(section, self.settings_page)
+        elif section == 'history':
+            self._select_subpanel(self._history_panel)
+        elif section == 'analytics':
+            self._select_subpanel(self._analytics_panel)
+        else:
+            mode = 'map' if section in ('desktop', 'control') else section
+            if section == 'control' and self.selected_id in self._replays:
+                mode = 'sensors'
+            self._set_workspace(mode, section=section)
+
+    def _show_section(self, section, page):
+        self._release_manual()
+        if self._gazebo_page is not None and self.pages.currentWidget() is self._gazebo_page and page is not self._gazebo_page:
+            self._gazebo_page.stop()
+            self.statusBar().clearMessage()
+        self._active_section = section
+        # Reserve the wider navigation rail for scenes. Map and replay keep their native tools.
+        self.navigation_panel.setMaximumWidth(16777215 if section == 'simulation' else 180)
+        self.section_title.setText(SECTIONS[section][0])
+        secondary = page is self.native_page and self._workspace_mode in ('camera', 'details')
+        for key, control in self.section_buttons.items():
+            control.setChecked(key == section and not secondary)
+        self.view_buttons['camera'].setChecked(page is self.native_page and self._workspace_mode == 'camera')
+        self.pages.setCurrentWidget(page)
+        self.platform_sidebar.setVisible(section != 'control')
+        self.overall_status.setVisible(page is self.native_page)
+        self.workspace_stop.setVisible(page is not self.native_page)
+        history = section == 'history'
+        self.subnav.setVisible(history or section == 'analytics')
+        for key, control in self.subnav_buttons.items():
+            control.setVisible(key in ('events', 'recordings') if history else key not in ('events', 'recordings'))
+            control.setChecked(key == (self._history_panel if history else self._analytics_panel))
+
+    def _select_subpanel(self, key):
+        if key in ('events', 'recordings'):
+            self._history_panel = key
+            section = 'history'
+        else:
+            self._analytics_panel = key
+            section = 'analytics'
+        if key == 'events':
+            self._set_workspace('events')
+        else:
+            self._show_section(section, self.recordings_page)
+            self.recordings_page.show_section(key)
+
+    def _set_workspace(self, mode, *, section=None):
         if mode == 'fleet_map' and self.selected_id in self._replays:
             self.statusBar().showMessage('Выберите демо-платформу для общей карты; TXT имеет отдельные координаты.', 5000)
+            self.section_buttons['fleet_map'].setChecked(False)
             return
-        self._release_manual();self._workspace_mode=mode
-        for key,b in self.view_buttons.items():b.setChecked(key==mode or (mode=='fleet_map' and key=='map'))
+        self._workspace_mode = mode
+        if mode == 'events':
+            self._history_panel = 'events'
+        self._show_section(section or NATIVE_SECTION[mode], self.native_page)
         self._sync_map_mode()
-        if mode in ('map','fleet_map'):
-            self.tabs.hide();self.map_page.show();self.splitter.setSizes([max(self.splitter.height(),1),0])
-        elif mode=='sensors':
-            self.tabs.show();self.map_page.show();self.tabs.setCurrentWidget(self.sensor_page);self.splitter.setSizes([max(240,int(self.splitter.height()*.64)),max(215,int(self.splitter.height()*.36))])
-        else:
-            page={'telemetry':self.telemetry,'events':self.log_page,'camera':self.camera_page}[mode]
-            self.tabs.show();self.map_page.hide();self.tabs.setCurrentWidget(page);self.splitter.setSizes([0,max(self.splitter.height(),1)])
+        with QSignalBlocker(self.tabs):
+            self.tabs.setVisible(mode not in ('map', 'fleet_map'))
+            self.map_page.setVisible(mode in ('map', 'fleet_map', 'sensors'))
+            height = max(self.splitter.height(), 1)
+            if mode in ('map', 'fleet_map'):
+                self.splitter.setSizes([height, 0])
+            elif mode == 'sensors':
+                self.tabs.setCurrentWidget(self.sensor_page)
+                self.splitter.setSizes([max(240, int(height * .64)), max(215, int(height * .36))])
+            else:
+                self.tabs.setCurrentWidget({'telemetry': self.telemetry, 'events': self.log_page,
+                                            'camera': self.camera_page}[mode])
+                self.splitter.setSizes([0, height])
         self._animate_context()
         self._refresh()
 
-    def _show_details(self,page):
-        self._release_manual();self.tabs.show();self.map_page.hide();self.tabs.setCurrentWidget(page)
+    def _show_details(self, page):
         self._workspace_mode = 'details'
+        self._show_section('desktop', self.native_page)
+        with QSignalBlocker(self.tabs):
+            self.tabs.show()
+            self.map_page.hide()
+            self.tabs.setCurrentWidget(page)
         self._sync_map_mode()
-        for b in self.view_buttons.values():b.setChecked(False)
+        self.splitter.setSizes([0, max(self.splitter.height(), 1)])
         self._animate_context()
 
-    def _panel_changed(self,index):
+    def _panel_changed(self, index):
         # Existing callers may select diagnostic widgets directly.
-        if not hasattr(self,'sensor_page'):return
-        page=self.tabs.widget(index);self.tabs.show()
-        mode='sensors' if page is self.sensor_page else 'telemetry' if page is self.telemetry else 'events' if page is self.log_page else 'camera' if page is self.camera_page else 'details'
-        self._workspace_mode=mode
-        self._sync_map_mode()
-        for key,b in self.view_buttons.items():b.setChecked(key==mode)
-        self.map_page.setVisible(mode=='sensors')
-        if mode=='sensors':self.splitter.setSizes([max(240,int(self.splitter.height()*.64)),max(215,int(self.splitter.height()*.36))])
+        page = self.tabs.widget(index)
+        if page is None:
+            return
+        modes = {self.sensor_page: 'sensors', self.telemetry: 'telemetry',
+                 self.log_page: 'events', self.camera_page: 'camera'}
+        if page in modes:
+            self._set_workspace(modes[page])
+        else:
+            self._show_details(page)
 
     def _filter_platforms(self,query):
         query=query.strip().casefold();visible=0
@@ -400,14 +614,67 @@ class WorkspaceMixin:
         self._release_manual()
         self.showNormal() if self.isFullScreen() else self.showFullScreen()
 
+    def _layout_settings(self, widget, accept_button):
+        layout = QVBoxLayout(widget)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
+        layout.addWidget(text('Интерфейс', 'inspectorTitle'))
+        reduced = QCheckBox('Уменьшить анимацию')
+        reduced.setChecked(self._reduced_motion)
+        layout.addWidget(reduced)
+        layout.addWidget(text('Тема Khokhloma · системная типографика', 'muted', True))
+        layout.addWidget(divider())
+        layout.addWidget(text('Локальная учебная среда', 'section'))
+        layout.addWidget(text('Координаты заданы в метрах внутри условного поля.', 'muted', True))
+        buttons = QDialogButtonBox(accept_button | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(accept_button).setText('Сохранить')
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText('Отмена')
+        layout.addWidget(buttons)
+        layout.addStretch()
+        return reduced, buttons
+
+    def _build_settings_page(self):
+        page = QFrame(objectName='surface')
+        self.settings_motion, buttons = self._layout_settings(page, QDialogButtonBox.StandardButton.Save)
+        buttons.accepted.connect(self._apply_workspace_settings)
+        buttons.rejected.connect(lambda: self.settings_motion.setChecked(self._reduced_motion))
+        return page
+
+    def _apply_workspace_settings(self):
+        self.set_reduced_motion(self.settings_motion.isChecked())
+        if self._workspace_settings is not None:
+            self._workspace_settings.setValue('workspace/reduced_motion', self._reduced_motion)
+        self.statusBar().showMessage('Настройки интерфейса сохранены.', 3500)
+
     def _open_settings(self):
-        self._release_manual();dialog=QDialog(self);dialog.setWindowTitle('Настройки рабочего пространства');dialog.setMinimumWidth(420);v=QVBoxLayout(dialog);v.setContentsMargins(24,24,24,24);v.setSpacing(16)
-        v.addWidget(text('Рабочее пространство','inspectorTitle'))
-        reduced=QCheckBox('Уменьшить анимацию');reduced.setChecked(self._reduced_motion);v.addWidget(reduced)
-        v.addWidget(text('Светлая тема · системная типографика\nДвижение на карте всегда определяется данными.','muted',True))
-        v.addWidget(divider());v.addWidget(text('Локальная учебная симуляция','section'));v.addWidget(text('Координаты заданы в метрах внутри условного поля.\nПодключений к физическим роботам нет.\nНастройки действуют до закрытия приложения.','muted',True))
-        buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel);buttons.accepted.connect(dialog.accept);buttons.rejected.connect(dialog.reject);v.addWidget(buttons)
-        if dialog.exec()==QDialog.DialogCode.Accepted:self.set_reduced_motion(reduced.isChecked())
+        self._release_manual()
+        dialog = QDialog(self)
+        dialog.setWindowTitle('Настройки рабочего пространства')
+        dialog.setMinimumWidth(420)
+        reduced, buttons = self._layout_settings(dialog, QDialogButtonBox.StandardButton.Ok)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.set_reduced_motion(reduced.isChecked())
+
+    def _restore_workspace(self):
+        settings = self._workspace_settings
+        if settings is None:
+            return
+        geometry = settings.value('workspace/geometry')
+        if isinstance(geometry, QByteArray):
+            self.restoreGeometry(geometry)
+        self.set_reduced_motion(settings.value('workspace/reduced_motion', False, type=bool))
+        section = settings.value('workspace/section', 'desktop', type=str)
+        self._set_section(section if section in SECTIONS else 'desktop')
+
+    def _save_workspace(self):
+        settings = self._workspace_settings
+        if settings is not None:
+            settings.setValue('workspace/geometry', self.saveGeometry())
+            settings.setValue('workspace/section', self._active_section)
+            settings.setValue('workspace/platform', self.selected_id)
+            settings.setValue('workspace/reduced_motion', self._reduced_motion)
 
     def set_reduced_motion(self,enabled):
         self._reduced_motion=bool(enabled)
