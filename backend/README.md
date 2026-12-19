@@ -1,6 +1,7 @@
 # Backend · Dashboard v1
 
-Локальный модуль FastAPI возвращает снимок учебной сессии по `GET /api/v1/vehicles`.
+Локальный модуль FastAPI возвращает снимок учебной сессии по `GET /api/v1/vehicles`
+и публикует обновления по `/api/v1/telemetry/live`.
 По умолчанию в памяти три синтетических объекта. Для работы достаточно Python
 и зависимостей [этого пакета](pyproject.toml). Desktop запускается независимо.
 
@@ -102,8 +103,9 @@ HTTP 200, `Content-Type: application/json`, `Cache-Control: no-store`.
 | [vehicles/router.py](vehicles/router.py), [errors.py](errors.py) | HTTP, `Depends`, OpenAPI и обработка ошибок |
 | [vehicles/service.py](vehicles/service.py) | Одна операция чтения, проверка всего снимка, преобразование ошибок источника |
 | [vehicles/models.py](vehicles/models.py) | Строгие неизменяемые DTO Pydantic 2 для Dashboard v1 |
-| [vehicles/repository.py](vehicles/repository.py) | Интерфейс `VehicleRepository.snapshot()` |
-| [vehicles/memory.py](vehicles/memory.py), [vehicles/fixtures.py](vehicles/fixtures.py) | Состояние учебной сессии и начальные записи |
+| [vehicles/repository.py](vehicles/repository.py) | Интерфейсы чтения снимка и следующего события |
+| [vehicles/memory.py](vehicles/memory.py), [vehicles/fixtures.py](vehicles/fixtures.py) | Снимок, ограниченная история и начальные записи |
+| [live.py](live.py), [demo.py](demo.py) | WebSocket и опциональное синтетическое воспроизведение |
 
 Каждое чтение получает один неизменяемый снимок вместе с парой `stream_id`
 и `sequence`. Внутренний метод `replace` под той же блокировкой формирует
@@ -126,8 +128,70 @@ app = create_app(InMemoryVehicleRepository(initial))
 ```
 
 Для файла замените создание `initial` на `VehiclesSnapshot.model_validate_json(path.read_bytes())`,
-где `path` — локальный `pathlib.Path`. HTTP-загрузка файлов, команды, WebSocket,
-постоянное хранение и доступ к оборудованию в этот модуль не входят.
+где `path` — локальный `pathlib.Path`. Фабрика подключает WebSocket, когда репозиторий
+реализует `TelemetryRepository`. Для источника с одним методом `snapshot()` доступен REST.
+
+## WebSocket учебной телеметрии
+
+`GET /api/v1/vehicles` возвращает снимок и курсор `(stream_id, sequence)`. Откройте
+`/api/v1/telemetry/live?stream_id=<id>&after=<sequence>`, подставив оба поля из этого
+снимка. Сервер передаст сохранённые события с номерами строго больше `after` и продолжит
+передачу новых. Поле `vehicle` содержит полную запись, включая `null` в отсутствующих
+показаниях. Клиенту следует заменять запись целиком.
+
+Для демонстрации запустите отдельную фабрику приложения с синтетическим обновлением раз
+в секунду. Выполняйте команды из корня репозитория в виртуальном окружении.
+
+```bash
+python -m pip install -e './backend[test]'
+python -m uvicorn backend.demo:create_demo_app --factory --host 127.0.0.1 --port 8000 --workers 1
+```
+
+В другом терминале того же окружения выполните пример. Курсор для WebSocket берётся из
+фактического REST-ответа.
+
+```bash
+python - <<'PY'
+import asyncio
+from urllib.parse import urlencode
+
+import httpx
+from websockets.asyncio.client import connect
+
+
+async def main():
+    async with httpx.AsyncClient(base_url="http://127.0.0.1:8000", trust_env=False) as http:
+        response = await http.get("/api/v1/vehicles")
+        response.raise_for_status()
+        snapshot = response.json()
+    query = urlencode({"stream_id": snapshot["stream_id"], "after": snapshot["sequence"]})
+    print("REST", snapshot["stream_id"], snapshot["sequence"])
+    async with connect(f"ws://127.0.0.1:8000/api/v1/telemetry/live?{query}", proxy=None) as ws:
+        print("WS", await asyncio.wait_for(ws.recv(), timeout=5))
+
+
+asyncio.run(main())
+PY
+```
+
+Например, для снимка с `sequence=12` клиент подписывается с `after=12` и получает
+`vehicle_update` с `sequence=13`, затем с `sequence=14`, если оба обновления появились
+в этой сессии. Полные документы есть в
+[примерах Dashboard v1](../contracts/dashboard/v1/examples/valid).
+
+Если курсор опережает текущий, вышел за пределы истории или относится к другой сессии,
+сервер отправляет `resync_required` с текущим `stream_id` и
+`reason="cursor_unavailable"`, затем закрывает соединение с кодом `1000`. Клиент запрашивает
+новый REST-снимок и открывает WebSocket с новым курсором. Внутренний источник публикует
+полные записи через `InMemoryVehicleRepository.replace()`. Смена состава объектов
+выполняется через `start_session()`, который выдаёт новый `stream_id` и начинает с
+`sequence=0`.
+
+История хранит 256 событий на процесс. Для каждого соединения сервер держит максимум
+один кадр в отправке и ждёт новые события без отдельной очереди. Клиент, отставший за
+пределы истории, получает `resync_required`. Если отправка заблокирована дольше 10 секунд,
+сервер пытается закрыть соединение с кодом `1013`. После перезапуска процесса открывается
+новая сессия. Прототип рассчитан на один Uvicorn worker и локальные учебные данные.
 
 ## Проверки
 

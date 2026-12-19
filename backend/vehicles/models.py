@@ -46,11 +46,9 @@ class Vehicle(_Record):
         return value
 
 
-class VehiclesSnapshot(_Record):
+class _StreamDocument(_Record):
     schema_version: Literal[1]
     stream_id: Identifier
-    sequence: int = Field(ge=0, description="Последнее изменение в рамках stream_id")
-    vehicles: tuple[Vehicle, ...] = Field(json_schema_extra={"uniqueItems": True})
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -59,6 +57,11 @@ class VehiclesSnapshot(_Record):
         if type(value) is not int:
             raise ValueError("schema_version должна быть целым числом")
         return value
+
+
+class VehiclesSnapshot(_StreamDocument):
+    sequence: int = Field(ge=0, description="Последнее изменение в рамках stream_id")
+    vehicles: tuple[Vehicle, ...] = Field(json_schema_extra={"uniqueItems": True})
 
     @field_validator("vehicles", mode="before")
     @classmethod
@@ -71,3 +74,14 @@ class VehiclesSnapshot(_Record):
         if len({vehicle.id for vehicle in vehicles}) != len(vehicles):
             raise ValueError("В снимке повторяется id")
         return vehicles
+
+
+class VehicleUpdate(_StreamDocument):
+    type: Literal["vehicle_update"] = "vehicle_update"
+    sequence: int = Field(ge=0)
+    vehicle: Vehicle
+
+
+class ResyncRequired(_StreamDocument):
+    type: Literal["resync_required"] = "resync_required"
+    reason: Literal["cursor_unavailable"] = "cursor_unavailable"
