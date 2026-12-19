@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:38 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:40 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -43,17 +43,17 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [4ba859c](https://github.com/Hazernit/operator-complex-python/actions/runs/50524705108) | Desktop dev releases | В работе |
-| [4ba859c](https://github.com/Hazernit/operator-complex-python/actions/runs/50524495838) | Linux source launcher | Успешно |
-| [4ba859c](https://github.com/Hazernit/operator-complex-python/actions/runs/50524495868) | Python tests | Успешно |
+| [4ba859c](https://github.com/Hazernit/operator-complex-python/actions/runs/50524705108) | Desktop dev releases | Успешно |
+| [66dbafd](https://github.com/Hazernit/operator-complex-python/actions/runs/50524977687) | Linux source launcher | В очереди |
+| [66dbafd](https://github.com/Hazernit/operator-complex-python/actions/runs/50524977671) | Python tests | В очереди |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
 ## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #139](https://github.com/Hazernit/operator-complex-python/pull/139) | feat(web): переключать разделы записей без потери выбора и выровнять нижнюю строку (refs &#35;40, &#35;41) | Открыт |
 | [PR #138](https://github.com/Hazernit/operator-complex-python/pull/138) | feat(desktop): открывать локальную карту по карточке платформы (refs &#35;6) | Открыт |
-| [PR #136](https://github.com/Hazernit/operator-complex-python/pull/136) | feat(desktop): чёрно-золотая тема Khokhloma для основного окна и телеметрии (refs &#35;27, &#35;43) | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
 
