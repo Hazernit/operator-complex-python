@@ -87,14 +87,24 @@ class PlaybackState:
     sequence: int
     status: PlaybackStatus
 
+    def __post_init__(self):
+        first = _require_sequence(self.first_sequence)
+        final = _require_sequence(self.final_sequence)
+        current = _require_sequence(self.sequence)
+        if final < first:
+            raise PlaybackError(PlaybackErrorCode.INVALID_SEQUENCE)
+        if not first <= current <= final:
+            raise PlaybackError(PlaybackErrorCode.OUTSIDE_RECORDING)
+        if not isinstance(self.status, PlaybackStatus) or (self.status is PlaybackStatus.READY and current != first):
+            raise PlaybackError(PlaybackErrorCode.INVALID_TRANSITION)
+        if self.status is PlaybackStatus.COMPLETED and current != final:
+            raise PlaybackError(PlaybackErrorCode.INCOMPLETE_RECORDING)
+
     @classmethod
     def from_recording(cls, first_sequence: int | None, final_sequence: int | None) -> "PlaybackState":
         """Start at the initial snapshot with the last sequence known in advance."""
         first = _require_sequence(first_sequence)
-        final = _require_sequence(final_sequence)
-        if final < first:
-            raise PlaybackError(PlaybackErrorCode.INVALID_SEQUENCE)
-        return cls(first, final, first, PlaybackStatus.READY)
+        return cls(first, _require_sequence(final_sequence), first, PlaybackStatus.READY)
 
     @property
     def terminal(self) -> bool:
@@ -107,7 +117,8 @@ class PlaybackState:
         if sequence is not None:
             raise PlaybackError(PlaybackErrorCode.UNEXPECTED_SEQUENCE)
 
-        target = _CONTROL_TRANSITIONS.get(event, {}).get(self.status)
+        transitions = _CONTROL_TRANSITIONS.get(event) if isinstance(event, PlaybackEvent) else None
+        target = transitions.get(self.status) if transitions else None
         if target is self.status:
             return self
         if target is None:

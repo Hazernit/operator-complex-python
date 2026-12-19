@@ -157,6 +157,26 @@ class RecordedPlaybackTests(unittest.TestCase):
                 if source is running:
                     self.assert_rejected(state, Error.TERMINAL_STATE, Event.RECORD, sequence=self.first_update)
 
+    def test_direct_construction_cannot_bypass_recording_invariants(self):
+        for args, code in (
+            ((2, 1, 2, Status.READY), Error.INVALID_SEQUENCE),
+            ((1, 2, True, Status.RUNNING), Error.INVALID_SEQUENCE),
+            ((1, 2, 3, Status.PAUSED), Error.OUTSIDE_RECORDING),
+            ((1, 2, 1, "READY"), Error.INVALID_TRANSITION),
+            ((1, 2, 2, Status.READY), Error.INVALID_TRANSITION),
+            ((1, 2, 1, Status.COMPLETED), Error.INCOMPLETE_RECORDING),
+        ):
+            with self.subTest(args=args), self.assertRaises(PlaybackError) as raised:
+                PlaybackState(*args)
+            self.assertIs(raised.exception.code, code)
+
+    def test_malformed_events_are_rejected_without_advancing(self):
+        cancelled = self.ready.transition(Event.CANCEL)
+        for event in (None, "START", [], {}):
+            with self.subTest(event=event):
+                self.assert_rejected(self.ready, Error.INVALID_TRANSITION, event)
+                self.assert_rejected(cancelled, Error.TERMINAL_STATE, event)
+
     def assert_rejected(self, state, code, event, **kwargs):
         before = (state.sequence, state.status)
         with self.assertRaises(PlaybackError) as raised:

@@ -1,0 +1,6 @@
+{
+  "schema_version": 2,
+  "type": "resync_required",
+  "stream_id": "next-lesson",
+  "reason": "cursor_unavailable"
+}
