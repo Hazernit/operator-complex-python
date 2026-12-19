@@ -50,14 +50,15 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527803992) | Desktop dev releases | Успешно |
-| [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118959) | Linux source launcher | В очереди |
+| [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118959) | Linux source launcher | В работе |
 | [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118854) | Python tests | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 1
+## Открытые PR · 2
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
