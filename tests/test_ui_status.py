@@ -218,7 +218,10 @@ class UiStatusTests(unittest.TestCase):
                     value = window.metric_values[key]
                     caption = value.parentWidget().layout().itemAt(0).widget()
                     for label in (caption, value):
-                        self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
+                        self.assertGreaterEqual(
+                            label.height(), label.heightForWidth(label.width()),
+                            (key, label.text(), label.size()),
+                        )
                     if key in ("battery", "link"):
                         self.assertEqual(value.text(), "Нет в TXT")
                 for button in (window.load_sensor_button, window.sensor_example_button, window.return_simulation_button):

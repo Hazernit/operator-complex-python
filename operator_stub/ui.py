@@ -504,11 +504,6 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         style = f'color: {color}; font-size: {size}px;'
         if label.styleSheet() != style:
             label.setStyleSheet(style)
-        if label.isVisible():
-            cell = label.parentWidget()
-            caption = cell.layout().itemAt(0).widget()
-            height = caption.heightForWidth(width) + cell.layout().spacing() + label.heightForWidth(width)
-            cell.setMinimumHeight(height)
 
     def _refresh(self):
         state = self._display_state()
@@ -578,6 +573,9 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
                 label.setStyleSheet(f'color: {color};')
             if not state.connected or stale:
                 self.metric_values[key].setToolTip('Последнее полученное значение. Данные не актуальны.')
+        # Values can wrap differently after a source or font change without a resize.
+        for key in ('battery', 'link', 'speed', 'position'):
+            self.metric_values[key].fit_height()
         self.route_info.setText(f'Точек: {len(state.route)}   ·   Пройдено: {min(state.waypoint_index, len(state.route))}')
         manual = player is None and 'manual' in state.info.capabilities
         mission = player is None and 'mission' in state.info.capabilities

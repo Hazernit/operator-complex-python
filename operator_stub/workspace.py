@@ -26,6 +26,26 @@ def text(value, name=None, wrap=False):
     return w
 
 
+class MetricLabel(QLabel):
+    """Reserve the full wrapped height even when the inspector is compressed."""
+
+    def __init__(self, value, name):
+        super().__init__(value)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setObjectName(name)
+        self.setWordWrap(True)
+
+    def fit_height(self):
+        if self.width() > 0:
+            height = self.heightForWidth(self.width())
+            if height > 0 and height != self.minimumHeight():
+                self.setMinimumHeight(height)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fit_height()
+
+
 def action(caption, callback=None, name=None, symbol=None):
     w=QPushButton(caption)
     if name:w.setObjectName(name)
@@ -168,9 +188,9 @@ class WorkspaceMixin:
         shell.addWidget(divider())
         metrics=QGridLayout();metrics.setHorizontalSpacing(14);metrics.setVerticalSpacing(11)
         for i,(key,caption) in enumerate([('battery','БАТАРЕЯ'),('link','СВЯЗЬ'),('speed','СКОРОСТЬ · М/С'),('position','ПОЗИЦИЯ · X / Y')]):
-            cell=QFrame(objectName='metric');v=QVBoxLayout(cell);v.setContentsMargins(0,0,0,0);v.setSpacing(4);v.addWidget(text(caption,'metricCaption',True))
+            cell=QFrame(objectName='metric');v=QVBoxLayout(cell);v.setContentsMargins(0,0,0,0);v.setSpacing(4);v.addWidget(MetricLabel(caption, 'metricCaption'))
             style = 'positionValue' if key == 'position' else 'metricValue'
-            self.metric_values[key] = text('—', style, True)
+            self.metric_values[key] = MetricLabel('—', style)
             v.addWidget(self.metric_values[key])
             if key in ('battery','link'):
                 bar=QProgressBar();bar.setTextVisible(False);bar.setRange(0,100);bar.setFixedHeight(4);self.metric_bars[key]=bar;v.addWidget(bar)
