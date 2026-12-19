@@ -30,6 +30,7 @@ test('loads the production panel with only local resources', async ({ context, p
   const totals = page.getByRole('region', { name: 'Сводка по каталогу' });
   await expect(totals.getByText('74 с', { exact: true })).toBeVisible();
   await expect(totals.getByText('115', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'История записей', exact: true }).click();
   await expect(history(page).getByRole('row')).toHaveCount(3);
   expect(externalRequests).toEqual([]);
   expect(pageErrors).toEqual([]);
@@ -37,6 +38,7 @@ test('loads the production panel with only local resources', async ({ context, p
 
 test('paginates history, resets to page one on filter and switches chart metrics', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('link', { name: 'История записей', exact: true }).click();
   const table = history(page);
   await expect(table.getByRole('row')).toHaveCount(3);
   await expect(previous(page)).toBeDisabled();
@@ -54,12 +56,15 @@ test('paginates history, resets to page one on filter and switches chart metrics
   await expect(table.getByRole('rowheader', { name: /Сонарный маршрут/ })).toBeVisible();
   await expect(table.getByRole('rowheader', { name: /Сканирование помещения/ })).toHaveCount(0);
 
+  await page.getByRole('link', { name: 'Обзор', exact: true }).click();
   const chartControls = page.getByRole('group', { name: 'Показатель графика' });
   await chartControls.getByRole('button', { name: 'Кадры' }).click();
   await expect(page.getByRole('heading', { name: 'Кадры в записях' })).toBeVisible();
-  await expect(table.getByRole('row')).toHaveCount(3);
   await chartControls.getByRole('button', { name: 'Время' }).click();
   await expect(page.getByRole('heading', { name: 'Длительность записей' })).toBeVisible();
+  await page.getByRole('link', { name: 'История записей', exact: true }).click();
+  await expect(sonar).toHaveAttribute('aria-pressed', 'true');
+  await expect(table.getByRole('row')).toHaveCount(3);
 });
 
 test('shows loading while the data request is pending', async ({ page }) => {
@@ -70,7 +75,7 @@ test('shows loading while the data request is pending', async ({ page }) => {
   });
 
   try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/#recordings', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: 'Загружаем записи' })).toBeVisible();
     await expect(history(page)).toHaveCount(0);
   } finally {
@@ -91,7 +96,7 @@ test('shows an empty filter result without losing the source list', async ({ pag
   await page.route(catalogAsset, route => route.fulfill({
     json: { schemaVersion: 1, recordings: demoCatalog.recordings.filter(recording => recording.id === 'lidar-room') },
   }));
-  await page.goto('/');
+  await page.goto('/#recordings');
   await page.getByRole('button', { name: 'Сонар', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Для выбранного датчика записей нет.');
   await page.getByRole('button', { name: 'Все', exact: true }).click();
@@ -110,7 +115,7 @@ test('retries the local JSON after HTTP failure without reloading the document',
       ? route.fulfill({ status: 503, body: 'Internal example details' })
       : route.fulfill({ json: demoCatalog });
   });
-  await page.goto('/');
+  await page.goto('/#recordings');
   await expect(page.getByRole('alert')).toContainText('Не удалось открыть каталог');
   await expect(page.getByText('Internal example details')).toHaveCount(0);
   await page.getByRole('button', { name: 'Повторить загрузку' }).click();
@@ -122,7 +127,7 @@ test('retries the local JSON after HTTP failure without reloading the document',
 
 test('reports an incompatible JSON schema', async ({ page }) => {
   await page.route(catalogAsset, route => route.fulfill({ json: { schemaVersion: 99, recordings: [] } }));
-  await page.goto('/');
+  await page.goto('/#recordings');
   await expect(page.getByRole('alert')).toContainText('Не удалось открыть каталог');
   await expect(history(page)).toHaveCount(0);
   await expect(page.getByText('В каталоге пока нет записей')).toHaveCount(0);
@@ -131,7 +136,7 @@ test('reports an incompatible JSON schema', async ({ page }) => {
 for (const width of [320, 390]) {
   test(`keeps the whole history table visible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/#recordings');
     await expect(history(page)).toBeVisible();
     const region = page.getByRole('region', { name: 'Таблица учебных записей' });
     expect(await region.evaluate(element => element.scrollWidth)).toBe(await region.evaluate(element => element.clientWidth));

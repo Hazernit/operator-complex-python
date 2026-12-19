@@ -27,7 +27,7 @@ export const ReportPanel = memo(function ReportPanel({ recordings, allowExport }
   }
 
   return (
-    <section className="card report" id="reports" tabIndex={-1} aria-labelledby="reports-title">
+    <section className="card report" aria-labelledby="reports-title">
       <div className="card-header report-header">
         <div>
           <h2 id="reports-title">Отчёт по записи</h2>

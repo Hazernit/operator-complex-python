@@ -65,6 +65,38 @@ class LauncherReadyTests(unittest.TestCase):
                     self.assertEqual(result.exception.code, 2)
                 self.assertFalse(ready.exists())
 
+    def test_desktop_releases_profile_if_window_initialization_fails(self):
+        import os
+        from PySide6.QtCore import QStandardPaths
+
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.dict(os.environ, {"QT_QPA_PLATFORM": "offscreen"}), \
+                patch.object(QStandardPaths, "writableLocation", return_value=temporary), \
+                patch("operator_stub.__main__._run_window", side_effect=[RuntimeError("test window"), 0]):
+            with self.assertRaisesRegex(RuntimeError, "test window"):
+                main([])
+            self.assertFalse(Path(temporary, "desktop.lock").exists())
+            self.assertEqual(main([]), 0)
+
+    def test_unavailable_profile_never_signals_ready(self):
+        import os
+        from PySide6.QtCore import QStandardPaths
+
+        with tempfile.TemporaryDirectory() as temporary, contextlib.redirect_stderr(io.StringIO()), \
+                patch.dict(os.environ, {"QT_QPA_PLATFORM": "offscreen"}), \
+                patch("operator_stub.__main__._run_window") as run_window:
+            ready = Path(temporary, "ready.json")
+            occupied = Path(temporary, "profile")
+            occupied.write_text("existing file", encoding="utf-8")
+            args = ["--launcher-ready-file", str(ready), "--launcher-launch-id", str(uuid4())]
+            for location in ("", str(occupied)):
+                with self.subTest(location=location), \
+                        patch.object(QStandardPaths, "writableLocation", return_value=location):
+                    self.assertEqual(main(args), 1)
+                    self.assertFalse(ready.exists())
+                    run_window.assert_not_called()
+            self.assertEqual(occupied.read_text(encoding="utf-8"), "existing file")
+
     def test_interactive_desktop_rejects_duplicate_and_releases_lock_on_exit(self):
         import os
         from PySide6.QtCore import QLockFile, QStandardPaths

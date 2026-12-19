@@ -6,7 +6,7 @@
 .settings-button { white-space: nowrap; }
 .settings-button svg { color: var(--accent); }
 
-.report { margin-top: 20px; padding: 16px; }
+.report { padding: 16px; }
 /* Keep the control stable without measuring every option on selection. */
 .report-toolbar .field { width: min(100%, 20rem); min-width: 0; }
 .report-toolbar select { field-sizing: content; width: 100%; min-width: 0; }
