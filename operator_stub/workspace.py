@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 from .design import FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
 from .map_widget import MapWidget
 from .models import MISSION_RUNNING, Point
-from .presentation import metric_value, warnings_for
+from .presentation import metric_value, mode_text, warnings_for
 
 
 def text(value, name=None, wrap=False):
@@ -171,6 +171,10 @@ class WorkspaceMixin:
         self.control_tabs=QTabWidget();self.control_tabs.setMinimumHeight(140)
         manual=QWidget(objectName='commandPage');ctl=QVBoxLayout(manual);ctl.setContentsMargins(0,10,0,3);ctl.setSpacing(9)
         self.manual_hint=text('','muted',True);ctl.addWidget(self.manual_hint)
+        self.flight_box=QWidget();fl=QGridLayout(self.flight_box);fl.setContentsMargins(0,0,0,0);fl.setSpacing(6)
+        self.altitude_button=action('',self._command_altitude);self.land_button=action('Посадка',lambda:self._mission_action('land'));fl.addWidget(self.altitude_button,0,0);fl.addWidget(self.land_button,0,1)
+        self.altitude=QSlider(Qt.Orientation.Horizontal);self.altitude.setRange(self.service.MIN_ALTITUDE,self.service.MAX_ALTITUDE);self.altitude.setValue(self.service.TAKEOFF_ALTITUDE);self.altitude.setAccessibleName('Высота для взлёта и смены высоты, м');fl.addWidget(self.altitude,1,0,1,2)
+        self.flight_info=text('','muted',True);fl.addWidget(self.flight_info,2,0,1,2);ctl.addWidget(self.flight_box)
         pad=QGridLayout();pad.setSpacing(6);self.direction_buttons=[]
         for caption,pos,velocity in [('↑',(0,1),(1,0)),('←',(1,0),(0,1)),('↓',(1,1),(-1,0)),('→',(1,2),(0,-1))]:
             key=action(caption,name='direction');key.setFixedHeight(37);key.setFocusPolicy(Qt.FocusPolicy.NoFocus);key.pressed.connect(lambda v=velocity:self._begin_manual(v));key.released.connect(self._release_manual);self.direction_buttons.append(key);pad.addWidget(key,*pos)
@@ -309,19 +313,19 @@ class WorkspaceMixin:
         if enabled:self._fade.stop();self._fade_effect.setOpacity(1.0)
 
     def _record_command(self,method,error=None):
-        names={'connect':'Подключение','disconnect':'Отключение','stop':'STOP','set_route':'Маршрут','start_mission':'START','pause_mission':'PAUSE','resume_mission':'RESUME','cancel_mission':'Отмена миссии','reset':'Сброс'}
+        names={'connect':'Подключение','disconnect':'Отключение','stop':'STOP','set_route':'Маршрут','start_mission':'START','pause_mission':'PAUSE','resume_mission':'RESUME','cancel_mission':'Отмена миссии','reset':'Сброс','takeoff':'Взлёт','land':'Посадка','set_altitude':'Высота'}
         self._command_results[self.selected_id]=(f'Отклонено · {error}' if error else f'Принято локальной моделью · {names.get(method,method)}',bool(error))
 
     def _refresh_workspace(self):
         state=self._display_state();player=self._replays.get(self.selected_id)
         self.context_title.setText(state.info.name.replace(' — заглушка','') if state.info.name.endswith(' — заглушка') else state.info.name)
-        self.context_mode.setText('TXT / RECORDING' if player else state.mode)
+        self.context_mode.setText('TXT / RECORDING' if player else mode_text(state))
         self.fleet_count.setText(str(len(self.service.platforms)))
         for row in range(self.platform_list.count()):
             item=self.platform_list.item(row);s=self.service.platforms[item.data(Qt.ItemDataRole.UserRole)];rp=self._replays.get(s.info.id)
             age=s.telemetry_age_s;stale=s.connected and (age is None or age>2)
             critical=any(w.level=='CRITICAL' for w in warnings_for(s))
-            status='TXT · запись' if rp else 'Отключено' if not s.connected else 'Устаревшие данные' if stale else s.mode
+            status='TXT · запись' if rp else 'Отключено' if not s.connected else 'Устаревшие данные' if stale else mode_text(s)
             color='#6257d5' if rp else '#9295a1' if not s.connected else '#b43d46' if critical else '#976715' if stale else '#23735c'
             data={'kind':s.info.kind,'id':s.info.id,'name':s.info.name.replace(' — заглушка',''),'status':status,'color':color,'metrics':('Данные из файла' if rp else f'Заряд {self._percent_text(s,"battery_percent")}   ·   Связь {self._percent_text(s,"link_quality_percent")}')}
             if item.data(Qt.ItemDataRole.UserRole+1)!=data:item.setData(Qt.ItemDataRole.UserRole+1,data)
@@ -338,7 +342,7 @@ class WorkspaceMixin:
         self.route_points.setVisible(player is None)
         self.mission_progress.setVisible(player is None)
         if player:self.route_info.setText('TXT · траектория из файла')
-        self.route_hint.setText('Просмотр записи. Маршрут симулятора скрыт; для управления нажмите «К симуляции».' if player else 'Включите «Добавлять точки» и укажите их на карте. Одна точка — переход к цели.')
+        self.route_hint.setText('Просмотр записи. Маршрут симулятора скрыт; для управления нажмите «К симуляции».' if player else 'Маршрут запускается в полёте: сначала «Взлёт» на вкладке «Ручное».' if not state.steerable else 'Включите «Добавлять точки» и укажите их на карте. Одна точка — переход к цели.')
         self.mission_progress.setRange(0,max(len(state.route),1));self.mission_progress.setValue(min(state.waypoint_index,len(state.route)))
         signature=(self.selected_id,tuple((p.x,p.y) for p in state.route),state.waypoint_index,state.mission_status)
         if getattr(self,'_route_signature',None)!=signature:

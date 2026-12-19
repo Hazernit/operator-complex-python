@@ -186,7 +186,7 @@ class SensorUiTests(unittest.TestCase):
     def test_switching_platform_preserves_playhead_and_independent_live_motion(self):
         window = self.window
         recorded_id = window.selected_id
-        other_id = next(platform_id for platform_id in window.service.platforms if platform_id != recorded_id)
+        other_id = "demo-usv"
         window.load_sensor_file(self.recording)
         window._seek_recording(500)
         player = window._replays[recorded_id]

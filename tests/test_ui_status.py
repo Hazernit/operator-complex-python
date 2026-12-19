@@ -21,7 +21,7 @@ else:
     QT_AVAILABLE = True
     from operator_stub.ui import OperatorWindow
 
-from operator_stub.models import Point
+from operator_stub.models import FLIGHT_FLYING, FLIGHT_LANDING, FLIGHT_TAKEOFF, Point
 from operator_stub.presentation import profile_for
 
 
@@ -102,6 +102,8 @@ class UiStatusTests(unittest.TestCase):
     def test_profile_changes_preserve_shared_controls_and_show_differences(self) -> None:
         window = self.window
         control_ids = tuple(id(control) for control in window.direction_buttons)
+        window.service.takeoff("demo-uav", 3)
+        window.service.tick(4)
         for platform_id, state in window.service.platforms.items():
             with self.subTest(kind=state.info.kind):
                 window._select_platform(platform_id)
@@ -112,6 +114,41 @@ class UiStatusTests(unittest.TestCase):
                 self.assertEqual(tuple(id(control) for control in window.direction_buttons), control_ids)
                 self.assertTrue(all(control.isEnabled() for control in window.direction_buttons))
                 self.assertTrue(window.metric_values["mode"].text())
+
+    def test_uav_flight_panel_follows_flight_phase(self) -> None:
+        window = self.window
+        window.show()
+        window.tabs.setCurrentWidget(window.telemetry)
+        window.telemetry.setFocus()
+        self.app.processEvents()
+        self.assertFalse(window.flight_box.isVisible())
+        window._select_platform("demo-uav")
+        state = window.state
+        self.assertTrue(window.flight_box.isVisible())
+        self.assertEqual(window.metric_values["mode"].text(), "На земле")
+        self.assertFalse(any(control.isEnabled() for control in window.direction_buttons))
+        self.assertFalse(window.land_button.isEnabled())
+        window.altitude.setValue(4)
+        window._refresh()
+        self.assertEqual(window.altitude_button.text(), "Взлёт · 4 м")
+
+        QTest.mouseClick(window.altitude_button, Qt.MouseButton.LeftButton)
+        self.assertEqual(state.flight_state, FLIGHT_TAKEOFF)
+        self.assertFalse(window.altitude_button.isEnabled())
+        window.service.tick(1)
+        QTest.keyClick(window.telemetry, Qt.Key.Key_Space)
+        self.assertEqual(state.flight_state, FLIGHT_FLYING)
+        self.assertTrue(all(control.isEnabled() for control in window.direction_buttons))
+        self.assertEqual(window.altitude_button.text(), "Высота · 4 м")
+
+        QTest.mouseClick(window.altitude_button, Qt.MouseButton.LeftButton)
+        window.service.tick(4)
+        window._refresh()
+        self.assertIn("высота 4.0 м", window.flight_info.text())
+        QTest.mouseClick(window.land_button, Qt.MouseButton.LeftButton)
+        self.assertEqual(state.flight_state, FLIGHT_LANDING)
+        self.assertFalse(window.land_button.isEnabled())
+        self.assertFalse(any(control.isEnabled() for control in window.direction_buttons))
 
     def test_sidebar_switches_single_platform_map_and_preserves_individual_routes(self) -> None:
         window = self.window
