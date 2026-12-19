@@ -332,7 +332,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_close_releases_keys_stops_timer_and_disconnects_fleet(self):
         window = self.window
-        other = next(pid for pid in window.service.platforms if pid != window.selected_id)
+        other = 'demo-usv'
         source = window.service.platforms[other]
         window.service.set_route(other, [Point(source.pose.x + 2, source.pose.y)])
         window.service.start_mission(other)
@@ -354,7 +354,7 @@ class WorkspaceTests(unittest.TestCase):
     def test_async_import_attaches_to_original_platform_after_selection_changes(self):
         window = self.window
         original = window.selected_id
-        other = next(pid for pid in window.service.platforms if pid != original)
+        other = 'demo-usv'
         example = Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt'
         window._open_sensor_file(example)
         self.assertIn(original, window._pending_imports)

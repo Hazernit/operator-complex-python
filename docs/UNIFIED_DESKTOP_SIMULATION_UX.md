@@ -39,7 +39,7 @@ flowchart TD
 
 ## Связь с текущими задачами
 
-- [#27](https://github.com/Hazernit/operator-complex-python/issues/27) архитектура; [#43](https://github.com/Hazernit/operator-complex-python/issues/43) UI; [#136](https://github.com/Hazernit/operator-complex-python/pull/136) текущая работа над чёрно-золотой темой.
+- [#27](https://github.com/Hazernit/operator-complex-python/issues/27) архитектура; [#43](https://github.com/Hazernit/operator-complex-python/issues/43) UI; [#136](https://github.com/Hazernit/operator-complex-python/pull/136) принятая чёрно-золотая тема Desktop. [Галерея текущей версии](../README.md) содержит снимки работающих окон.
 - [#97](https://github.com/Hazernit/operator-complex-python/issues/97), [#99](https://github.com/Hazernit/operator-complex-python/issues/99), [#100](https://github.com/Hazernit/operator-complex-python/issues/100), [#102](https://github.com/Hazernit/operator-complex-python/issues/102): контракты и жизненный цикл профилей.
 - [#101](https://github.com/Hazernit/operator-complex-python/issues/101), [#103](https://github.com/Hazernit/operator-complex-python/issues/103): комплект и установка Simulation.
 - [#104](https://github.com/Hazernit/operator-complex-python/issues/104): открытие учебных сцен из единого Desktop.

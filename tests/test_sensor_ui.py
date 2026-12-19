@@ -90,6 +90,21 @@ class SensorUiTests(unittest.TestCase):
                 self.assertEqual(window.metric_values["mode"].text(), "Запись датчиков")
                 self.assertEqual(window.tabs.currentWidget(), window.sensor_page)
 
+    def test_recording_does_not_inherit_uav_telemetry(self):
+        window = self.window
+        window._select_platform("demo-uav")
+        window.service.takeoff("demo-uav")
+        window.service.tick(1)
+        window.load_sensor_file(self.recording)
+        self.assertGreater(window.state.altitude, 0)
+        window.state.failsafe = "низкий заряд"
+        display = window._display_state()
+        self.assertIsNone(display.flight_state)
+        self.assertIsNone(display.failsafe)
+        self.assertEqual(display.altitude, 0)
+        self.assertTrue(window.flight_box.isHidden())
+        self.assertEqual(window.context_mode.text(), "TXT / RECORDING")
+
     def test_seek_uses_recording_absolute_time_and_localized_pose(self):
         window = self.window
         window.load_sensor_file(self.recording)
@@ -186,7 +201,7 @@ class SensorUiTests(unittest.TestCase):
     def test_switching_platform_preserves_playhead_and_independent_live_motion(self):
         window = self.window
         recorded_id = window.selected_id
-        other_id = next(platform_id for platform_id in window.service.platforms if platform_id != recorded_id)
+        other_id = "demo-usv"
         window.load_sensor_file(self.recording)
         window._seek_recording(500)
         player = window._replays[recorded_id]

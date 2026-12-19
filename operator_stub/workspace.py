@@ -14,16 +14,36 @@ from PySide6.QtWidgets import (
     QScrollArea, QSlider, QSplitter, QTabWidget, QTableWidget, QTextEdit,
     QVBoxLayout, QWidget,
 )
-from .design import FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
+from .design import COLORS, FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
 from .map_widget import MapWidget
 from .models import MISSION_RUNNING, Point
-from .presentation import metric_value, warnings_for
+from .presentation import metric_value, mode_text, warnings_for
 
 
 def text(value, name=None, wrap=False):
     w=QLabel(value);w.setTextFormat(Qt.TextFormat.PlainText);w.setWordWrap(wrap)
     if name:w.setObjectName(name)
     return w
+
+
+class MetricLabel(QLabel):
+    """Reserve the full wrapped height even when the inspector is compressed."""
+
+    def __init__(self, value, name):
+        super().__init__(value)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setObjectName(name)
+        self.setWordWrap(True)
+
+    def fit_height(self):
+        if self.width() > 0:
+            height = self.heightForWidth(self.width())
+            if height > 0 and height != self.minimumHeight():
+                self.setMinimumHeight(height)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fit_height()
 
 
 def action(caption, callback=None, name=None, symbol=None):
@@ -40,6 +60,14 @@ def divider():
 
 
 class WorkspaceMixin:
+    def _fit_inspector(self, height):
+        compact = height < 540
+        shell = self.inspector.layout()
+        shell.setContentsMargins(14, 6 if compact else 14, 14, 5 if compact else 10)
+        shell.setSpacing(4 if compact else 9)
+        self.control_tabs.setMinimumHeight(92 if compact else 110)
+        self.metric_grid.setVerticalSpacing(6 if compact else 11)
+
     def _build(self):
         self._reduced_motion=False
         self._last_sample=0.0
@@ -99,7 +127,7 @@ class WorkspaceMixin:
     def _build_sidebar(self):
         sidebar=QWidget(objectName='sidebar');sidebar.setMinimumWidth(226);sidebar.setMaximumWidth(246)
         side=QVBoxLayout(sidebar);side.setContentsMargins(14,16,14,14);side.setSpacing(6)
-        brand=QHBoxLayout();mark=text('');mark.setPixmap(icon('route','#6257d5',24).pixmap(24,24));brand.addWidget(mark);brand.addWidget(text('Оператор','brand'));brand.addStretch();side.addLayout(brand)
+        brand=QHBoxLayout();mark=text('');mark.setPixmap(icon('route',COLORS['accent'],24).pixmap(24,24));brand.addWidget(mark);brand.addWidget(text('Оператор','brand'));brand.addStretch();side.addLayout(brand)
         side.addWidget(text('Университетский проект № 4','sidebarNote'))
         side.addSpacing(4)
         caption=QHBoxLayout();caption.addWidget(text('ПЛАТФОРМЫ','section'));caption.addStretch();self.fleet_count=text('','sidebarNote');caption.addWidget(self.fleet_count);side.addLayout(caption)
@@ -120,28 +148,39 @@ class WorkspaceMixin:
         self.freshness=text('','sidebarNote',True);side.addWidget(self.freshness)
         side.addWidget(action('Подключить все демо',self._connect_all,'quiet','connect'))
         side.addWidget(action('Экспорт сеанса',self._export_session,'quiet','export'))
-        side.addWidget(action('Сбросить выбранное демо',self._reset,'quiet','reset'))
+        reset = action('Сбросить демо', self._reset, 'quiet', 'reset')
+        reset.setToolTip('Сбросить выбранное демо')
+        side.addWidget(reset)
         side.addWidget(divider());side.addWidget(action('Настройки',self._open_settings,'quiet','settings'))
-        side.addWidget(text('Локальные источники · Python / Qt','sidebarNote'))
+        side.addWidget(text('Локально · Python / Qt','sidebarNote'))
         return sidebar
 
     def _build_map_page(self):
         page=QFrame(objectName='surface');lay=QVBoxLayout(page);lay.setContentsMargins(0,0,0,0);lay.setSpacing(0)
         tools=QHBoxLayout();tools.setContentsMargins(14,10,12,8);tools.setSpacing(7)
-        self.map_title=text('Локальная карта','section');tools.addWidget(self.map_title)
+        self.map_title = text('Локальная карта', 'section', True)
+        tools.addWidget(self.map_title, 1)
+        filters = QHBoxLayout()
+        filters.setSpacing(12)
         self.kind_filters={}
         for kind in ('БПЛА','НРТК','БЭК'):
             cb=QCheckBox(kind);cb.setChecked(True);cb.hide()
             cb.toggled.connect(lambda checked,k=kind:self.map.set_kind_visible(k,checked))
-            self.kind_filters[kind]=cb;tools.addWidget(cb)
-        tools.addStretch()
+            self.kind_filters[kind]=cb;filters.addWidget(cb)
         self.edit_checkbox=QCheckBox('Добавлять точки');self.edit_checkbox.setMinimumWidth(150);self.edit_checkbox.setChecked(True);self.edit_checkbox.toggled.connect(self._edit_toggled);tools.addWidget(self.edit_checkbox)
         self.map=MapWidget();self.map.embedded=True;self.map.setFocusPolicy(Qt.FocusPolicy.StrongFocus);self.map.setMinimumHeight(170);self.map.waypoint_requested.connect(self._add_waypoint);self.map.platform_selected.connect(self._select_platform)
         for caption,callback,tip,symbol in [ ('−',self.map.zoom_out,'Уменьшить масштаб',None),('+',self.map.zoom_in,'Увеличить масштаб',None),('',self.map.center_selected,'Центрировать платформу','center'),('Вписать',self.map.fit_map,'Показать всю рабочую область',None) ]:
             b=action(caption,callback,symbol=symbol);b.setToolTip(tip);b.setAccessibleName(tip)
-            if caption!='Вписать':b.setFixedSize(29,29)
+            if caption != 'Вписать':
+                b.setObjectName('mapTool')
+                b.setFixedSize(29, 29)
             tools.addWidget(b)
-        lay.addLayout(tools);lay.addWidget(divider());lay.addWidget(self.map,1)
+        lay.addLayout(tools)
+        filters.addStretch()
+        filters.insertSpacing(0, 14)
+        lay.addLayout(filters)
+        lay.addWidget(divider())
+        lay.addWidget(self.map, 1)
         footer=QHBoxLayout();footer.setContentsMargins(13,5,13,9)
         footer.addWidget(text('XY · метры · условная область','muted'));footer.addStretch();footer.addWidget(text('Колесо — масштаб  ·  ПКМ — сдвиг','muted'));lay.addLayout(footer)
         return page
@@ -157,20 +196,29 @@ class WorkspaceMixin:
         shell.addWidget(divider())
         metrics=QGridLayout();metrics.setHorizontalSpacing(14);metrics.setVerticalSpacing(11)
         for i,(key,caption) in enumerate([('battery','БАТАРЕЯ'),('link','СВЯЗЬ'),('speed','СКОРОСТЬ · М/С'),('position','ПОЗИЦИЯ · X / Y')]):
-            cell=QFrame(objectName='metric');v=QVBoxLayout(cell);v.setContentsMargins(0,0,0,0);v.setSpacing(4);v.addWidget(text(caption,'section'))
-            self.metric_values[key]=text('—','metricValue');v.addWidget(self.metric_values[key])
+            cell=QFrame(objectName='metric');v=QVBoxLayout(cell);v.setContentsMargins(0,0,0,0);v.setSpacing(4);v.addWidget(MetricLabel(caption, 'metricCaption'))
+            style = 'positionValue' if key == 'position' else 'metricValue'
+            self.metric_values[key] = MetricLabel('—', style)
+            v.addWidget(self.metric_values[key])
             if key in ('battery','link'):
                 bar=QProgressBar();bar.setTextVisible(False);bar.setRange(0,100);bar.setFixedHeight(4);self.metric_bars[key]=bar;v.addWidget(bar)
             metrics.addWidget(cell,i//2,i%2)
+        self.metric_grid = metrics
+        metrics.setColumnStretch(0, 1)
+        metrics.setColumnStretch(1, 1)
         shell.addLayout(metrics)
         self.speed_trace=Sparkline();self.speed_trace.setMaximumHeight(48);self.speed_trace.hide();shell.addWidget(self.speed_trace)
         # The header and route page carry mode/mission; retain shared labels for presentation contracts.
         self.metric_values['mode']=text('','muted');self.metric_values['mode'].hide()
         self.metric_values['mission']=text('','muted');self.metric_values['mission'].hide()
         shell.addWidget(divider())
-        self.control_tabs=QTabWidget();self.control_tabs.setMinimumHeight(140)
+        self.control_tabs=QTabWidget();self.control_tabs.setMinimumHeight(110)
         manual=QWidget(objectName='commandPage');ctl=QVBoxLayout(manual);ctl.setContentsMargins(0,10,0,3);ctl.setSpacing(9)
         self.manual_hint=text('','muted',True);ctl.addWidget(self.manual_hint)
+        self.flight_box=QWidget();fl=QGridLayout(self.flight_box);fl.setContentsMargins(0,0,0,0);fl.setSpacing(6)
+        self.altitude_button=action('',self._command_altitude);self.land_button=action('Посадка',lambda:self._mission_action('land'));fl.addWidget(self.altitude_button,0,0);fl.addWidget(self.land_button,0,1)
+        self.altitude=QSlider(Qt.Orientation.Horizontal);self.altitude.setRange(self.service.MIN_ALTITUDE,self.service.MAX_ALTITUDE);self.altitude.setValue(self.service.TAKEOFF_ALTITUDE);self.altitude.setAccessibleName('Высота для взлёта и смены высоты, м');fl.addWidget(self.altitude,1,0,1,2)
+        self.flight_info=text('','muted',True);fl.addWidget(self.flight_info,2,0,1,2);ctl.addWidget(self.flight_box)
         pad=QGridLayout();pad.setSpacing(6);self.direction_buttons=[]
         for caption,pos,velocity in [('↑',(0,1),(1,0)),('←',(1,0),(0,1)),('↓',(1,1),(-1,0)),('→',(1,2),(0,-1))]:
             key=action(caption,name='direction');key.setFixedHeight(37);key.setFocusPolicy(Qt.FocusPolicy.NoFocus);key.pressed.connect(lambda v=velocity:self._begin_manual(v));key.released.connect(self._release_manual);self.direction_buttons.append(key);pad.addWidget(key,*pos)
@@ -216,7 +264,7 @@ class WorkspaceMixin:
         table.verticalHeader().hide();table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers);table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows);table.setAlternatingRowColors(True);table.setShowGrid(False);table.verticalHeader().setDefaultSectionSize(34)
 
     def _empty_page(self,symbol,title,description):
-        w=QWidget();v=QVBoxLayout(w);v.setContentsMargins(28,24,28,24);v.addStretch();pic=text('');pic.setPixmap(icon(symbol,'#a8a2db',48).pixmap(48,48));pic.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(pic)
+        w=QWidget();v=QVBoxLayout(w);v.setContentsMargins(28,24,28,24);v.addStretch();pic=text('');pic.setPixmap(icon(symbol,COLORS['accent'],48).pixmap(48,48));pic.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(pic)
         h=text(title,'inspectorTitle');h.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(h)
         d=text(description,'muted',True);d.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(d);v.addStretch();return w
 
@@ -309,20 +357,20 @@ class WorkspaceMixin:
         if enabled:self._fade.stop();self._fade_effect.setOpacity(1.0)
 
     def _record_command(self,method,error=None):
-        names={'connect':'Подключение','disconnect':'Отключение','stop':'STOP','set_route':'Маршрут','start_mission':'START','pause_mission':'PAUSE','resume_mission':'RESUME','cancel_mission':'Отмена миссии','reset':'Сброс'}
+        names={'connect':'Подключение','disconnect':'Отключение','stop':'STOP','set_route':'Маршрут','start_mission':'START','pause_mission':'PAUSE','resume_mission':'RESUME','cancel_mission':'Отмена миссии','reset':'Сброс','takeoff':'Взлёт','land':'Посадка','set_altitude':'Высота'}
         self._command_results[self.selected_id]=(f'Отклонено · {error}' if error else f'Принято локальной моделью · {names.get(method,method)}',bool(error))
 
     def _refresh_workspace(self):
         state=self._display_state();player=self._replays.get(self.selected_id)
         self.context_title.setText(state.info.name.replace(' — заглушка','') if state.info.name.endswith(' — заглушка') else state.info.name)
-        self.context_mode.setText('TXT / RECORDING' if player else state.mode)
+        self.context_mode.setText('TXT / RECORDING' if player else mode_text(state))
         self.fleet_count.setText(str(len(self.service.platforms)))
         for row in range(self.platform_list.count()):
             item=self.platform_list.item(row);s=self.service.platforms[item.data(Qt.ItemDataRole.UserRole)];rp=self._replays.get(s.info.id)
             age=s.telemetry_age_s;stale=s.connected and (age is None or age>2)
             critical=any(w.level=='CRITICAL' for w in warnings_for(s))
-            status='TXT · запись' if rp else 'Отключено' if not s.connected else 'Устаревшие данные' if stale else s.mode
-            color='#6257d5' if rp else '#9295a1' if not s.connected else '#b43d46' if critical else '#976715' if stale else '#23735c'
+            status='TXT · запись' if rp else 'Отключено' if not s.connected else 'Устаревшие данные' if stale else mode_text(s)
+            color=COLORS['accent'] if rp else COLORS['neutral'] if not s.connected else COLORS['danger'] if critical else COLORS['warning'] if stale else COLORS['success']
             data={'kind':s.info.kind,'id':s.info.id,'name':s.info.name.replace(' — заглушка',''),'status':status,'color':color,'metrics':('Данные из файла' if rp else f'Заряд {self._percent_text(s,"battery_percent")}   ·   Связь {self._percent_text(s,"link_quality_percent")}')}
             if item.data(Qt.ItemDataRole.UserRole+1)!=data:item.setData(Qt.ItemDataRole.UserRole+1,data)
         self.platform_list.viewport().update()
@@ -334,11 +382,13 @@ class WorkspaceMixin:
             self.fleet_card.selected_kind=state.info.kind
             self.fleet_card.update()
         result,error=(('TXT · управление отключено',False) if player else self._command_results.get(self.selected_id,('Ожидание команды',False)));self.command_status.setText(result);self.command_status.setToolTip(result)
-        self.command_status.setStyleSheet('color: #b43d46; background: #fff1f2; padding: 9px; border-radius: 6px;' if error else '')
+        self.command_status.setStyleSheet(
+            f"color: {COLORS['danger']}; background: {COLORS['danger_soft']}; padding: 9px; border-radius: 6px;" if error else ''
+        )
         self.route_points.setVisible(player is None)
         self.mission_progress.setVisible(player is None)
         if player:self.route_info.setText('TXT · траектория из файла')
-        self.route_hint.setText('Просмотр записи. Маршрут симулятора скрыт; для управления нажмите «К симуляции».' if player else 'Включите «Добавлять точки» и укажите их на карте. Одна точка — переход к цели.')
+        self.route_hint.setText('Просмотр записи. Маршрут симулятора скрыт; для управления нажмите «К симуляции».' if player else 'Запуск маршрута доступен в фазе «Полёт».' if not state.steerable else 'Включите «Добавлять точки» и укажите их на карте. Одна точка — переход к цели.')
         self.mission_progress.setRange(0,max(len(state.route),1));self.mission_progress.setValue(min(state.waypoint_index,len(state.route)))
         signature=(self.selected_id,tuple((p.x,p.y) for p in state.route),state.waypoint_index,state.mission_status)
         if getattr(self,'_route_signature',None)!=signature:
