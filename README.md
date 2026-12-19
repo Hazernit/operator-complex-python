@@ -48,10 +48,11 @@
 | [4ba859c](https://github.com/Hazernit/operator-complex-python/actions/runs/50524495868) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
-## Открытые PR · 3
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #138](https://github.com/Hazernit/operator-complex-python/pull/138) | feat(desktop): открывать локальную карту по карточке платформы (refs &#35;6) | Открыт |
 | [PR #136](https://github.com/Hazernit/operator-complex-python/pull/136) | feat(desktop): чёрно-золотая тема Khokhloma для основного окна и телеметрии (refs &#35;27, &#35;43) | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
