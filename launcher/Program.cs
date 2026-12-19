@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using Avalonia;
 
 namespace OperatorComplex.Launcher;
@@ -17,13 +18,43 @@ sealed class Program
             {
                 ["--verify-bundle"] => LauncherChecks.VerifyBundle(),
                 ["--smoke-test"] => LauncherChecks.SmokeTest(),
-                _ => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args),
+                _ => RunInteractive(args),
             };
         }
         catch (ArgumentException error)
         {
             Console.Error.WriteLine(error.Message);
             return 2;
+        }
+    }
+
+    private static int RunInteractive(string[] args)
+    {
+        using var instance = new Mutex(initiallyOwned: false, "OperatorComplex.Launcher", new NamedWaitHandleOptions
+        {
+            CurrentUserOnly = true,
+            CurrentSessionOnly = false,
+        });
+        try
+        {
+            if (!instance.WaitOne(0))
+            {
+                Console.Error.WriteLine("Launcher уже открыт.");
+                return 4;
+            }
+        }
+        catch (AbandonedMutexException)
+        {
+            // The previous Launcher terminated and this process now owns the mutex.
+        }
+
+        try
+        {
+            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        finally
+        {
+            instance.ReleaseMutex();
         }
     }
 

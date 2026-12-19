@@ -155,7 +155,9 @@ public sealed partial class StartupViewModel : ViewModelBase
                     (launchOutcome, var message) = status switch
                     {
                         DesktopStartStatus.ExecutableMissing => ("missing-desktop", "Файл запуска Desktop не найден."),
-                        DesktopStartStatus.ExitedBeforeReady => ("early-exit", "Desktop завершился до открытия готового окна."),
+                        DesktopStartStatus.BundleMissing => ("missing-bundle", "Комплект Desktop не найден. Распакуйте Desktop и Launcher из одного выпуска в общую папку."),
+                        DesktopStartStatus.AlreadyRunning => ("desktop-running", "Desktop уже открыт. Переключитесь в его окно или закройте его перед повтором."),
+                        DesktopStartStatus.ExitedBeforeReady => ("early-exit", "Desktop завершился до открытия окна. Проверьте ресурсы комплекта и журнал Desktop."),
                         DesktopStartStatus.TimedOut => ("timeout", "Desktop не подтвердил готовность за отведённое время. Попробуйте ещё раз."),
                         DesktopStartStatus.StopFailed => ("stop-failed", "Не удалось завершить предыдущий запуск. Закройте его перед перезапуском Launcher."),
                         _ => ("start-failed", "Не удалось запустить Desktop. Проверьте локальный файл запуска и повторите попытку."),

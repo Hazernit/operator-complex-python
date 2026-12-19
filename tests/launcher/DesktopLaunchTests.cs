@@ -24,7 +24,10 @@ public sealed class DesktopLaunchTests : IDisposable
     [Fact]
     public void ParsesAnExplicitExecutableAndKeepsArgumentsAsSeparateValues()
     {
-        Assert.Null(DesktopLaunchOptions.Parse([]));
+        var defaults = DesktopLaunchOptions.Parse([]);
+        Assert.Null(defaults.Executable);
+        Assert.Empty(defaults.Arguments);
+        Assert.Equal(TimeSpan.FromSeconds(60), defaults.ReadyTimeout);
         var executable = Path.Combine(_directory.FullName, "desktop app.exe");
         var options = DesktopLaunchOptions.Parse(["--desktop-executable", executable,
             "--desktop-arg", "path with spaces", "--desktop-arg", "--config"]);
@@ -33,8 +36,73 @@ public sealed class DesktopLaunchTests : IDisposable
         Assert.Equal(["path with spaces", "--config"], options.Arguments);
         Assert.Equal(TimeSpan.FromSeconds(60), options.ReadyTimeout);
         Assert.Throws<ArgumentException>(() => DesktopLaunchOptions.Parse(["--desktop-executable", "python"]));
+        Assert.Throws<ArgumentException>(() => DesktopLaunchOptions.Parse(["--desktop-arg", "main.py"]));
         Assert.Throws<ArgumentException>(() => DesktopLaunchOptions.Parse(["--desktop-executable", executable,
             "--desktop-ready-timeout-seconds", "0"]));
+    }
+
+    [Fact]
+    public async Task MissingBundleHasItsOwnStatusAndCanBeResolvedOnRetry()
+    {
+        var launcher = _directory.CreateSubdirectory("Учебный комплект/launcher").FullName;
+        var launch = new DesktopLaunch(DesktopLaunchOptions.Parse([]), launcher);
+        Assert.Equal(DesktopStartStatus.BundleMissing, await launch.StartAsync(default));
+
+        var executable = CreateDesktopEntry();
+        Assert.Equal(executable, DesktopBundle.Find(launcher));
+        // A placeholder is not executable, but the next attempt finds it and tries to start it.
+        Assert.Equal(DesktopStartStatus.StartFailed, await launch.StartAsync(default));
+    }
+
+    [Fact]
+    public async Task ExplicitOverrideDoesNotFallBackToAFoundBundle()
+    {
+        var launcher = _directory.CreateSubdirectory("Учебный комплект/launcher").FullName;
+        Assert.Equal(CreateDesktopEntry(), DesktopBundle.Find(launcher));
+        var options = DesktopLaunchOptions.Parse(["--desktop-executable", Path.Combine(launcher, "missing.exe")]);
+        Assert.Equal(DesktopStartStatus.ExecutableMissing, await new DesktopLaunch(options, launcher).StartAsync(default));
+    }
+
+    [Fact]
+    public void IgnoresFilesOutsideThePublishedLayout()
+    {
+        var launcher = _directory.CreateSubdirectory("Учебный комплект/launcher");
+        File.WriteAllText(Path.Combine(launcher.FullName, "OperatorComplexNewInterface"), "not the packaged Desktop");
+        Assert.Null(DesktopBundle.Find(launcher.FullName));
+        CreateDesktopEntry();
+        Assert.Null(DesktopBundle.Find(_directory.CreateSubdirectory("Учебный комплект/bin").FullName));
+        Assert.Null(DesktopBundle.Find("launcher"));
+    }
+
+    [Fact]
+    public void IgnoresRedirectedBundleEntries()
+    {
+        if (OperatingSystem.IsWindows()) return; // Windows symlinks can require developer mode or elevation.
+        var launcher = _directory.CreateSubdirectory("Учебный комплект/launcher").FullName;
+        var executable = CreateDesktopEntry();
+        var outside = Path.Combine(_directory.FullName, "outside");
+        File.Move(executable, outside);
+        File.CreateSymbolicLink(executable, outside);
+        Assert.Null(DesktopBundle.Find(launcher));
+        File.Delete(executable);
+        File.Move(outside, executable);
+
+        var desktopDirectory = Path.Combine(Directory.GetParent(launcher)!.FullName,
+            OperatingSystem.IsMacOS() ? "OperatorComplexNewInterface.app" : "OperatorComplexNewInterface");
+        var relocated = Path.Combine(_directory.FullName, "relocated");
+        Directory.Move(desktopDirectory, relocated);
+        Directory.CreateSymbolicLink(desktopDirectory, relocated);
+        Assert.Null(DesktopBundle.Find(launcher));
+    }
+
+    private string CreateDesktopEntry()
+    {
+        const string name = "OperatorComplexNewInterface";
+        var relative = OperatingSystem.IsMacOS() ? $"{name}.app/Contents/MacOS" : name;
+        var folder = _directory.CreateSubdirectory($"Учебный комплект/{relative}");
+        var executable = Path.Combine(folder.FullName, OperatingSystem.IsWindows() ? name + ".exe" : name);
+        File.WriteAllText(executable, "test placeholder");
+        return executable;
     }
 
     [Fact]
