@@ -1,12 +1,16 @@
 """Presentation for the optional, local training scene."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtGui import QStandardItemModel
+from PySide6.QtWidgets import (
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QListView, QPushButton, QSizePolicy,
+    QVBoxLayout, QWidget,
+)
 
 
 class SceneLayout(QWidget):
     """The lesson picker and live view share the same inspection and telemetry zones."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, journal=None):
         super().__init__(parent)
         grid = QGridLayout(self)
         grid.setContentsMargins(0, 0, 0, 0)
@@ -24,7 +28,37 @@ class SceneLayout(QWidget):
             state.addWidget(self.values[title])
         state.addStretch()
         grid.addWidget(self.inspector, 0, 1)
-        self.footer, self.events = self._card("Телеметрия и журнал событий")
+        self.footer, footer = self._card("Телеметрия и журнал событий")
+        self.journal = QStandardItemModel(self) if journal is None else journal
+        self.telemetry = QVBoxLayout()
+        self.telemetry.setSpacing(4)
+        journal_column = QVBoxLayout()
+        journal_column.setSpacing(4)
+        journal_column.addWidget(self._label("События занятия · UTC", "muted"))
+        empty = self._label("Событий пока нет.", "muted")
+        journal_column.addWidget(empty)
+        self.journal_view = QListView(objectName="lessonJournal")
+        self.journal_view.setAccessibleName("Журнал событий занятия Gazebo")
+        self.journal_view.setEditTriggers(QListView.EditTrigger.NoEditTriggers)
+        self.journal_view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.journal_view.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.journal_view.setModel(self.journal)
+        journal_column.addWidget(self.journal_view, 1)
+
+        def display_events():
+            has_events = self.journal.rowCount() > 0
+            empty.setVisible(not has_events)
+            self.journal_view.setVisible(has_events)
+            if has_events:
+                self.journal_view.scrollToBottom()
+
+        self.journal.rowsInserted.connect(display_events)
+        display_events()
+        footer_body = QHBoxLayout()
+        footer_body.setSpacing(16)
+        footer_body.addLayout(self.telemetry, 3)
+        footer_body.addLayout(journal_column, 2)
+        footer.addLayout(footer_body, 1)
         grid.addWidget(self.footer, 1, 0, 1, 2)
         grid.setColumnStretch(0, 181)
         grid.setColumnStretch(1, 69)
@@ -69,8 +103,8 @@ class SimulationPage(SceneLayout):
         self.stage.addWidget(self.lesson_button, alignment=Qt.AlignmentFlag.AlignHCenter)
         self.stage.addStretch()
         self.status = self.values["Сессия"]
-        self.events.addWidget(self._label("После запуска здесь появятся координаты груза и время измерения.", "muted"))
-        self.events.addStretch()
+        self.telemetry.addWidget(self._label("После запуска здесь появятся координаты груза и время измерения.", "muted"))
+        self.telemetry.addStretch()
         self.show_state("idle")
 
     def show_state(self, state, detail=None):

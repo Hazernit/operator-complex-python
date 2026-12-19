@@ -2,6 +2,7 @@
 
 from collections import deque
 from datetime import datetime, timezone
+from html import escape
 import json
 from math import sqrt
 import os
@@ -11,7 +12,7 @@ import sys
 from time import monotonic
 
 from PySide6.QtCore import QPointF, Signal, QProcess, QProcessEnvironment, Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QPainter, QPen, QRadialGradient
+from PySide6.QtGui import QColor, QPainter, QPen, QRadialGradient, QStandardItem
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkProxy, QNetworkReply, QNetworkRequest
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
@@ -125,9 +126,10 @@ class GazeboLessonPage(SceneLayout):
     live_changed = Signal(bool)
     START_TIMEOUT_S = 18
     STOP_TIMEOUT_MS = 3300
+    JOURNAL_LIMIT = 100
 
-    def __init__(self, back, parent=None):
-        super().__init__(parent)
+    def __init__(self, back, parent=None, *, journal=None):
+        super().__init__(parent, journal=journal)
         self._client = DashboardV2Client()
         self._port = None
         self._reply = None
@@ -177,20 +179,33 @@ class GazeboLessonPage(SceneLayout):
         self.reading = self._label("Показаний пока нет", "sceneValue")
         self._stream_live = False
         self.history = PositionHistory()
-        self.events.addWidget(self.status)
-        self.events.addWidget(self.reading)
-        self.events.addWidget(self.history, 1)
+        self.telemetry.addWidget(self.status)
+        self.telemetry.addWidget(self.reading)
+        self.telemetry.addWidget(self.history, 1)
+
+    def _record_event(self, kind, message, detail=None):
+        now = datetime.now(timezone.utc)
+        item = QStandardItem(f"{now:%H:%M:%S}  {message}")
+        item.setData(kind, Qt.ItemDataRole.UserRole)
+        item.setToolTip(f"<qt>{escape(detail or message)}</qt>")
+        if self.journal.rowCount() >= self.JOURNAL_LIMIT:
+            self.journal.removeRow(0)
+        self.journal.appendRow(item)
+
+    def _reject_start(self, message):
+        self._show_unavailable(message)
+        self._record_event("error", "Ошибка запуска занятия", message)
 
     def start(self):
         if self._process.state() != QProcess.ProcessState.NotRunning:
             return
         if sys.platform != "linux":
-            self._show_unavailable("Провайдер этого занятия доступен на Linux.")
+            self._reject_start("Провайдер этого занятия доступен на Linux.")
             return
         configured = os.environ.get("OPERATOR_SIMULATION_PYTHON")
         python = configured or (None if getattr(sys, "frozen", False) else sys.executable)
         if not python or not Path(python).is_absolute() or not Path(python).is_file():
-            self._show_unavailable("Укажите Python с Backend и Gazebo в OPERATOR_SIMULATION_PYTHON.")
+            self._reject_start("Укажите Python с Backend и Gazebo в OPERATOR_SIMULATION_PYTHON.")
             return
 
         env = QProcessEnvironment.systemEnvironment()
@@ -213,6 +228,7 @@ class GazeboLessonPage(SceneLayout):
         self.status.setToolTip("")
         self.launch_button.setEnabled(False)
         self.stop_button.setEnabled(True)
+        self._record_event("start", "Запрошен запуск занятия")
         self._show_unavailable("Запуск Gazebo. Ожидание одометрии…")
         self._poller.start()
         self._process.start(python, ["-m", "backend.simulation.pendulum"])
@@ -281,6 +297,11 @@ class GazeboLessonPage(SceneLayout):
                     "Телеметрия Gazebo устарела." if self._ready else "Ожидание одометрии Gazebo…",
                 )
                 return
+            if not self._stream_live:
+                if self._ready:
+                    self._record_event("recovered", "Телеметрия восстановлена")
+                else:
+                    self._record_event("first_reading", "Первые данные Gazebo")
             self._ready = True
             reading = card.reading
             self.status.setText("Simulation · Gazebo · Dashboard v2")
@@ -308,6 +329,8 @@ class GazeboLessonPage(SceneLayout):
         self.history.record(None, None)
         self.values["Данные"].setText("Нет показаний")
         active = self._process.state() != QProcess.ProcessState.NotRunning
+        if active and not self._stopping and self._stream_live:
+            self._record_event("lost", "Потеря телеметрии", message)
         self.values["Сессия"].setText("Ожидание" if active else "Остановлена")
         self._set_live(False)
         self.reading.setText("Нет актуальных показаний")
@@ -355,6 +378,10 @@ class GazeboLessonPage(SceneLayout):
         else:
             message = self._failure or "Учебный провайдер завершился. Проверьте окружение Gazebo и Backend."
         self._show_unavailable(message)
+        if self._stopping and self._failure is None:
+            self._record_event("stopped", "Занятие завершено")
+        else:
+            self._record_event("error", "Ошибка занятия", message)
         self.status.setToolTip(self._stderr.strip())
         self.launch_button.setEnabled(True)
         self.stop_button.setEnabled(False)

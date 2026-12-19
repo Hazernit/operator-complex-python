@@ -91,6 +91,8 @@ QComboBox::drop-down { border: none; width: 19px; }
 QComboBox QAbstractItemView { background: $surface; selection-background-color: $accent_soft; selection-color: $text; }
 QListWidget { background: transparent; border: none; outline: none; }
 QListWidget::item { border: none; }
+QListView#lessonJournal { background: $surface; border: 1px solid $line; border-radius: 6px; }
+QListView#lessonJournal::item { padding: 3px 6px; }
 QScrollArea { background: transparent; border: none; }
 QScrollArea > QWidget > QWidget { background: transparent; }
 QTabWidget::pane { background: $surface; border: none; }

@@ -119,6 +119,23 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         history.record(110, -0.5)
         self.assertEqual(list(history.samples)[-3:], [0.25, None, -0.5])
 
+    def test_journal_shows_start_error_in_both_simulation_views(self):
+        window = self.window()
+        window._open_gazebo_lesson()
+        page = window._gazebo_page
+        journal = window.simulation_page.journal
+        self.assertIs(page.journal_view.model(), journal)
+        self.assertEqual(journal.rowCount(), 0)
+        with patch.dict(os.environ, {'OPERATOR_SIMULATION_PYTHON': 'relative-python'}):
+            page.start()
+        self.assertEqual(journal.rowCount(), 1)
+        self.assertEqual(journal.item(0).data(Qt.ItemDataRole.UserRole), 'error')
+        self.assertIn('Ошибка запуска занятия', journal.item(0).text())
+        self.assertTrue(page.journal_view.isVisible())
+        window._set_section('simulation')
+        self.assertTrue(window.simulation_page.journal_view.isVisible())
+        self.assertEqual(window.simulation_page.journal_view.model().rowCount(), 1)
+
     def test_restore_preferences_and_fall_back_for_unknown_platform_or_section(self):
         first = self.window(self.settings)
         selected = next(key for key in first.service.platforms if key != first.selected_id)

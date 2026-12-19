@@ -305,7 +305,7 @@ class WorkspaceMixin:
 
         self._release_manual()
         if self._gazebo_page is None:
-            self._gazebo_page = GazeboLessonPage(self._close_gazebo_lesson)
+            self._gazebo_page = GazeboLessonPage(self._close_gazebo_lesson, journal=self.simulation_page.journal)
             self._gazebo_page.live_changed.connect(self._lesson_live)
             self.pages.addWidget(self._gazebo_page)
         self._show_section('simulation', self._gazebo_page)
