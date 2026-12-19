@@ -182,6 +182,93 @@ class UiStatusTests(unittest.TestCase):
         self.assertEqual(window.pause_button.text(), "Пауза")
         self.assertTrue(window.pause_button.isEnabled())
 
+    def test_theme_keeps_flight_phase_and_compact_position_in_sync(self):
+        from frontend.desktop.design import COLORS
+
+        window = self.window
+        window.show()
+        window._select_platform("demo-uav")
+        self.app.processEvents()
+        item = window.platform_list.currentItem()
+        data = item.data(Qt.ItemDataRole.UserRole + 1)
+        self.assertEqual(data["status"], "На земле")
+        self.assertEqual(data["color"], COLORS["success"])
+        position = window.metric_values["position"]
+        self.assertLess(position.font().pixelSize(), window.metric_values["speed"].font().pixelSize())
+        self.assertIn(COLORS["text"], position.styleSheet())
+        window.service.disconnect("demo-uav")
+        window._refresh()
+        self.assertIn(COLORS["neutral"], position.styleSheet())
+        self.assertEqual(item.data(Qt.ItemDataRole.UserRole + 1)["status"], "Отключено")
+
+    def test_position_metric_is_readable_in_narrow_inspector(self) -> None:
+        window = self.window
+        window.show()
+        for size in ((1100, 720), (1280, 800), (1440, 900), (1920, 1080)):
+            window.resize(*size)
+            window.main_splitter.setSizes([850, 270])
+            self.app.processEvents()
+            for x, y in ((23.6, 30.0), (100.0, 70.0), (-1234.5, -6789.0)):
+                with self.subTest(size=size, x=x, y=y):
+                    window.state.pose.x, window.state.pose.y = x, y
+                    window._refresh()
+                    self.app.processEvents()
+                    self.app.processEvents()
+                    label = window.metric_values["position"]
+                    self.assertEqual(label.text(), f"{x:.1f} / {y:.1f}")
+                    self.assertTrue(label.wordWrap())
+                    self.assertTrue(label.parentWidget().rect().contains(label.geometry()),
+                                    (label.parentWidget().rect(), label.geometry(), window.inspector.size()))
+                    self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
+                    for part in label.text().split():
+                        self.assertLessEqual(label.fontMetrics().horizontalAdvance(part), label.contentsRect().width())
+
+    def test_large_metric_fonts_stay_inside_short_inspector(self):
+        window = self.window
+        window.setStyleSheet(window.styleSheet() + """
+            QLabel#metricCaption { font-size: 15px; }
+            QLabel#metricValue { font-size: 27px; }
+        """)
+        window.show()
+        window.resize(1100, 720)
+        window.main_splitter.setSizes([850, 270])
+        self.app.processEvents()
+        window.state.pose.x, window.state.pose.y = -1234.5, -6789.0
+        window._refresh()
+        self.app.processEvents()
+        self.app.processEvents()
+        for key in ("battery", "link", "speed", "position"):
+            value = window.metric_values[key]
+            cell = value.parentWidget()
+            for label in (cell.layout().itemAt(0).widget(), value):
+                self.assertTrue(cell.rect().contains(label.geometry()), (key, cell.rect(), label.geometry()))
+                self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()), key)
+        self.assertTrue(window.inspector.rect().contains(window.stop_button.geometry()))
+
+    def test_narrow_recording_controls_and_metric_captions_fit(self) -> None:
+        window = self.window
+        window.show()
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / "examples/lidar-room.txt")
+        for size in ((1100, 720), (1440, 900)):
+            with self.subTest(size=size):
+                window.resize(*size)
+                window.main_splitter.setSizes([850, 270])
+                self.app.processEvents()
+                self.app.processEvents()
+                self.assertEqual(window.sensor_page.horizontalScrollBar().maximum(), 0)
+                for key in ("battery", "link", "speed", "position"):
+                    value = window.metric_values[key]
+                    caption = value.parentWidget().layout().itemAt(0).widget()
+                    for label in (caption, value):
+                        self.assertGreaterEqual(
+                            label.height(), label.heightForWidth(label.width()),
+                            (key, label.text(), label.size()),
+                        )
+                    if key in ("battery", "link"):
+                        self.assertEqual(value.text(), "Нет в TXT")
+                for button in (window.load_sensor_button, window.sensor_example_button, window.return_simulation_button):
+                    self.assertGreaterEqual(button.width(), button.sizeHint().width())
+
     def test_sidebar_switches_single_platform_map_and_preserves_individual_routes(self) -> None:
         window = self.window
         expected = {}

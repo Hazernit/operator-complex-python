@@ -43,6 +43,9 @@ QLabel#heading { font-size: 26px; font-weight: 650; color: $accent_strong; }
 QLabel#section { font-size: 11px; font-weight: 600; color: $muted; }
 QLabel#muted, QLabel#sidebarNote { color: $muted; font-size: 12px; }
 QLabel#metricValue { font-size: 23px; font-weight: 550; }
+QLabel#metricCaption { font-size: 11px; font-weight: 600; color: $muted; }
+QPushButton#mapTool { padding: 2px; }
+QLabel#positionValue { font-size: 18px; font-weight: 550; letter-spacing: -0.4px; }
 QLabel#badge { color: $accent_strong; background: $accent_soft; border-radius: 5px; padding: 4px 8px; font-size: 11px; font-weight: 600; }
 QLabel#warning { color: $warning; font-size: 11px; }
 QLabel#inspectorTitle { font-size: 17px; font-weight: 600; color: $accent_strong; }
