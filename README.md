@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:07 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:08 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -48,15 +48,16 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50527143314) | Desktop dev releases | Успешно |
+| [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527803992) | Desktop dev releases | В очереди |
 | [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527591441) | Linux source launcher | Успешно |
-| [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527591393) | Python tests | В работе |
+| [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527591393) | Python tests | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 1
+## Открытые PR · 2
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #142](https://github.com/Hazernit/operator-complex-python/pull/142) | README &#183; актуальная галерея Desktop и разделов веб-панели после &#35;138–140 | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
