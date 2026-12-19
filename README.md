@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:44 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:45 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -54,16 +54,16 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [432d21e](https://github.com/Hazernit/operator-complex-python/actions/runs/50531419331) | Desktop dev releases | В работе |
-| [02f6825](https://github.com/Hazernit/operator-complex-python/actions/runs/50531484962) | Linux source launcher | В работе |
-| [02f6825](https://github.com/Hazernit/operator-complex-python/actions/runs/50531484953) | Python tests | В очереди |
+| [02f6825](https://github.com/Hazernit/operator-complex-python/actions/runs/50531484962) | Linux source launcher | Успешно |
+| [02f6825](https://github.com/Hazernit/operator-complex-python/actions/runs/50531484953) | Python tests | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
 ## Открытые PR · 5
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | Открыт |
 | [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
+| [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | Открыт |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Открыт |
 | [PR #149](https://github.com/Hazernit/operator-complex-python/pull/149) | feat: добавить источник Simulation в Dashboard v2 (Refs &#35;104, &#35;27) | Открыт |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | Открыт |
