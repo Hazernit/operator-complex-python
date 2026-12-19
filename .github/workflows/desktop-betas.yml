@@ -121,7 +121,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install 'PyInstaller==6.16.0' 'PySide6-Essentials==6.12.0'
-          python -m pip install --no-deps -e ./application
+          if [[ -f application/backend/desktop_demo.py ]]; then
+            python -m pip install './application[dashboard]' ./application/backend
+          else
+            python -m pip install --no-deps -e ./application
+          fi
       - name: Package portable native application
         shell: bash
         env:

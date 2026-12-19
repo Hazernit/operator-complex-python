@@ -32,6 +32,6 @@ packages = ["backend", "backend.vehicles", "backend.migrations", "backend.migrat
 package-dir = {backend = "."}
 
 [tool.setuptools.package-data]
-backend = ["alembic.ini"]
+backend = ["alembic.ini", "demo-recordings.json"]
 "backend.migrations" = ["script.py.mako"]
 "backend.simulation" = ["*.sdf"]

@@ -120,6 +120,8 @@ class WorkspaceMixin:
         extra=action('Ещё');menu=QMenu(extra)
         for caption,attr in [('Предупреждения','warning_table'),('Особенности платформы','profile_details'),('Подключение оборудования','integration_page')]:
             a=menu.addAction(caption);a.triggered.connect(lambda checked=False,n=attr:self._show_details(getattr(self,n)))
+        self.live_action = menu.addAction('Учебная телеметрия API')
+        self.live_action.triggered.connect(self._show_live_dashboard)
         extra.setMenu(menu);nav.addWidget(extra);outer.addLayout(nav)
         self.main_splitter=QSplitter(Qt.Orientation.Horizontal);self.main_splitter.setChildrenCollapsible(False);self.main_splitter.setHandleWidth(8)
         self.splitter=QSplitter(Qt.Orientation.Vertical);self.splitter.setHandleWidth(7)
@@ -175,6 +177,14 @@ class WorkspaceMixin:
         side.addWidget(self.gazebo_lesson_button)
         side.addWidget(text('Локально · Python / Qt','sidebarNote'))
         return sidebar
+
+    def _show_live_dashboard(self):
+        from .dashboard_live import LiveDashboard
+        if self._live_dashboard is None:
+            self._live_dashboard = LiveDashboard(self)
+        self._live_dashboard.showNormal()
+        self._live_dashboard.raise_()
+        self._live_dashboard.activateWindow()
 
     def _open_gazebo_lesson(self):
         from .gazebo_lesson import GazeboLessonPage

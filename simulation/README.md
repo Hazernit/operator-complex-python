@@ -16,8 +16,8 @@
 Подготовьте Python, совместимый с установленными модулями Gazebo Transport 13 и
 Gazebo Msgs 10. Установите Gazebo Harmonic и соответствующие Python-модули.
 Для поставки Gazebo через ROS 2 Jazzy на Ubuntu 24.04 активируйте окружение поставщика
-командой `source /opt/ros/jazzy/setup.bash` перед открытием Desktop. Сцена использует
-Gazebo Transport напрямую. Запуск ROS-узлов ей не требуется.
+командой `source /opt/ros/jazzy/setup.bash` перед открытием Desktop. По умолчанию сцена использует
+Gazebo Transport напрямую. Запуск ROS-узлов в этом режиме не требуется.
 
 Из корня репозитория в подготовленном Python 3.12:
 
@@ -58,6 +58,36 @@ Gazebo и локальный API. Если провайдер завис, Deskto
 этого занятия. Это временная граница для одной сцены до подключения Runtime Manager
 из [#99](https://github.com/Hazernit/operator-complex-python/issues/99).
 
+### Канал ROS 2 для маятника
+
+На Ubuntu 24.04 x64 можно передать одометрию этой же сцены через ROS 2 Jazzy.
+Для подготовленной установки Harmonic через ROS APT нужны `ros-jazzy-ros-gz-bridge`,
+`ros-jazzy-rclpy`, `ros-jazzy-nav-msgs` и `ros-jazzy-rmw-fastrtps-cpp`.
+Выберите Python 3.12 с доступом к системным зависимостям ROS, например окружение,
+созданное с `/usr/bin/python3 -m venv --system-site-packages`. Установите в него
+Desktop и Backend по инструкции выше. Проверьте окружение и запустите приложение.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+python -c 'import rclpy, nav_msgs.msg, ament_index_python, fastapi'
+OPERATOR_PENDULUM_TRANSPORT=ros2 python main.py
+```
+
+Откройте **Учебная сцена Gazebo → Запустить маятник**. Провайдер сам запускает
+`parameter_bridge` из пакета `ros_gz_bridge`. Из Gazebo поступает только одометрия,
+которую мост публикует как `nav_msgs/msg/Odometry` в отдельном топике
+`/operator/lesson_<stream_id>/odometry`. Для этого процесса заданы Fast DDS, область
+обнаружения `LOCALHOST` и отдельное имя раздела Gazebo. Обратного моста команд нет.
+Ограничение обнаружения не заменяет сетевую изоляцию стенда.
+
+Backend принимает только новые отметки времени симулятора и конечные координаты X и Y.
+В Dashboard v2 передаётся время получения в UTC. В обоих вариантах UI показывает
+`Simulation · Gazebo · Dashboard v2`. Отличить путь через ROS можно по запуску
+`parameter_bridge` и сообщению `Creating GZ->ROS Bridge` в диагностике.
+При отказе моста занятие останавливается и сообщает причину. Для нового сеанса
+нажмите **Запустить маятник**. Автоматического перехода к другому источнику нет.
+Для прямого транспорта снимите переменную или выберите `gazebo`.
+
 ## Проверка
 
 ```sh
@@ -71,6 +101,15 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_QPA_PLATFORM=offscreen \
 он временно останавливает только свой локальный провайдер, проверяет потерю связи
 и продолжение после восстановления. Обычная регрессия Desktop дополнительно
 проверяет возврат к открытой TXT-записи при недоступном Gazebo.
+
+С включённым ROS 2 выполните также проверку отказа моста и повторного запуска.
+Тест предназначен для Linux с `/proc` и поддержкой `pidfd`. Он завершает только
+мост, который запустил проверяемый провайдер и чей топик соответствует текущей сессии.
+
+```bash
+OPERATOR_PENDULUM_TRANSPORT=ros2 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 QT_QPA_PLATFORM=offscreen \
+  python -m pytest -q -s tests/integration/gazebo_pendulum_smoke.py tests/integration/ros2_pendulum_smoke.py
+```
 
 Пауза физики, сохранение результата занятия, встроенный 3D-просмотр и полный
 каталог остаются в [#104](https://github.com/Hazernit/operator-complex-python/issues/104).

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Operator Complex
+GenericName=Robotics training simulator
+GenericName[ru]=Учебный тренажёр оператора
+Comment=Explore three virtual platforms and local recordings
+Comment[ru]=Три виртуальные платформы и локальные учебные записи
+Exec=/opt/operator-complex/launcher/OperatorComplex.Launcher
+TryExec=/opt/operator-complex/launcher/OperatorComplex.Launcher
+Icon=operator-complex
+Terminal=false
+Categories=Education;Robotics;
+Keywords=UAV;UGV;USV;simulation;
+Keywords[ru]=БПЛА;НРТК;БЭК;симуляция;

@@ -185,6 +185,51 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+  # A separate, read-only packaging experiment. The release asset set stays unchanged.
+  linux-deb:
+    name: Ubuntu Desktop DEB
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dev-${{ needs.prepare.outputs.tag }}-Linux-x64
+          path: packages
+      - name: Install packaging and virtual display tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot desktop-file-utils xvfb xauth openbox xdotool imagemagick libegl1 libgl1 libopengl0 libxkbcommon-x11-0 libx11-xcb1 libwayland-egl1 libwayland-cursor0
+      - name: Build from this run's component archives and check installation, handoff and removal
+        run: |
+          (cd packages && sha256sum OperatorComplex-*.tar.gz > SHA256SUMS.txt)
+          python scripts/build_linux_installer.py --packages packages --tag "$TAG" --out ubuntu-deb
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -ec '
+            openbox &
+            manager=$!
+            trap "kill $manager" EXIT
+            python installer/linux/check_deb.py ubuntu-deb/*.deb --handoff qa/handoff
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-deb-${{ needs.prepare.outputs.tag }}
+          path: |
+            ubuntu-deb/*.deb
+            ubuntu-deb/*.deb.sha256
+            qa/handoff/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
   publish:
     if: github.event_name == 'workflow_run'
     needs: [prepare, build]

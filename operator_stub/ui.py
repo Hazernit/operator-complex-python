@@ -77,6 +77,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.setMinimumSize(1100, 720)
         self.setStyleSheet(STYLE)
         self._gazebo_page = None
+        self._live_dashboard = None
         self._build()
         QApplication.instance().installEventFilter(self)
         for platform_id in self.service.platforms:
@@ -872,6 +873,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
 
     def closeEvent(self,event):
         self._closing = True
+        if self._live_dashboard is not None:
+            self._live_dashboard.close()
         if self._gazebo_page is not None:
             self._gazebo_page.shutdown()
         self._pending_imports.clear()
