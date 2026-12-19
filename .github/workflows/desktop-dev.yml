@@ -91,8 +91,8 @@ jobs:
       - name: Install packaging dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install 'PyInstaller==6.16.0' 'PySide6-Essentials==6.12.0'
-          python -m pip install --no-deps -e .
+          python -m pip install --group release -e .
+          python -m pip check
       - name: Package desktop runtime
         shell: bash
         run: |
@@ -145,6 +145,9 @@ jobs:
         if: needs.prepare.outputs.dotnet_sdk != ''
         with:
           dotnet-version: ${{ needs.prepare.outputs.dotnet_sdk }}
+      - name: Test Launcher with locked NuGet dependencies
+        if: needs.prepare.outputs.dotnet_sdk != ''
+        run: dotnet test tests/launcher/OperatorComplex.Launcher.Tests.csproj -c Release -p:RestoreLockedMode=true
       - name: Build and verify discovered native components
         shell: bash
         run: python scripts/release_preflight.py --tag "$TAG" --build-extras "$PLATFORM" --out packages
