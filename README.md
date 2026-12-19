@@ -47,7 +47,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50527143314) | Desktop dev releases | В очереди |
+| [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50527143314) | Desktop dev releases | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893240) | Linux source launcher | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893204) | Python tests | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
