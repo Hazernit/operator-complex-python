@@ -218,3 +218,42 @@ async def test_v2_wire_messages_match_shared_schemas(v2_schemas):
     async with connect(app, "/api/v2/telemetry/live?stream_id=expired&after=12") as socket:
         v2_schemas["resync_required"].validate(json.loads(await socket.receive()))
         await socket.closed()
+
+
+@pytest.mark.parametrize("version,client_type", [(1, DashboardV1Client), (2, DashboardV2Client)])
+@pytest.mark.parametrize("field", ["stream_id", "label"])
+def test_clients_reject_non_utf8_text_before_display_or_subscription(version, client_type, field):
+    examples = ROOT if version == 1 else V2
+    snapshot = json.loads((examples / "examples/valid/snapshot.json").read_bytes())
+    target = snapshot if field == "stream_id" else snapshot["vehicles"][0]
+    target[field] = "invalid\ud800"
+    client = client_type()
+    assert not client.accept_snapshot(json.dumps(snapshot))
+    assert client.cursor is None
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("changes", [{"sequence": 14}, {"stream_id": "other"}, {"vehicle": None}, {"schema_version": 1}])
+async def test_v2_stream_revalidates_repository_frames(changes):
+    initial = VehiclesSnapshotV2.model_validate_json((V2 / "examples/valid/snapshot.json").read_bytes())
+    update = VehicleUpdateV2.model_validate_json((V2 / "examples/valid/vehicle_update.json").read_bytes())
+
+    class InvalidSource(InMemoryVehicleRepositoryV2):
+        async def next_message(self, stream_id, after):
+            return update.model_copy(update=changes)
+
+    app = create_app(simulation_repository=InvalidSource(initial))
+    async with connect(app, "/api/v2/telemetry/live?stream_id=simulation-lesson&after=12") as socket:
+        await socket.closed(code=1011)
+
+
+@pytest.mark.anyio
+async def test_v2_read_only_stream_releases_waiter_after_client_frame():
+    initial = VehiclesSnapshotV2.model_validate_json((V2 / "examples/valid/snapshot.json").read_bytes())
+    repo = InMemoryVehicleRepositoryV2(initial)
+    app = create_app(simulation_repository=repo)
+    async with connect(app, "/api/v2/telemetry/live?stream_id=simulation-lesson&after=12") as socket:
+        socket.incoming.put_nowait({"type": "websocket.receive", "text": "{}"})
+        await socket.closed(code=1008)
+    assert repo.snapshot() == initial
+    assert not repo._waiters

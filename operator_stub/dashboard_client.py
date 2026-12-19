@@ -59,6 +59,11 @@ def _text(payload: dict, key: str, *, nonempty: bool = True) -> str:
     value = payload.get(key)
     if not isinstance(value, str) or (nonempty and not value.strip()):
         raise ValueError(f"{key}: ожидается строка")
+    # Escaped lone surrogates parse as Python text but cannot form a UTF-8 URL or Qt label.
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise ValueError(f"{key}: некорректная строка UTF-8") from error
     return value
 
 
