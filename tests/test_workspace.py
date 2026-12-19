@@ -172,6 +172,29 @@ class WorkspaceTests(unittest.TestCase):
         self.assertFalse(window.map.multi_platform)
         self.assertFalse(window.start_button.isEnabled())
 
+    def test_enter_on_recording_card_keeps_playhead_and_read_only_controls(self):
+        window = self.window
+        window._select_platform('demo-uav')
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')
+        window._seek_recording(500)
+        player = window._replays[window.selected_id]
+        position = player.time_s
+        self.assertGreater(position, player.times[0])
+        window._set_workspace('telemetry')
+        window.platform_list.setFocus()
+        QTest.keyClick(window.platform_list, Qt.Key.Key_Return)
+        self.assertEqual(window._workspace_mode, 'sensors')
+        self.assertIs(window._replays[window.selected_id], player)
+        self.assertEqual(player.time_s, position)
+        self.assertFalse(player.playing)
+        self.assertFalse(window.start_button.isEnabled())
+        self.assertFalse(window.altitude_button.isEnabled())
+        self.assertFalse(any(button.isEnabled() for button in window.direction_buttons))
+        self.assertFalse(window.land_button.isEnabled())
+        self.assertFalse(window.altitude.isEnabled())
+        window._leave_replay()
+        self.assertTrue(window.altitude_button.isEnabled())
+
     def test_fleet_excludes_recordings_in_separate_coordinate_frame(self):
         window = self.window
         original = window.selected_id

@@ -10,7 +10,7 @@ import sys
 import time
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QKeyEvent, QTextCursor
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeyEvent, QTextCursor
 from PySide6.QtWidgets import (
     QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout,
     QHBoxLayout, QHeaderView, QLabel, QListWidget, QListWidgetItem, QMainWindow,
@@ -33,7 +33,7 @@ STATUS = {
     'COMPLETED': 'Завершено', 'CANCELLED': 'Отменено',
 }
 
-from .design import STYLE
+from .design import COLORS, STYLE
 from .workspace import WorkspaceMixin
 
 
@@ -100,19 +100,18 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(10, 8, 10, 5)
         layout.setSpacing(5)
-        files = QHBoxLayout()
         self.load_sensor_button = button('Загрузить TXT', self._choose_sensor_file, 'primary')
-        files.addWidget(self.load_sensor_button)
         self.example_choice = QComboBox()
         for name, filename in [('LiDAR · комната', 'lidar-room.txt'), ('Сонар · поворот катера', 'sonar-route.txt'), ('LiDAR + сонар', 'mixed-route.txt')]:
             self.example_choice.addItem(name, filename)
-        files.addWidget(self.example_choice)
         self.sensor_example_button = button('Открыть пример', self._load_sensor_example)
-        files.addWidget(self.sensor_example_button)
         self.return_simulation_button = button('К симуляции', self._leave_replay)
-        files.addWidget(self.return_simulation_button)
-        files.addStretch()
-        layout.addLayout(files)
+        self.sensor_files = QHBoxLayout()
+        for control in (self.load_sensor_button, self.example_choice,
+                        self.sensor_example_button, self.return_simulation_button):
+            self.sensor_files.addWidget(control)
+        self.sensor_files.addStretch()
+        layout.addLayout(self.sensor_files)
         self.sensor_source = label('', 'muted', True)
         layout.addWidget(self.sensor_source)
         playback = QHBoxLayout()
@@ -139,14 +138,19 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self.layer_controls[key] = control
             layers.addWidget(control)
         layers.addStretch()
+        self.sensor_layers = layers
         layout.addLayout(layers)
         self.sensor_table = QTableWidget(0, 5)
         self.sensor_table.setHorizontalHeaderLabels(['Датчик', 't измерения, с', 'Угол, °', 'Дальность, м', 'Ширина луча, °'])
-        self.sensor_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header = self.sensor_table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header.setMinimumSectionSize(max(header.sectionSizeHint(i) for i in range(header.count())))
         self.sensor_table.verticalHeader().setVisible(False)
         self.sensor_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         layout.addWidget(self.sensor_table, 1)
-        return self._scroll_page(page)
+        area = self._scroll_page(page)
+        self.sensor_viewport = area.viewport()
+        return area
 
     def _set_map_layer(self, name, value):
         setattr(self.map, name, value)
@@ -486,6 +490,21 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             return '—'
         return 'Нет данных' if value is None else f'{value:.0f}%'
 
+    @staticmethod
+    def _fit_position(label, color):
+        # A recording can contain signed coordinates wider than an entire demo field.
+        # Fit each number intact and let Qt wrap at the separator when necessary.
+        width = max(1, label.contentsRect().width())
+        font = label.font()
+        for size in range(18, 10, -1):
+            font.setPixelSize(size)
+            metrics = QFontMetrics(font)
+            if all(metrics.horizontalAdvance(part) <= width - 2 for part in label.text().split()):
+                break
+        style = f'color: {color}; font-size: {size}px;'
+        if label.styleSheet() != style:
+            label.setStyleSheet(style)
+
     def _refresh(self):
         state = self._display_state()
         player = self._replays.get(self.selected_id)
@@ -529,10 +548,11 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             if not state.connected or stale:
                 tooltip += ' Значение не является актуальным.'
             self.metric_values[key].setToolTip(tooltip)
-            color = '#8a98a8' if not state.connected or stale or value is None else (
-                '#b43d46' if value <= 10 else '#976715' if value <= warning_threshold else '#23735c'
+            color = COLORS['neutral'] if not state.connected or stale or value is None else (
+                COLORS['danger'] if value <= 10 else COLORS['warning'] if value <= warning_threshold else COLORS['success']
             )
-            self.metric_values[key].setStyleSheet(f'color: {color};')
+            compact = 'font-size: 17px;' if value is None else ''
+            self.metric_values[key].setStyleSheet(f'color: {color}; {compact}')
             bar = self.metric_bars[key]
             bar.setValue(round(value) if value is not None and state.connected else 0)
             bar.setEnabled(state.connected and value is not None and not stale)
@@ -543,12 +563,19 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.metric_values['position'].setToolTip(f'Демонстрационная локальная система. X={state.pose.x:.2f}, Y={state.pose.y:.2f}, курс={state.pose.heading:.1f}°.' + (' Последнее известное положение.' if not state.connected else ''))
         if player:
             self.metric_values['position'].setToolTip(f'Положение из TXT в локальной системе, метры. X={state.pose.x:.2f}, Y={state.pose.y:.2f}, курс={state.pose.heading:.1f}°. Между отсчётами применяется интерполяция.')
-        self.metric_values['position'].setStyleSheet('color: #213c55;' if state.connected else 'color: #8a98a8;')
         self.metric_values['speed'].setText(f'{state.speed:.2f}')
         for key in ('speed', 'position'):
-            self.metric_values[key].setStyleSheet('color: #9295a1;' if not state.connected or stale else 'color: #252733;')
+            color = COLORS['neutral'] if not state.connected or stale else COLORS['text']
+            label = self.metric_values[key]
+            if key == 'position':
+                self._fit_position(label, color)
+            else:
+                label.setStyleSheet(f'color: {color};')
             if not state.connected or stale:
                 self.metric_values[key].setToolTip('Последнее полученное значение. Данные не актуальны.')
+        # Values can wrap differently after a source or font change without a resize.
+        for key in ('battery', 'link', 'speed', 'position'):
+            self.metric_values[key].fit_height()
         self.route_info.setText(f'Точек: {len(state.route)}   ·   Пройдено: {min(state.waypoint_index, len(state.route))}')
         manual = player is None and 'manual' in state.info.capabilities
         mission = player is None and 'mission' in state.info.capabilities
@@ -572,6 +599,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         if not manual:
             self.keyboard_checkbox.setToolTip('Ручное управление недоступно в возможностях адаптера.')
         flight = state.flight_state is not None
+        self.flight_box.setEnabled(flight)
         self.flight_box.setVisible(flight)
         if flight:
             ready = state.connected and not stale and bool(state.info.capabilities)
@@ -631,7 +659,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
                     self.telemetry.setItem(row, column, current)
                 if current.text() != str(text):
                     current.setText(str(text))
-                current.setForeground(QColor('#243b53' if state.connected and not stale else '#8a98a8'))
+                current.setForeground(QColor(COLORS['text'] if state.connected and not stale else COLORS['neutral']))
                 current.setToolTip('Тестовые данные' if state.connected and not stale else 'Последнее значение; данные не актуальны')
         self._refresh_alerts()
         self._refresh_events()
@@ -689,7 +717,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self._active_alerts = current
         self.warning_table.setRowCount(len(alerts))
         severity_labels = {'CRITICAL': 'Критично', 'ERROR': 'Ошибка', 'WARNING': 'Внимание', 'INFO': 'Информация'}
-        colors = {'CRITICAL': '#b33d35', 'ERROR': '#b33d35', 'WARNING': '#9b651c', 'INFO': '#4e6a89'}
+        colors = {'CRITICAL': COLORS['danger'], 'ERROR': COLORS['danger'], 'WARNING': COLORS['warning'], 'INFO': COLORS['info']}
         for row, (state, warning) in enumerate(alerts):
             for column, text in enumerate((severity_labels.get(warning.level, warning.level), f'{state.info.kind} · {state.info.id}', warning.message)):
                 item = self.warning_table.item(row, column)
@@ -698,7 +726,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
                     self.warning_table.setItem(row, column, item)
                 item.setText(text)
                 item.setData(Qt.ItemDataRole.UserRole, state.info.id)
-                item.setForeground(QColor(colors.get(warning.level, '#4e6a89')))
+                item.setForeground(QColor(colors.get(warning.level, COLORS['info'])))
                 item.setToolTip(warning.message + '\nДвойной щелчок — выбрать устройство')
         self.warning_table.resizeRowsToContents()
         count = sum(warning.level != 'INFO' for _, warning in alerts)
@@ -706,11 +734,11 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         if alerts:
             state, warning = alerts[0]
             self.alert_summary.setText(f'{severity_labels.get(warning.level, warning.level).upper()} · {state.info.kind} / {state.info.id}: {warning.message}')
-            color = colors.get(warning.level, '#4e6a89')
-            background = '#fff0ee' if warning.level in ('CRITICAL', 'ERROR') else '#fff4df' if warning.level == 'WARNING' else '#e9f0f8'
+            color = colors.get(warning.level, COLORS['info'])
+            background = COLORS['danger_soft'] if warning.level in ('CRITICAL', 'ERROR') else COLORS['warning_soft'] if warning.level == 'WARNING' else COLORS['info_soft']
         else:
             self.alert_summary.setText('ПРЕДУПРЕЖДЕНИЯ · Нет активных предупреждений в демо-источниках')
-            color, background = '#326956', '#e9f4ef'
+            color, background = COLORS['success'], COLORS['success_soft']
         self.alert_summary.setVisible(bool(alerts))
         self.alert_summary.setToolTip(self.alert_summary.text())
         self.alert_summary.setStyleSheet(f'color: {color}; background: {background}; border-radius: 6px; padding: 7px 10px;')
@@ -723,8 +751,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             return
         self._last_events = signature
         names = {'INFO': 'Событие', 'WARNING': 'Предупреждение', 'CRITICAL': 'Критично', 'ERROR': 'Ошибка'}
-        colors = {'INFO': '#4e6a89', 'WARNING': '#9b651c', 'CRITICAL': '#b33d35', 'ERROR': '#b33d35'}
-        lines = [f'<div style="margin-bottom:5px;color:{colors.get(e.level, "#4e6a89")}"><b>{e.time.astimezone():%H:%M:%S} · {escape(e.platform_id or "Система")} · {escape(names.get(e.level, e.level))}</b> &nbsp; {escape(e.message)}</div>' for e in events]
+        colors = {'INFO': COLORS['info'], 'WARNING': COLORS['warning'], 'CRITICAL': COLORS['danger'], 'ERROR': COLORS['danger']}
+        lines = [f'<div style="margin-bottom:5px;color:{colors.get(e.level, COLORS["info"])}"><b>{e.time.astimezone():%H:%M:%S} · {escape(e.platform_id or "Система")} · {escape(names.get(e.level, e.level))}</b> &nbsp; {escape(e.message)}</div>' for e in events]
         self.log.setHtml(''.join(lines) or '<p>Нет событий для выбранного фильтра.</p>')
         self.log.moveCursor(QTextCursor.MoveOperation.End)
 
@@ -804,6 +832,18 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             super().keyReleaseEvent(event)
 
     def eventFilter(self,watched,event):
+        if event.type() == QEvent.Type.Resize and watched is self.inspector:
+            self._fit_inspector(event.size().height())
+        if event.type() == QEvent.Type.Resize and watched is self.sensor_viewport:
+            # Fit to the viewport, not to the child page's previous minimum width.
+            margins = self.sensor_page.widget().layout().contentsMargins()
+            available = event.size().width() - margins.left() - margins.right()
+            direction = QHBoxLayout.Direction
+            for row in (self.sensor_files, self.sensor_layers):
+                count = row.count() - 1  # trailing stretch
+                needed = sum(row.itemAt(i).sizeHint().width() for i in range(count))
+                needed += row.spacing() * (count - 1)
+                row.setDirection(direction.TopToBottom if available < needed else direction.LeftToRight)
         # Filtering at application level also works when a read-only table or
         # a direction button has focus. Separate windows and editors keep typing.
         if event.type() == QEvent.Type.FocusIn and isinstance(watched, QWidget):
