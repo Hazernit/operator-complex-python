@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import datetime
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -11,6 +12,7 @@ from backend import live
 from backend.main import create_app
 from backend.vehicles.memory import InMemoryVehicleRepository
 from backend.vehicles.models import Vehicle, VehiclesSnapshot, VehicleUpdate
+from operator_stub.dashboard_data import DashboardConnection, DashboardStatus
 from operator_stub.dashboard_v1 import DashboardV1Client, UpdateResult
 
 
@@ -395,3 +397,79 @@ async def test_invalid_queries_rejected_before_upgrade(initial, query):
     async with asyncio.timeout(5):
         ws = Socket(app, f"/api/v1/telemetry/live?{query}")
         await ws.closed(code=1008)
+
+
+@pytest.mark.parametrize("frame", ({"text": "{}"}, {"bytes": b"{}"}))
+async def test_client_data_closes_read_only_socket(initial, frame):
+    repo = InMemoryVehicleRepository(initial)
+    async with connect(create_app(repo), f"/api/v1/telemetry/live?stream_id={initial.stream_id}&after=12") as ws:
+        ws.incoming.put_nowait({"type": "websocket.receive", **frame})
+        await ws.closed(code=1008)
+        assert repo.snapshot() == initial
+        assert not repo._waiters
+
+
+@pytest.mark.parametrize("failure,code", ((OSError, 1013), (RuntimeError, 1011)))
+async def test_source_error_then_reconnect(initial, vehicle_13, failure, code):
+    class FailingOnce(InMemoryVehicleRepository):
+        failed = False
+
+        async def next_message(self, stream_id, after):
+            if not self.failed:
+                self.failed = True
+                raise failure("private source details")
+            return await super().next_message(stream_id, after)
+
+    repo = FailingOnce(initial)
+    app = create_app(repo)
+    dashboard = DashboardV1Client()
+    async with backend_http(app) as http:
+        await get_snapshot(http, dashboard)
+        async with connect(app, dashboard.cursor.subscription_path) as ws:
+            await ws.closed(code=code)
+        dashboard.connection_lost("Учебный источник недоступен")
+        playback_now = datetime.fromisoformat(initial.vehicles[0].observed_at)
+        assert dashboard.view(playback_now).connection is DashboardConnection.DISCONNECTED
+        assert dashboard.view(playback_now).platforms[0].status is DashboardStatus.STALE
+
+        assert (await get_snapshot(http, dashboard))["sequence"] == 12
+        async with connect(app, dashboard.cursor.subscription_path) as ws:
+            repo.replace(vehicle_13)
+            await expect_update(ws, dashboard, 13)
+
+
+@pytest.mark.parametrize("changes", ({"sequence": 12}, {"sequence": 14}, {"stream_id": "other"}, {"vehicle": None}))
+async def test_invalid_repository_frame_is_never_sent(initial, vehicle_13, changes):
+    class InvalidSource(InMemoryVehicleRepository):
+        async def next_message(self, stream_id, after):
+            message = VehicleUpdate(schema_version=1, stream_id=stream_id, sequence=after + 1, vehicle=vehicle_13)
+            return message.model_copy(update=changes)
+
+    app = create_app(InvalidSource(initial))
+    async with connect(app, f"/api/v1/telemetry/live?stream_id={initial.stream_id}&after=12") as ws:
+        await ws.closed(code=1011)
+
+
+async def test_playback_clock_distinguishes_stale_and_missing_updates(initial, vehicle_13):
+    repo = InMemoryVehicleRepository(initial)
+    app = create_app(repo)
+    dashboard = DashboardV1Client()
+    playback_now = datetime.fromisoformat("2026-12-12T12:00:10Z")
+    async with backend_http(app) as http:
+        await get_snapshot(http, dashboard)
+        async with connect(app, dashboard.cursor.subscription_path) as ws:
+            repo.replace(vehicle_13)
+            old = await expect_update(ws, dashboard, 13)
+            assert old["vehicle"]["observed_at"] == vehicle_13.observed_at
+            view = dashboard.view(playback_now)
+            assert view.connection is DashboardConnection.CONNECTED
+            assert view.platforms[0].status is DashboardStatus.STALE
+            assert view.platforms[0].reading.battery_pct == 80
+            assert view.platforms[2].status is DashboardStatus.EMPTY
+
+            missing = vehicle_13.model_copy(update=dict.fromkeys((
+                "observed_at", "position", "heading_deg", "speed_mps", "battery_pct", "link_pct",
+            )))
+            repo.replace(missing)
+            assert (await expect_update(ws, dashboard, 14))["vehicle"] == missing.model_dump(mode="json")
+            assert dashboard.view(playback_now).platforms[0].status is DashboardStatus.EMPTY
