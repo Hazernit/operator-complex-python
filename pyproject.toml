@@ -29,8 +29,8 @@ reports = [
     "tzdata==2026.2; sys_platform == 'win32'",
 ]
 release = [
-    "PyInstaller==6.16.0",
-    "PySide6-Essentials==6.12.0; python_version >= '3.12'",
+    "PyInstaller==6.22.3",
+    "PySide6-Essentials==6.12.1; python_version >= '3.12'",
 ]
 
 [tool.setuptools]

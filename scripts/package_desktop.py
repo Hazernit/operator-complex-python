@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
@@ -39,6 +40,7 @@ def main() -> None:
     parser.add_argument("--edition", required=True, choices=TRACKS)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--with-recordings", action="store_true", help="Bundle the built React panel and Qt WebEngine")
     args = parser.parse_args()
 
     if not re.fullmatch(r"v\d+\.\d+\.\d+-(?:beta\.\d+|dev\.\d{8}T\d{6}Z\.r\d+\.a\d+\.[0-9a-f]{12})", args.tag):
@@ -85,6 +87,16 @@ def main() -> None:
         "--add-data", f"{source / 'examples'}{os.pathsep}examples",
         "--hidden-import", "PySide6.QtTest",
     ]
+    if args.with_recordings:
+        web = source / "frontend" / "web" / "dist"
+        if not (web / "index.html").is_file() or not (web / "assets").is_dir():
+            parser.error("--with-recordings requires the production build in frontend/web/dist")
+        if not find_spec("PySide6") or not find_spec("PySide6.QtWebEngineWidgets"):
+            parser.error("--with-recordings requires the project's [webengine] extra")
+        command.extend(["--add-data", f"{web}{os.pathsep}frontend/web/dist"])
+    else:
+        command.extend(["--exclude-module", "PySide6.QtWebEngineCore",
+                        "--exclude-module", "PySide6.QtWebEngineWidgets"])
     if os_name == "Darwin":
         command.extend(["--osx-bundle-identifier", bundle_id])
     command.append(str(TOOLS / "desktop_release_entry.py"))
