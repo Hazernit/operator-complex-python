@@ -464,7 +464,7 @@ async def test_playback_clock_distinguishes_stale_and_missing_updates(initial, v
             view = dashboard.view(playback_now)
             assert view.connection is DashboardConnection.CONNECTED
             assert view.platforms[0].status is DashboardStatus.STALE
-            assert view.platforms[0].reading.battery_pct == 80
+            assert view.platforms[0].reading.battery_percent == vehicle_13.battery_pct
             assert view.platforms[2].status is DashboardStatus.EMPTY
 
             missing = vehicle_13.model_copy(update=dict.fromkeys((
