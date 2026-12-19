@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:59 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:00 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -47,7 +47,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [36a5aab](https://github.com/Hazernit/operator-complex-python/actions/runs/50526671937) | Desktop dev releases | В работе |
+| [36a5aab](https://github.com/Hazernit/operator-complex-python/actions/runs/50526671937) | Desktop dev releases | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893240) | Linux source launcher | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893204) | Python tests | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | В работе |
