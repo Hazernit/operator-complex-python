@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 02:09 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 02:11 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -69,10 +69,11 @@
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481165) | Python tests | Успешно |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
-## Открытые PR · 9
+## Открытые PR · 10
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #167](https://github.com/Hazernit/operator-complex-python/pull/167) | Показать актуальные координаты TXT и занятие Gazebo в галерее &#183; Refs &#35;130 | Открыт |
 | [PR #166](https://github.com/Hazernit/operator-complex-python/pull/166) | Предложить критерии приёмки виртуальных моделей &#183; Refs &#35;117 | Открыт |
 | [PR #165](https://github.com/Hazernit/operator-complex-python/pull/165) | Приёмка общей карты и производительности каталога &#183; Refs &#35;6, &#35;92 | Открыт |
 | [PR #164](https://github.com/Hazernit/operator-complex-python/pull/164) | Учебная телеметрия в Desktop с запуском локального Backend &#183; Refs &#35;7 | Открыт |
