@@ -1,0 +1,33 @@
+6fd960ba5aeb59f3f685cbf9f46cab8e9e0cf95a
+v24.22.3
+11.21.3
+
+added 92 packages in 2s
+
+> operator-complex-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <workspace>/6fd960b/frontend/web
+
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  01:58:44
+   Duration  1.07s (environment 57%, tests 19%, import 15%, transform 9%, worker 1%)
+
+
+> operator-complex-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2225 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.48 kB │ gzip:  0.33 kB
+dist/assets/demo-recordings-DQBzWm9q.json    0.73 kB │ gzip:  0.28 kB
+dist/assets/index-ChccdT7Z.css              12.46 kB │ gzip:  3.27 kB
+dist/assets/index-BuLStvxk.js              246.71 kB │ gzip: 77.12 kB
+
+✓ built in 141ms
