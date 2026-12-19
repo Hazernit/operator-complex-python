@@ -113,6 +113,22 @@ class UiStatusTests(unittest.TestCase):
                 self.assertTrue(all(control.isEnabled() for control in window.direction_buttons))
                 self.assertTrue(window.metric_values["mode"].text())
 
+    def test_position_metric_is_readable_in_narrow_inspector(self) -> None:
+        window = self.window
+        window.resize(1440, 900)
+        window.show()
+        window.main_splitter.setSizes([850, 270])
+        window.state.pose.x = 23.6
+        window.state.pose.y = 30.0
+        window._refresh()
+        self.app.processEvents()
+        label = window.metric_values["position"]
+        self.assertEqual(label.text(), "23.6 / 30.0")
+        self.assertTrue(label.wordWrap())
+        self.assertLessEqual(label.geometry().right(), label.parentWidget().rect().right())
+        if label.fontMetrics().horizontalAdvance(label.text()) > label.contentsRect().width():
+            self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()))
+
     def test_sidebar_switches_single_platform_map_and_preserves_individual_routes(self) -> None:
         window = self.window
         expected = {}

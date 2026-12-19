@@ -158,7 +158,7 @@ class WorkspaceMixin:
         metrics=QGridLayout();metrics.setHorizontalSpacing(14);metrics.setVerticalSpacing(11)
         for i,(key,caption) in enumerate([('battery','БАТАРЕЯ'),('link','СВЯЗЬ'),('speed','СКОРОСТЬ · М/С'),('position','ПОЗИЦИЯ · X / Y')]):
             cell=QFrame(objectName='metric');v=QVBoxLayout(cell);v.setContentsMargins(0,0,0,0);v.setSpacing(4);v.addWidget(text(caption,'section'))
-            self.metric_values[key]=text('—','metricValue');v.addWidget(self.metric_values[key])
+            self.metric_values[key]=text('—','positionValue' if key == 'position' else 'metricValue', key == 'position');v.addWidget(self.metric_values[key])
             if key in ('battery','link'):
                 bar=QProgressBar();bar.setTextVisible(False);bar.setRange(0,100);bar.setFixedHeight(4);self.metric_bars[key]=bar;v.addWidget(bar)
             metrics.addWidget(cell,i//2,i%2)
