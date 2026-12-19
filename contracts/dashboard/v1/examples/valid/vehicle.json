@@ -1,0 +1,14 @@
+{
+  "id": "recording-01",
+  "label": "Учебная запись",
+  "source": "recording",
+  "observed_at": "2026-12-12T12:00:01Z",
+  "position": {
+    "x_m": 0,
+    "y_m": -1.5
+  },
+  "heading_deg": 0,
+  "speed_mps": 0,
+  "battery_pct": 0,
+  "link_pct": 100
+}

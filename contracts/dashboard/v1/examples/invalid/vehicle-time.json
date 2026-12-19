@@ -1,0 +1,14 @@
+{
+  "id": "fixture-uav",
+  "label": "БПЛА",
+  "source": "fixture",
+  "observed_at": "2026-02-29T12:00:00Z",
+  "position": {
+    "x_m": 18,
+    "y_m": 50
+  },
+  "heading_deg": 90,
+  "speed_mps": 1.2,
+  "battery_pct": 85,
+  "link_pct": 90
+}
