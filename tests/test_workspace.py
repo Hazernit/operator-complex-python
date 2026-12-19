@@ -172,6 +172,31 @@ class WorkspaceTests(unittest.TestCase):
         self.assertFalse(window.map.multi_platform)
         self.assertFalse(window.start_button.isEnabled())
 
+    def test_unavailable_gazebo_does_not_replace_a_local_recording(self):
+        window = self.window
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')
+        window._seek_recording(500)
+        player = window._replays[window.selected_id]
+        position = player.time_s
+
+        with tempfile.TemporaryDirectory() as directory:
+            missing = str(Path(directory) / "missing-python")
+            with patch.dict(os.environ, {"OPERATOR_SIMULATION_PYTHON": missing}):
+                QTest.mouseClick(window.gazebo_lesson_button, Qt.MouseButton.LeftButton)
+                page = window._gazebo_page
+                self.assertIs(window._workspace_pages.currentWidget(), page)
+                QTest.mouseClick(page.launch_button, Qt.MouseButton.LeftButton)
+                self.assertIsNone(page._group)
+                self.assertIsNone(page.track.x_m)
+                self.assertTrue(page.launch_button.isEnabled())
+                self.assertFalse(page.stop_button.isEnabled())
+
+        window._close_gazebo_lesson()
+        self.assertEqual(window._workspace_pages.currentIndex(), 0)
+        self.assertEqual(window._workspace_mode, 'sensors')
+        self.assertIs(window._replays[window.selected_id], player)
+        self.assertEqual(player.time_s, position)
+
     def test_enter_on_recording_card_keeps_playhead_and_read_only_controls(self):
         window = self.window
         window._select_platform('demo-uav')

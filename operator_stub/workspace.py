@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
     QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
     QLineEdit, QListWidget, QListWidgetItem, QMenu, QProgressBar, QPushButton,
-    QScrollArea, QSlider, QSplitter, QTabWidget, QTableWidget, QTextEdit,
+    QScrollArea, QSlider, QSplitter, QStackedWidget, QTabWidget, QTableWidget, QTextEdit,
     QVBoxLayout, QWidget,
 )
 from .design import COLORS, FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
@@ -88,7 +88,10 @@ class WorkspaceMixin:
         self._speed_history=defaultdict(lambda:deque(maxlen=150))
         self._command_results={}
         self._workspace_mode='map'
-        central=QWidget(objectName='workspace');self.setCentralWidget(central)
+        self._workspace_pages = QStackedWidget()
+        self.setCentralWidget(self._workspace_pages)
+        central = QWidget(objectName='workspace')
+        self._workspace_pages.addWidget(central)
         root=QHBoxLayout(central);root.setContentsMargins(0,0,0,0);root.setSpacing(0)
         root.addWidget(self._build_sidebar())
         main=QWidget();outer=QVBoxLayout(main);outer.setContentsMargins(24,15,20,10);outer.setSpacing(12)
@@ -168,8 +171,27 @@ class WorkspaceMixin:
         reset.setToolTip('Сбросить выбранное демо')
         side.addWidget(reset)
         side.addWidget(divider());side.addWidget(action('Настройки',self._open_settings,'quiet','settings'))
+        self.gazebo_lesson_button = action('Учебная сцена Gazebo', self._open_gazebo_lesson, 'quiet')
+        side.addWidget(self.gazebo_lesson_button)
         side.addWidget(text('Локально · Python / Qt','sidebarNote'))
         return sidebar
+
+    def _open_gazebo_lesson(self):
+        from .gazebo_lesson import GazeboLessonPage
+
+        self._release_manual()
+        if self._gazebo_page is None:
+            self._gazebo_page = GazeboLessonPage(self._close_gazebo_lesson)
+            self._workspace_pages.addWidget(self._gazebo_page)
+        self._workspace_pages.setCurrentWidget(self._gazebo_page)
+        self.statusBar().showMessage("Учебная сцена Gazebo · Dashboard v2")
+        self._gazebo_page.launch_button.setFocus()
+
+    def _close_gazebo_lesson(self):
+        self._gazebo_page.stop()
+        self._workspace_pages.setCurrentIndex(0)
+        self.statusBar().showMessage("Локальная симуляция и просмотр записей · физические роботы не подключены")
+        self.gazebo_lesson_button.setFocus()
 
     def _build_map_page(self):
         page=QFrame(objectName='surface');lay=QVBoxLayout(page);lay.setContentsMargins(0,0,0,0);lay.setSpacing(0)
