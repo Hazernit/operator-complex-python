@@ -7,10 +7,11 @@
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 42
+## Принято в main · 43
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #153](https://github.com/Hazernit/operator-complex-python/pull/153) | Добавить модель воспроизведения учебной записи (Refs &#35;8) | 19.12  23:19 |
 | [PR #152](https://github.com/Hazernit/operator-complex-python/pull/152) | Реализовать Runtime Manager для Desktop и Simulation (Refs &#35;99) | 19.12  23:14 |
 | [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | 19.12  23:09 |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | 19.12  23:04 |
@@ -59,8 +60,8 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [64d8722](https://github.com/Hazernit/operator-complex-python/actions/runs/50534765023) | Desktop dev releases | Успешно |
-| [64d8722](https://github.com/Hazernit/operator-complex-python/actions/runs/50534498314) | Linux source launcher | Успешно |
-| [64d8722](https://github.com/Hazernit/operator-complex-python/actions/runs/50534498361) | Python tests | Успешно |
+| [7b0e325](https://github.com/Hazernit/operator-complex-python/actions/runs/50535090752) | Linux source launcher | В работе |
+| [7b0e325](https://github.com/Hazernit/operator-complex-python/actions/runs/50535090467) | Python tests | В работе |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
 ## Открытые PR · 6
