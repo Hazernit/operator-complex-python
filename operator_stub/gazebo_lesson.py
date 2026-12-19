@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 from .dashboard_data import DashboardStatus
 from .dashboard_v2 import DashboardV2Client
 from .design import COLORS
-from .panels import SceneLayout
+from .panels import SceneLayout, WrappingRow
 
 
 class PendulumTrack(QWidget):
@@ -157,10 +157,12 @@ class GazeboLessonPage(SceneLayout):
         self.stage.addWidget(self._label("Схема маятника · X по данным Gazebo", "muted"))
         self.track = PendulumTrack()
         self.stage.addWidget(self.track, 1)
+        controls = WrappingRow()
         buttons = QHBoxLayout()
+        buttons.setSpacing(controls.row.spacing())
         back_button = QPushButton("К моделям и записям")
         back_button.clicked.connect(back)
-        buttons.addWidget(back_button)
+        controls.row.addWidget(back_button, 0, Qt.AlignmentFlag.AlignLeft)
         buttons.addStretch()
         self.launch_button = QPushButton("Запустить маятник", objectName="primary")
         self.launch_button.clicked.connect(self.start)
@@ -169,7 +171,8 @@ class GazeboLessonPage(SceneLayout):
         self.stop_button.clicked.connect(self.stop)
         self.stop_button.setEnabled(False)
         buttons.addWidget(self.stop_button)
-        self.stage.addLayout(buttons)
+        controls.row.addLayout(buttons, 1)
+        self.stage.addWidget(controls)
         self.status = self._label("Сцена остановлена", "muted")
         self.reading = self._label("Показаний пока нет", "sceneValue")
         self._stream_live = False

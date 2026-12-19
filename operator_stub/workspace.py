@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 from .design import COLORS, FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
 from .map_widget import MapWidget
 from .models import MISSION_RUNNING, Point
-from .panels import RecordingsPanel, SimulationPage
+from .panels import RecordingsPanel, SimulationPage, WrappingRow
 from .presentation import metric_value, mode_text, warnings_for
 
 
@@ -318,12 +318,16 @@ class WorkspaceMixin:
 
     def _build_map_page(self):
         page=QFrame(objectName='surface');lay=QVBoxLayout(page);lay.setContentsMargins(0,0,0,0);lay.setSpacing(0)
-        tools=QHBoxLayout();tools.setContentsMargins(14,10,12,8);tools.setSpacing(7)
+        toolbar = WrappingRow()
+        toolbar.row.setContentsMargins(14, 10, 12, 8)
+        toolbar.row.setSpacing(7)
+        tools = QHBoxLayout()
+        tools.setSpacing(7)
         self.map_title = text('Локальная карта', 'section', True)
         map_context = QVBoxLayout()
         map_context.setSpacing(3)
         map_context.addWidget(self.map_title)
-        tools.addLayout(map_context, 1)
+        toolbar.row.addLayout(map_context, 1)
         filters = QHBoxLayout()
         filters.setSpacing(12)
         self.kind_filters={}
@@ -341,7 +345,8 @@ class WorkspaceMixin:
             else:
                 self.fit_map_button = b
             tools.addWidget(b)
-        lay.addLayout(tools)
+        toolbar.row.addLayout(tools)
+        lay.addWidget(toolbar)
         filters.addStretch()
         filters.insertSpacing(0, 14)
         lay.addLayout(filters)

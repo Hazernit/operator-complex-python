@@ -9,7 +9,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from PySide6.QtCore import QByteArray, QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
 from operator_stub.ui import OperatorWindow
 from operator_stub.workspace import SECTIONS
@@ -205,6 +205,34 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         self.assertEqual(window.map.zoom, local)
         window._set_section('fleet_map')
         self.assertEqual(window.map.zoom, fleet)
+
+    def test_wide_platform_controls_wrap_without_squeezing_the_scene_or_map(self):
+        window = self.window()
+        # The Windows runner reports a 203 px minimum for this checkbox.
+        window.edit_checkbox.setMinimumWidth(203)
+        window.resize(1100, 720)
+        window.main_splitter.setSizes([850, 330])
+        self.app.processEvents()
+        self.assertEqual(window.width(), 1100)
+        self.assertGreaterEqual(window.edit_checkbox.width(), 203)
+        self.assertEqual(window.edit_checkbox.visibleRegion().boundingRect(), window.edit_checkbox.rect())
+        check = window.edit_checkbox
+        fit = window.fit_map_button
+        self.assertLess(check.mapTo(window, check.rect().bottomLeft()).y(), fit.mapTo(window, QPoint()).y())
+
+        window._open_gazebo_lesson()
+        page = window._gazebo_page
+        buttons = page.findChildren(QPushButton)
+        for button in buttons:
+            button.setMinimumWidth(245)
+        for width, height in ((1280, 800), (1440, 900), (1920, 1080)):
+            window.resize(width, height)
+            self.app.processEvents()
+            with self.subTest(width=width):
+                self.assertAlmostEqual(window.navigation_panel.width() / width, 0.24, delta=0.025)
+                for button in buttons:
+                    self.assertGreaterEqual(button.width(), max(245, button.sizeHint().width()))
+                    self.assertEqual(button.visibleRegion().boundingRect(), button.rect())
 
     def test_map_footer_and_fit_control_are_readable_at_minimum_width(self):
         window = self.window()
