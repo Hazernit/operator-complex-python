@@ -47,6 +47,38 @@ jobs:
           python -m pip install -r tests/requirements-contracts.txt
           python -m pytest -q tests/backend/contract_checks.py
 
+  postgres:
+    name: PostgreSQL 16 / Dashboard repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install only Backend and PostgreSQL test dependencies
+        run: |
+          python -m pip install "./backend[test,postgres]"
+          python -m pip check
+      - name: Exercise migrations, transactions and REST/WS recovery on a private cluster
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg=/usr/lib/postgresql/16/bin
+          if [[ ! -x "$pg/initdb" ]]; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-16
+          fi
+          base=$(mktemp -d)
+          export PGDATA="$base/data"
+          "$pg/initdb" --auth-local=trust --auth-host=reject --encoding=UTF8 --locale=C
+          "$pg/pg_ctl" -o "-h '' -k $base -c unix_socket_permissions=0700" -l "$base/server.log" -w start
+          trap '"$pg/pg_ctl" -m fast -w stop' EXIT
+          export OPERATOR_TEST_POSTGRES_URL="postgresql+psycopg:///postgres?host=$base"
+          python -m pytest -ra -q tests/backend/test_postgres_vehicle_repository.py
+
   tests:
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
