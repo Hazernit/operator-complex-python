@@ -138,7 +138,7 @@ def _number(value: float | None) -> str:
 class DashboardFixtureWindow(QWidget):
     view_changed = Signal(object)
 
-    def __init__(self) -> None:
+    def __init__(self, *, live: bool = False) -> None:
         super().__init__()
         self.setWindowTitle("Оператор · Учебная телеметрия")
         self.setObjectName("workspace")
@@ -171,9 +171,10 @@ class DashboardFixtureWindow(QWidget):
         self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
 
-        restart = QPushButton("Повторить сценарий")
-        restart.clicked.connect(self.restart)
-        layout.addWidget(restart, alignment=Qt.AlignmentFlag.AlignLeft)
+        if not live:
+            restart = QPushButton("Повторить сценарий")
+            restart.clicked.connect(self.restart)
+            layout.addWidget(restart, alignment=Qt.AlignmentFlag.AlignLeft)
         self.view_changed.connect(self._render)
 
     @Slot()

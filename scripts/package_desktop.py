@@ -85,6 +85,11 @@ def main() -> None:
         "--add-data", f"{source / 'examples'}{os.pathsep}examples",
         "--hidden-import", "PySide6.QtTest",
     ]
+    if (source / "backend/desktop_demo.py").is_file() and args.edition == "new-interface":
+        command.extend(["--collect-submodules", "uvicorn"])
+        catalog = source / "backend/demo-recordings.json"
+        if catalog.is_file():
+            command.extend(["--add-data", f"{catalog}{os.pathsep}backend"])
     if os_name == "Darwin":
         command.extend(["--osx-bundle-identifier", bundle_id])
     command.append(str(TOOLS / "desktop_release_entry.py"))
