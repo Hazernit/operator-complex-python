@@ -128,20 +128,27 @@ def project_app(initial, checkout):
     # Import the Backend only inside the child, using the explicitly selected checkout.
     sys.path.insert(0, str(checkout))
     from backend.main import create_app
-    from backend.vehicles.memory import InMemoryVehicleRepository
-    from backend.vehicles.models import Vehicle, VehiclesSnapshot
+    from backend.vehicles.memory import InMemoryVehicleRepository, InMemoryVehicleRepositoryV2
+    from backend.vehicles.models import Vehicle, VehicleV2, VehiclesSnapshot, VehiclesSnapshotV2
 
-    repository = InMemoryVehicleRepository(VehiclesSnapshot.model_validate(initial), history_size=REPLAY_LIMIT)
+    if initial["schema_version"] == 2:
+        vehicle_model = VehicleV2
+        repository = InMemoryVehicleRepositoryV2(VehiclesSnapshotV2.model_validate(initial), history_size=REPLAY_LIMIT)
+        app = create_app(simulation_repository=repository)
+    else:
+        vehicle_model = Vehicle
+        repository = InMemoryVehicleRepository(VehiclesSnapshot.model_validate(initial), history_size=REPLAY_LIMIT)
+        app = create_app(repository)
 
     def publish(event):
-        snapshot = repository.replace(Vehicle.model_validate(event["vehicle"]))
+        snapshot = repository.replace(vehicle_model.model_validate(event["vehicle"]))
         assert snapshot.stream_id == event["stream_id"] and snapshot.sequence == event["sequence"]
 
     def change_session(snapshot):
-        vehicles = tuple(Vehicle.model_validate(row) for row in snapshot["vehicles"])
+        vehicles = tuple(vehicle_model.model_validate(row) for row in snapshot["vehicles"])
         return repository.start_session(vehicles).stream_id
 
-    return create_app(repository), {"publish": publish, "change_session": change_session}
+    return app, {"publish": publish, "change_session": change_session}
 
 
 async def serve(control, app, commands):
@@ -195,9 +202,9 @@ class LoopbackBackend:
         self.crashed = False
         self.exit_code = None
 
-    def read_snapshot(self):
+    def read_snapshot(self, path=SNAPSHOT_PATH):
         with closing(HTTPConnection(HOST, self.port, timeout=TIMEOUT)) as connection:
-            connection.request("GET", SNAPSHOT_PATH)
+            connection.request("GET", path)
             response = connection.getresponse()
             return response.status, response.getheader("Content-Type"), response.read()
 
