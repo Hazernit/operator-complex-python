@@ -81,5 +81,10 @@
   {"name": "legacy-compatible-fields", "operation": "adapt", "expected": "ok", "changes": {"legacy-ready/optional_note": "local Qt window"}},
   {"name": "legacy-stale-binding", "operation": "adapt", "expected": "generation_mismatch", "changes": {"session/generation": 3}},
   {"name": "legacy-after-cancel", "operation": "adapt", "expected": "unexpected_ready", "changes": {"session/phase": "stopping"}},
-  {"name": "legacy-replay", "operation": "adapt", "expected": "stale_event", "last_sequence": 1}
+  {"name": "legacy-replay", "operation": "adapt", "expected": "stale_event", "last_sequence": 1},
+  {"name": "startup-before-dependency", "operation": "snapshot", "example": "simulation", "expected": "premature_ready", "changes": {"session/phase": "starting", "session/components/scene-runtime/state": "starting", "session/components/scene-runtime/health": "unknown"}},
+  {"name": "concurrent-start-before-dependency", "operation": "snapshot", "example": "simulation", "expected": "premature_ready", "changes": {"session/phase": "starting", "session/components/simulation/state": "starting", "session/components/simulation/health": "unknown", "session/components/scene-runtime/state": "starting", "session/components/scene-runtime/health": "unknown"}},
+  {"name": "startup-with-unhealthy-dependency", "operation": "snapshot", "example": "simulation", "expected": "premature_ready", "changes": {"session/phase": "starting", "session/components/scene-runtime/state": "ready", "session/components/scene-runtime/health": "unhealthy"}},
+  {"name": "startup-with-degraded-dependency", "operation": "snapshot", "example": "simulation", "expected": "ok", "changes": {"session/phase": "starting", "session/components/scene-runtime/state": "ready", "session/components/scene-runtime/health": "degraded"}},
+  {"name": "shutdown-may-release-dependencies", "operation": "snapshot", "example": "simulation", "expected": "ok", "changes": {"session/phase": "stopping", "session/components/simulation/state": "stopped", "session/components/scene-runtime/state": "stopped", "session/components/scene-runtime/health": "unknown"}}
 ]

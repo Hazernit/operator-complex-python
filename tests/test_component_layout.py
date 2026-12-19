@@ -4,6 +4,7 @@ from graphlib import CycleError, TopologicalSorter
 import importlib
 from importlib.util import find_spec, resolve_name
 from pathlib import Path
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,8 @@ def desktop_imports():
     for package in ("frontend", "operator_stub"):
         for path in (ROOT / package).rglob("*.py"):
             relative = path.relative_to(ROOT).with_suffix("")
+            if "tests" in relative.parts or "node_modules" in relative.parts:
+                continue
             is_package = path.stem == "__init__"
             module = ".".join(relative.parts[:-1] if is_package else relative.parts)
             parent = module.rpartition(".")[0]
@@ -58,6 +61,21 @@ class ComponentLayoutTests(unittest.TestCase):
         legacy = importlib.import_module("operator_stub.__main__")
         self.assertIs(frontend.main, legacy.main)
         self.assertIs(importlib.import_module("main").main, legacy.main)
+
+    def test_legacy_requirements_match_desktop_runtime_metadata(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        self.assertCountEqual(
+            project["dependencies"],
+            [line.replace('"', "'") for line in requirements if line and not line.startswith("#")],
+        )
+
+    def test_desktop_does_not_import_separate_components(self):
+        forbidden = {"adapters", "backend", "contracts", "installer", "launcher", "simulation"}
+        imports = desktop_imports()
+        cross = {(module, name) for module, names in imports.items() for name in names
+                 if name.split(".", 1)[0] in forbidden}
+        self.assertEqual(cross, set())
 
     def test_desktop_runtime_imports_are_acyclic(self):
         imports = desktop_imports()

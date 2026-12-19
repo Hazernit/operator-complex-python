@@ -177,7 +177,7 @@ def build_extras(tag, target, out):
             require(shutil.which("dotnet"), "Launcher: install the .NET SDK matching TargetFramework/global.json")
             project = ROOT / c["project"]
             run(["dotnet", "publish", str(project), "-c", "Release", "-r", PLATFORMS[target],
-                 "--self-contained", "true", "-o", str(folder)])
+                 "--self-contained", "true", "-p:RestoreLockedMode=true", "-o", str(folder)])
             manifest_name = "launcher.manifest.json"
             manifest = json.loads(project.with_name(manifest_name).read_text(encoding="utf-8"))
             manifest["version"] = info["version"]
@@ -220,6 +220,9 @@ def build_extras(tag, target, out):
         extracted = verify / name
         executable = checked_path(entry, extracted)
         require(executable.is_file(), f"{name}: missing extracted executable")
+        expected = {"component": name, "version": c["version"], "tag": tag, "target": target}
+        metadata = json.loads((extracted / "RELEASE_INFO.json").read_text(encoding="utf-8"))
+        require(metadata == expected, f"{name}: extracted release metadata {metadata!r}, expected {expected!r}")
         if c["kind"] == "dotnet":
             actual = json.loads((extracted / manifest_name).read_text(encoding="utf-8")).get("version")
             require(actual == info["version"], f"Launcher: extracted desktop version {actual!r}, expected {info['version']}")

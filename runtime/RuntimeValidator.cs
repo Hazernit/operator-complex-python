@@ -225,11 +225,20 @@ sealed class RuntimeValidator
 
         var components = session["components"]!.AsObject();
         Require(Keys(components).SetEquals(selected), "session_mismatch", "Session components differ from the plan");
+        bool Usable(string name) =>
+            Text(components[name]!, "state") == "ready" && Text(components[name]!, "health") != "unhealthy";
+
+        if (Text(session, "phase") == "starting")
+        {
+            foreach (var (name, component) in components)
+                if (Text(component!, "state") is "starting" or "ready")
+                    Require(Ids(distribution["components"]![name]!, "depends_on").All(Usable),
+                        "premature_ready", $"{name}: dependencies must be ready before startup");
+        }
         if (Text(session, "phase") == "ready")
         {
             var profile = distribution["profiles"]![Text(session, "profile")]!;
-            Require(Ids(profile, "required_components").All(name => Text(components[name]!, "state") == "ready"
-                        && Text(components[name]!, "health") != "unhealthy"),
+            Require(Ids(profile, "required_components").All(Usable),
                 "premature_ready", "All required components must be ready and usable");
         }
     }

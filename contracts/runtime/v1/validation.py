@@ -175,10 +175,19 @@ def validate_session(distribution, installation, configuration, session):
     require(session["profile"] == configuration["profile"] and session["release_id"] == installation["release_id"],
             "session_mismatch", "Session does not describe the validated plan")
     require(set(session["components"]) == set(selected), "session_mismatch", "Session components differ from the plan")
+    components = session["components"]
+
+    def usable(name):
+        return components[name]["state"] == "ready" and components[name]["health"] != "unhealthy"
+
+    if session["phase"] == "starting":
+        for name, component in components.items():
+            if component["state"] in ("starting", "ready"):
+                require(all(usable(dep) for dep in distribution["components"][name]["depends_on"]),
+                        "premature_ready", f"{name}: dependencies must be ready before startup")
     if session["phase"] == "ready":
         required = distribution["profiles"][session["profile"]]["required_components"]
-        require(all(session["components"][name]["state"] == "ready"
-                    and session["components"][name]["health"] != "unhealthy" for name in required),
+        require(all(usable(name) for name in required),
                 "premature_ready", "All required components must be ready and usable")
 
 

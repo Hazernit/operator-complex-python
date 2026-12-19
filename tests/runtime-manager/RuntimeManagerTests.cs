@@ -172,6 +172,43 @@ public sealed class LifecycleTests
     }
 
     [Fact]
+    public async Task UnhealthyOptionalProviderStopsWithoutEndingDesktop()
+    {
+        using var rig = new Rig();
+        rig.Configuration["enabled_optional_components"] = new JsonArray("report-viewer");
+        using var stop = new CancellationTokenSource();
+        var run = rig.Run(stop.Token);
+        var viewer = await rig.Process("report-viewer");
+        await Rig.Until(() => rig.Snapshot()?["components"]?["report-viewer"]?["state"]?.ToString() == "ready");
+        viewer.Report(viewer.Event("health", 2, health: "unhealthy"));
+        await Rig.Until(() => rig.Snapshot()?["components"]?["report-viewer"]?["state"]?.ToString() == "failed");
+        Assert.Equal("ready", rig.Snapshot()!["phase"]!.ToString());
+        Assert.Equal(new[] { "report-viewer" }, rig.Provider.Stopped.ToArray());
+        Assert.False(run.IsCompleted);
+        stop.Cancel();
+        Assert.Equal(RuntimeOutcome.Cancelled, (await run.WaitAsync(Rig.Limit)).Outcome);
+        Assert.Equal(new[] { "report-viewer", "desktop" }, rig.Provider.Stopped.ToArray());
+    }
+
+    [Fact]
+    public async Task UnresolvedSessionPreventsRestartEvenAfterLeaseRelease()
+    {
+        using var rig = new Rig();
+        using var stop = new CancellationTokenSource();
+        var run = rig.Run(stop.Token);
+        await rig.WaitForReady();
+        var active = Path.Combine(rig.InstallationState, "active.json");
+        var previous = File.ReadAllText(active);
+        stop.Cancel();
+        Assert.Equal(RuntimeOutcome.Cancelled, (await run.WaitAsync(Rig.Limit)).Outcome);
+        File.WriteAllText(active, previous);
+        rig.NewProvider();
+        Assert.Equal(RuntimeOutcome.RecoveryRequired, (await rig.Run().WaitAsync(Rig.Limit)).Outcome);
+        Assert.Empty(rig.Provider.Started);
+        Assert.Equal(previous, File.ReadAllText(active));
+    }
+
+    [Fact]
     public async Task ReissuedPidPreventsBothGracefulAndForcedStopAndLeavesRecoveryRecord()
     {
         using var rig = new Rig();
