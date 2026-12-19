@@ -21,6 +21,7 @@ from .models import (
     Event, Point, State, TEST_DATA_SOURCE,
     MISSION_IDLE, MISSION_RUNNING, MISSION_PAUSED,
     MISSION_COMPLETED, MISSION_CANCELLED,
+    FLIGHT_FLYING, FLIGHT_GROUND, FLIGHT_LABELS,
 )
 
 
@@ -29,16 +30,16 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "platforms": [
         {
             "id": "demo-uav", "name": "БПЛА — заглушка", "kind": "БПЛА",
-            "description": "Учебный мультикоптер: инерция горизонтальной скорости, плавный курс, фиксированная высота 8 м",
+            "description": "Учебный мультикоптер: взлёт и посадка, инерция горизонтальной скорости, расход заряда, возврат при низком заряде и потере связи",
             "initial_pose": {"x": 18, "y": 50, "heading": 0},
             "telemetry_fields": [
-                {"key": "demo_battery", "label": "Тестовый заряд", "unit": "%", "value": 85,
+                {"key": "demo_battery", "label": "Модель: заряд", "unit": "%", "value": 85,
                  "semantic": "battery_percent"},
                 {"key": "demo_signal", "label": "Тестовый сигнал", "unit": "%", "value": 90,
                  "semantic": "link_quality_percent",
                  "demo": {"kind": "wave", "amplitude": 4, "period_s": 18}},
-                {"key": "demo_altitude", "label": "Модель: высота", "unit": "м", "value": 8},
-                {"key": "demo_flight_state", "label": "Демо: состояние полёта", "value": "Тестовый статус"},
+                {"key": "demo_altitude", "label": "Модель: высота", "unit": "м", "value": 0},
+                {"key": "demo_flight_state", "label": "Демо: состояние полёта", "value": "На земле"},
             ],
         },
         {
@@ -80,6 +81,9 @@ def _reject_json_constant(value: str) -> None:
 class OperatorService:
     WIDTH = 100.0
     HEIGHT = 70.0
+    MIN_ALTITUDE = 2
+    MAX_ALTITUDE = 30
+    TAKEOFF_ALTITUDE = 8
     MANUAL_TIMEOUT_S = 0.4
     MAX_ROUTE_POINTS = 500
     MAX_EVENTS = 250
@@ -136,6 +140,8 @@ class OperatorService:
         self._clear_input(state)
         state.mode = "Миссия приостановлена" if state.mission_status == MISSION_PAUSED else "Ожидание"
         self.note(platform_id, "Подключён тестовый источник. Движение автоматически не возобновляется.")
+        if state.failsafe:
+            self.note(platform_id, f"Сработала бортовая защита БПЛА: {state.failsafe}.", "WARNING")
 
     def disconnect(self, platform_id: str) -> None:
         state, adapter = self._get(platform_id)
@@ -150,7 +156,10 @@ class OperatorService:
         state.mode = "Отключена"
         if state.mission_status == MISSION_RUNNING:
             state.mission_status = MISSION_PAUSED
-        self.note(platform_id, "Тестовый источник отключён; положение сохранено, движение прекращено.", "WARNING")
+        if state.airborne:
+            self.note(platform_id, "Связь потеряна в полёте: БПЛА сам возвращается к точке взлёта и садится.", "WARNING")
+        else:
+            self.note(platform_id, "Тестовый источник отключён; положение сохранено, движение прекращено.", "WARNING")
 
     def set_velocity(self, platform_id: str, forward: float, turn: float) -> None:
         state, adapter = self._get(platform_id)
@@ -162,6 +171,8 @@ class OperatorService:
         self._require_connection(state)
         if state.mission_status in (MISSION_RUNNING, MISSION_PAUSED):
             raise ValueError("Перед ручным управлением отмените текущую миссию")
+        if forward or turn:
+            self._require_flight(state)
         adapter.set_velocity(forward, turn)
         if (forward or turn) and (forward != state.desired_forward or turn != state.desired_turn):
             state.collision = False
@@ -187,6 +198,24 @@ class OperatorService:
         )
         self.note(platform_id, "Демонстрационное движение остановлено.")
 
+    def takeoff(self, platform_id: str, altitude: float = TAKEOFF_ALTITUDE) -> None:
+        state, adapter = self._get_for_flight(platform_id)
+        adapter.takeoff(self._altitude(altitude))
+        self._apply_snapshot(state, adapter.tick(0.0))
+        self.note(platform_id, f"Взлёт: набор высоты {altitude:g} м.")
+
+    def land(self, platform_id: str) -> None:
+        state, adapter = self._get_for_flight(platform_id)
+        adapter.land()
+        self._interrupt(state, adapter)
+        self._apply_snapshot(state, adapter.tick(0.0))
+        self.note(platform_id, "Посадка в текущей точке.")
+
+    def set_altitude(self, platform_id: str, altitude: float) -> None:
+        _, adapter = self._get_for_flight(platform_id)
+        adapter.set_altitude(self._altitude(altitude))
+        self.note(platform_id, f"Смена высоты: {altitude:g} м.")
+
     def set_route(self, platform_id: str, points: Iterable[Point]) -> None:
         state, _ = self._get(platform_id)
         if state.mission_status in (MISSION_RUNNING, MISSION_PAUSED):
@@ -211,6 +240,7 @@ class OperatorService:
         state, adapter = self._get(platform_id)
         self._require_capability(state, "mission")
         self._require_connection(state)
+        self._require_flight(state)
         if not state.route:
             raise ValueError("Сначала задайте хотя бы одну точку маршрута")
         if state.mission_status == MISSION_RUNNING:
@@ -237,6 +267,7 @@ class OperatorService:
         self._require_connection(state)
         if state.mission_status != MISSION_PAUSED:
             raise ValueError("Нет приостановленной миссии")
+        self._require_flight(state)
         state.collision = False
         state.mission_status = MISSION_RUNNING
         state.mode = "Тестовая миссия"
@@ -244,7 +275,8 @@ class OperatorService:
 
     def cancel_mission(self, platform_id: str) -> None:
         state, adapter = self._get(platform_id)
-        if state.connected:
+        # Cancelling a mission must not abort a takeoff, landing or onboard return.
+        if state.connected and state.steerable:
             adapter.halt()
             self._apply_snapshot(state, adapter.tick(0.0))
         self._clear_input(state)
@@ -279,6 +311,9 @@ class OperatorService:
             for platform_id, state in self.platforms.items():
                 adapter = self._adapters[platform_id]
                 if not state.connected:
+                    if state.airborne:
+                        # Time does not stop for a drone that lost the link mid-air.
+                        adapter.tick(step)
                     if state.telemetry_age_s is not None:
                         state.telemetry_age_s += step
                     continue
@@ -294,7 +329,16 @@ class OperatorService:
                             state.mode = "Ожидание"
                             self.note(platform_id, "Истёк срок ручной команды; тестовое движение остановлено.", "WARNING")
                 collision_before = state.collision
+                flight_before, failsafe_before = state.flight_state, state.failsafe
                 self._apply_snapshot(state, adapter.tick(step))
+                if state.failsafe and state.failsafe != failsafe_before:
+                    self._interrupt(state, adapter)
+                    self.note(platform_id, f"Сработала бортовая защита БПЛА: {state.failsafe}.", "WARNING")
+                elif state.flight_state != flight_before:
+                    if state.flight_state == FLIGHT_FLYING:
+                        self.note(platform_id, "Взлёт завершён.")
+                    elif state.flight_state == FLIGHT_GROUND:
+                        self.note(platform_id, "Посадка завершена.")
                 if state.collision and not collision_before:
                     self.note(platform_id, "Контакт с препятствием учебной среды; движение остановлено. Автоматический объезд не реализован.", "WARNING")
                     if state.mission_status == MISSION_RUNNING:
@@ -396,9 +440,35 @@ class OperatorService:
             name = "ручное управление" if capability == "manual" else "выполнение миссий"
             raise ValueError(f"Адаптер платформы не поддерживает {name}")
 
+    @staticmethod
+    def _require_flight(state: State) -> None:
+        if not state.steerable:
+            raise ValueError(f"Команда доступна БПЛА только в полёте; сейчас: {FLIGHT_LABELS[state.flight_state].lower()}")
+
+    def _get_for_flight(self, platform_id: str) -> tuple[State, RobotAdapter]:
+        state, adapter = self._get(platform_id)
+        if not state.info.capabilities:
+            raise ValueError("Адаптер платформы допускает только наблюдение")
+        self._require_connection(state)
+        return state, adapter
+
+    def _altitude(self, value: float) -> float:
+        altitude = finite_number(value, "Высота")
+        if not self.MIN_ALTITUDE <= altitude <= self.MAX_ALTITUDE:
+            raise ValueError(f"Высота должна быть в диапазоне {self.MIN_ALTITUDE}–{self.MAX_ALTITUDE} м")
+        return altitude
+
     def _clear_input(self, state: State) -> None:
         state.desired_forward = state.desired_turn = 0.0
         self._last_manual_command[state.info.id] = None
+
+    def _interrupt(self, state: State, adapter: RobotAdapter) -> None:
+        """Снять ввод и приостановить миссию, не прерывая посадку или возврат, как это сделал бы halt."""
+        adapter.set_velocity(0.0, 0.0)
+        self._clear_input(state)
+        if state.mission_status == MISSION_RUNNING:
+            state.mission_status = MISSION_PAUSED
+        state.mode = "Миссия приостановлена" if state.mission_status == MISSION_PAUSED else "Ожидание"
 
     @staticmethod
     def _apply_snapshot(state: State, snapshot: AdapterSnapshot) -> None:
@@ -408,6 +478,9 @@ class OperatorService:
         state.sensor_frame = snapshot.sensor_frame
         state.true_pose = snapshot.true_pose
         state.yaw_rate_deg_s = snapshot.yaw_rate_deg_s
+        state.altitude = snapshot.altitude
+        state.flight_state = snapshot.flight_state
+        state.failsafe = snapshot.failsafe
         # Keep contact visible after the instantaneous physics flag vanishes.
         # Only an explicit operator action acknowledges this warning; an idle
         # telemetry update or a zero command must not hide it on the next frame.

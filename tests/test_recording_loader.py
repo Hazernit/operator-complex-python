@@ -100,7 +100,7 @@ class RecordingLoaderTests(unittest.TestCase):
         current_player.playing = True
         before_player = deepcopy(current_player.__dict__)
         service = OperatorService()
-        selected = next(iter(service.platforms))
+        selected = 'demo-ugv'
         service.connect(selected)
         service.set_velocity(selected, 0.5, 0)
         before_state, before_events = deepcopy(service.platforms), tuple(service.events)

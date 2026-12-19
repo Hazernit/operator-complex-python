@@ -19,10 +19,11 @@ from PySide6.QtWidgets import (
 )
 
 from .map_widget import MapWidget
-from .models import Point
+from .motion import MotionModel
+from .models import FLIGHT_GROUND, FLIGHT_LANDING, Point, flight_text
 from .playback import RecordingPlayer
 from .recording_loader import RecordingLoader
-from .presentation import metric_value, profile_for, warnings_for
+from .presentation import metric_value, mode_text, profile_for, warnings_for
 from .sensor_data import load_recording
 from .service import OperatorService
 
@@ -99,19 +100,21 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(10, 8, 10, 5)
         layout.setSpacing(5)
-        files = QHBoxLayout()
         self.load_sensor_button = button('Загрузить TXT', self._choose_sensor_file, 'primary')
-        files.addWidget(self.load_sensor_button)
         self.example_choice = QComboBox()
         for name, filename in [('LiDAR · комната', 'lidar-room.txt'), ('Сонар · поворот катера', 'sonar-route.txt'), ('LiDAR + сонар', 'mixed-route.txt')]:
             self.example_choice.addItem(name, filename)
-        files.addWidget(self.example_choice)
         self.sensor_example_button = button('Открыть пример', self._load_sensor_example)
-        files.addWidget(self.sensor_example_button)
         self.return_simulation_button = button('К симуляции', self._leave_replay)
-        files.addWidget(self.return_simulation_button)
-        files.addStretch()
-        layout.addLayout(files)
+        self.sensor_files = QHBoxLayout()
+        for pair in ((self.load_sensor_button, self.example_choice),
+                     (self.sensor_example_button, self.return_simulation_button)):
+            row = QHBoxLayout()
+            for control in pair:
+                row.addWidget(control)
+            row.addStretch()
+            self.sensor_files.addLayout(row)
+        layout.addLayout(self.sensor_files)
         self.sensor_source = label('', 'muted', True)
         layout.addWidget(self.sensor_source)
         playback = QHBoxLayout()
@@ -141,11 +144,15 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         layout.addLayout(layers)
         self.sensor_table = QTableWidget(0, 5)
         self.sensor_table.setHorizontalHeaderLabels(['Датчик', 't измерения, с', 'Угол, °', 'Дальность, м', 'Ширина луча, °'])
-        self.sensor_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header = self.sensor_table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header.setMinimumSectionSize(max(header.sectionSizeHint(i) for i in range(header.count())))
         self.sensor_table.verticalHeader().setVisible(False)
         self.sensor_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         layout.addWidget(self.sensor_table, 1)
-        return self._scroll_page(page)
+        area = self._scroll_page(page)
+        self.sensor_viewport = area.viewport()
+        return area
 
     def _set_map_layer(self, name, value):
         setattr(self.map, name, value)
@@ -257,7 +264,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         if player:
             frame = player.frame
             return replace(self.state, pose=frame.pose, sensor_frame=frame, true_pose=None, connected=True,
-                           fields={}, speed=player.measured_speed, mode='Запись датчиков')
+                           fields={}, speed=player.measured_speed, mode='Запись датчиков',
+                           flight_state=None, failsafe=None, altitude=0.0, collision=False, yaw_rate_deg_s=0.0)
         return self.state
 
     def _placeholder(self, title, description):
@@ -392,6 +400,9 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self._release_manual()
         self._call(action)
 
+    def _command_altitude(self):
+        self._call('takeoff' if self.state.flight_state==FLIGHT_GROUND else 'set_altitude',self.altitude.value())
+
     def _pause_resume(self):
         self._mission_action('resume_mission' if self.state.mission_status=='PAUSED' else 'pause_mission')
 
@@ -494,8 +505,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             battery = self._percent_text(source, 'battery_percent')
             link = self._percent_text(source, 'link_quality_percent')
             status = '● Подключено' if source.connected else '○ Отключено'
-            item.setText(f'{source.info.name}\n{source.info.kind} · {source.info.id}\n' + (f'TXT · {Path(replay.recording.source_path).name}\nПросмотр записи датчиков' if replay else f'Заряд {battery} · связь {link}\n{status} · {source.mode}'))
-            item.setToolTip(f'{source.info.name}\n{source.mode}\nИсточник: {source.info.source}')
+            item.setText(f'{source.info.name}\n{source.info.kind} · {source.info.id}\n' + (f'TXT · {Path(replay.recording.source_path).name}\nПросмотр записи датчиков' if replay else f'Заряд {battery} · связь {link}\n{status} · {mode_text(source)}'))
+            item.setToolTip(f'{source.info.name}\n{mode_text(source)}\nИсточник: {source.info.source}')
         self.platform_title.setText(f'{state.info.kind} · {state.info.id}')
         self.profile_label.setText(f'{profile.title} · {profile.environment}')
         self.manual_hint.setText('Просмотр записи. Для управления моделью нажмите «К симуляции».' if player else profile.manual_hint)
@@ -527,12 +538,13 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             color = '#8a98a8' if not state.connected or stale or value is None else (
                 '#b43d46' if value <= 10 else '#976715' if value <= warning_threshold else '#23735c'
             )
-            self.metric_values[key].setStyleSheet(f'color: {color};')
+            compact = 'font-size: 17px;' if value is None else ''
+            self.metric_values[key].setStyleSheet(f'color: {color}; {compact}')
             bar = self.metric_bars[key]
             bar.setValue(round(value) if value is not None and state.connected else 0)
             bar.setEnabled(state.connected and value is not None and not stale)
             bar.setStyleSheet(f'QProgressBar::chunk {{ background: {color}; }}')
-        self.metric_values['mode'].setText(state.mode)
+        self.metric_values['mode'].setText(mode_text(state))
         self.metric_values['mission'].setText('Запись · ' + ('идёт' if player.playing else 'пауза') if player else STATUS.get(state.mission_status, state.mission_status))
         self.metric_values['position'].setText(f'{state.pose.x:.1f} / {state.pose.y:.1f}')
         self.metric_values['position'].setToolTip(f'Демонстрационная локальная система. X={state.pose.x:.2f}, Y={state.pose.y:.2f}, курс={state.pose.heading:.1f}°.' + (' Последнее известное положение.' if not state.connected else ''))
@@ -548,15 +560,16 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         manual = player is None and 'manual' in state.info.capabilities
         mission = player is None and 'mission' in state.info.capabilities
         idle = state.mission_status not in ('RUNNING', 'PAUSED')
-        self.start_button.setEnabled(mission and state.connected and not stale and bool(state.route) and idle)
+        self.start_button.setEnabled(mission and state.connected and not stale and bool(state.route) and idle and state.steerable)
         self.pause_button.setText('Продолжить' if state.mission_status == 'PAUSED' else 'Пауза')
-        self.pause_button.setEnabled(mission and state.connected and not stale and not idle)
+        self.pause_button.setEnabled(mission and state.connected and not stale and not idle
+                                     and (state.mission_status != 'PAUSED' or state.steerable))
         self.cancel_button.setEnabled(player is None and not idle)
         self.clear_button.setEnabled(mission and idle)
         self.load_route_button.setEnabled(mission and idle)
         self.save_route_button.setEnabled(mission and bool(state.route))
         self.edit_checkbox.setEnabled(mission and idle)
-        manual_enabled = manual and state.connected and not stale and idle
+        manual_enabled = manual and state.connected and not stale and idle and state.steerable
         self.keyboard_checkbox.setEnabled(manual_enabled)
         if not manual_enabled:
             self._release_manual()
@@ -565,6 +578,25 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             control.setToolTip(('Вперёд', 'Поворот влево', 'Назад', 'Поворот вправо')[index] + ' · ' + state.info.kind if manual else 'Адаптер не поддерживает ручное управление')
         if not manual:
             self.keyboard_checkbox.setToolTip('Ручное управление недоступно в возможностях адаптера.')
+        flight = state.flight_state is not None
+        self.flight_box.setVisible(flight)
+        if flight:
+            ready = state.connected and not stale and bool(state.info.capabilities)
+            grounded = state.flight_state == FLIGHT_GROUND
+            self.altitude_button.setText(f'{"Взлёт" if grounded else "Высота"} · {self.altitude.value()} м')
+            charge = metric_value(state, 'battery_percent')
+            low = grounded and charge is not None and charge <= MotionModel.LOW_BATTERY
+            self.altitude_button.setEnabled(ready and not low and (grounded or state.steerable))
+            self.altitude_button.setToolTip('Заряд не выше 20 %. Для нового демо выполните сброс.' if low else '')
+            if state.connected:
+                if low:
+                    self.manual_hint.setText('Заряд не выше 20 %. Для нового демо выполните сброс.')
+                elif state.steerable:
+                    self.manual_hint.setText('W/S — движение, A/D — курс.')
+                elif not grounded:
+                    self.manual_hint.setText('Ручное движение доступно в фазе «Полёт».')
+            self.land_button.setEnabled(ready and state.airborne and state.flight_state != FLIGHT_LANDING)
+            self.flight_info.setText(f'{flight_text(state.flight_state, state.failsafe)} · высота {state.altitude:.1f} м' if state.connected else f'Нет связи · последняя высота {state.altitude:.1f} м')
         self.freshness.setText(f'Выбрано: {state.info.id}\nДанные не поступали' if age is None else f'Выбрано: {state.info.id}\nВозраст данных: {age:.1f} с\nКурс на карте: {state.pose.heading:.0f}°')
         if player:
             self.freshness.setText(f'TXT: {Path(player.recording.source_path).name}\nВремя записи: {player.time_s - player.times[0]:.1f} / {player.recording.duration:g} с\nКурс из файла: {state.pose.heading:.0f}°')
@@ -742,7 +774,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
     def _keyboard_allowed(self, widget=None, *, stop=False):
         if not hasattr(self, 'keyboard_checkbox') or not self.keyboard_checkbox.isChecked():
             return False
-        stopping_mission = stop and (self.state.mission_status in ('RUNNING', 'PAUSED') or self.selected_id in getattr(self, '_replays', {}))
+        stopping_mission = stop and (self.state.mission_status in ('RUNNING', 'PAUSED') or self.selected_id in getattr(self, '_replays', {}) or self.state.airborne)
         if not self.keyboard_checkbox.isEnabled() and not stopping_mission:
             return False
         widget = widget or QApplication.focusWidget() or self
@@ -779,6 +811,14 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             super().keyReleaseEvent(event)
 
     def eventFilter(self,watched,event):
+        if event.type() == QEvent.Type.Resize and watched is self.sensor_viewport:
+            # The sensor page scrolls vertically only. Keep both pairs of controls reachable.
+            files = self.sensor_files
+            margins = self.sensor_page.widget().layout().contentsMargins()
+            needed = sum(files.itemAt(i).sizeHint().width() for i in range(files.count()))
+            needed += files.spacing() + margins.left() + margins.right()
+            direction = QHBoxLayout.Direction
+            files.setDirection(direction.TopToBottom if event.size().width() < needed else direction.LeftToRight)
         # Filtering at application level also works when a read-only table or
         # a direction button has focus. Separate windows and editors keep typing.
         if event.type() == QEvent.Type.FocusIn and isinstance(watched, QWidget):

@@ -5,8 +5,10 @@ from __future__ import annotations
 import unittest
 
 from operator_stub.adapters.mock import MockAdapter
-from operator_stub.models import MISSION_PAUSED, PlatformInfo, Point, State, TelemetryField
-from operator_stub.presentation import metric_value, profile_for, warnings_for
+from operator_stub.models import (
+    FLIGHT_GROUND, FLIGHT_RETURN, MISSION_PAUSED, PlatformInfo, Point, State, TelemetryField,
+)
+from operator_stub.presentation import metric_value, mode_text, profile_for, warnings_for
 from operator_stub.service import OperatorService
 
 
@@ -90,6 +92,21 @@ class PresentationTests(unittest.TestCase):
         state = state_with_metrics(connected=False)
         state.mission_status = MISSION_PAUSED
         self.assertEqual(warning_levels(state), {"offline": "WARNING", "mission_paused": "INFO"})
+
+    def test_flight_phase_and_failsafe_reason_replace_generic_mode(self) -> None:
+        state = state_with_metrics()
+        state.mode = "Ожидание"
+        self.assertEqual(mode_text(state), "Ожидание")
+        state.flight_state, state.failsafe = FLIGHT_RETURN, "низкий заряд"
+        self.assertEqual(mode_text(state), "Возврат: низкий заряд")
+        self.assertEqual(warning_levels(state), {"failsafe": "CRITICAL"})
+        state.flight_state = FLIGHT_GROUND
+        self.assertEqual(mode_text(state), "На земле: низкий заряд")
+        self.assertEqual(warning_levels(state), {"failsafe": "WARNING"})
+        state.flight_state, state.connected, state.mode = FLIGHT_RETURN, False, "Отключена"
+        self.assertEqual(mode_text(state), "Отключена")
+        self.assertEqual(warning_levels(state), {"offline": "WARNING"})
+        self.assertIn("сам возвращается", warnings_for(state)[0].message)
 
     def test_profiles_have_distinct_environments_and_explicit_limitations(self) -> None:
         profiles = [profile_for(kind) for kind in ("БПЛА", "НРТК", "БЭК")]
