@@ -1,0 +1,792 @@
+Linux QA | 2026-12-19 MSK | 4c9ba206b41939a3abf380f3365d3b84d7cb9ef9
+Выдержки stdout/stderr. $WORK = каталог стенда, $WORK/repo = checkout. Локальные пути сокращены.
+Коды GUI относятся к внешнему сценарию. Реальные исходы Launcher указаны в outcome.
+В source имя DEV в заголовке стенда обозначало доступную сборку. Запущены apphost из bin/Release и .venv/bin/python main.py текущих исходников.
+
+$ /usr/bin/python3 (3.12.3) через sh run-linux.sh --smoke-test | exit=1
+Headless: Qt работает без видимого GUI.
+Создаю окружение проекта с Python: /usr/bin/python3
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.12-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: $WORK/repo/.venv/bin/python3
+
+Ошибка запуска: Не удалось создать .venv. Проверьте модули venv и ensurepip выбранного Python. В Debian/Ubuntu может потребоваться пакет python3-venv (или python3.11-venv для соответствующей версии). Установите его через пакетный менеджер и повторите запуск.
+
+--- setup | exit=0
+2026-12-19T20:43:30+03:00	$WORK/repo	python scripts/linux_launcher_integration.py
+Создаю окружение проекта с Python: $WORK/tools/python/cpython-3.12-linux-x86_64-gnu/bin/python
+Устанавливаю зависимости проекта. Для первого запуска нужен интернет.
+Ignoring PySide6-Essentials: markers 'python_version < "3.12"' don't match your environment
+Collecting PySide6-Essentials<7,>=6.8 (from -r $WORK/repo/requirements.txt (line 4))
+  Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.7 kB)
+Collecting shiboken6==6.12.1 (from PySide6-Essentials<7,>=6.8->-r $WORK/repo/requirements.txt (line 4))
+  Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (2.5 kB)
+Downloading pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (84.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.6/84.6 MB 24.4 MB/s  0:00:03
+Downloading shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (296 kB)
+Installing collected packages: shiboken6, PySide6-Essentials
+
+Successfully installed PySide6-Essentials-6.12.1 shiboken6-6.12.1
+Окружение готово: $WORK/repo/.venv/bin/python
+
+Окружение готово: $WORK/repo/.venv/bin/python
+
+Headless: Qt работает без видимого GUI.
+Qt platform: offscreen
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+Linux integration passed: fresh setup, offline .venv reuse, unrelated cwd, real headless UI.
+
+--- pathsetup | exit=0
+2026-12-19T20:49:07+03:00	$WORK	python Исходники QA/scripts/linux_launcher_integration.py
+Создаю окружение проекта с Python: $WORK/tools/python/cpython-3.12-linux-x86_64-gnu/bin/python
+Устанавливаю зависимости проекта. Для первого запуска нужен интернет.
+Ignoring PySide6-Essentials: markers 'python_version < "3.12"' don't match your environment
+Collecting PySide6-Essentials<7,>=6.8 (from -r $WORK/Исходники QA/requirements.txt (line 4))
+  Using cached pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (3.7 kB)
+Collecting shiboken6==6.12.1 (from PySide6-Essentials<7,>=6.8->-r $WORK/Исходники QA/requirements.txt (line 4))
+  Using cached shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (2.5 kB)
+Using cached pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (84.6 MB)
+Using cached shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl (296 kB)
+Installing collected packages: shiboken6, PySide6-Essentials
+
+Successfully installed PySide6-Essentials-6.12.1 shiboken6-6.12.1
+Окружение готово: $WORK/Исходники QA/.venv/bin/python
+
+Окружение готово: $WORK/Исходники QA/.venv/bin/python
+
+Headless: Qt работает без видимого GUI.
+Qt platform: offscreen
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+Linux integration passed: fresh setup, offline .venv reuse, unrelated cwd, real headless UI.
+
+--- pathx | exit=0
+2026-12-19T20:49:13+03:00	$WORK	env LD_LIBRARY_PATH=$WORK/tools/usr/lib/x86_64-linux-gnu QT_QPA_PLATFORM=xcb PIP_NO_INDEX=1 python offline.py sh $WORK/Исходники QA/run-linux.sh --smoke-test
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Qt platform: xcb
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- bootstrap | exit=0
+2026-12-19T20:44:10+03:00	$WORK/repo	python bootstrap.py --smoke-test
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- xcb_missing | exit=1
+2026-12-19T20:44:11+03:00	$WORK/repo	env QT_QPA_PLATFORM=xcb sh run-linux.sh --smoke-test
+Ошибка запуска: Не удалось запустить Qt/PySide6. Отсутствуют системные библиотеки: libxcb-cursor.so.0. Пакеты Debian/Ubuntu: libxcb-cursor0. Установите соответствующие пакеты через пакетный менеджер дистрибутива.
+qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.
+
+Available platform plugins are: vnc, vkkhrdisplay, eglfs, wayland-brcm, wayland-egl, wayland, xcb, offscreen, minimalegl, linuxfb, minimal.
+
+--- x11 | exit=0
+2026-12-19T20:45:32+03:00	$WORK/repo	timeout 45 python ../offline.py sh run-linux.sh --smoke-test
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Qt platform: xcb
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- wayland | exit=0
+2026-12-19T20:45:33+03:00	$WORK/repo	timeout 40 python ../offline.py sh run-linux.sh --smoke-test
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Qt platform: wayland
+
+(python:74286): Gdk-CRITICAL **: 20:45:34.153: gdk_seat_get_keyboard: assertion 'GDK_IS_SEAT (seat)' failed
+
+(python:74286): Gdk-CRITICAL **: 20:45:34.521: gdk_seat_get_keyboard: assertion 'GDK_IS_SEAT (seat)' failed
+
+(python:74286): Gdk-CRITICAL **: 20:45:34.521: gdk_seat_get_keyboard: assertion 'GDK_IS_SEAT (seat)' failed
+
+(python:74286): Gdk-CRITICAL **: 20:45:34.521: gdk_seat_get_keyboard: assertion 'GDK_IS_SEAT (seat)' failed
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+(python:74286): Gdk-CRITICAL **: 20:45:35.152: gdk_seat_get_keyboard: assertion 'GDK_IS_SEAT (seat)' failed
+
+--- twice | exit=0
+2026-12-19T20:52:43+03:00	$WORK	timeout 35 repo/.venv/bin/python -u twice.py
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Qt platform: xcb
+launch 1 85378 Оператор · Единый комплекс · DEMO
+exit 0 pid remains False
+Qt platform: xcb
+launch 2 85401 Оператор · Единый комплекс · DEMO
+exit 0 pid remains False
+
+--- syntax | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	sh -n run-linux.sh
+
+
+--- lint | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	shellcheck --shell=sh run-linux.sh
+
+
+--- shell | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	python scripts/test_linux_shell.py
+test_arbitrary_cwd_spaces_arguments_and_exit_status (__main__.LinuxShellTests.test_arbitrary_cwd_spaces_arguments_and_exit_status) ... ok
+test_explicit_interpreter_path_with_spaces_is_preserved (__main__.LinuxShellTests.test_explicit_interpreter_path_with_spaces_is_preserved) ... ok
+test_missing_explicit_python_does_not_fall_back (__main__.LinuxShellTests.test_missing_explicit_python_does_not_fall_back) ... ok
+test_missing_python_is_actionable (__main__.LinuxShellTests.test_missing_python_is_actionable) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.016s
+
+OK
+
+--- bashcheck | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	bash -n scripts/publish_beta_release.sh
+
+
+--- bat | exit=0
+2026-12-19T20:52:02+03:00	$WORK/repo	python scripts/build_project_launcher.py
+$WORK/repo/output/run-python-project.bat: 36,327 bytes (launcher logic only)
+
+--- batdiff | exit=0
+2026-12-19T20:52:02+03:00	$WORK/repo	git diff --exit-code -- run-python-project.bat
+
+
+--- editable | exit=0
+2026-12-19T20:43:41+03:00	$WORK/repo	.venv/bin/python -m pip install -e .
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for operator-complex-stub: filename=operator_complex_stub-0.4.0-0.editable-py3-none-any.whl size=14859 sha256=72ea164070f32142410b78f53fb83db4530b73bbcb3cbfc499a3dcc311d79f08
+  Stored in directory: /tmp/pip-ephem-wheel-cache-wan10jtm/wheels/3d/8c/34/30538a9e5180fffd9bcccbb92088d08d1b1cb4ffdc23bd45ea
+Successfully built operator-complex-stub
+Installing collected packages: operator-complex-stub
+Successfully installed operator-complex-stub-0.4.0
+
+--- unit | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	.venv/bin/python scripts/ci_test_runner.py
+Qt import preflight passed: PySide6 6.12.1
+Ran 289 tests in 8.824s
+OK
+CI result: discovered=289 passed=289 skipped=0 failures=0 errors=0 repetitions=1/1 elapsed=9.034s
+
+--- unittest | exit=0
+2026-12-19T20:45:20+03:00	$WORK/repo	.venv/bin/python -m unittest discover -s tests -v
+Ran 289 tests in 7.789s
+OK
+
+--- repeat | exit=0
+2026-12-19T20:44:16+03:00	$WORK/repo	.venv/bin/python scripts/ci_test_runner.py --pattern test_recording_loader.py --repeat 20
+Qt import preflight passed: PySide6 6.12.1
+Ran 10 tests in 1.112s
+OK
+Ran 10 tests in 1.374s
+OK
+Ran 10 tests in 1.706s
+OK
+Ran 10 tests in 1.784s
+OK
+Ran 10 tests in 2.002s
+OK
+Ran 10 tests in 2.234s
+OK
+Ran 10 tests in 2.438s
+OK
+Ran 10 tests in 2.490s
+OK
+Ran 10 tests in 3.773s
+OK
+Ran 10 tests in 4.011s
+OK
+Ran 10 tests in 4.503s
+OK
+Ran 10 tests in 4.056s
+OK
+Ran 10 tests in 3.552s
+OK
+Ran 10 tests in 3.500s
+OK
+Ran 10 tests in 3.568s
+OK
+Ran 10 tests in 3.868s
+OK
+Ran 10 tests in 4.169s
+OK
+Ran 10 tests in 4.339s
+OK
+Ran 10 tests in 4.639s
+OK
+Ran 10 tests in 4.527s
+OK
+CI result: discovered=200 passed=200 skipped=0 failures=0 errors=0 repetitions=20/20 elapsed=63.689s
+
+--- fixture | exit=0
+2026-12-19T20:44:09+03:00	$WORK/repo	.venv/bin/python main.py --dashboard-fixture --smoke-test --screenshot $WORK/fixture.png
+Dashboard v1 fixture smoke passed: missing values, staleness, reconnect, sequence gap and resync.
+
+--- main | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	.venv/bin/python main.py --smoke-test
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- frontend | exit=0
+2026-12-19T20:44:07+03:00	$WORK/repo	.venv/bin/python -m frontend --smoke-test
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- stub | exit=0
+2026-12-19T20:44:08+03:00	$WORK/repo	.venv/bin/python -m operator_stub --smoke-test
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- wheel | exit=0
+2026-12-19T20:44:31+03:00	$WORK/repo	.venv/bin/python scripts/check_wheel.py
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+Dashboard v1 fixture smoke passed: missing values, staleness, reconnect, sequence gap and resync.
+Installed recording verified: lidar-room.txt
+Installed recording verified: sonar-route.txt
+Installed recording verified: mixed-route.txt
+Installed wheel 0.4.0 verified: /tmp/operator-wheel-35k8l6ic/venv/lib/python3.12/site-packages/frontend/desktop/design.py
+
+--- isolated | exit=0
+2026-12-19T20:48:18+03:00	$WORK/repo	backend/.venv/bin/python -I ../check.py
+isolated backend OK
+
+--- bcheck | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	backend/.venv/bin/python -m pip check
+No broken requirements found.
+
+--- backend | exit=143
+2026-12-19T20:44:06+03:00	$WORK/repo	backend/.venv/bin/python -m pytest -q tests/backend tests/test_dashboard_v1.py tests/test_dashboard_data.py
+Остановлено после зависания в ограниченной среде. Повтор ниже (breal, schema).
+
+--- contracts | exit=143
+2026-12-19T20:48:26+03:00	$WORK/repo	backend/.venv/bin/python -m pytest -q tests/backend/contract_checks.py
+Остановлено после зависания в ограниченной среде. Повтор ниже (breal, schema).
+
+--- breal | exit=0
+2026-12-19T20:45:32+03:00	$WORK/repo	timeout 80 backend/.venv/bin/python -m pytest -q tests/backend tests/test_dashboard_v1.py tests/test_dashboard_data.py
+........................................................................ [ 78%]
+....................                                                     [100%]
+92 passed in 0.53s
+
+--- schema | exit=0
+2026-12-19T20:45:33+03:00	$WORK/repo	timeout 60 backend/.venv/bin/python -m pytest -q tests/backend/contract_checks.py
+....                                                                     [100%]
+4 passed in 0.32s
+
+--- integration | exit=0
+2026-12-19T20:44:31+03:00	$WORK/repo	env OPERATOR_INTEGRATION_ARTIFACTS=$WORK/evidence OPERATOR_INTEGRATION_BACKEND_ROOT=$WORK/repo .venv/bin/python -m pytest -v tests/integration
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- $WORK/repo/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: $WORK/repo
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 15 items
+
+tests/integration/test_dashboard_network.py::test_rest_replay_live_and_qt_rendering[reference] PASSED [  6%]
+tests/integration/test_dashboard_network.py::test_rest_replay_live_and_qt_rendering[project] PASSED [ 13%]
+tests/integration/test_dashboard_network.py::test_empty_snapshot_over_rest_and_websocket[reference] PASSED [ 20%]
+tests/integration/test_dashboard_network.py::test_empty_snapshot_over_rest_and_websocket[project] PASSED [ 26%]
+tests/integration/test_dashboard_network.py::test_duplicate_frames_keep_the_first_observation PASSED [ 33%]
+tests/integration/test_dashboard_network.py::test_gap_requires_another_snapshot_before_live_updates PASSED [ 40%]
+tests/integration/test_dashboard_network.py::test_expired_cursor_is_rejected_explicitly[reference] PASSED [ 46%]
+tests/integration/test_dashboard_network.py::test_expired_cursor_is_rejected_explicitly[project] PASSED [ 53%]
+tests/integration/test_dashboard_network.py::test_session_change_invalidates_and_replaces_the_snapshot[reference] PASSED [ 60%]
+tests/integration/test_dashboard_network.py::test_session_change_invalidates_and_replaces_the_snapshot[project] PASSED [ 66%]
+tests/integration/test_dashboard_network.py::test_disconnect_reconnect_and_backend_restart[reference] PASSED [ 73%]
+tests/integration/test_dashboard_network.py::test_disconnect_reconnect_and_backend_restart[project] PASSED [ 80%]
+tests/integration/test_dashboard_network.py::test_backend_process_exits_even_if_the_test_body_raises[reference] PASSED [ 86%]
+tests/integration/test_dashboard_network.py::test_backend_process_exits_even_if_the_test_body_raises[project] PASSED [ 93%]
+tests/integration/test_dashboard_network.py::test_standalone_dashboard_without_backend PASSED [100%]
+
+============================= 15 passed in 11.46s ==============================
+
+--- pytest | exit=0
+2026-12-19T20:51:06+03:00	$WORK/repo	env QT_QPA_PLATFORM=offscreen OPERATOR_INTEGRATION_BACKEND_ROOT=$WORK/repo timeout 100 .venv/bin/python -m pytest -q tests
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+......................                                                   [100%]
+454 passed in 17.52s
+
+--- scriptunit | exit=1
+2026-12-19T20:50:26+03:00	$WORK/repo	.venv/bin/python -m unittest discover -s scripts -p test_\*.py -v
+ModuleNotFoundError: No module named 'reportlab'
+ModuleNotFoundError: No module named 'reportlab'
+Ran 36 tests in 0.367s
+FAILED (errors=2)
+
+--- scripts | exit=0
+2026-12-19T20:51:05+03:00	$WORK/repo	.venv/bin/python -m unittest discover -s scripts -p test_\*.py -v
+Ran 36 tests in 0.583s
+OK
+
+--- preflight | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo	.venv/bin/python scripts/release_preflight.py
+{"component": "new-interface", "version": "0.4.0", "status": "configured", "targets": ["Windows-x64", "macOS-arm64", "Linux-x64"]}
+{"component": "launcher", "version": "0.1.0", "status": "configured", "targets": ["Windows-x64", "macOS-arm64", "Linux-x64"]}
+{"component": "installer", "status": "not configured for native distribution", "fix": "When a distributable is ready, add release.component.json (launcher: single versioned csproj also supported)."}
+{"component": "backend", "status": "not configured for native distribution", "fix": "When a distributable is ready, add release.component.json (launcher: single versioned csproj also supported)."}
+{"component": "frontend", "status": "not configured for native distribution", "fix": "When a distributable is ready, add release.component.json (launcher: single versioned csproj also supported)."}
+{"component": "adapters", "status": "not configured for native distribution", "fix": "When a distributable is ready, add release.component.json (launcher: single versioned csproj also supported)."}
+{"component": "simulation", "status": "not configured for native distribution", "fix": "When a distributable is ready, add release.component.json (launcher: single versioned csproj also supported)."}
+{"component": "infrastructure", "status": "not configured for native distribution", "fix": "When a distributable is ready, add release.component.json (launcher: single versioned csproj also supported)."}
+Preflight passed (contract only; native build/smoke results must be checked separately).
+
+--- restore | exit=0
+2026-12-19T20:43:30+03:00	$WORK/repo	dotnet restore tests/launcher/OperatorComplex.Launcher.Tests.csproj --locked-mode
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+  Determining projects to restore...
+  Restored $WORK/repo/tests/launcher/OperatorComplex.Launcher.Tests.csproj (in 8.23 sec).
+  Restored $WORK/repo/launcher/OperatorComplex.Launcher.csproj (in 8.23 sec).
+
+--- net | exit=0
+2026-12-19T20:43:39+03:00	$WORK/repo	dotnet test tests/launcher/OperatorComplex.Launcher.Tests.csproj -c Release --no-restore
+OperatorComplex.Launcher -> $WORK/repo/launcher/bin/Release/net10.0/OperatorComplex.Launcher.dll
+  OperatorComplex.Launcher.Tests -> $WORK/repo/tests/launcher/bin/Release/net10.0/OperatorComplex.Launcher.Tests.dll
+Test run for $WORK/repo/tests/launcher/bin/Release/net10.0/OperatorComplex.Launcher.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 2 s - OperatorComplex.Launcher.Tests.dll (net10.0)
+
+--- bundle | exit=0
+2026-12-19T20:43:48+03:00	$WORK/repo	dotnet run --project launcher/OperatorComplex.Launcher.csproj -c Release --no-restore -- --verify-bundle
+Launcher bundle verified: Operator Complex 0.4.0
+
+--- launcher | exit=0
+2026-12-19T20:43:49+03:00	$WORK/repo	dotnet run --project launcher/OperatorComplex.Launcher.csproj -c Release --no-build -- --smoke-test
+Launcher smoke test passed: group layout, contrast, button states, keyboard navigation, configuration checks and manifest error.
+
+--- npm | exit=0
+2026-12-19T20:43:30+03:00	$WORK/repo/frontend/web	npm ci --no-audit --no-fund
+added 92 packages in 3s
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+--- webtest | exit=0
+2026-12-19T20:44:06+03:00	$WORK/repo/frontend/web	npm test
+> operator-complex-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 $WORK/repo/frontend/web
+
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  20:44:07
+   Duration  1.38s (environment 55%, tests 20%, import 15%, transform 8%)
+
+--- webbuild | exit=0
+2026-12-19T20:44:08+03:00	$WORK/repo/frontend/web	npm run build
+> operator-complex-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2225 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.48 kB │ gzip:  0.33 kB
+dist/assets/demo-recordings-DQBzWm9q.json    0.73 kB │ gzip:  0.28 kB
+dist/assets/index-C17_tuf6.css              13.65 kB │ gzip:  3.54 kB
+dist/assets/index-B09lxC5Z.js              247.02 kB │ gzip: 77.21 kB
+
+✓ built in 177ms
+
+--- browser | exit=0
+2026-12-19T20:43:33+03:00	$WORK/repo/frontend/web	npm exec -- playwright install chromium
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.1 MiB
+Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to $WORK/browsers/chromium_headless_shell-1259
+
+--- e2e | exit=0
+2026-12-19T20:44:31+03:00	$WORK/repo/frontend/web	env CI=1 npm run test:e2e
+> operator-complex-web@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:72814) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:72900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 25 tests using 1 worker
+
+(node:72956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/e2e/acceptance.spec.ts:22:3 › checks the panel flow at 320×568 (1.1s)
+  ✓   2 [chromium] › tests/e2e/acceptance.spec.ts:22:3 › checks the panel flow at 390×844 (918ms)
+  ✓   3 [chromium] › tests/e2e/acceptance.spec.ts:22:3 › checks the panel flow at 1280×720 (944ms)
+  ✓   4 [chromium] › tests/e2e/acceptance.spec.ts:22:3 › checks the panel flow at 1920×1080 (988ms)
+  ✓   5 [chromium] › tests/e2e/acceptance.spec.ts:85:1 › exposes Russian landmark, report and settings names in the accessibility tree (309ms)
+  ✓   6 [chromium] › tests/e2e/accessibility.spec.ts:37:1 › skips repeated navigation and takes keyboard focus to a named section (363ms)
+  ✓   7 [chromium] › tests/e2e/accessibility.spec.ts:60:1 › sets focus on the first setting and restores it after Escape (296ms)
+  ✓   8 [chromium] › tests/e2e/accessibility.spec.ts:79:1 › keeps focus on a pagination button after reaching the final page (288ms)
+  ✓   9 [chromium] › tests/e2e/accessibility.spec.ts:96:1 › keeps text and control boundaries legible in the shared palette (365ms)
+  ✓  10 [chromium] › tests/e2e/accessibility.spec.ts:117:1 › marks the active filter with an underline in forced colors (266ms)
+  ✓  11 [chromium] › tests/e2e/large-catalog.spec.ts:4:1 › keeps selection, chart values and filtered pages independent in a large catalog (1.4s)
+  ✓  12 [chromium] › tests/e2e/recordings.spec.ts:9:1 › loads the production panel with only local resources (247ms)
+  ✓  13 [chromium] › tests/e2e/recordings.spec.ts:38:1 › paginates history, resets to page one on filter and switches chart metrics (464ms)
+  ✓  14 [chromium] › tests/e2e/recordings.spec.ts:65:1 › shows loading while the data request is pending (213ms)
+  ✓  15 [chromium] › tests/e2e/recordings.spec.ts:83:1 › shows an empty state for a valid empty catalog (173ms)
+  ✓  16 [chromium] › tests/e2e/recordings.spec.ts:90:1 › shows an empty filter result without losing the source list (255ms)
+  ✓  17 [chromium] › tests/e2e/recordings.spec.ts:101:1 › retries the local JSON after HTTP failure without reloading the document (266ms)
+  ✓  18 [chromium] › tests/e2e/recordings.spec.ts:123:1 › reports an incompatible JSON schema (216ms)
+  ✓  19 [chromium] › tests/e2e/recordings.spec.ts:132:3 › keeps the whole history table visible at 320px (261ms)
+  ✓  20 [chromium] › tests/e2e/recordings.spec.ts:132:3 › keeps the whole history table visible at 390px (233ms)
+  ✓  21 [chromium] › tests/e2e/reports.spec.ts:4:1 › previews a recording and downloads the validated JSON file (290ms)
+  ✓  22 [chromium] › tests/e2e/reports.spec.ts:28:1 › exposes an understandable export error if Blob creation is unavailable (247ms)
+  ✓  23 [chromium] › tests/e2e/reports.spec.ts:39:1 › does not expose export for an empty catalog (175ms)
+  ✓  24 [chromium] › tests/e2e/reports.spec.ts:48:1 › saves page size and chart metric, restores them on reload, and discards cancelled edits (508ms)
+  ✓  25 [chromium] › tests/e2e/reports.spec.ts:72:1 › leaves the settings dialog open if local storage rejects the save (330ms)
+
+  25 passed (15.8s)
+
+--- wetest | exit=0
+2026-12-19T20:44:44+03:00	$WORK/repo	$WORK/we/bin/python -m unittest discover -s frontend/desktop/tests -v
+test_only_local_entry_and_build_assets_are_allowed (test_recordings_webengine.PanelUrlTests.test_only_local_entry_and_build_assets_are_allowed) ... ok
+test_rejects_external_file_wrong_host_credential_and_unexpected_paths (test_recordings_webengine.PanelUrlTests.test_rejects_external_file_wrong_host_credential_and_unexpected_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+
+--- wesmoke | exit=0
+2026-12-19T20:45:34+03:00	$WORK/repo	timeout 45 $WORK/we/bin/python frontend/desktop/recordings_webengine.py --smoke-test --screenshot $WORK/we.png
+GBM is not supported with the current configuration. Fallback to Vulkan rendering in Chromium.
+Qt WebEngine smoke passed: 320px layout, React, local JSON, pagination, chart and blocked external URL.
+
+--- weoffline | exit=0
+2026-12-19T20:52:46+03:00	$WORK	timeout 45 env LD_LIBRARY_PATH=$WORK/tools/usr/lib/x86_64-linux-gnu QT_QPA_PLATFORM=xcb python offline.py $WORK/we/bin/python repo/frontend/desktop/recordings_webengine.py --smoke-test
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+GBM is not supported with the current configuration. Fallback to Vulkan rendering in Chromium.
+Qt WebEngine smoke passed: 320px layout, React, local JSON, pagination, chart and blocked external URL.
+
+--- webfreeze | exit=0
+2026-12-19T20:49:07+03:00	$WORK/repo	env LD_LIBRARY_PATH=$WORK/tools/usr/lib/x86_64-linux-gnu $WORK/we/bin/python -m PyInstaller --onedir --name OperatorRecordingsPrototype --distpath $WORK/frozen --workpath $WORK/bld-we --specpath $WORK/bld-we --add-data $WORK/repo/frontend/web/dist:frontend/web/dist frontend/desktop/recordings_webengine.py
+14372 INFO: Appending PKG archive to custom ELF section in EXE
+14375 INFO: Building EXE from EXE-00.toc completed successfully.
+14404 INFO: checking COLLECT
+14404 INFO: Building COLLECT because COLLECT-00.toc is non existent
+14404 INFO: Building COLLECT COLLECT-00.toc
+14820 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+14869 INFO: Build complete! The results are available in: $WORK/frozen
+
+--- frozenweb | exit=0
+2026-12-19T20:49:22+03:00	$WORK/test-home	timeout 50 env -u LD_LIBRARY_PATH -u DOTNET_ROOT QT_QPA_PLATFORM=xcb /usr/bin/python3 ../offline.py $WORK/frozen/OperatorRecordingsPrototype/OperatorRecordingsPrototype --smoke-test --screenshot $WORK/frozen.png
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+GBM is not supported with the current configuration. Fallback to Vulkan rendering in Chromium.
+Qt WebEngine smoke passed: 320px layout, React, local JSON, pagination, chart and blocked external URL.
+
+--- packdeps | exit=0
+2026-12-19T20:48:38+03:00	$WORK/repo	$WORK/buildenv/bin/python -m pip install PyInstaller==6.16.0 PySide6-Essentials==6.12.0
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pyinstaller_hooks_contrib-2026.11-py3-none-any.whl (469 kB)
+Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)
+Using cached altgraph-0.17.5-py2.py3-none-any.whl (21 kB)
+Installing collected packages: altgraph, shiboken6, setuptools, packaging, PySide6-Essentials, pyinstaller-hooks-contrib, PyInstaller
+
+Successfully installed PyInstaller-6.16.0 PySide6-Essentials-6.12.0 altgraph-0.17.5 packaging-26.4 pyinstaller-hooks-contrib-2026.11 setuptools-84.2.1 shiboken6-6.12.0
+
+--- packedit | exit=0
+2026-12-19T20:48:43+03:00	$WORK/repo	$WORK/buildenv/bin/python -m pip install --no-deps -e .
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for operator-complex-stub: filename=operator_complex_stub-0.4.0-0.editable-py3-none-any.whl size=14859 sha256=86ede6c9abd671603257e1fcea6102a7dc8bb30f95c1f6fd1aa7f15c3bf4e32b
+  Stored in directory: /tmp/pip-ephem-wheel-cache-6azlfcqe/wheels/3d/8c/34/30538a9e5180fffd9bcccbb92088d08d1b1cb4ffdc23bd45ea
+Successfully built operator-complex-stub
+Installing collected packages: operator-complex-stub
+Successfully installed operator-complex-stub-0.4.0
+
+--- pyinstall | exit=0
+2026-12-19T20:48:45+03:00	$WORK/repo	env LD_LIBRARY_PATH=$WORK/tools/usr/lib/x86_64-linux-gnu $WORK/buildenv/bin/python scripts/package_desktop.py --source . --out $WORK/build --edition new-interface --tag v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 --source-sha 4c9ba206b41939a3abf380f3365d3b84d7cb9ef9
+{
+  "artifact": "$WORK/build/OperatorComplex-v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419-new-interface-Linux-x64.tar.gz",
+  "bytes": 64681701,
+  "sha256": "43dacb01acbe088e3639c56e3d5b9f4ad168884fdc4dd65ee50fcefea1247e8b",
+  "edition": "new-interface",
+  "tag": "v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419"
+}
+
+--- localverify | exit=0
+2026-12-19T20:49:51+03:00	$WORK	local-unpack/OperatorComplexNewInterface/OperatorComplexNewInterface --verify-bundle
+Bundled examples and demo config verified.
+
+--- localsmoke | exit=0
+2026-12-19T20:49:51+03:00	$WORK	env QT_QPA_PLATFORM=xcb local-unpack/OperatorComplexNewInterface/OperatorComplexNewInterface --smoke-test
+Bundled examples and demo config verified.
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- extras | exit=0
+2026-12-19T20:48:36+03:00	$WORK/repo	python scripts/release_preflight.py --tag v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 --build-extras Linux-x64 --out $WORK/native
+  OperatorComplex.Launcher -> $WORK/repo/launcher/bin/Release/net10.0/linux-x64/OperatorComplex.Launcher.dll
+  OperatorComplex.Launcher -> $WORK/native/_components/launcher/
++ ["$WORK/native/_components/launcher-verified/launcher/OperatorComplex.Launcher", "--verify-bundle"]
+Launcher bundle verified: Operator Complex 0.4.0
++ ["$WORK/native/_components/launcher-verified/launcher/OperatorComplex.Launcher", "--smoke-test"]
+Launcher smoke test passed: group layout, contrast, button states, keyboard navigation, configuration checks and manifest error.
+Preflight passed (contract only; native build/smoke results must be checked separately).
+
+--- D-verify-bundle | exit=0
+2026-12-19T20:48:37+03:00	$WORK/test-home	env -u DOTNET_ROOT -u PYTHONPATH -u LD_LIBRARY_PATH PATH=/usr/bin:/bin HOME=$WORK/test-home XAUTHORITY=$XAUTHORITY QT_QPA_PLATFORM=xcb /usr/bin/python3 ../offline.py $WORK/Пакеты DEV/v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419/OperatorComplexNewInterface/OperatorComplexNewInterface --verify-bundle
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Bundled examples and demo config verified.
+
+--- D-smoke-test | exit=0
+2026-12-19T20:48:37+03:00	$WORK/test-home	env -u DOTNET_ROOT -u PYTHONPATH -u LD_LIBRARY_PATH PATH=/usr/bin:/bin HOME=$WORK/test-home XAUTHORITY=$XAUTHORITY QT_QPA_PLATFORM=xcb /usr/bin/python3 ../offline.py $WORK/Пакеты DEV/v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419/OperatorComplexNewInterface/OperatorComplexNewInterface --smoke-test
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Bundled examples and demo config verified.
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+--- L-verify-bundle | exit=0
+2026-12-19T20:48:38+03:00	$WORK/test-home	env -u DOTNET_ROOT -u PYTHONPATH -u LD_LIBRARY_PATH PATH=/usr/bin:/bin HOME=$WORK/test-home XAUTHORITY=$XAUTHORITY QT_QPA_PLATFORM=xcb /usr/bin/python3 ../offline.py $WORK/Пакеты DEV/v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419/launcher/OperatorComplex.Launcher --verify-bundle
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Launcher bundle verified: Operator Complex 0.4.0
+
+--- L-smoke-test | exit=0
+2026-12-19T20:48:38+03:00	$WORK/test-home	env -u DOTNET_ROOT -u PYTHONPATH -u LD_LIBRARY_PATH PATH=/usr/bin:/bin HOME=$WORK/test-home XAUTHORITY=$XAUTHORITY QT_QPA_PLATFORM=xcb /usr/bin/python3 ../offline.py $WORK/Пакеты DEV/v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419/launcher/OperatorComplex.Launcher --smoke-test
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Launcher smoke test passed: group layout, contrast, button states, keyboard navigation, configuration checks and manifest error.
+
+--- gui-plain | exit=0
+2026-12-19T20:48:39+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py plain
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case plain v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd plain-1797702520052138694 uid 1000
+window Operator Complex — Launcher 75599 880 730
+Launcher exit 0
+launcher.log 2026-12-19T17:48:41.9977082+00:00 checks=3/3 outcome=checked
+
+remaining [] []
+
+--- gui-source | exit=0
+2026-12-19T20:46:55+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py source
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case source [source build] cwd source-1797702415362045583 uid 1000
+window Operator Complex — Launcher 75151 880 730
+child 75196 9475daa7-1e08-432a-9383-8dbb28bdbfcb
+readiness {'schema_version': 1, 'event': 'ready', 'launch_id': '9475daa7-1e08-432a-9383-8dbb28bdbfcb'}
+Launcher exit 0
+window Оператор · Единый комплекс · DEMO 75196 1440 900
+Desktop still mapped after launcher exit 75196
+Desktop exit 0
+launcher.log 2026-12-19T17:46:57.4528357+00:00 checks=3/3 outcome=ready
+
+remaining [] []
+
+--- gui-pack | exit=0
+2026-12-19T20:48:43+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py pack
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case pack v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd pack-1797702523410119230 uid 1000
+window Operator Complex — Launcher 75704 880 730
+child 75766 d931e840-af92-4a79-b8f8-cc4581d70ed9
+Bundled examples and demo config verified.
+readiness {'schema_version': 1, 'event': 'ready', 'launch_id': 'd931e840-af92-4a79-b8f8-cc4581d70ed9'}
+Launcher exit 0
+window Оператор · Единый комплекс · DEMO 75766 1440 900
+Desktop still mapped after launcher exit 75766
+Desktop exit 0
+application.log
+launcher.log 2026-12-19T17:48:45.7179269+00:00 checks=3/3 outcome=ready
+
+remaining [] []
+
+--- gui-direct | exit=0
+2026-12-19T20:48:48+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py direct
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case direct v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd direct-1797702528265624647 uid 1000
+window Оператор · Единый комплекс · DEMO 75818 1440 900
+Desktop exit 0
+application.log
+remaining [] []
+
+--- gui-double | exit=0
+2026-12-19T20:48:49+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py double
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case double v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd double-1797702529835068734 uid 1000
+window Operator Complex — Launcher 75916 880 730
+window Operator Complex — Launcher 75971 880 730
+concurrent launchers 75916 75971
+0
+0
+remaining [] []
+
+--- gui-missing | exit=0
+2026-12-19T20:48:53+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py missing
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case missing v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd missing-1797702533720311168 uid 1000
+window Operator Complex — Launcher 77621 880 730
+Launcher exit 0
+launcher.log 2026-12-19T17:48:55.5508675+00:00 checks=3/3 outcome=missing-desktop
+
+remaining [] []
+
+--- gui-broken | exit=0
+2026-12-19T20:48:56+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py broken
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case broken v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd broken-1797702536896640833 uid 1000
+window Operator Complex — Launcher 77900 880 730
+child 77925 d7d3b35b-f54d-4459-9a10-1f633c3fb51b
+Traceback (most recent call last):
+  File "desktop_release_entry.py", line 67, in main
+  File "desktop_release_entry.py", line 25, in verify_bundle
+  File "pathlib.py", line 1013, in open
+FileNotFoundError: [Errno 2] No such file or directory: '$WORK/broken/_internal/config/demo_platforms.json'
+Launcher exit 0
+application.log Traceback (most recent call last):
+  File "desktop_release_entry.py", line 67, in main
+  File "desktop_release_entry.py", line 25, in verify_bundle
+  File "pathlib.py", line 1013, in open
+FileNotFoundError: [Errno 2] No such file or directory: '$WORK/broken/_internal/config/demo_platforms.json'
+
+launcher.log 2026-12-19T17:48:58.7643630+00:00 checks=3/3 outcome=early-exit
+
+remaining [] []
+
+--- gui-timeout | exit=0
+2026-12-19T20:48:59+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py timeout
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case timeout v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd timeout-1797702539991562122 uid 1000
+window Operator Complex — Launcher 77932 880 730
+child 77983 49f3136c-5cd3-4b93-9cbc-828a653f4361
+child 77987 5955965e-78fa-4bfc-8bba-f5a3290a2749
+Launcher exit 0
+launcher.log 2026-12-19T17:49:03.8127950+00:00 checks=3/3 outcome=timeout
+2026-12-19T17:49:06.4933239+00:00 checks=3/3 outcome=timeout
+
+remaining [] []
+
+--- gui-cancel | exit=0
+2026-12-19T20:50:02+03:00	$WORK	timeout 27 repo/.venv/bin/python -u gui.py cancel
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+case cancel v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419 cwd cancel-1797702602895269404 uid 1000
+window Operator Complex — Launcher 83682 880 730
+child 83709 d8ef8659-2277-4152-8458-425032867362
+Launcher exit 0
+launcher.log 2026-12-19T17:50:04.9709539+00:00 checks=3/3 outcome=cancelled
+
+remaining [] []
+
+--- uix | exit=0
+2026-12-19T20:47:54+03:00	$WORK	timeout 45 env LD_LIBRARY_PATH=$WORK/tools/usr/lib/x86_64-linux-gnu QT_QPA_PLATFORM=xcb repo/.venv/bin/python -u ui.py
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+platform xcb PySide6.QtCore.QSize(1440, 900) 1.0
+demo-uav True
+demo-ugv True
+demo-usv True
+view map 0
+view telemetry 0
+view sensors 1
+view events 3
+view camera 5
+more Предупреждения 2
+more Особенности платформы 4
+more Подключение оборудования 6
+0 Телеметрия
+1 Датчики / TXT
+2 Предупреждения (0)
+3 События
+4 Профиль
+5 Камера
+6 Интеграция
+Маршрут
+Ручное
+lidar-room.txt 41 10.0 24
+sonar-route.txt 41 15.0 3
+mixed-route.txt 33 12.0 27
+route operator-stub-route
+events 14
+overflow candidate Локальные источники · Python / Qt 219 218
+overflow candidate 18.0 / 30.0 134 127
+close True
+
+--- files6 | exit=0
+2026-12-19T20:52:16+03:00	$WORK	timeout 60 env HOME=$WORK/n-home GTK_A11Y=none GIO_USE_VFS=local GDK_DEBUG=no-portals GTK_USE_PORTAL=0 XDG_RUNTIME_DIR=$WORK/n-home/run XDG_CONFIG_HOME=$WORK/n-home/.config XDG_CACHE_HOME=$WORK/n-home/.cache XDG_DATA_HOME=$WORK/n-home/.local/share XAUTHORITY=$XAUTHORITY GSETTINGS_BACKEND=memory PATH=/usr/bin:/bin dbus-run-session -- repo/.venv/bin/python -u nautilus.py
+seccomp: AF_INET + AF_INET6 socket() => EPERM
+Nautilus --select OperatorComplexNewInterface PID 85151 context Run on selected executable
+Run clicked
+Visible Оператор · Единый комплекс · DEMO 85286 exe OperatorComplexNewInterface
+Desktop exit 0 remaining False
+
+--- RELEASE | grep Linux SHA256SUMS.txt | sha256sum -c -
+v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419
+OperatorComplex-v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419-launcher-v0.1.0-Linux-x64.tar.gz: OK
+OperatorComplex-v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419-new-interface-Linux-x64.tar.gz: OK
+226
+349
+OperatorComplex-v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419-launcher-v0.1.0-Linux-x64.tar.gz: OK
+OperatorComplex-v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419-new-interface-Linux-x64.tar.gz: OK
+{
+  "edition": "new-interface",
+  "version": "0.4.0",
+  "release_tag": "v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419",
+  "source_commit": "4c9ba206b41939a3abf380f3365d3b84d7cb9ef9",
+  "built_on": "Linux",
+  "architecture": "x86_64",
+  "unsigned_beta": true
+}
+{
+  "component": "launcher",
+  "version": "0.1.0",
+  "tag": "v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419",
+  "target": "Linux-x64"
+}
+ef60eca44a3d35e93820eb5547dde813088edcabcb7b0918d14c43277a1ccbc3  OperatorComplex-v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419-launcher-v0.1.0-Linux-x64.tar.gz
+f0f6ea4ab385dae2ff9e498c87fbb2230e325d6d22f0c019f5df715c8cf6281a  OperatorComplex-v0.4.0-dev.20261219T174515Z.r115.a1.4c9ba206b419-new-interface-Linux-x64.tar.gz
+-rwxr-xr-x 1 dmitriy dmitriy 1662632 Dec 19 20:46 OperatorComplexNewInterface/OperatorComplexNewInterface
+-rwxr-xr-x 1 dmitriy dmitriy   78352 Dec 19 20:47 launcher/OperatorComplex.Launcher
+./launcher/libcoreclr.so
+./launcher/libcoreclrtraceptprovider.so
+./OperatorComplexNewInterface/_internal/libpython3.12.so.1.0
+
+--- Gazebo / ROS 2 | xacro, gz sim -s -r, ros2 launch nav2_minimal_tb3_sim spawn_tb3.launch.py
+8.15.0
+  <version>1.0.1</version>
+  <version>1.0.25</version>
+  <version>1.0.25</version>
+/clock
+/gazebo/resource_paths
+/stats
+/world/default/clock
+/world/default/stats
+/world/default/light_config
+/world/default/material_color
+scan=0
+header:
+  stamp:
+    sec: 13
+    nanosec: 401000000
+  frame_id: base_scan
+angle_min: 0.0
+angle_max: 6.28000020980835
+angle_increment: 0.01749303564429283
+odom=0
+header:
+  stamp:
+    sec: 14
+    nanosec: 619000000
+  frame_id: odom
+child_frame_id: base_footprint
+pose:
+  pose:
+imu=0
+header:
+  stamp:
+    sec: 17
+    nanosec: 481000000
+  frame_id: imu_link
+orientation:
+  x: -1.2924697071141057e-26
+  y: 8.500395135661512e-23
+[create-2] [INFO] [1797702341.772139202] [ros_gz_sim]: Entity creation successful.
