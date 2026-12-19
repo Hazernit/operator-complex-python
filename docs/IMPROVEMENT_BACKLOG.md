@@ -63,3 +63,4 @@
 
 - 19.10.2026 — зафиксирован исходный аудит и создана рабочая ветка `docs/readme-audit-ci-hardening`.
 - Итоговый PR/merge, новый SHA, результаты CI — заполнить после фактического выполнения.
+- 19.12.2026 — [#27](https://github.com/Hazernit/operator-complex-python/issues/27), срез [`3130e91`](https://github.com/Hazernit/operator-complex-python/commit/3130e91b449dfd1878d36cb0f015089e0fa4b282). [Матрица и проверки](COMPONENT_READINESS.md) фиксируют автономный Desktop, передачу окна на Linux и границы тестового обмена Dashboard. Следующие зависимости — [контракты Runtime и параллельная проверка платформ](TEAM_ROADMAP.md#runtime-path). До интеграции живой сцены согласовать категорию источника вне Dashboard v1.

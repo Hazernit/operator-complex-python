@@ -292,30 +292,15 @@ python -m operator_stub
 PySide6 UI: список, карта, телеметрия, миссии, датчики
 ```
 
-**Целевая архитектура (план, не текущая реализация `main`):**
-
-```text
-Mock-платформы / Gazebo / ROS 2 / реальные аппараты
-                       │
-                       ▼
-               PlatformAdapter
-                       │ единый контракт
-                       ▼
-             FastAPI / PostgreSQL
-              REST + WebSocket
-                       │
-             ┌─────────┴───────────┐
-             ▼                     ▼
-      Карта / телеметрия      Команды / миссии
-```
-
-Для реальных аппаратов необходимо отдельно согласовать единицы команд, координаты, подтверждения, watchdog и safety. Нормированное управление локальным прототипом не является готовым протоколом физического контроллера.
+**Отдельные компоненты.** [Launcher](launcher/README.md) открывает Desktop из распакованного комплекта. [FastAPI](backend/README.md) отдаёт учебные данные по REST и WebSocket. Обмен с таблицей Qt проверяет [интеграционный тест](docs/DASHBOARD_INTEGRATION_DEMO.md). [React](frontend/web/README.md) читает локальный каталог записей. Основное окно сохраняет автономный запуск.
 
 ## Развитие архитектуры — этап 0.5
 
-С 29.11.2026 принято направление постепенной адаптации архитектуры: сохраняем локальный PySide6-прототип и развиваем независимые адаптеры, серверный слой и учебную симуляцию. Это план развития, а не список уже реализованных возможностей.
+В Desktop доступны локальные модели и TXT. На Linux с настроенным провайдером можно открыть [занятие с маятником Gazebo](simulation/README.md) и увидеть проекцию координаты груза. [Единое рабочее пространство](https://github.com/Hazernit/operator-complex-python/pull/155) проходит отдельную визуальную приёмку по [первому макету](docs/KHOKHLOMA_VISUAL_ACCEPTANCE.md).
 
-[Архитектурное решение и дорожная карта](docs/ARCHITECTURE_ROADMAP.md) · [Объявление команде #27](https://github.com/Hazernit/operator-complex-python/issues/27)
+[Библиотека Runtime Manager](runtime/README.md) и [контракты Runtime v1](docs/runtime-v1.md) проверяются отдельно. Общий мастер установки двух профилей Desktop и Simulation и подключение менеджера к штатному Launcher остаются в плане. Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
+
+[Архитектура](docs/SYSTEM_ARCHITECTURE.md) · [Матрица готовности и CI](docs/COMPONENT_READINESS.md) · [Критический путь](docs/TEAM_ROADMAP.md#runtime-path) · [История решений](docs/ARCHITECTURE_ROADMAP.md)
 
 ## План разработки
 
