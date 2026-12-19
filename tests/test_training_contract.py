@@ -48,6 +48,24 @@ class TrainingAdapterTests(unittest.TestCase):
         self.assertEqual(client.receive(json.dumps(adapted_update)), UpdateResult.APPLIED)
         self.assertEqual(client.cursor.sequence, update["sequence"])
 
+    def test_dashboard_projection_rejects_non_integer_versions(self):
+        vehicle = dashboard_example("snapshot")["vehicles"][0]
+        telemetry = from_dashboard_vehicle(vehicle, **CONTEXT)
+        for version in (True, 1.0, "1", 2):
+            with self.subTest(version=repr(version)), self.assertRaises(ValueError):
+                to_dashboard_vehicle(telemetry | {"schema_version": version}, scene_id=CONTEXT["scene_id"])
+
+    def test_dashboard_v1_projection_checks_identity_in_both_directions(self):
+        vehicle = dashboard_example("snapshot")["vehicles"][0]
+        telemetry = from_dashboard_vehicle(vehicle, **CONTEXT)
+        for field, value in (("source", "simulation"), ("id", "\u2003"), ("id", "\ud800"), ("id", None)):
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(ValueError):
+                    from_dashboard_vehicle(vehicle | {field: value}, **CONTEXT)
+                key = "platform_id" if field == "id" else field
+                with self.assertRaises(ValueError):
+                    to_dashboard_vehicle(telemetry | {key: value}, scene_id=CONTEXT["scene_id"])
+
     def test_txt_preserves_acquisition_order_offsets_and_no_return(self):
         for path in sorted((ROOT / "examples").glob("*.txt")):
             with self.subTest(path=path.name):

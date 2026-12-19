@@ -28,14 +28,21 @@ python -m unittest discover -s tests -p "test_dashboard*.py" -v
 
 После установки проверки работают офлайн. Pytest валидирует схемы, примеры и границы.
 Штатный unittest также воспроизводит примеры через DashboardV1Client без зависимости
-от jsonschema. CI проверяет HTTP-ответы по общим схемам в `tests/backend/contract_checks.py`.
-Полный набор `tests/dashboard_schema_test.py` запускается отдельно. Для Qt-демонстрации с установленными зависимостями
+от jsonschema. Workflow Python tests проверяет схемы отдельным запуском pytest.
+Для Qt-демонстрации с установленными зависимостями
 desktop используйте `python main.py --dashboard-fixture --smoke-test`.
 
 Файлы из [invalid](dashboard/v1/examples/invalid/) должны отклоняться схемами.
 В [semantic](dashboard/v1/examples/semantic/) лежат структурно корректные документы.
 Снимок с повторным ID недопустим. Обновление 14 сразу после снимка 12 требует
 повторной синхронизации. Имя до первого дефиса соответствует имени схемы.
+
+## Dashboard v2
+
+[Схемы v2](dashboard/v2/) добавляют источник `simulation` для локального
+учебного занятия. Схемы имеют отдельные идентификаторы и примеры
+[валидных](dashboard/v2/examples/valid/) и [невалидных](dashboard/v2/examples/invalid/)
+документов. [Маршруты, подключение и проверка совместимости](../docs/dashboard-v2.md).
 
 ## Проект учебного формата v1 для #1
 

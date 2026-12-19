@@ -1,6 +1,6 @@
 # Проект контракта локальных учебных данных v1
 
-Предложение для Team Lead, Frontend и независимой проверки [#52](https://github.com/Hazernit/operator-complex-python/issues/52) в рамках [#1](https://github.com/Hazernit/operator-complex-python/issues/1). Формат предназначен для просмотра состояния, журнала и учебного маршрута, а также воспроизведения записанных измерений. Его версия независима от версии Desktop, экспорта сеанса и Dashboard API. Действующий сетевой обмен описан в [Dashboard v1](dashboard-v1.md).
+Предложение для Team Lead, Frontend и независимой проверки [#52](https://github.com/Hazernit/operator-complex-python/issues/52) в рамках [#1](https://github.com/Hazernit/operator-complex-python/issues/1). Формат предназначен для просмотра состояния, журнала и учебного маршрута, а также воспроизведения записанных измерений. Его версия независима от версии Desktop, экспорта сеанса и Dashboard API. Адаптеры работают с [Dashboard v1](dashboard-v1.md). В обоих направлениях допустимы только `fixture` и `recording` и непустой после удаления пробельных символов идентификатор в UTF-8. Версия учебной телеметрии должна быть целым числом 1. Источник `simulation` относится к отдельному [Dashboard v2](../contracts/dashboard/v2/).
 
 ## Инвентаризация текущих форматов
 

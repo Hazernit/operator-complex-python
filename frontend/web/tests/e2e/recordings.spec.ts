@@ -133,7 +133,9 @@ test('reports an incompatible JSON schema', async ({ page }) => {
   await expect(page.getByText('В каталоге пока нет записей')).toHaveCount(0);
 });
 
-for (const width of [320, 390]) {
+// A 320px window can reserve another 15px for a native vertical scrollbar.
+// At 125% zoom a 320px window has 256 CSS pixels.
+for (const width of [256, 305, 320, 390]) {
   test(`keeps the whole history table visible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/#recordings');

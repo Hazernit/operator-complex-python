@@ -30,8 +30,17 @@ def _heading(degrees: float) -> float:
     return 0.0 if heading == 360.0 else heading
 
 
+def _check_dashboard_identity(platform_id: str, source: str) -> None:
+    if source not in ("fixture", "recording"):
+        raise ValueError("Expected a Dashboard v1 source")
+    if not isinstance(platform_id, str) or not platform_id.strip():
+        raise ValueError("Expected a nonblank Dashboard v1 platform ID")
+    platform_id.encode("utf-8")
+
+
 def from_dashboard_vehicle(vehicle: dict, *, dataset_id: str, scene_id: str) -> dict:
     """Project a validated Dashboard v1 vehicle from a scene with the same axes."""
+    _check_dashboard_identity(vehicle["id"], vehicle["source"])
     fields = {key: vehicle[key] for key in DASHBOARD_FIELDS if key != "source"}
     fields["position"] = _dashboard_point(vehicle["position"])
     return _document("telemetry", dataset_id, vehicle["source"], platform_id=vehicle["id"],
@@ -40,9 +49,11 @@ def from_dashboard_vehicle(vehicle: dict, *, dataset_id: str, scene_id: str) -> 
 
 def to_dashboard_vehicle(telemetry: dict, *, scene_id: str) -> dict:
     """Project validated telemetry onto the wire vehicle, without inventing a cursor."""
-    if (telemetry["type"] != "telemetry" or telemetry["schema_version"] != 1
+    if (type(telemetry["schema_version"]) is not int
+            or telemetry["type"] != "telemetry" or telemetry["schema_version"] != 1
             or telemetry["scene_id"] != scene_id or telemetry["coordinate_system"] != "demo-local"):
         raise ValueError("Expected training v1 telemetry from the selected Dashboard scene")
+    _check_dashboard_identity(telemetry["platform_id"], telemetry["source"])
     vehicle = {"id": telemetry["platform_id"], **{key: telemetry[key] for key in DASHBOARD_FIELDS}}
     vehicle["position"] = _dashboard_point(telemetry["position"])
     return vehicle
