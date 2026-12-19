@@ -22,9 +22,10 @@ describe('recordings panel', () => {
 
     const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Следующая страница' });
     const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Предыдущая страница' });
-    expect(previous.disabled).toBe(true);
+    expect(previous.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(next);
-    expect(next.disabled).toBe(true);
+    expect(next.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(next);
     expect(within(table).getAllByRole('row')).toHaveLength(2);
     expect(within(table).getByText('Смешанный маршрут')).toBeTruthy();
     fireEvent.click(previous);
@@ -74,7 +75,7 @@ describe('recordings panel', () => {
     await screen.findByRole('table');
     fireEvent.click(screen.getByRole('button', { name: 'Сонар' }));
     expect(screen.getByRole('status').textContent).toContain('Для выбранного датчика записей нет');
-    expect(screen.getByText('41')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Сводка по каталогу' })).getByText('41')).toBeTruthy();
   });
 
   it('shows an understandable error and reloads the catalog on retry', async () => {

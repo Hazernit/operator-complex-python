@@ -1,26 +1,30 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { formatDuration, formatNumber } from '../data/format';
 import { sensorLabels, type Recording, type Sensor } from '../types/recording';
 import { RecordingIcon } from './DurationChart';
 
 type Filter = 'all' | Sensor;
-const PAGE_SIZE = 2;
 const filters: ReadonlyArray<{ id: Filter; label: string }> = [
   { id: 'all', label: 'Все' }, { id: 'lidar', label: 'LiDAR' }, { id: 'sonar', label: 'Сонар' },
 ];
 
-export function RecordingTable({ recordings }: { recordings: readonly Recording[] }) {
+export const RecordingTable = memo(function RecordingTable({ recordings, pageSize }: {
+  recordings: readonly Recording[];
+  pageSize: number;
+}) {
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(0);
-  const filtered = filter === 'all' ? recordings : recordings.filter(recording => recording.sensors.includes(filter));
-  const lastPage = Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1);
+  const filtered = useMemo(() => filter === 'all'
+    ? recordings
+    : recordings.filter(recording => recording.sensors.includes(filter)), [recordings, filter]);
+  const lastPage = Math.max(0, Math.ceil(filtered.length / pageSize) - 1);
   const activePage = Math.min(page, lastPage);
-  const offset = activePage * PAGE_SIZE;
-  const visible = filtered.slice(offset, offset + PAGE_SIZE);
+  const offset = activePage * pageSize;
+  const visible = filtered.slice(offset, offset + pageSize);
 
   return (
-    <section className="card records" id="recordings" aria-labelledby="recordings-title">
+    <section className="card records" id="recordings" tabIndex={-1} aria-labelledby="recordings-title">
       <div className="card-header records-header">
         <div>
           <h2 id="recordings-title">История записей</h2>
@@ -64,14 +68,14 @@ export function RecordingTable({ recordings }: { recordings: readonly Recording[
         <div className="pagination">
           <span role="status">Записи {offset + 1}–{offset + visible.length} из {filtered.length}</span>
           <div className="page-buttons" role="group" aria-label="Страницы истории">
-            <button type="button" aria-label="Предыдущая страница" disabled={activePage === 0}
-              onClick={() => setPage(activePage - 1)}><ChevronLeft size={17} aria-hidden="true" /></button>
+            <button type="button" aria-label="Предыдущая страница" aria-disabled={activePage === 0}
+              onClick={() => { if (activePage > 0) setPage(activePage - 1); }}><ChevronLeft size={17} aria-hidden="true" /></button>
             <span>{activePage + 1} / {lastPage + 1}</span>
-            <button type="button" aria-label="Следующая страница" disabled={activePage === lastPage}
-              onClick={() => setPage(activePage + 1)}><ChevronRight size={17} aria-hidden="true" /></button>
+            <button type="button" aria-label="Следующая страница" aria-disabled={activePage === lastPage}
+              onClick={() => { if (activePage < lastPage) setPage(activePage + 1); }}><ChevronRight size={17} aria-hidden="true" /></button>
           </div>
         </div>
       )}
     </section>
   );
-}
+});

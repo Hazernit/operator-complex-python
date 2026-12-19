@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "stream_id": "fixture-session",
+  "sequence": 12,
+  "vehicles": [
+    {
+      "id": "fixture-uav",
+      "label": "БПЛА",
+      "source": "fixture",
+      "observed_at": "2026-12-12T12:00:01Z",
+      "position": {
+        "x_m": 18,
+        "y_m": 50
+      },
+      "heading_deg": 90,
+      "speed_mps": 1.2,
+      "battery_pct": 85,
+      "link_pct": 90
+    },
+    {
+      "id": "fixture-ugv",
+      "label": "НРТК",
+      "source": "fixture",
+      "observed_at": "2026-12-12T12:00:01Z",
+      "position": {
+        "x_m": 18,
+        "y_m": 30
+      },
+      "heading_deg": 45,
+      "speed_mps": 0,
+      "battery_pct": 76,
+      "link_pct": 88
+    },
+    {
+      "id": "fixture-usv",
+      "label": "БЭК",
+      "source": "fixture",
+      "observed_at": null,
+      "position": null,
+      "heading_deg": null,
+      "speed_mps": null,
+      "battery_pct": null,
+      "link_pct": null
+    }
+  ]
+}
