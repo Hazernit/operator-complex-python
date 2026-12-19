@@ -3,10 +3,17 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 
-Identifier = Annotated[str, Field(pattern=r"\S")]
+def _require_nonblank_identifier(value: str) -> str:
+    # Match the Dashboard client and the Python implementation of the shared schema.
+    if not value.strip():
+        raise ValueError("Идентификатор должен содержать непробельный символ")
+    return value
+
+
+Identifier = Annotated[str, Field(pattern=r"\S"), AfterValidator(_require_nonblank_identifier)]
 Percent = Annotated[float, Field(ge=0, le=100)]
 UtcTimestamp = Annotated[str, Field(
     pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?Z$",
@@ -37,6 +44,13 @@ class Vehicle(_Record):
     speed_mps: Annotated[float, Field(ge=0)] | None
     battery_pct: Percent | None
     link_pct: Percent | None
+
+    @field_validator("label")
+    @classmethod
+    def check_label_encoding(cls, value: str) -> str:
+        # A Python source can supply lone surrogates that cannot be sent as UTF-8 JSON.
+        value.encode("utf-8")
+        return value
 
     @field_validator("observed_at")
     @classmethod

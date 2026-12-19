@@ -27,9 +27,12 @@ def get_vehicle_service(request: Request) -> VehicleService:
     "/vehicles",
     summary="Получить снимок учебной сессии",
     responses={
-        200: {"description": "Снимок и курсор одного состояния. Допустим пустой список."},
+        200: {
+            "description": "Снимок и курсор одного состояния. Допустим пустой список.",
+            "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}},
+        },
         422: {"model": ApiError, "description": "Переданы неподдерживаемые параметры запроса"},
-        500: {"model": ApiError, "description": "Источник вернул некорректный снимок"},
+        500: {"model": ApiError, "description": "Некорректный снимок источника или внутренняя ошибка"},
         503: {"model": ApiError, "description": "Учебный источник недоступен"},
     },
 )
