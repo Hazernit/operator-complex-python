@@ -9,7 +9,7 @@
 
 | **Проект 4. Единый операторский комплекс** | [![Отчёт за текущую неделю](https://raw.githubusercontent.com/Hazernit/operator-complex-python/refs/heads/weekly-reports/week.svg)](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) |
 | :---: | :---: |
-| [Участники проекта — список ФИО в Google Таблицах](https://docs.google.com/spreadsheets/d/1Cy7BPlP-4MaFKriTcPAysUTcuEQMEclteKEDpK4UyWw/edit#gid=0) | [Посмотреть отчёт](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) · [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1) |
+| [Участники проекта — список ФИО в Google Таблицах](https://docs.google.com/spreadsheets/d/1Cy7BPlP-4MaFKriTcPAysUTcuEQMEclteKEDpK4UyWw/edit#gid=0) | [Посмотреть отчёт](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) · [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)<br>[Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Задачи (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1) |
 
 > **Этап разработки 0.5:** переход к гибридной компонентно-модульной структуре. [ADR-001: границы и правила миграции](docs/ADR-001-component-architecture.md). Текущий desktop runtime и опубликованные беты остаются 0.4/0.3; резервные каталоги не означают готовые сервисы. Архив исходного состояния: [archive/v0.4-old](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old).
 

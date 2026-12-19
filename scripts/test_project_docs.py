@@ -12,6 +12,8 @@ from xml.etree import ElementTree
 import publish_docs as pub
 import readme_gallery as gallery
 import weekly_report as report
+from report_members import members
+from team_report import forms
 
 ROOT = Path(__file__).resolve().parents[1]
 MONDAY = report.Week(dt.datetime.fromisoformat("2026-12-13T21:00:00+00:00"))
@@ -102,7 +104,8 @@ class Gallery(unittest.TestCase):
         self.assertIn(gallery.gallery(), md)
         for name in gallery.SOURCES:
             self.assertTrue((ROOT / gallery.DEST / (name + ".png")).is_file())
-        for part in ("weekly-reports/week.svg", "tree/weekly-reports", "weekly-reports/report.pdf"):
+        for part in ("weekly-reports/week.svg", "tree/weekly-reports", "weekly-reports/report.pdf",
+                     "weekly-reports/team.xlsx", "weekly-reports/tasks.xlsx"):
             self.assertIn(part, md)
 
 
@@ -157,11 +160,15 @@ class LocalBranches(unittest.TestCase):
         self.assertFalse(pub.git("status", "--short"))
 
     def test_report_assets_only_and_no_main_push(self):
-        report.render(Path("output/weekly"), MONDAY, [], [], [])
+        out = Path("output/weekly")
+        report.render(out, MONDAY, [], [], [], excel=True)
+        forms(out, MONDAY, members([]), {}, [], [])
+        for file in ("team.xlsx", "tasks.xlsx"):
+            self.assertIn(f"weekly-reports/{file}?download=1", (out / "README.md").read_text())
         pub.report()
         tip = pub.remote("weekly-reports")
         self.assertEqual(pub.git("ls-tree", "--name-only", tip).splitlines(),
-                         ["README.md", "report.pdf", "week.svg"])
+                         ["README.md", "report.pdf", "tasks.xlsx", "team.xlsx", "week.svg"])
         pub.report()
         self.assertEqual(pub.remote("weekly-reports"), tip)
         self.assertFalse(pub.git("ls-remote", "--heads", "origin", "main"))

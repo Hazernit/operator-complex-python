@@ -79,7 +79,7 @@ def archive():
 
 def report():
     files = {name: blob((Path("output/weekly") / name).read_bytes())
-             for name in ("README.md", "report.pdf", "week.svg")}
+             for name in ("README.md", "report.pdf", "week.svg", "tasks.xlsx", "team.xlsx")}
     publish("weekly-reports", tree(files), "docs: обновить отчёт за текущую неделю")
 
 
