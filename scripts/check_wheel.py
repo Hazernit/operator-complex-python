@@ -1,4 +1,4 @@
-"""Build and exercise an installed wheel from a temporary directory."""
+"""Build a wheel from the sdist and exercise it in a runtime-only environment."""
 
 import argparse
 import os
@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def verify_installed(version):
     from importlib.metadata import distribution
+    from importlib.util import find_spec
 
     from PySide6.QtWidgets import QApplication
     from frontend.desktop import design as desktop
@@ -27,6 +28,9 @@ def verify_installed(version):
     project = distribution("operator-complex-stub")
     assert project.version == version, project.version
     assert not Path.cwd().resolve().is_relative_to(ROOT), Path.cwd()
+    for module_name in ("backend", "simulation", "fastapi", "pytest", "PyInstaller",
+                        "build", "tzdata", "PySide6.QtWebEngineCore"):
+        assert find_spec(module_name) is None, f"Unexpected Desktop runtime dependency: {module_name}"
     for module in (desktop, legacy, sys.modules[OperatorWindow.__module__]):
         path = Path(module.__file__).resolve()
         assert path.is_relative_to(prefix), path
@@ -63,7 +67,7 @@ def check_wheel():
         def run(*command):
             subprocess.run(command, cwd=directory, env=env, check=True, timeout=300)
 
-        run(sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", directory, ROOT)
+        run(sys.executable, "-I", "-m", "build", "--outdir", directory, ROOT)
         wheel, = directory.glob("*.whl")
         with ZipFile(wheel) as archive:
             roots = {name.split("/", 1)[0] for name in archive.namelist()}

@@ -169,12 +169,13 @@ async def serve(control, app, commands):
             control.send(listener.getsockname()[1])
             # The pipe belongs to the test process. No network endpoints publish or control data.
             while not serving.done():
-                if not control.poll():
-                    await asyncio.sleep(0.01)
-                    continue
                 try:
+                    if not control.poll():
+                        await asyncio.sleep(0.01)
+                        continue
                     operation, args, kwargs = control.recv()
-                except EOFError:
+                except (EOFError, BrokenPipeError):
+                    # Windows can report the closed parent pipe from poll().
                     break
                 control.send(commands[operation](*args, **kwargs))
         finally:
