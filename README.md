@@ -28,7 +28,7 @@
 > **Безопасность:** кнопка **СТОП** останавливает локальную модель; это не аппаратная аварийная остановка физического робота.
 
 <!-- readme-gallery:start -->
-<!-- sha256: 5a1a92c51da1d922ef234b0dba9f53c0d4dcf57f3306c368a2252f1d8a3530b1 -->
+<!-- sha256: 723b5d36b5fb5b8dc53869cdd61ccafa51641932747fb39a9a44f18a46625b70 -->
 ![Скриншот нового рабочего пространства 0.4](docs/readme-gallery/overview-1440x900.png)
 
 [Карта и датчики](docs/readme-gallery/sensors.png) · [Телеметрия](docs/readme-gallery/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
