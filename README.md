@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:21 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:22 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -51,9 +51,9 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #134](https://github.com/Hazernit/operator-complex-python/pull/134) | fix(ui): координаты без обрезки в правой панели (refs &#35;130) | Открыт |
 | [PR #136](https://github.com/Hazernit/operator-complex-python/pull/136) | feat(desktop): чёрно-золотая тема Khokhloma для основного окна и телеметрии (refs &#35;27, &#35;43) | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
-| [PR #134](https://github.com/Hazernit/operator-complex-python/pull/134) | fix(ui): координаты без обрезки в правой панели (refs &#35;130) | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
