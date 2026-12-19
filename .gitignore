@@ -42,3 +42,5 @@ launcher/bin/
 launcher/obj/
 tests/launcher/bin/
 tests/launcher/obj/
+tests/runtime/bin/
+tests/runtime/obj/
