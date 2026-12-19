@@ -7,13 +7,14 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 
 try:
     import PySide6
     from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QPoint, QRect, QRectF, Qt, QTimer
+    from PySide6.QtGui import QPainter, QPicture
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QListWidget
 except ImportError:
@@ -263,6 +264,39 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(set(window.map._visible_platforms()), {original})
         window._set_workspace('fleet_map')
         self.assertFalse(window.map.multi_platform)
+
+    def test_map_labels_follow_recording_source_and_ignore_demo_staleness(self):
+        window = self.window
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')
+        window.state.telemetry_age_s = 8.5
+        window._refresh()
+
+        picture = QPicture()
+        painter = QPainter(picture)
+        try:
+            observed = Mock(wraps=painter)
+            map_widget = window.map
+            map_widget._hover = None
+            map_widget._draw_marker(observed, window.selected_id, map_widget._visible_selected())
+            self.assertEqual(observed.drawText.call_args.args[-1], 'Позиция из TXT')
+            map_widget._draw_footer(observed)
+            self.assertIn('Локальные координаты (TXT)', observed.drawText.call_args.args[-1])
+            map_widget._hover = map_widget._viewport_rect().center()
+            map_widget._draw_footer(observed)
+            caption = observed.drawText.call_args.args[-1]
+            self.assertTrue(caption.startswith('TXT · X '))
+            self.assertIn(' Y ', caption)
+            self.assertIn(f' м   ·   {map_widget.zoom:.0%}', caption)
+
+            QTest.mouseClick(window.return_simulation_button, Qt.MouseButton.LeftButton)
+            map_widget._hover = map_widget._viewport_rect().center()
+            map_widget._draw_footer(observed)
+            self.assertTrue(observed.drawText.call_args.args[-1].startswith('X '))
+            map_widget._hover = None
+            map_widget._draw_footer(observed)
+            self.assertIn('Локальные координаты (ДЕМО)', observed.drawText.call_args.args[-1])
+        finally:
+            painter.end()
 
     def test_typing_search_never_drives_and_releases_previous_hold(self):
         window = self.window
