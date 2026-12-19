@@ -19,8 +19,8 @@ def gallery():
 
 | [Запуск приложения](launcher/README.md) | [Веб-панель учебных записей](frontend/web/README.md) |
 | :---: | :---: |
-| [![Проверки перед запуском Desktop](docs/readme-gallery/launcher.png)](docs/readme-gallery/launcher.png) | [![График длительности и таблица записей](docs/readme-gallery/web.png)](docs/readme-gallery/web.png) |
-| Перед открытием рабочего окна Launcher показывает ход проверок. | График помогает сравнить записи. Под ним доступны фильтры, история и отчёт. |
+| [![Проверки перед запуском Desktop](docs/readme-gallery/launcher.png)](docs/readme-gallery/launcher.png) | [![Сводка и график длительности записей](docs/readme-gallery/web.png)](docs/readme-gallery/web.png) |
+| Перед открытием рабочего окна Launcher показывает ход проверок. | На вкладке «Обзор» можно сравнить длительность записей. Фильтры и отчёты открываются в отдельных разделах. |
 
 <details>
 <summary><b>Рабочее окно</b> · Датчики и телеметрия</summary>

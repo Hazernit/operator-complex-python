@@ -8,10 +8,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 from pydantic import ValidationError
 import pytest
 from referencing import Registry, Resource
+from starlette.testclient import TestClient
 
 from backend.main import create_app
 from backend.vehicles.memory import InMemoryVehicleRepository
-from backend.vehicles.models import Vehicle, VehiclesSnapshot
+from backend.vehicles.models import Vehicle, VehiclesSnapshot, VehicleUpdate
 from operator_stub.dashboard_v1 import DashboardV1Client, StreamCursor
 
 
@@ -28,11 +29,15 @@ def anyio_backend():
 
 
 @pytest.fixture(scope="module")
-def schema():
+def vehicle_schema_registry():
     vehicle = load("vehicle.schema.json")
-    registry = Registry().with_resource(vehicle["$id"], Resource.from_contents(vehicle))
+    return Registry().with_resource(vehicle["$id"], Resource.from_contents(vehicle))
+
+
+@pytest.fixture(scope="module")
+def schema(vehicle_schema_registry):
     return Draft202012Validator(
-        load("snapshot.schema.json"), registry=registry, format_checker=FormatChecker(["date-time"]),
+        load("snapshot.schema.json"), registry=vehicle_schema_registry, format_checker=FormatChecker(["date-time"]),
     )
 
 
@@ -78,3 +83,19 @@ def test_shared_invalid_records_and_duplicate_ids_are_rejected():
                 model.model_validate_json(path.read_bytes())
     with pytest.raises(ValidationError, match="id"):
         VehiclesSnapshot.model_validate(load("examples/semantic/snapshot-duplicate-id.json"))
+
+
+@pytest.mark.parametrize("kind,after", (("vehicle_update", 12), ("resync_required", 14)))
+def test_actual_websocket_frame_matches_shared_schema(vehicle_schema_registry, kind, after):
+    initial = VehiclesSnapshot.model_validate(load("examples/valid/snapshot.json"))
+    update = VehicleUpdate.model_validate(load("examples/valid/vehicle_update.json"))
+    repository = InMemoryVehicleRepository(initial)
+    repository.replace(update.vehicle)
+    with TestClient(create_app(repository)) as http:
+        with http.websocket_connect(f"/api/v1/telemetry/live?stream_id={initial.stream_id}&after={after}") as socket:
+            frame = socket.receive_json()
+    assert frame["type"] == kind
+    validator = Draft202012Validator(
+        load(f"{kind}.schema.json"), registry=vehicle_schema_registry, format_checker=FormatChecker(["date-time"]),
+    )
+    validator.validate(frame)

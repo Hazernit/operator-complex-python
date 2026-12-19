@@ -69,13 +69,16 @@ def screenshot(bounds, path):
         print(f"Screenshot unavailable for window {identifier}", flush=True)
 
 
-def desktop_process(executable):
-    lines = subprocess.check_output(["ps", "-axww", "-o", "pid=,command="], text=True, timeout=5)
+def desktop_process(executable, process_group):
+    lines = subprocess.check_output(["ps", "-axww", "-o", "pid=,pgid=,command="], text=True, timeout=5)
     for line in lines.splitlines():
-        pid, command = line.strip().split(maxsplit=1)
+        fields = line.split(maxsplit=2)
+        if len(fields) != 3 or fields[1] != str(process_group):
+            continue
+        pid, _, command = fields
         if command.startswith(f"{executable} --launcher-ready-file "):
             launch_id = command.rsplit(" --launcher-launch-id ", 1)[-1]
-            if re.fullmatch(r"[a-f0-9-]{36}", launch_id):
+            if re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", launch_id):
                 return int(pid), launch_id
     return None
 
@@ -110,7 +113,7 @@ def check(bundle, evidence):
             screenshot(welcome, evidence / "launcher.png")
             click_start(process.pid, welcome, driver)
 
-            pid, launch_id = poll(lambda: desktop_process(desktop), "Desktop started from the bundle with a launch UUID")
+            pid, launch_id = poll(lambda: desktop_process(desktop, process.pid), "Desktop started from the bundle with a launch UUID")
             assert process.wait(timeout=65) == 0, f"Launcher exit code {process.returncode}"
             visible = poll(lambda: window(pid, driver), "the Desktop window after Launcher exited")
             print(f"Launcher exit=0 | Desktop {pid} visible {visible} | launch_id={launch_id}", flush=True)

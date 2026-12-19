@@ -25,8 +25,8 @@ def anyio_backend():
     return "asyncio"
 
 
-def client_for(repository=None):
-    transport = httpx.ASGITransport(app=create_app(repository))
+def client_for(repository=None, *, raise_app_exceptions=True):
+    transport = httpx.ASGITransport(app=create_app(repository), raise_app_exceptions=raise_app_exceptions)
     return httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1")
 
 
@@ -100,42 +100,59 @@ async def test_local_recording_reaches_dashboard_without_losing_zeros_or_missing
     assert card.reading.position is None
 
 
-@pytest.mark.parametrize(("method", "path", "status"), [
-    ("GET", PATH + "/unknown", 404),
-    ("GET", "/api/v2/vehicles", 404),
-    ("POST", PATH, 405),
-    ("PUT", PATH, 405),
-    ("PATCH", PATH, 405),
-    ("DELETE", PATH, 405),
-    ("GET", PATH + "?after=12", 422),
-    ("GET", PATH + "?stream_id=private-value", 422),
+@pytest.mark.parametrize(("method", "path", "status", "detail"), [
+    ("GET", PATH + "/unknown", 404, "Not Found"),
+    ("GET", "/api/v2/vehicles", 404, "Not Found"),
+    ("POST", PATH, 405, "Method Not Allowed"),
+    ("PUT", PATH, 405, "Method Not Allowed"),
+    ("PATCH", PATH, 405, "Method Not Allowed"),
+    ("DELETE", PATH, 405, "Method Not Allowed"),
+    ("GET", PATH + "?after=12", 422, "Некорректные параметры запроса"),
+    ("GET", PATH + "?stream_id=private-value", 422, "Некорректные параметры запроса"),
 ])
-async def test_read_only_request_errors(method, path, status):
+async def test_read_only_request_errors(method, path, status, detail):
     async with client_for() as client:
         before = (await client.get(PATH)).json()
         response = await client.request(method, path)
         assert response.status_code == status
-        assert isinstance(response.json()["detail"], str)
-        assert "private-value" not in response.text
+        assert response.headers["content-type"] == "application/json"
+        assert response.json() == {"detail": detail}
         if status == 405:
             assert response.headers["allow"] == "GET"
         assert (await client.get(PATH)).json() == before
 
 
-@pytest.mark.parametrize("status", [500, 503])
-async def test_source_error_is_not_a_bad_request(status):
+@pytest.mark.parametrize("label", [None, "\ud800"])
+async def test_invalid_source_snapshot_is_rejected_before_serialization(label):
     class BrokenRepository:
         def snapshot(self):
-            if status == 503:
-                raise OSError("private-source-path")
             # Simulate a provider bypassing Pydantic's constructor.
-            return demo_snapshot().model_copy(update={"sequence": "private-value"})
+            initial = demo_snapshot()
+            record = initial.vehicles[0].model_copy(update={"label": label})
+            return initial.model_copy(update={"vehicles": (record,)})
 
     async with client_for(BrokenRepository()) as client:
         response = await client.get(PATH)
+    assert response.status_code == 500
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == {"detail": "Некорректный снимок источника"}
+
+
+@pytest.mark.parametrize(("failure", "status", "detail"), [
+    (OSError("private-source-path"), 503, "Учебный источник недоступен"),
+    (RuntimeError("private diagnostic"), 500, "Внутренняя ошибка сервера"),
+])
+async def test_repository_failure_has_public_json_response(failure, status, detail):
+    class BrokenRepository:
+        def snapshot(self):
+            raise failure
+
+    # ASGI servers send the fallback response and log the original exception.
+    async with client_for(BrokenRepository(), raise_app_exceptions=False) as client:
+        response = await client.get(PATH)
     assert response.status_code == status
-    assert set(response.json()) == {"detail"}
-    assert "private" not in response.text
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == {"detail": detail}
 
 
 async def test_openapi_declares_the_snapshot_and_errors():
@@ -152,6 +169,11 @@ async def test_openapi_declares_the_snapshot_and_errors():
     assert responses["200"]["content"]["application/json"]["schema"] == {
         "$ref": "#/components/schemas/VehiclesSnapshot",
     }
+    assert responses["200"]["headers"]["Cache-Control"]["schema"]["const"] == "no-store"
+    for status in ("422", "500", "503"):
+        assert responses[status]["content"]["application/json"]["schema"] == {
+            "$ref": "#/components/schemas/ApiError",
+        }
     schemas = spec["components"]["schemas"]
     envelope = schemas["VehiclesSnapshot"]
     assert set(envelope["required"]) == {"schema_version", "stream_id", "sequence", "vehicles"}
