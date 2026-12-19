@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/dashboard/v1/vehicle_update.schema.json",
+  "title": "Dashboard v1 — полная замена одной записи",
+  "type": "object",
+  "required": ["schema_version", "type", "stream_id", "sequence", "vehicle"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "type": {"const": "vehicle_update"},
+    "stream_id": {"type": "string", "pattern": "\\S"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "vehicle": {"$ref": "vehicle.schema.json"}
+  }
+}

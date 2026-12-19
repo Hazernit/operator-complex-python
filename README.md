@@ -7,9 +7,9 @@
 > [!TIP]
 > **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
 
-| **Проект 4. Единый операторский комплекс** |
-| :---: |
-| [Участники проекта — список ФИО в Google Таблицах](https://docs.google.com/spreadsheets/d/1Cy7BPlP-4MaFKriTcPAysUTcuEQMEclteKEDpK4UyWw/edit#gid=0) |
+| **Проект 4. Единый операторский комплекс** | [![Отчёт за текущую неделю](https://raw.githubusercontent.com/Hazernit/operator-complex-python/refs/heads/weekly-reports/week.svg)](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) |
+| :---: | :---: |
+| [Участники проекта — список ФИО в Google Таблицах](https://docs.google.com/spreadsheets/d/1Cy7BPlP-4MaFKriTcPAysUTcuEQMEclteKEDpK4UyWw/edit#gid=0) | [Посмотреть отчёт](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) · [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)<br>[Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Задачи (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1) |
 
 > **Этап разработки 0.5:** переход к гибридной компонентно-модульной структуре. [ADR-001: границы и правила миграции](docs/ADR-001-component-architecture.md). Текущий desktop runtime и опубликованные беты остаются 0.4/0.3; резервные каталоги не означают готовые сервисы. Архив исходного состояния: [archive/v0.4-old](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old).
 
@@ -23,13 +23,47 @@
 
 **Учебный прототип единого рабочего места оператора БПЛА (UAV), наземных роботов/НРТК (UGV) и безэкипажных катеров (USV/БЭК)**. Написан на Python и PySide6. Нужен для разработки UI, команд, телеметрии, маршрутов и сценариев до подключения реальных платформ.
 
-> **Сейчас:** локальное desktop-приложение с учебной симуляцией, демонстрационными датчиками и чтением записей. Реального управления оборудованием, FastAPI/backend, ROS 2, Gazebo, PostgreSQL и видеопровайдера **пока нет в `main`** — это следующие этапы командного проекта.
+> Desktop работает автономно с учебной симуляцией, демонстрационными датчиками и записями. Отдельный [локальный Backend на FastAPI](backend/README.md) возвращает учебный снимок Dashboard v1. Для запуска Desktop сервер не требуется.
 >
 > **Безопасность:** кнопка **СТОП** останавливает локальную модель; это не аппаратная аварийная остановка физического робота.
 
-![Скриншот нового рабочего пространства 0.4](docs/screenshots/overview-1440x900.png)
+<!-- readme-gallery:start -->
+<!-- sha256: 5d5186662439f82a8942587f0e34b6ea00d59045808d38b506511bb651035253 -->
+![Скриншот нового рабочего пространства 0.4](docs/readme-gallery/overview-1440x900.png)
 
-[Карта и датчики](docs/screenshots/sensors.png) · [Телеметрия](docs/screenshots/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
+[Карта и датчики](docs/readme-gallery/sensors.png) · [Телеметрия](docs/readme-gallery/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
+
+### Окна и дизайн интерфейса
+
+| [Запуск приложения](launcher/README.md) | [Веб-панель учебных записей](frontend/web/README.md) |
+| :---: | :---: |
+| [![Проверки перед запуском Desktop](docs/readme-gallery/launcher.png)](docs/readme-gallery/launcher.png) | [![График длительности и таблица записей](docs/readme-gallery/web.png)](docs/readme-gallery/web.png) |
+| Перед открытием рабочего окна Launcher показывает ход проверок. | График помогает сравнить записи. Под ним доступны фильтры, история и отчёт. |
+
+<details>
+<summary><b>Рабочее окно</b> · Датчики и телеметрия</summary>
+
+При смене вкладки боковые панели остаются на месте. В центре можно посмотреть карту с данными записи или таблицу показателей.
+
+| Датчики | Телеметрия |
+| :---: | :---: |
+| ![Карта и шкала воспроизведения](docs/readme-gallery/sensors.png) | ![Показатели и единицы измерения](docs/readme-gallery/telemetry.png) |
+
+</details>
+
+<details>
+<summary><b>Веб-панель</b> · Отчёт по записи и настройки в узком окне</summary>
+
+В браузере можно выбрать учебную запись и скачать её показатели в JSON. В узком окне параметры записи располагаются друг под другом.
+
+![Отчёт по выбранной записи](docs/readme-gallery/report.png)
+
+| История записей | Настройки панели |
+| :---: | :---: |
+| <img src="docs/readme-gallery/history.png" width="235" alt="Фильтры и история в узком окне"> | <img src="docs/readme-gallery/settings.png" width="235" alt="Число записей на странице и выбор графика"> |
+
+</details>
+<!-- readme-gallery:end -->
 
 ## Скачать приложение — DEV и две бета-версии
 
@@ -77,7 +111,8 @@
 | Импорт TXT/CSV | ✅ | Воспроизведение записи без отправки команд роботу |
 | Предупреждения и offline/stale | ✅ Для локальной модели | Нет аппаратного подтверждения состояния |
 | Windows/macOS-запускатели | ✅ Исходники | `.bat` добавлены из 0.3; реальные сценарии установки на Windows ещё требуют проверки |
-| FastAPI, БД, WebSocket/live-флот | ⏳ В разработке | Отдельные направления команды, см. [Issues](https://github.com/Hazernit/operator-complex-python/issues) |
+| FastAPI · Dashboard v1 | ✅ Локальное чтение | [Запуск и проверка](backend/README.md) · `GET /api/v1/vehicles` на `127.0.0.1` без БД |
+| WebSocket и постоянное хранение | ⏳ В разработке | [Отдельный этап #3](https://github.com/Hazernit/operator-complex-python/issues/3) |
 | ROS 2 / Gazebo / реальные платформы / видео | ⏳ Не подключены | Этапы интеграции, не готовые функции |
 
 ## Быстрый запуск из исходников
