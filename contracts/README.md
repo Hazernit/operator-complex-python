@@ -28,11 +28,23 @@ python -m unittest discover -s tests -p "test_dashboard*.py" -v
 
 После установки проверки работают офлайн. Pytest валидирует схемы, примеры и границы.
 Штатный unittest также воспроизводит примеры через DashboardV1Client без зависимости
-от jsonschema. Текущий workflow Python tests запускает только unittest. Для проверки
-схем нужен отдельный запуск pytest. Для Qt-демонстрации с установленными зависимостями
+от jsonschema. CI проверяет HTTP-ответы по общим схемам в `tests/backend/contract_checks.py`.
+Полный набор `tests/dashboard_schema_test.py` запускается отдельно. Для Qt-демонстрации с установленными зависимостями
 desktop используйте `python main.py --dashboard-fixture --smoke-test`.
 
 Файлы из [invalid](dashboard/v1/examples/invalid/) должны отклоняться схемами.
 В [semantic](dashboard/v1/examples/semantic/) лежат структурно корректные документы.
 Снимок с повторным ID недопустим. Обновление 14 сразу после снимка 12 требует
 повторной синхронизации. Имя до первого дефиса соответствует имени схемы.
+
+## Проект учебного формата v1 для #1
+
+[Схема Draft 2020-12](training-v1.schema.json) описывает телеметрию, события, состояния и учебные миссии для локального просмотра. [Набор fixtures](training-v1.fixtures.json) содержит ожидаемый результат для каждого документа. [Инвентаризация, правила перехода и команды TypeScript, C# и Go](../docs/training-data-v1.md) подготовлены для согласования командой.
+
+Прогон схемы включён в существующий шаг CI для контрактов Backend. Адаптеры проверяются в штатном unittest.
+
+```sh
+python -m pip install './backend[test]' -r tests/requirements-contracts.txt
+python -m pytest -q tests/backend/contract_checks.py tests/dashboard_schema_test.py
+python -m unittest discover -s tests -p test_training_contract.py -v
+```
