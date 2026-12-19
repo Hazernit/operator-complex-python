@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 23:05 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 23:06 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -57,7 +57,7 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [6dd10f5](https://github.com/Hazernit/operator-complex-python/actions/runs/50533237303) | Desktop dev releases | Успешно |
-| [db8b1bd](https://github.com/Hazernit/operator-complex-python/actions/runs/50533486765) | Linux source launcher | В работе |
+| [db8b1bd](https://github.com/Hazernit/operator-complex-python/actions/runs/50533486765) | Linux source launcher | Успешно |
 | [db8b1bd](https://github.com/Hazernit/operator-complex-python/actions/runs/50533486758) | Python tests | В работе |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
@@ -65,8 +65,8 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | Открыт |
 | [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
+| [PR #150](https://github.com/Hazernit/operator-complex-python/pull/150) | Runtime v1 для профилей Desktop и Simulation | Открыт |
 | [PR #154](https://github.com/Hazernit/operator-complex-python/pull/154) | feat: запускать сцену маятника Gazebo из Desktop (Refs &#35;104) | Открыт |
 | [PR #153](https://github.com/Hazernit/operator-complex-python/pull/153) | Добавить модель воспроизведения учебной записи (Refs &#35;8) | Открыт |
 | [PR #151](https://github.com/Hazernit/operator-complex-python/pull/151) | fix(desktop): показывать источник координат TXT на карте (Refs &#35;6) | Открыт |
