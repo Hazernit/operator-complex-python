@@ -87,12 +87,12 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libdbus-1-3 libx11-xcb1
+          sudo apt-get install -y libegl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libdbus-1-3 libx11-xcb1 xvfb xauth openbox xdotool imagemagick
       - name: Install packaging dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install 'PyInstaller==6.16.0' 'PySide6-Essentials==6.12.0'
-          python -m pip install --no-deps -e .
+          python -m pip install --group release -e .
+          python -m pip check
       - name: Package desktop runtime
         shell: bash
         run: |
@@ -145,9 +145,34 @@ jobs:
         if: needs.prepare.outputs.dotnet_sdk != ''
         with:
           dotnet-version: ${{ needs.prepare.outputs.dotnet_sdk }}
+      - name: Test Launcher with locked NuGet dependencies
+        if: needs.prepare.outputs.dotnet_sdk != ''
+        run: dotnet test tests/launcher/OperatorComplex.Launcher.Tests.csproj -c Release -p:RestoreLockedMode=true
       - name: Build and verify discovered native components
         shell: bash
         run: python scripts/release_preflight.py --tag "$TAG" --build-extras "$PLATFORM" --out packages
+      - name: Click the packaged Launcher and verify the Desktop handoff
+        if: runner.os != 'Windows' && needs.prepare.outputs.dotnet_sdk != ''
+        shell: bash
+        run: |
+          mv packages/_components/launcher-verified/launcher packages/verified/launcher
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a -s '-screen 0 1600x1000x24' bash -ec '
+              openbox &
+              manager=$!
+              trap "kill $manager" EXIT
+              python scripts/check_launcher_handoff.py packages/verified --evidence packages/handoff
+            '
+          else
+            python scripts/check_launcher_handoff.py packages/verified --evidence packages/handoff
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && runner.os != 'Windows' }}
+        with:
+          name: launcher-handoff-${{ matrix.platform }}
+          path: packages/handoff/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: dev-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
