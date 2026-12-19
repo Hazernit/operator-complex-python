@@ -1,5 +1,11 @@
 # Общие контракты данных
 
+## Runtime v1
+
+[Дополнение к ADR-001](../docs/runtime-v1.md) определяет локальный Runtime для Desktop и
+Simulation. Схемы и примеры лежат в [runtime/v1](runtime/v1/). Python и .NET проверяют
+[один набор fixtures](../tests/runtime/cases.json).
+
 ## Dashboard v1
 
 [Решение #7](https://github.com/Hazernit/operator-complex-python/issues/7#issuecomment-7651975550)

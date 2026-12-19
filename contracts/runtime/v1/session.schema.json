@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/runtime/v1/session.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "installation_id",
+    "launch_id",
+    "generation",
+    "release_id",
+    "profile",
+    "phase",
+    "components"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "kind": {
+      "const": "session"
+    },
+    "installation_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "launch_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "generation": {
+      "$ref": "common.schema.json#/$defs/counter"
+    },
+    "release_id": {
+      "$ref": "common.schema.json#/$defs/release_id"
+    },
+    "profile": {
+      "$ref": "common.schema.json#/$defs/profile"
+    },
+    "phase": {
+      "enum": [
+        "checking",
+        "starting",
+        "ready",
+        "stopping",
+        "stopped",
+        "recovering",
+        "failed"
+      ]
+    },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/component_id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "state",
+          "health"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "pending",
+              "starting",
+              "ready",
+              "stopping",
+              "stopped",
+              "failed"
+            ]
+          },
+          "health": {
+            "$ref": "common.schema.json#/$defs/health"
+          }
+        }
+      }
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/error"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ]
+}
