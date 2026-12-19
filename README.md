@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:10 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:11 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 32
+## Принято в main · 33
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #142](https://github.com/Hazernit/operator-complex-python/pull/142) | README &#183; актуальная галерея Desktop и разделов веб-панели после &#35;138–140 | 19.12  22:11 |
 | [PR #140](https://github.com/Hazernit/operator-complex-python/pull/140) | Автозапуск локального Desktop из штатного комплекта Launcher | 19.12  22:06 |
 | [PR #139](https://github.com/Hazernit/operator-complex-python/pull/139) | feat(web): переключать разделы записей без потери выбора и выровнять нижнюю строку (refs &#35;40, &#35;41) | 19.12  21:59 |
 | [PR #138](https://github.com/Hazernit/operator-complex-python/pull/138) | feat(desktop): открывать локальную карту по карточке платформы (refs &#35;6) | 19.12  21:55 |
@@ -49,15 +50,14 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527803992) | Desktop dev releases | Успешно |
-| [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527591441) | Linux source launcher | Успешно |
-| [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527591393) | Python tests | Успешно |
+| [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118959) | Linux source launcher | В очереди |
+| [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118854) | Python tests | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
-## Открытые PR · 2
+## Открытые PR · 1
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #142](https://github.com/Hazernit/operator-complex-python/pull/142) | README &#183; актуальная галерея Desktop и разделов веб-панели после &#35;138–140 | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
