@@ -154,14 +154,19 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         layout.setSpacing(5)
         self.load_sensor_button = button('Загрузить TXT', self._choose_sensor_file, 'primary')
         self.example_choice = QComboBox()
+        self.example_choice.setAccessibleName('Пример записи датчиков')
+        self.example_choice.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.example_choice.setMinimumContentsLength(len('LiDAR · комната'))
         for name, filename in [('LiDAR · комната', 'lidar-room.txt'), ('Сонар · поворот катера', 'sonar-route.txt'), ('LiDAR + сонар', 'mixed-route.txt')]:
             self.example_choice.addItem(name, filename)
+        self.example_choice.setToolTip(self.example_choice.currentText())
+        self.example_choice.currentTextChanged.connect(self.example_choice.setToolTip)
         self.sensor_example_button = button('Открыть пример', self._load_sensor_example)
         self.return_simulation_button = button('К симуляции', self._leave_replay)
         files = QHBoxLayout()
         for control in (self.load_sensor_button, self.example_choice,
                         self.sensor_example_button, self.return_simulation_button):
-            files.addWidget(control)
+            files.addWidget(control, int(control is self.example_choice))
         files.addStretch()
         layout.addLayout(files)
         self.sensor_source = label('', 'muted', True)

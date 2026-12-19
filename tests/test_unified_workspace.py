@@ -165,7 +165,12 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         viewport = window.sensor_page.viewport()
         for control in (window.load_sensor_button, window.example_choice, window.sensor_example_button,
                         window.return_simulation_button, window.play_button, window.play_speed, window.play_time):
-            self.assertGreaterEqual(control.width(), control.sizeHint().width())
+            description = control.accessibleName()
+            if not description:
+                description = control.text() if hasattr(control, 'text') else type(control).__name__
+            self.assertGreaterEqual(control.width(), control.sizeHint().width(), description)
             left = control.mapTo(viewport, QPoint()).x()
-            self.assertGreaterEqual(left, 0)
-            self.assertLessEqual(left + control.width(), viewport.width(), control.text() if hasattr(control, 'text') else control)
+            self.assertGreaterEqual(left, 0, description)
+            self.assertLessEqual(left + control.width(), viewport.width(), description)
+        window.example_choice.setCurrentIndex(1)
+        self.assertEqual(window.example_choice.toolTip(), window.example_choice.currentText())
