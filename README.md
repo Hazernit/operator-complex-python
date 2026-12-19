@@ -48,7 +48,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527803992) | Desktop dev releases | В очереди |
+| [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527803992) | Desktop dev releases | В работе |
 | [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527591441) | Linux source launcher | Успешно |
 | [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527591393) | Python tests | Успешно |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
