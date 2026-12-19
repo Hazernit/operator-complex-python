@@ -48,7 +48,8 @@ def window(pid, driver):
 
 def click_start(pid, bounds, driver):
     x = bounds["width"] // 2
-    y = bounds["height"] - 63
+    # Cocoa can clip the footer to the runner's visible work area.
+    y = bounds["height"] - (32 if MACOS else 63)
     if MACOS:
         command = [driver, "click", str(pid), str(bounds["x"] + x), str(bounds["y"] + y)]
     else:
@@ -88,6 +89,8 @@ def check(bundle, evidence):
     env = dict(os.environ, HOME=str(profile), XDG_DATA_HOME=str(profile / "share"),
                TMPDIR=str(profile))
     env["QT_QPA_PLATFORM"] = "cocoa" if MACOS else "xcb"
+    candidates = (profile / "share", profile / ".local" / "share", profile / "Library" / "Application Support")
+    journals = [base / "OperatorComplex" / "logs" / "launcher.log" for base in candidates]
     driver = evidence.parent / "macos-ui"
     if MACOS:
         subprocess.run(["swiftc", str(Path(__file__).with_name("macos_ui.swift")), "-o", driver], check=True, timeout=90)
@@ -109,11 +112,8 @@ def check(bundle, evidence):
             pid, launch_id = poll(lambda: desktop_process(desktop), "Desktop started from the bundle with a launch UUID")
             assert process.wait(timeout=65) == 0, f"Launcher exit code {process.returncode}"
             visible = poll(lambda: window(pid, driver), "the Desktop window after Launcher exited")
-            candidates = (profile / "share", profile / "Library" / "Application Support")
-            logs = [base / "OperatorComplex" / "logs" / "launcher.log" for base in candidates]
-            startup = next((path for path in logs if path.is_file()), None)
-            assert startup is not None, f"Launcher journal missing: {logs}"
-            shutil.copyfile(startup, evidence / "launcher.log")
+            startup = next((path for path in journals if path.is_file()), None)
+            assert startup is not None, f"Launcher journal missing: {journals}"
             lines = startup.read_text(encoding="utf-8").splitlines()
             assert lines and lines[-1].endswith("checks=3/3 outcome=ready"), lines
             assert not list(profile.glob("operator-complex-ready-*")), "Launcher left a ready directory"
@@ -126,6 +126,11 @@ def check(bundle, evidence):
                 pass
             if process.poll() is None:
                 process.wait(timeout=10)
+            for journal in journals:
+                if journal.is_file():
+                    shutil.copyfile(journal, evidence / "launcher.log")
+                    print(journal.read_text(encoding="utf-8").strip(), flush=True)
+                    break
             desktop_log = (profile / "Library" / "Logs" / "OperatorComplex" / "application.log"
                            if MACOS else profile / ".local" / "state" / "OperatorComplex" / "logs" / "application.log")
             if desktop_log.is_file():

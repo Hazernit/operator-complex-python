@@ -20,14 +20,19 @@ case "windows":
 case "click":
     guard arguments.count == 4, let pid = Int32(arguments[1]),
           let x = Double(arguments[2]), let y = Double(arguments[3]) else { exit(2) }
-    NSRunningApplication(processIdentifier: pid)?.activate(options: [.activateIgnoringOtherApps])
+    let active = NSRunningApplication(processIdentifier: pid)?.activate() ?? false
     Thread.sleep(forTimeInterval: 0.3)
     let point = CGPoint(x: x, y: y)
-    guard let down = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
+    print("Cocoa click at \(point), activated=\(active), event access=\(CGPreflightPostEventAccess())")
+    guard let move = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved,
+                             mouseCursorPosition: point, mouseButton: .left),
+          let down = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
                              mouseCursorPosition: point, mouseButton: .left),
           let up = CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp,
                            mouseCursorPosition: point, mouseButton: .left) else { exit(1) }
     // The Quartz mouse events go to the GUI session running the actual Launcher.
+    move.post(tap: .cghidEventTap)
+    Thread.sleep(forTimeInterval: 0.1)
     down.post(tap: .cghidEventTap)
     Thread.sleep(forTimeInterval: 0.1)
     up.post(tap: .cghidEventTap)
