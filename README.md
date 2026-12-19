@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 01:50 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 01:52 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -69,10 +69,12 @@
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481165) | Python tests | Успешно |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
-## Открытые PR · 2
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #160](https://github.com/Hazernit/operator-complex-python/pull/160) | Два локальных узла ROS 2 в учебном пакете colcon &#183; Refs &#35;49 | Открыт |
+| [PR #159](https://github.com/Hazernit/operator-complex-python/pull/159) | Одометрия Gazebo через ROS 2 и восстановление занятия &#183; Refs &#35;104 | Открыт |
 | [PR #158](https://github.com/Hazernit/operator-complex-python/pull/158) | Каталог учебных записей в FastAPI &#183; Refs &#35;44 | Открыт |
 | [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
 
