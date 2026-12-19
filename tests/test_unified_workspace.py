@@ -162,5 +162,10 @@ class UnifiedWorkspaceTests(unittest.TestCase):
         self.app.processEvents()
         self.app.processEvents()
         self.assertEqual(window.sensor_page.horizontalScrollBar().maximum(), 0)
-        for control in (window.play_button, window.play_speed, window.sensor_example_button):
+        viewport = window.sensor_page.viewport()
+        for control in (window.load_sensor_button, window.example_choice, window.sensor_example_button,
+                        window.return_simulation_button, window.play_button, window.play_speed, window.play_time):
             self.assertGreaterEqual(control.width(), control.sizeHint().width())
+            left = control.mapTo(viewport, QPoint()).x()
+            self.assertGreaterEqual(left, 0)
+            self.assertLessEqual(left + control.width(), viewport.width(), control.text() if hasattr(control, 'text') else control)

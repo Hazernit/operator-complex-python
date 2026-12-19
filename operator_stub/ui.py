@@ -14,7 +14,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeyEvent, QTextCursor
 from PySide6.QtWidgets import (
     QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout,
     QHBoxLayout, QHeaderView, QLabel, QListWidget, QListWidgetItem, QMainWindow,
-    QLineEdit, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSlider, QSplitter, QTabWidget, QTableWidget,
+    QLineEdit, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSlider, QSplitter, QTabWidget, QTableWidget,
     QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget,
 )
 
@@ -59,9 +59,13 @@ class SensorScrollArea(QScrollArea):
     def __init__(self, page, rows):
         super().__init__()
         self._rows = rows
+        # A wide data table must scroll within its own viewport. Its preferred
+        # width cannot make the page underneath the playback controls wider.
+        page.setSizePolicy(QSizePolicy.Policy.Ignored, page.sizePolicy().verticalPolicy())
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setWidget(page)
+        page.installEventFilter(self)
 
     def fit_controls(self):
         page = self.widget()
@@ -70,9 +74,9 @@ class SensorScrollArea(QScrollArea):
         margins = page.layout().contentsMargins()
         available = self.viewport().width() - margins.left() - margins.right()
         for row in self._rows:
-            controls = [row.itemAt(i).widget() for i in range(row.count())]
-            widths = [max(control.sizeHint().width(), control.minimumWidth())
-                      for control in controls if control is not None]
+            items = [row.itemAt(i) for i in range(row.count())]
+            widths = [item.sizeHint().expandedTo(item.minimumSize()).width()
+                      for item in items if item.widget() is not None]
             needed = sum(widths) + row.spacing() * (len(widths) - 1)
             direction = QHBoxLayout.Direction.TopToBottom if available < needed else QHBoxLayout.Direction.LeftToRight
             if row.direction() != direction:
@@ -85,6 +89,11 @@ class SensorScrollArea(QScrollArea):
     def showEvent(self, event):
         super().showEvent(event)
         self.fit_controls()
+
+    def eventFilter(self, watched, event):
+        if watched is self.widget() and event.type() == QEvent.Type.LayoutRequest:
+            self.fit_controls()
+        return super().eventFilter(watched, event)
 
 
 class OperatorWindow(WorkspaceMixin, QMainWindow):
@@ -183,6 +192,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         layers.addStretch()
         layout.addLayout(layers)
         self.sensor_table = QTableWidget(0, 5)
+        self.sensor_table.setSizePolicy(QSizePolicy.Policy.Ignored, self.sensor_table.sizePolicy().verticalPolicy())
         self.sensor_table.setHorizontalHeaderLabels(['Датчик', 't измерения, с', 'Угол, °', 'Дальность, м', 'Ширина луча, °'])
         header = self.sensor_table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
