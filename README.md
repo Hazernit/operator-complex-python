@@ -296,7 +296,9 @@ PySide6 UI: список, карта, телеметрия, миссии, дат
 
 ## Развитие архитектуры — этап 0.5
 
-Планируются два профиля установки одного приложения. **Desktop** сохраняет локальные модели и просмотр записей без ROS 2, Gazebo, Docker и PostgreSQL. **Simulation** расширит тот же Desktop локальными учебными сценами. Мастер установки, Runtime Manager и платформенные провайдеры пока в плане. Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
+В Desktop доступны локальные модели и TXT. На Linux с настроенным провайдером можно открыть [занятие с маятником Gazebo](simulation/README.md) и увидеть проекцию координаты груза. [Единое рабочее пространство](https://github.com/Hazernit/operator-complex-python/pull/155) проходит отдельную визуальную приёмку по [первому макету](docs/KHOKHLOMA_VISUAL_ACCEPTANCE.md).
+
+[Библиотека Runtime Manager](runtime/README.md) и [контракты Runtime v1](docs/runtime-v1.md) проверяются отдельно. Общий мастер установки двух профилей Desktop и Simulation и подключение менеджера к штатному Launcher остаются в плане. Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
 
 [Архитектура](docs/SYSTEM_ARCHITECTURE.md) · [Матрица готовности и CI](docs/COMPONENT_READINESS.md) · [Критический путь](docs/TEAM_ROADMAP.md#runtime-path) · [История решений](docs/ARCHITECTURE_ROADMAP.md)
 

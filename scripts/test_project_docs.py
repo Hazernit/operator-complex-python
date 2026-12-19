@@ -115,7 +115,9 @@ class LocalBranches(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.enterContext(contextlib.chdir(tmp.name))
         # Never inherit an Actions checkout, a git hook or a real push URL.
-        self.enterContext(patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}))
+        self.enterContext(patch.dict(os.environ, {
+            "GIT_CONFIG_COUNT": "0", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+        }))
         pub.git("init", "--bare", "-q", "remote.git")
         Path("source").mkdir()
         self.enterContext(contextlib.chdir("source"))

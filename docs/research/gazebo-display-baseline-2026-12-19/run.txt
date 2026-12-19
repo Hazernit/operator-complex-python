@@ -1,0 +1,271 @@
+Issue #24 · операторский комплекс · 19.12.2026 (МСК)
+База main: 6dd10f55c583b0c4ed1cbd94c7e354fe7ccc9479
+Стенд: Ubuntu 24.04.5 LTS, x86_64, нативный X11 (xcb).
+Ниже консольный журнал контрольного прогона и выдержки отдельных логов.
+Повторяющиеся строки Gazebo Transport о выборе loopback и ANSI-цвет удалены.
+Каждое чтение ROS ниже сохраняет начало учебного сообщения, использованное для проверки.
+
+Окружение контрольного прогона
++ unshare --user --map-root-user --net
++ source /opt/ros/jazzy/setup.bash
++ ip link set lo up
+ROS_DOMAIN_ID=124; ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST; GZ_PARTITION=issue24-native-<PID>
+QT_QPA_PLATFORM=xcb
+GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share/nav2_minimal_tb3_sim/models:/opt/ros/jazzy/share[:унаследованные пути]
+
++ date --iso-8601=seconds
+2026-12-19T23:09:23+03:00
+exit: 0
++ uname -srm
+Linux 7.0.0-44-generic x86_64
+exit: 0
++ ip -brief address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+exit: 0
++ ip route
+exit: 0
++ gz sim --versions
+8.15.0
+exit: 0
++ dpkg-query -W ros-jazzy-ros-base ros-jazzy-gz-sim-vendor ros-jazzy-gz-rendering-vendor ros-jazzy-gz-gui-vendor ros-jazzy-gz-ogre-next-vendor ros-jazzy-ros-gz ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge ros-jazzy-xacro ros-jazzy-nav2-minimal-tb3-sim ros-jazzy-sdformat-vendor libqt5core5t64
+libqt5core5t64:amd64	5.15.13+dfsg-1ubuntu1
+ros-jazzy-gz-gui-vendor	0.0.5-1noble.20261031.124008
+ros-jazzy-gz-ogre-next-vendor	0.0.5-1noble.20260225.232146
+ros-jazzy-gz-rendering-vendor	0.0.8-1noble.20261031.121817
+ros-jazzy-gz-sim-vendor	0.0.13-1noble.20261031.125555
+ros-jazzy-nav2-minimal-tb3-sim	1.0.1-1noble.20261105.143350
+ros-jazzy-ros-base	0.11.0-1noble.20261105.164630
+ros-jazzy-ros-gz	1.0.25-1noble.20261105.155008
+ros-jazzy-ros-gz-bridge	1.0.25-1noble.20261105.093704
+ros-jazzy-ros-gz-sim	1.0.25-1noble.20261105.125630
+ros-jazzy-sdformat-vendor	0.0.14-1noble.20261031.120928
+ros-jazzy-xacro	2.1.1-1noble.20261025.230251
+exit: 0
++ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
+NVIDIA GeForce RTX 4070, 620.73.04, 12282 MiB
+exit: 0
++ sha256sum /opt/ros/jazzy/share/nav2_minimal_tb3_sim/worlds/tb3_sandbox.sdf.xacro /opt/ros/jazzy/share/nav2_minimal_tb3_sim/urdf/gz_waffle.sdf.xacro /opt/ros/jazzy/share/nav2_minimal_tb3_sim/launch/spawn_tb3.launch.py
+466ebfb9f3dc39c46829a01c405543091d428839c15697d80ddb8fab6dff7771  /opt/ros/jazzy/share/nav2_minimal_tb3_sim/worlds/tb3_sandbox.sdf.xacro
+133ebbe76997b98e43dbe03aea5a77dd6bd4117a3100343d5857b63cd3128a83  /opt/ros/jazzy/share/nav2_minimal_tb3_sim/urdf/gz_waffle.sdf.xacro
+e22aac877f1b33ab716d6234e485c89d662192e0064037f456eaaeef3baf0f92  /opt/ros/jazzy/share/nav2_minimal_tb3_sim/launch/spawn_tb3.launch.py
+exit: 0
++ xacro /opt/ros/jazzy/share/nav2_minimal_tb3_sim/worlds/tb3_sandbox.sdf.xacro headless:=false -o /tmp/oc-gazebo-24/native-06/tb3_sandbox.sdf
+exit: 0
++ sha256sum /tmp/oc-gazebo-24/native-06/tb3_sandbox.sdf
+fa4c0d0b6b299c11bb813de64d451cd5f0f9e9b5205823a163e07f6e7c4ec745  /tmp/oc-gazebo-24/native-06/tb3_sandbox.sdf
+exit: 0
++ gz sim -v 4 -r /tmp/oc-gazebo-24/native-06/tb3_sandbox.sdf
+     0x60012f "Gazebo Sim": ("mutter-x11-frames" "mutter-x11-frames")  1228x1066+52+20  +52+20
+        0x3a0000e "Gazebo Sim": ("gz-sim-gui" "Gazebo GUI")  1200x1000+14+49  +66+69
+     0x3a00010 "Gazebo GUI": ()  1x1+0+0  +0+0
+Matched Gazebo window: 0x3a0000e "Gazebo Sim": ("gz-sim-gui" "Gazebo GUI")  1200x1000+14+49  +66+69
++ xwininfo -id 0x3a0000e
+
+xwininfo: Window id: 0x3a0000e "Gazebo Sim"
+
+  Absolute upper-left X:  66
+  Absolute upper-left Y:  69
+  Relative upper-left X:  14
+  Relative upper-left Y:  49
+  Width: 1200
+  Height: 1000
+  Depth: 24
+  Visual: 0x21
+  Visual Class: TrueColor
+  Border width: 0
+  Class: InputOutput
+  Colormap: 0x3a0000d (not installed)
+  Bit Gravity State: NorthWestGravity
+  Window Gravity State: NorthWestGravity
+  Backing Store State: NotUseful
+  Save Under State: no
+  Map State: IsViewable
+  Override Redirect State: no
+  Corners:  +66+69  -2174+69  -2174-371  +66-371
+  -geometry 1200x1000+66+69
+
+exit: 0
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Seconds to visible window and world create service: 4.11
++ ros2 launch nav2_minimal_tb3_sim spawn_tb3.launch.py
++ gz model --list
+
+Requesting state for world [default]...
+
+Warning [Utils.cc:132] [/sdf/model[@name="turtlebot3_waffle"]/link[@name="imu_link"]/sensor[@name="tb3_imu"]/gz_frame_id:<data-string>:L92]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+Warning [Utils.cc:132] [/sdf/model[@name="turtlebot3_waffle"]/link[@name="base_scan"]/sensor[@name="hls_lfcd_lds"]/gz_frame_id:<data-string>:L162]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+Warning [Utils.cc:132] [/sdf/model[@name="turtlebot3_waffle"]/link[@name="camera_link"]/sensor[@name="intel_realsense_r200_depth"]/gz_frame_id:<data-string>:L411]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+Available models:
+    - ground_plane
+    - turtlebot3_world
+    - turtlebot3_waffle
+exit: 0
++ gz service -l
+/gazebo/resource_paths/add
+/gazebo/resource_paths/get
+/gazebo/resource_paths/resolve
+/gazebo/worlds
+/gui/camera/view_control
+/gui/camera/view_control/reference_visual
+/gui/camera/view_control/sensitivity
+/gui/copy
+/gui/follow
+/gui/follow/offset
+/gui/move_to
+/gui/move_to/pose
+/gui/paste
+/gui/screenshot
+/gui/view/collisions
+/gui/view/com
+/gui/view/frames
+/gui/view/inertia
+/gui/view/joints
+/gui/view/transparent
+/gui/view/wireframes
+/imu/set_rate
+/marker
+/marker/list
+/marker_array
+/scan/set_rate
+/sensors/marker
+/sensors/marker/list
+/sensors/marker_array
+/server_control
+/world/default/control
+/world/default/control/state
+/world/default/create
+/world/default/create/blocking
+/world/default/create_multiple
+/world/default/create_multiple/blocking
+/world/default/declare_parameter
+/world/default/disable_collision
+/world/default/disable_collision/blocking
+/world/default/enable_collision
+/world/default/enable_collision/blocking
+/world/default/entity/system/add
+/world/default/generate_world_sdf
+/world/default/get_parameter
+/world/default/gui/info
+/world/default/level/set_performer
+/world/default/light_config
+/world/default/light_config/blocking
+/world/default/list_parameters
+/world/default/model/turtlebot3_waffle/link/camera_link/sensor/intel_realsense_r200_depth/depth_image/set_rate
+/world/default/playback/control
+/world/default/remove
+/world/default/remove/blocking
+/world/default/scene/graph
+/world/default/scene/info
+/world/default/set_parameter
+/world/default/set_physics
+/world/default/set_physics/blocking
+/world/default/set_pose
+/world/default/set_pose/blocking
+/world/default/set_pose_vector
+/world/default/set_pose_vector/blocking
+/world/default/set_spherical_coordinates
+/world/default/set_spherical_coordinates/blocking
+/world/default/state
+/world/default/state_async
+/world/default/system/info
+/world/default/visual_config
+/world/default/visual_config/blocking
+/world/default/wheel_slip
+/world/default/wheel_slip/blocking
+exit: 0
+Captured tb3-native-overview.png: 1000x845, window 0x3a0000e
++ gz service -i -s /gui/move_to/pose
+Service providers [Address, Request Message Type, Response Message Type]:
+  tcp://127.0.0.1:36149, gz.msgs.GUICamera, gz.msgs.Boolean
+exit: 0
++ gz service -s /gui/move_to/pose --reqtype gz.msgs.GUICamera --reptype gz.msgs.Boolean --timeout 3000 --req 'pose: {position: {x: -1.42, y: -0.82, z: 0.62}, orientation: {x: -0.28466, y: 0.07332, z: 0.92561, w: 0.23840}}'
+data: true
+
+exit: 0
+Captured tb3-native-waffle.png: 1000x845, window 0x3a0000e
++ timeout 12 ros2 topic echo --once --no-daemon /scan sensor_msgs/msg/LaserScan
+header:
+  stamp:
+    sec: 13
+    nanosec: 401000000
+  frame_id: base_scan
+angle_min: 0.0
+angle_max: 6.28000020980835
+angle_increment: 0.01749303564429283
+time_increment: 0.0
+
+exit: 0
++ timeout 12 ros2 topic echo --once --no-daemon /odom nav_msgs/msg/Odometry
+header:
+  stamp:
+    sec: 14
+    nanosec: 622000000
+  frame_id: odom
+child_frame_id: base_footprint
+pose:
+  pose:
+    position:
+
+exit: 0
++ timeout 12 ros2 topic echo --once --no-daemon /imu sensor_msgs/msg/Imu
+header:
+  stamp:
+    sec: 17
+    nanosec: 250000000
+  frame_id: imu_link
+orientation:
+  x: -1.2924697071141057e-26
+  y: 8.500395135661512e-23
+  z: 0.0
+
+exit: 0
+Seconds before controlled shutdown: 20.46
+ros2 group 244357: exit 0
+gz group 244161: exit 0
+gz group 244161: no remaining processes
+ros2 group 244357: no remaining processes
+
+Отдельный участок журнала ros2 launch
+[create-2] [INFO] [1797710968.882720035] [ros_gz_sim]: Entity creation successful.
+[parameter_bridge-1] [INFO] [1797710969.705800815] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-1] [INFO] [1797710969.709510351] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-1] [INFO] [1797710969.710137468] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/scan (gz.msgs.LaserScan) -> scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[INFO] [parameter_bridge-1]: sending signal 'SIGINT' to process[parameter_bridge-1]
+[INFO] [parameter_bridge-1]: process has finished cleanly [pid 244390]
+
+Отдельные журналы Gazebo и Ogre2 контрольного прогона
+[Dbg] [SystemManager.cc:80] Loaded system [gz::sim::systems::SceneBroadcaster] for entity [1]
+[Dbg] [Application.cc:170] Qt using OpenGL graphics interface
+[GUI] [Msg] Loading plugin [gz-rendering-ogre2]
+[Msg] Material service on [/world/default/w[Wrn] [SdfEntityCreator.cc:933] Gazebo does not support Ogre material scripts. See https://gazebosim.org/api/sim/8/migrationsdf.html#:~:text=Materials for details.
+libEGL warning: egl: failed to create dri2 screen
+Warning [Utils.cc:132] [/sdf/model[@name="turtlebot3_waffle"]/link[@name="imu_link"]/sensor[@name="tb3_imu"]/gz_frame_id:<data-string>:L49]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+23:09:29: GL_VERSION = 4.5.0 NVIDIA 620.73.04
+23:09:29: GL_VENDOR = NVIDIA Corporation
+23:09:29: GL_RENDERER = NVIDIA GeForce RTX 4070/PCIe/SSE2
+
+Диагностика статического валидатора до контрольного прогона
++ gz sdf -k /tmp/oc-gazebo-24/native-01/tb3_sandbox.sdf
+Error [Utils.cc:176] Tried to use callback in sdf::findFile(), but the callback is empty.  Did you call sdf::setFindCallback()?Error Code 14: [/sdf/world[@name="default"]/model[@name="turtlebot3_world"]/include[0]/uri:/tmp/oc-gazebo-24/native-01/tb3_sandbox.sdf:L69]: Msg: Unable to find uri[model://turtlebot3_world]
+exit: 255
++ env SDF_PATH=/opt/ros/jazzy/share/nav2_minimal_tb3_sim/models gz sdf -k /tmp/oc-gazebo-24/native-02/tb3_sandbox.sdf
+Error [Utils.cc:176] Error: Non-unique names detected in <link name='symbol'>
+exit: 255
+
+Пакеты Noble на стенде (apt-cache policy, сокращено до установленной версии и кандидата)
+ros-jazzy-ros-gz:
+  Installed: 1.0.25-1noble.20261105.155008
+  Candidate: 1.0.25-1noble.20261105.155008
+        500 http://packages.ros.org/ros2/ubuntu noble/main amd64 Packages
+ros-jazzy-nav2-minimal-tb3-sim:
+  Installed: 1.0.1-1noble.20261105.143350
+  Candidate: 1.0.1-1noble.20261105.143350
+        500 http://packages.ros.org/ros2/ubuntu noble/main amd64 Packages
+ros-jazzy-xacro:
+  Installed: 2.1.1-1noble.20261025.230251
+  Candidate: 2.1.1-1noble.20261025.230251
+        500 http://packages.ros.org/ros2/ubuntu noble/main amd64 Packages
+
+SHA-256 снимков окна
+f0bedae2f559e8b7c385a5e82c06e3b9cbc34b5de0be22803b1118d18c53cd9e  tb3-native-overview.png
+b79241761445805bd285ccbd3a488a7fd185b595a5df94b6788c821ddb490c88  tb3-native-waffle.png

@@ -2,9 +2,9 @@
 
 Аудит [#27](https://github.com/Hazernit/operator-complex-python/issues/27) от 19.12.2026 по [`main@3130e91`](https://github.com/Hazernit/operator-complex-python/commit/3130e91b449dfd1878d36cb0f015089e0fa4b282). [Границы и жизненный цикл](SYSTEM_ARCHITECTURE.md) · [Критический путь](TEAM_ROADMAP.md#runtime-path) · [Приёмка этапов](https://github.com/Hazernit/operator-complex-python/issues/109)
 
-После сверки с [`e6e257f`](https://github.com/Hazernit/operator-complex-python/commit/e6e257f488a0edb3fb4d688efd1c4203a36cc026) учтено обновление галереи [PR #142](https://github.com/Hazernit/operator-complex-python/pull/142). Код проверенных приложений и контракты остались прежними.
+Первоначальная проверка охватывала также [галерею #142](https://github.com/Hazernit/operator-complex-python/pull/142). Таблицы ниже учитывают #143, #145–154, #156 и #157. Для [#155](https://github.com/Hazernit/operator-complex-python/pull/155) предусмотрена [отдельная визуальная приёмка](KHOKHLOMA_VISUAL_ACCEPTANCE.md). Результаты прежних запусков и CI сохранены со своими SHA.
 
-**Автономный Desktop работает.** Можно проверять компоненты и распакованные DEV-архивы. Для двух установочных профилей пока нет общего мастера, владельца длительной сессии и поставляемой среды Simulation. Ни один профиль ещё не прошёл приёмку установки.
+**Автономный Desktop работает.** Можно проверять компоненты и распакованные DEV-архивы. Для двух установочных профилей пока нет общего мастера, поставляемого хоста Runtime и готового комплекта Simulation. Приёмка установки остаётся отдельной задачей.
 
 ## Компоненты и точки интеграции
 
@@ -14,10 +14,10 @@
 | --- | --- | --- |
 | [Desktop 0.4.0](../pyproject.toml) | **Реализовано** для автономного запуска. [MockAdapter](../operator_stub/adapters/), карта, записи и [совместимые импорты](../tests/test_component_layout.py) | При каждом переносе повторить три входа, wheel вне checkout и smoke распакованного пакета. Внешний источник в корневом `adapters/` пока отсутствует |
 | [Launcher 0.1.0](../launcher/OperatorComplex.Launcher.csproj) → Desktop | **Реализовано** для соседнего DEV-комплекта и явного пути. [Python](../tests/test_launcher_ready.py) публикует ready v1, [.NET](../tests/launcher/DesktopLaunchTests.cs) проверяет путь, UUID, отмену, таймаут и ранний выход. [Нативный Linux-прогон #140](qa/desktop-autostart-linux/README.md) выполнен на сборке `4163b07` | **Частично** для [#102](https://github.com/Hazernit/operator-complex-python/issues/102). Проверить передачу окна на Windows и macOS, чтение установленного профиля и наблюдение за сессией. Поиск по пути не проверяет совпадение тегов или хешей |
-| [React Web 0.1.0](../frontend/web/package.json) | **Реализовано** для локального каталога, отчётов и настроек браузера. [Тесты](../frontend/web/tests/) | **Частично** для Qt. [Прототип](../frontend/desktop/README.md) показывает локальный `dist/`. Интеграция в рабочее окно, поставка ресурсов на трёх ОС и проверка доступности остаются открыты |
-| [Backend 0.1.0](../backend/pyproject.toml) → [Dashboard v1](../contracts/dashboard/v1/) | **Реализовано** для чтения REST/WS из памяти. [Тест #10](DASHBOARD_INTEGRATION_DEMO.md) доводит данные до таблицы Qt | **Частично** для приложения. Требуются штатный сетевой адаптер #7 и источник #4. Постоянное хранилище и API каталога записей не входят в этот тест |
-| Runtime Manager и провайдеры | **План.** Реализованное подтверждение окна не описывает установку, здоровье и остановку профиля | [#97](https://github.com/Hazernit/operator-complex-python/issues/97), [#99](https://github.com/Hazernit/operator-complex-python/issues/99), [#100](https://github.com/Hazernit/operator-complex-python/issues/100), [#105](https://github.com/Hazernit/operator-complex-python/issues/105) — схемы, один владелец, контроль ресурсов и восстановление. Сначала проверить на тестовом провайдере |
-| [Simulation](../simulation/README.md) | **Исследование.** [Опыт с TurtleBot3](research/ros2-jazzy-gazebo-harmonic-tb3.md) проводился в Ubuntu под WSL2 на Windows 11 | Нет интегрированного провайдера, пакета и каталога. Нужны [#98](https://github.com/Hazernit/operator-complex-python/issues/98), [#101](https://github.com/Hazernit/operator-complex-python/issues/101), [#104](https://github.com/Hazernit/operator-complex-python/issues/104) и согласованный контракт живых данных |
+| [React Web 0.1.0](../frontend/web/package.json) | **Реализовано.** Браузер и [прототип Qt WebEngine](../frontend/desktop/README.md) используют один локальный каталог | Встраивание в основное окно и проверка поставляемых архивов входят в #155 |
+| [Backend 0.1.0](../backend/pyproject.toml) | **Реализовано.** REST и WebSocket только для чтения. У v1 есть [дополнительное хранилище PostgreSQL](../backend/README.md) и [проверки восстановления](../tests/backend/test_postgres_vehicle_repository.py). У [v2](dashboard-v2.md) отдельный источник simulation | Основной режим автономен. БД устанавливается отдельно. Проверка #10 охватывает v1 |
+| [Runtime Manager 0.1.0](../runtime/README.md) | **Частично.** [Контракты v1](runtime-v1.md), библиотека, проверка владения, журнал, [испытание обоих профилей](../tests/runtime-host/check_processes.py) на Linux. Хост запускает настоящий Desktop и тестовые процессы | Встроить менеджер в поставляемый хост, подключить Launcher и провайдеры, проверить восстановление |
+| [Simulation](../simulation/README.md) | **Частично.** Из Desktop запускается локальный маятник через отдельно настроенный Backend и Gazebo Harmonic на Linux. [Проверка трёх циклов](../tests/integration/gazebo_pendulum_smoke.py) | Встроенный 3D-вид, каталог и поставка среды остаются в плане. В [отдельной проверке TurtleBot3](research/gazebo-display-baseline-2026-12-19.md) GUI работает, а строгая валидация исходного мира возвращает 255 из-за повторяющихся имён |
 | [Установка](../installer/README.md) и обновление | **План.** Упаковка Desktop и Launcher реализована отдельно от мастера | [#103](https://github.com/Hazernit/operator-complex-python/issues/103), [#106](https://github.com/Hazernit/operator-complex-python/issues/106) — выбор профиля, ремонт, отдельное удаление Simulation, сохранность данных, проверенный откат |
 
 ## Совместимость и поставка
@@ -25,7 +25,7 @@
 | Проверяемая пара | Решение на срезе | Условие перехода |
 | --- | --- | --- |
 | Desktop 0.4.0 ↔ Launcher 0.1.0 одного DEV-тега | Поддержан локальный протокол ready v1. Проверка двух архивов по отдельности не доказывает запуск пары | Сохранить прямой вход, старый Launcher с v1 и отрицательные сценарии. Новую версию сессии проверять через адаптер #97 |
-| Dashboard v1 ↔ новая категория источника | `fixture` и `recording` принимаются. При замене `vehicle.source` на `simulation` в [обновлении](../contracts/dashboard/v1/examples/valid/vehicle_update.json) схема и модель его отвергают, клиент после [снимка](../contracts/dashboard/v1/examples/valid/snapshot.json) возвращает `error` и сбрасывает курсор | Согласовать следующую версию до подключения живой сцены. Оставить v1 для прежних потребителей и прогнать одни примеры через схему, Backend и клиент |
+| Dashboard v1 и v2 | v1 сохраняет `fixture` и `recording`. Источник `simulation` обслуживает [отдельная версия v2](../contracts/dashboard/v2/) | Проверять обе версии через [общие примеры и ответы API](../tests/backend/contract_checks.py). Курсоры разных потоков независимы |
 | Desktop N ↔ N+1 | **UNVERIFIED**. Пара установочных пакетов для проверки перехода отсутствует | Проверить обе стороны перехода и откат с данными, без загрузки Simulation. Отсутствие расширения допустимо |
 | Simulation N ↔ N+1 | **UNVERIFIED**. Пара пакетов отсутствует | Проверять ещё провайдер, API, ресурсы и версии уроков. При несовместимости до активации сохранить N. При отказе после переключения вернуть N вместе с данными |
 
@@ -35,7 +35,13 @@
 
 Для Simulation инвентаризировать по ОС и архитектуре среду, плагины, графику, карты, миры, модели, шрифты, декодеры и при необходимости образ гостя. По [#101](https://github.com/Hazernit/operator-complex-python/issues/101) зафиксировать версии, происхождение, размеры, хеши, лицензии и SBOM. Сверить состав двух сборок. Неясные права распространения или обязательная загрузка при первом уроке блокируют поставку. Установку с локального носителя проверять отдельно от офлайн-запуска после установки с загрузкой по согласию.
 
-## Локальная проверка среза
+## Повторная проверка перед демонстрацией
+
+- [Сборка из чистого checkout](../.github/workflows/tests.yml) проверяет Backend и Desktop, хранилище PostgreSQL 16 и совпадение результатов Runtime v1 в Python и .NET. [Отдельный workflow](../.github/workflows/runtime-manager.yml) проверяет библиотеку и дочерние процессы.
+- В Desktop проверьте переход от TXT к локальным данным, источник координат и возврат из занятия. В браузере откройте историю и экспорт отчёта без сетевого Dashboard.
+- [Учебные документы](training-data-v1.md) остаются предложением. [Модель воспроизведения](../contracts/recorded-playback.md) проверяется отдельно от проигрывателя TXT и от состояний миссии.
+
+## Локальная проверка исходного среза
 
 Ubuntu 24.04.5 x64, Python 3.12.16, PySide6 6.12.1, PyInstaller 6.22.3, SDK .NET 10.0.405. Версии инструментов локальной упаковки отличаются от закреплённых в CI. Проверки приложений выполнены на `3130e91`, для Web указан отдельный SHA. Наборы Python пересекаются.
 
@@ -61,7 +67,7 @@ Ubuntu 24.04.5 x64, Python 3.12.16, PySide6 6.12.1, PyInstaller 6.22.3, SDK .NET
 
 </details>
 
-## Что проверяет автоматизация
+## Автоматизация на момент исходного аудита
 
 Ссылки ведут на конкретные прогоны. Для Web приведён запуск после #139 на `68e113e`. На `3130e91` пути Web не менялись.
 

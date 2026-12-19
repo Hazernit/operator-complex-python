@@ -6,7 +6,7 @@
 
 ## Реализованные связи
 
-Срез [`3130e91`](https://github.com/Hazernit/operator-complex-python/commit/3130e91b449dfd1878d36cb0f015089e0fa4b282) от 19.12.2026. Стрелки внутри каждого сценария показывают вызовы или передачу данных. Пунктиром выделен сетевой обмен через тестовый драйвер.
+Схема учитывает изменения после [исходного аудита](COMPONENT_READINESS.md). Пунктиром выделен обмен через тестовый драйвер.
 
 ```mermaid
 flowchart LR
@@ -15,19 +15,27 @@ flowchart LR
     P["Прямой запуск"] --> D
     D --> S["OperatorService → MockAdapter"]
     D --> T["Локальные записи TXT"]
-    B["FastAPI · память процесса"] -. REST / WS .-> H["Драйвер tests/integration"]
+    B["FastAPI · Dashboard v1"] -. REST / WS .-> H["Драйвер tests/integration"]
     H -. JSON .-> C["DashboardV1Client"]
     F["Локальные фикстуры"] --> C
     C --> Q["Учебная таблица Qt"]
     W["React dist + JSON"] --> R["Браузер"]
     W --> E["Отдельный прототип Qt WebEngine"]
+    E -. "Интеграция #155" .-> D
+    D --> G["Провайдер маятника · Linux"]
+    G --> Z["Gazebo Harmonic"]
+    G --> V["Dashboard v2 · отдельный поток"]
+    V -->|HTTP| D
+    B --> DB["PostgreSQL по выбору для v1"]
 ```
 
-- **Desktop.** `main.py`, `python -m operator_stub`, `python -m frontend` и `operator-stub` из wheel сходятся в [одной функции](../operator_stub/__main__.py). Сохраняются `bootstrap.py` и исходные запускатели. [Окно](../operator_stub/ui.py) владеет таймером и локальными подключениями, [сервис](../operator_stub/service.py) — состоянием и адаптерами. При закрытии окно снимает ручной ввод, останавливает таймер и отключает модели. Оформление уже вынесено в `frontend.desktop.design`. Старый импорт остаётся через [реэкспорт](../operator_stub/design.py). Два допустимых перехода между пакетами и отсутствие циклов проверяет [тест границ](../tests/test_component_layout.py).
+- **Desktop.** `main.py`, `python -m operator_stub`, `python -m frontend` и `operator-stub` из wheel сходятся в [одной функции](../operator_stub/__main__.py). Сохраняются `bootstrap.py` и исходные запускатели. [Окно](../operator_stub/ui.py) владеет таймером и локальными подключениями, [сервис](../operator_stub/service.py) — состоянием и адаптерами. При закрытии окно снимает ручной ввод, останавливает таймер и отключает модели. Оформление уже вынесено в `frontend.desktop.design`. Старый импорт остаётся через [реэкспорт](../operator_stub/design.py). Допустимые переходы между пакетами и отсутствие циклов проверяет [тест границ](../tests/test_component_layout.py).
 - **Launcher.** После [PR #140](https://github.com/Hazernit/operator-complex-python/pull/140) пользователь может открыть [Launcher](../launcher/App.axaml.cs) без аргументов и нажать «Запустить приложение». [Автопоиск](../launcher/Services/DesktopBundle.cs) использует только штатную раскладку распакованного комплекта для текущей ОС. Явный локальный `--desktop-executable` имеет приоритет, для запуска из исходников передаётся ещё `--desktop-arg` с путём к `main.py`. [Mutex](../launcher/Program.cs) ограничивает интерактивный Launcher одним экземпляром на пользователя. Обычный Desktop удерживает `QLockFile` в локальном профиле до выхода, включая прямой запуск. Занятый профиль даёт код 4 без нового ready. Это ещё не блокировка по идентификатору установки из [#99](https://github.com/Hazernit/operator-complex-python/issues/99).
-- **FastAPI.** [Модульный монолит](../backend/main.py) разворачивается отдельно. Один Uvicorn на `127.0.0.1`, один репозиторий в памяти, без аутентификации и общей БД. Остановку инициирует пользователь или тест, который запустил сервер. Перезапуск меняет `stream_id`. При остановке [демо](../backend/demo.py) обработчик `lifespan` отменяет задачу воспроизведения. [Снимок](../backend/vehicles/router.py) доступен через `GET /api/v1/vehicles`, [поток](../backend/live.py) через `/api/v1/telemetry/live?stream_id=…&after=…` при поддержке `TelemetryRepository`. Оба канала предназначены только для чтения.
+- **FastAPI.** [Backend](../backend/README.md) работает на loopback. У Dashboard v1 по умолчанию данные в памяти и новая эпоха при перезапуске. [PostgreSQL](../backend/vehicles/postgres.py) позволяет сохранять поток и историю. Оба транспорта предназначены для чтения. [Реализация WebSocket](../backend/live.py) проверяет тип сообщения и непрерывность курсора, отклоняет записи клиента и освобождает ожидания при отключении.
 - **Dashboard.** [Клиент](../operator_stub/dashboard_v1.py) применяет снимок и последовательные обновления. Пропуск, новая эпоха или `resync_required` требуют нового снимка. `--dashboard-fixture` воспроизводит данные без сети. HTTP, WebSocket и доставку в учебную таблицу связывает [интеграционный тест](DASHBOARD_INTEGRATION_DEMO.md). В основном окне и на карте штатного сетевого источника пока нет.
-- **Web.** [React](../frontend/web/README.md) читает собранные Vite метаданные трёх записей. В браузере доступны экспорт JSON и сохранение настроек. Отдельный [просмотрщик WebEngine](../frontend/desktop/recordings_webengine.py) использует локальную схему `operator-recordings://panel/` и временный профиль. Он блокирует внешние переходы и скачивания. Жизненным циклом просмотра управляет отдельное приложение Qt. В основное окно просмотрщик не встроен. FastAPI и симулятор ему не требуются.
+- **Web.** [React](../frontend/web/README.md) читает локальные метаданные трёх записей. Доступны просмотр и экспорт отчёта в браузере или в [прототипе Qt WebEngine](../frontend/desktop/README.md). Основное окно сохраняет автономные режимы.
+- **Занятие Gazebo.** [Страница маятника](../operator_stub/gazebo_lesson.py) запускает [провайдер](../backend/simulation/pendulum.py) в отдельной группе процессов на Linux. Она получает снимки v2 по HTTP и показывает проекцию X. При выходе из раздела провайдер останавливается. [Проверка](../tests/integration/gazebo_pendulum_smoke.py) также читает кадр WebSocket.
+- **Runtime.** [Менеджер](../runtime/README.md) проверяет план и артефакты, запускает зависимости в согласованном порядке и освобождает ресурсы с подтверждённым владельцем. Его [тестовый хост](../tests/runtime-host/) работает отдельно от штатной пары Launcher и Desktop.
 
 ### Где заканчивается ответственность Launcher
 
@@ -73,22 +81,23 @@ flowchart TD
 | Installer → Manager → Launcher и провайдеры (план) | [#97](https://github.com/Hazernit/operator-complex-python/issues/97) разделяет идентификаторы установки, запуска и поколения. До старта отклонять неизвестную основную версию, неверный путь, цикл и пропущенную обязательную зависимость. В сессии отклонять чужие или устаревшие события. Прогонять общий набор положительных и отрицательных примеров в Python и .NET |
 | Поставщик обновления → установленный комплект (план) | [#106](https://github.com/Hazernit/operator-complex-python/issues/106) проверяет совместимость Launcher, Desktop, менеджера, провайдера, API, уроков и данных как набора. Подготовить N+1 рядом с N с проверкой источника, подписи, хешей и платформы. Вне занятия сохранить данные, атомарно переключить набор, проверить ready и чтение записей. При отказе вернуть N с согласованной копией данных |
 
-**Блокер живой телеметрии.** [Схема v1](../contracts/dashboard/v1/vehicle.schema.json), [модель Backend](../backend/vehicles/models.py) и клиент допускают `source` только `fixture` или `recording`. Прежде чем передавать живую локальную симуляцию через Dashboard, согласовать для [#104](https://github.com/Hazernit/operator-complex-python/issues/104) версию формата с явным источником и примерами для обеих сторон. Добавление нового значения перечисления требует новой версии по [правилам v1](dashboard-v1.md). Независимые форматы Runtime из [#97](https://github.com/Hazernit/operator-complex-python/issues/97) эту задачу не решают.
+**Версии телеметрии.** [Dashboard v1](dashboard-v1.md) сохраняет источники `fixture` и `recording`. Для `simulation` введён [Dashboard v2](dashboard-v2.md) с отдельными маршрутами и курсором. [Runtime v1](runtime-v1.md) описывает жизненный цикл компонентов.
 
 ## Границы изменений
 
 Сохраняем один репозиторий, модульный Backend, локальную модель и совместимые импорты. Контракты в `contracts/` остаются спецификациями. Новые связи проходят через согласованные интерфейсы без импорта внутренних модулей соседнего компонента. Замена работающей части требует отдельного обоснования, сравнительных тестов и пути отката. Изменения принятых границ оформляются отдельным ADR. Физическое оборудование, серверные команды управления и автоматическое расширение объёма старых задач в аудит не входят.
 
-Go, PostgreSQL, Docker/Compose и учебный Kubernetes остаются отдельными направлениями по [стеку](TECH_STACK.md). Для обычного Desktop их установка не требуется. [Матрица](COMPONENT_READINESS.md) связывает состояние каталогов с проверками и артефактами.
+Go, Docker/Compose и учебный Kubernetes остаются отдельными направлениями по [стеку](TECH_STACK.md). Для обычного Desktop их установка не требуется. [Матрица](COMPONENT_READINESS.md) связывает состояние каталогов с проверками и артефактами.
 
 ## Карта репозитория
 
 ```text
-frontend/       # вход Desktop, оформление Qt, отдельные Web и WebEngine
-backend/        # API Dashboard в памяти
-contracts/      # спецификации и примеры Dashboard v1
+frontend/       # вход Desktop, оформление Qt, Web и прототип WebEngine
+backend/        # API Dashboard v1/v2, хранилища и провайдер маятника
+contracts/      # Dashboard, Runtime v1 и проект учебных документов
 adapters/       # пока README, действующие модели в operator_stub/adapters/
-simulation/     # пока README, эксперимент описан в docs/research/
+simulation/     # инструкция запуска, сцена и провайдер в backend/simulation/
+runtime/        # библиотека Runtime Manager для .NET 10
 launcher/       # Avalonia, локальный запуск Desktop
 installer/      # пока README
 infrastructure/ # пока README
@@ -99,3 +108,9 @@ operator_stub/  # совместимый runtime 0.4 до миграции
 ```
 
 Подкаталоги, не существующие в Git, являются целевыми. README в новом каталоге — документация границы, не реализация. См. [стек](TECH_STACK.md) и [ADR-001](ADR-001-component-architecture.md).
+
+## Единое рабочее пространство и профили установки
+
+[Согласованный визуальный ориентир Khokhloma и сценарий Desktop → Simulation](UNIFIED_DESKTOP_SIMULATION_UX.md). Desktop и Simulation — два профиля установки одного продукта; пользователь открывает симуляцию из основного Desktop, а запуском и завершением внутренней учебной среды управляет Runtime Manager. Это целевое поведение #97–104, не заявление о текущей готовности.
+
+Для #141 действует [первый макет и критерии визуальной приёмки](KHOKHLOMA_VISUAL_ACCEPTANCE.md). [Проверка отображения TurtleBot3](research/gazebo-display-baseline-2026-12-19.md) относится к отдельному стенду. Из Desktop проверялся запуск [маятника](../simulation/README.md).

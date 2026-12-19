@@ -7,13 +7,14 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 
 try:
     import PySide6
     from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QPoint, QRect, QRectF, Qt, QTimer
+    from PySide6.QtGui import QPainter, QPicture
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QDialogButtonBox, QListWidget
 except ImportError:
@@ -172,6 +173,58 @@ class WorkspaceTests(unittest.TestCase):
         self.assertFalse(window.map.multi_platform)
         self.assertFalse(window.start_button.isEnabled())
 
+    def test_gazebo_timeout_clears_reading_and_ignores_late_poll(self):
+        window = self.window
+        window._open_gazebo_lesson()
+        page = window._gazebo_page
+        from PySide6.QtCore import QProcess
+
+        page._started_at = 10.0
+        page._port = 12345
+        with patch.object(page, "_process") as worker, patch.object(page, "_network") as network:
+            worker.state.return_value = QProcess.ProcessState.Running
+            worker.canReadLine.return_value = False
+            with patch("operator_stub.gazebo_lesson.monotonic", return_value=11.0 + page.START_TIMEOUT_S):
+                page._poll()
+            self.assertIn("одометрию", page.status.text())
+            self.assertIsNone(page.track.x_m)
+            worker.closeWriteChannel.assert_called_once()
+            page._ready = True
+            page._poll()
+            worker.state.return_value = QProcess.ProcessState.NotRunning
+            page._finished()
+            page._stopping = False
+            page._poll()
+            network.get.assert_not_called()
+        self.assertTrue(page.launch_button.isEnabled())
+        self.assertIsNone(page._group)
+        window._close_gazebo_lesson()
+
+    def test_unavailable_gazebo_does_not_replace_a_local_recording(self):
+        window = self.window
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')
+        window._seek_recording(500)
+        player = window._replays[window.selected_id]
+        position = player.time_s
+
+        with tempfile.TemporaryDirectory() as directory:
+            missing = str(Path(directory) / "missing-python")
+            with patch.dict(os.environ, {"OPERATOR_SIMULATION_PYTHON": missing}):
+                QTest.mouseClick(window.gazebo_lesson_button, Qt.MouseButton.LeftButton)
+                page = window._gazebo_page
+                self.assertIs(window._workspace_pages.currentWidget(), page)
+                QTest.mouseClick(page.launch_button, Qt.MouseButton.LeftButton)
+                self.assertIsNone(page._group)
+                self.assertIsNone(page.track.x_m)
+                self.assertTrue(page.launch_button.isEnabled())
+                self.assertFalse(page.stop_button.isEnabled())
+
+        window._close_gazebo_lesson()
+        self.assertEqual(window._workspace_pages.currentIndex(), 0)
+        self.assertEqual(window._workspace_mode, 'sensors')
+        self.assertIs(window._replays[window.selected_id], player)
+        self.assertEqual(player.time_s, position)
+
     def test_enter_on_recording_card_keeps_playhead_and_read_only_controls(self):
         window = self.window
         window._select_platform('demo-uav')
@@ -211,6 +264,39 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(set(window.map._visible_platforms()), {original})
         window._set_workspace('fleet_map')
         self.assertFalse(window.map.multi_platform)
+
+    def test_map_labels_follow_recording_source_and_ignore_demo_staleness(self):
+        window = self.window
+        window.load_sensor_file(Path(__file__).resolve().parents[1] / 'examples' / 'lidar-room.txt')
+        window.state.telemetry_age_s = 8.5
+        window._refresh()
+
+        picture = QPicture()
+        painter = QPainter(picture)
+        try:
+            observed = Mock(wraps=painter)
+            map_widget = window.map
+            map_widget._hover = None
+            map_widget._draw_marker(observed, window.selected_id, map_widget._visible_selected())
+            self.assertEqual(observed.drawText.call_args.args[-1], 'Позиция из TXT')
+            map_widget._draw_footer(observed)
+            self.assertIn('Локальные координаты (TXT)', observed.drawText.call_args.args[-1])
+            map_widget._hover = map_widget._viewport_rect().center()
+            map_widget._draw_footer(observed)
+            caption = observed.drawText.call_args.args[-1]
+            self.assertTrue(caption.startswith('TXT · X '))
+            self.assertIn(' Y ', caption)
+            self.assertIn(f' м   ·   {map_widget.zoom:.0%}', caption)
+
+            QTest.mouseClick(window.return_simulation_button, Qt.MouseButton.LeftButton)
+            map_widget._hover = map_widget._viewport_rect().center()
+            map_widget._draw_footer(observed)
+            self.assertTrue(observed.drawText.call_args.args[-1].startswith('X '))
+            map_widget._hover = None
+            map_widget._draw_footer(observed)
+            self.assertIn('Локальные координаты (ДЕМО)', observed.drawText.call_args.args[-1])
+        finally:
+            painter.end()
 
     def test_typing_search_never_drives_and_releases_previous_hold(self):
         window = self.window

@@ -145,6 +145,11 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
 
     def finish(ok: bool, message: str) -> None:
         timeout.stop()
+        if screenshot is not None:
+            screenshot.parent.mkdir(parents=True, exist_ok=True)
+            if not view.grab().save(str(screenshot)):
+                message += " Could not save the WebEngine screenshot."
+                ok = False
         print(message, flush=True)
         view.close()
         app.exit(0 if ok else 1)
@@ -161,7 +166,9 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
         ("history layout", f"{history} && {rows} === 2", """
             const root = document.documentElement;
             const table = document.querySelector('.table-scroll');
-            if (root.scrollWidth !== root.clientWidth || table.scrollWidth !== table.clientWidth) return 'overflow';
+            if (root.scrollWidth !== root.clientWidth || table.scrollWidth !== table.clientWidth) {
+                return `page ${root.scrollWidth}/${root.clientWidth}px, table ${table.scrollWidth}/${table.clientWidth}px`;
+            }
             document.querySelector('[aria-label="Следующая страница"]').click();
         """),
         ("history page two", f"{history} && {rows} === 1", visit("overview")),
@@ -179,11 +186,6 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
         if view.url().toString() != f"{PANEL_URL}#recordings":
             finish(False, "An external navigation escaped the local page.")
             return
-        if screenshot is not None:
-            screenshot.parent.mkdir(parents=True, exist_ok=True)
-            if not view.grab().save(str(screenshot)):
-                finish(False, "Could not save the WebEngine screenshot.")
-                return
         finish(True, "Qt WebEngine smoke passed: 320px layout, local JSON, sections, restored pagination, "
                      "chart metric, report preview and blocked external URL.")
 
@@ -191,8 +193,8 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
         nonlocal step
         if not timeout.isActive():
             return
-        if result == "overflow":
-            finish(False, "Horizontal overflow at a 320px WebEngine window.")
+        if isinstance(result, str):
+            finish(False, f"Horizontal overflow at a 320px WebEngine window: {result}.")
             return
         if result is True:
             if step == 1:

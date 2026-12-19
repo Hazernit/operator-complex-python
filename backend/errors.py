@@ -24,3 +24,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(SourceUnavailable)
     async def source_unavailable(request: Request, error: SourceUnavailable) -> JSONResponse:
         return JSONResponse(status_code=503, content={"detail": "Учебный источник недоступен"})
+
+    @app.exception_handler(Exception)
+    async def internal_error(request: Request, error: Exception) -> JSONResponse:
+        return JSONResponse(status_code=500, content={"detail": "Внутренняя ошибка сервера"})

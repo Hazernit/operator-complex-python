@@ -14,7 +14,7 @@
 | WebSocket [#3](https://github.com/Hazernit/operator-complex-python/issues/3) | [Поток](../backend/live.py) доступен через `/api/v1/telemetry/live` по `stream_id` и `after`. | Реальный WebSocket сообщает обновления между снимком и подпиской и после подключения. Проверяются исчерпание буфера, разрывы и смена сессии. |
 | Dashboard [#7](https://github.com/Hazernit/operator-complex-python/issues/7) | `DashboardV1Client` и Qt-окно фикстур в `main` после [PR #69](https://github.com/Hazernit/operator-complex-python/pull/69) и [PR #80](https://github.com/Hazernit/operator-complex-python/pull/80). Клиент разбирает сообщения, а ввод-вывод и часы ему предоставляет вызывающий код. | Тестовый драйвер выполняет HTTP и WebSocket, повторяет синхронизацию и передаёт модель в Qt. |
 | Отображение [#6](https://github.com/Hazernit/operator-complex-python/issues/6) | Локальная карта нескольких платформ принята в [PR #37](https://github.com/Hazernit/operator-complex-python/pull/37). Сетевая привязка рабочей области отсутствует. | Сетевые значения проверены в таблице окна учебной телеметрии через сигнал Qt. Основное окно и карта запускаются в автономном smoke. |
-| React-панель | В `frontend/web/` доступна отдельная локальная панель записей. | Панель записей не подключена к Dashboard v1 и не участвует в сценарии #10. |
+| React-панель | Каталог и отчёты доступны в браузере и [прототипе Qt WebEngine](../frontend/desktop/README.md). | Панель использует локальные данные. В #10 проверяется сетевой путь v1. Для маятника предусмотрена [проверка v2](../simulation/README.md). |
 
 ## Подготовка
 

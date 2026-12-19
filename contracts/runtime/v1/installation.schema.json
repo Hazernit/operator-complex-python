@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazernit.github.io/operator-complex-python/contracts/runtime/v1/installation.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "installation_id",
+    "release_id",
+    "target",
+    "profile",
+    "components"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "kind": {
+      "const": "installation"
+    },
+    "installation_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "release_id": {
+      "$ref": "common.schema.json#/$defs/release_id"
+    },
+    "target": {
+      "$ref": "common.schema.json#/$defs/target"
+    },
+    "profile": {
+      "$ref": "common.schema.json#/$defs/profile"
+    },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/component_id"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/component_version"
+      }
+    }
+  }
+}
