@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 20:58 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:03 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 24
+## Принято в main · 25
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #135](https://github.com/Hazernit/operator-complex-python/pull/135) | docs(qa): приёмка Ubuntu 24.04 x64 и Launcher &#8594; Desktop на DEV r115 | 19.12  21:03 |
 | [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | 19.12  20:42 |
 | [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | 19.12  20:41 |
 | [PR #93](https://github.com/Hazernit/operator-complex-python/pull/93) | Добавить поток учебной телеметрии Dashboard v1 (&#35;3) | 19.12  20:39 |
@@ -41,8 +42,8 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [4c9ba20](https://github.com/Hazernit/operator-complex-python/actions/runs/50519126353) | Desktop dev releases | Успешно |
-| [4c9ba20](https://github.com/Hazernit/operator-complex-python/actions/runs/50518879387) | Linux source launcher | Успешно |
-| [4c9ba20](https://github.com/Hazernit/operator-complex-python/actions/runs/50518879380) | Python tests | Успешно |
+| [2b93a73](https://github.com/Hazernit/operator-complex-python/actions/runs/50521066338) | Linux source launcher | В работе |
+| [2b93a73](https://github.com/Hazernit/operator-complex-python/actions/runs/50521066355) | Python tests | В очереди |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
 ## Открытые PR · 3
