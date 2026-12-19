@@ -40,8 +40,8 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518735494) | Desktop dev releases | В работе |
-| [4c9ba20](https://github.com/Hazernit/operator-complex-python/actions/runs/50518879387) | Linux source launcher | В работе |
+| [4c9ba20](https://github.com/Hazernit/operator-complex-python/actions/runs/50518988581) | Desktop dev releases | В работе |
+| [4c9ba20](https://github.com/Hazernit/operator-complex-python/actions/runs/50518879387) | Linux source launcher | Успешно |
 | [4c9ba20](https://github.com/Hazernit/operator-complex-python/actions/runs/50518879380) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
