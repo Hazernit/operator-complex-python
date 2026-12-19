@@ -7,7 +7,7 @@ from backend.vehicles.models import Vehicle, VehiclesSnapshot
 
 @pytest.mark.parametrize("change", [
     {"schema_version": 2}, {"schema_version": True}, {"schema_version": 1.0}, {"schema_version": "1"},
-    {"stream_id": " \t"}, {"stream_id": 1}, {"sequence": True}, {"sequence": -1},
+    {"stream_id": " \t"}, {"stream_id": "\x1c"}, {"stream_id": 1}, {"sequence": True}, {"sequence": -1},
     {"sequence": 1.0}, {"sequence": "0"}, {"vehicles": None}, {"vehicles": {}},
 ])
 def test_invalid_envelope(change):
@@ -23,7 +23,7 @@ def test_different_labels_do_not_make_duplicate_ids_valid():
 
 
 @pytest.mark.parametrize("change", [
-    {"id": ""}, {"id": " \t"}, {"label": None}, {"source": "other"},
+    {"id": ""}, {"id": " \t"}, {"id": "\x1c"}, {"label": None}, {"label": "\ud800"}, {"source": "other"},
     {"observed_at": 0}, {"observed_at": "20261212T120001Z"},
     {"observed_at": "2026-02-29T12:00:00Z"}, {"observed_at": "2026-12-12T12:00:00+00:00"},
     {"observed_at": "2026-12-12T12:00:00Z\n"}, {"position": {"x_m": 1}},
