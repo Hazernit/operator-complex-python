@@ -7,10 +7,11 @@
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 19
+## Принято в main · 20
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #94](https://github.com/Hazernit/operator-complex-python/pull/94) | feat(backend): снимок Dashboard v1 через GET /api/v1/vehicles | 19.12  20:35 |
 | [PR #114](https://github.com/Hazernit/operator-complex-python/pull/114) | Отчёт команды и распределение задач в Excel | 19.12  20:33 |
 | [PR #112](https://github.com/Hazernit/operator-complex-python/pull/112) | feat(contracts): выделить схемы Dashboard v1 для ревью | 19.12  20:29 |
 | [PR #110](https://github.com/Hazernit/operator-complex-python/pull/110) | Недельный отчёт и согласование галереи README | 14.12  06:10 |
@@ -35,8 +36,8 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [b6e101f](https://github.com/Hazernit/operator-complex-python/actions/runs/50518103057) | Desktop dev releases | В очереди |
-| [9c0bec1](https://github.com/Hazernit/operator-complex-python/actions/runs/50518115789) | Linux source launcher | В очереди |
+| [b6e101f](https://github.com/Hazernit/operator-complex-python/actions/runs/50518103057) | Desktop dev releases | В работе |
+| [9c0bec1](https://github.com/Hazernit/operator-complex-python/actions/runs/50518115789) | Linux source launcher | В работе |
 | [9c0bec1](https://github.com/Hazernit/operator-complex-python/actions/runs/50518115856) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
