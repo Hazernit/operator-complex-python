@@ -63,10 +63,11 @@
 | [64d8722](https://github.com/Hazernit/operator-complex-python/actions/runs/50534498361) | Python tests | Успешно |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
-## Открытые PR · 6
+## Открытые PR · 7
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #157](https://github.com/Hazernit/operator-complex-python/pull/157) | docs: обязательный визуальный референс Khokhloma для &#35;141 и &#35;155 | Открыт |
 | [PR #156](https://github.com/Hazernit/operator-complex-python/pull/156) | docs: подтвердить отображение TurtleBot3 на Ubuntu (Refs &#35;24) | Открыт |
 | [PR #153](https://github.com/Hazernit/operator-complex-python/pull/153) | Добавить модель воспроизведения учебной записи (Refs &#35;8) | Открыт |
 | [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
