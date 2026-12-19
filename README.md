@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 02:00 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 02:02 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -69,10 +69,11 @@
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481165) | Python tests | Успешно |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
-## Открытые PR · 7
+## Открытые PR · 8
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #165](https://github.com/Hazernit/operator-complex-python/pull/165) | Приёмка общей карты и производительности каталога &#183; Refs &#35;6, &#35;92 | Открыт |
 | [PR #164](https://github.com/Hazernit/operator-complex-python/pull/164) | Учебная телеметрия в Desktop с запуском локального Backend &#183; Refs &#35;7 | Открыт |
 | [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
 | [PR #163](https://github.com/Hazernit/operator-complex-python/pull/163) | Проверяемый запуск TurtleBot3 Waffle в Gazebo Harmonic &#183; Refs &#35;30 | Открыт |
