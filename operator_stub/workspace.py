@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QScrollArea, QSlider, QSplitter, QTabWidget, QTableWidget, QTextEdit,
     QVBoxLayout, QWidget,
 )
-from .design import FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
+from .design import COLORS, FleetCardWidget, MOTION, PlatformDelegate, Sparkline, icon
 from .map_widget import MapWidget
 from .models import MISSION_RUNNING, Point
 from .presentation import metric_value, warnings_for
@@ -99,7 +99,7 @@ class WorkspaceMixin:
     def _build_sidebar(self):
         sidebar=QWidget(objectName='sidebar');sidebar.setMinimumWidth(226);sidebar.setMaximumWidth(246)
         side=QVBoxLayout(sidebar);side.setContentsMargins(14,16,14,14);side.setSpacing(6)
-        brand=QHBoxLayout();mark=text('');mark.setPixmap(icon('route','#6257d5',24).pixmap(24,24));brand.addWidget(mark);brand.addWidget(text('Оператор','brand'));brand.addStretch();side.addLayout(brand)
+        brand=QHBoxLayout();mark=text('');mark.setPixmap(icon('route',COLORS['accent'],24).pixmap(24,24));brand.addWidget(mark);brand.addWidget(text('Оператор','brand'));brand.addStretch();side.addLayout(brand)
         side.addWidget(text('Университетский проект № 4','sidebarNote'))
         side.addSpacing(4)
         caption=QHBoxLayout();caption.addWidget(text('ПЛАТФОРМЫ','section'));caption.addStretch();self.fleet_count=text('','sidebarNote');caption.addWidget(self.fleet_count);side.addLayout(caption)
@@ -216,7 +216,7 @@ class WorkspaceMixin:
         table.verticalHeader().hide();table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers);table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows);table.setAlternatingRowColors(True);table.setShowGrid(False);table.verticalHeader().setDefaultSectionSize(34)
 
     def _empty_page(self,symbol,title,description):
-        w=QWidget();v=QVBoxLayout(w);v.setContentsMargins(28,24,28,24);v.addStretch();pic=text('');pic.setPixmap(icon(symbol,'#a8a2db',48).pixmap(48,48));pic.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(pic)
+        w=QWidget();v=QVBoxLayout(w);v.setContentsMargins(28,24,28,24);v.addStretch();pic=text('');pic.setPixmap(icon(symbol,COLORS['accent'],48).pixmap(48,48));pic.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(pic)
         h=text(title,'inspectorTitle');h.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(h)
         d=text(description,'muted',True);d.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(d);v.addStretch();return w
 
@@ -322,7 +322,7 @@ class WorkspaceMixin:
             age=s.telemetry_age_s;stale=s.connected and (age is None or age>2)
             critical=any(w.level=='CRITICAL' for w in warnings_for(s))
             status='TXT · запись' if rp else 'Отключено' if not s.connected else 'Устаревшие данные' if stale else s.mode
-            color='#6257d5' if rp else '#9295a1' if not s.connected else '#b43d46' if critical else '#976715' if stale else '#23735c'
+            color=COLORS['accent'] if rp else COLORS['neutral'] if not s.connected else COLORS['danger'] if critical else COLORS['warning'] if stale else COLORS['success']
             data={'kind':s.info.kind,'id':s.info.id,'name':s.info.name.replace(' — заглушка',''),'status':status,'color':color,'metrics':('Данные из файла' if rp else f'Заряд {self._percent_text(s,"battery_percent")}   ·   Связь {self._percent_text(s,"link_quality_percent")}')}
             if item.data(Qt.ItemDataRole.UserRole+1)!=data:item.setData(Qt.ItemDataRole.UserRole+1,data)
         self.platform_list.viewport().update()
@@ -334,7 +334,9 @@ class WorkspaceMixin:
             self.fleet_card.selected_kind=state.info.kind
             self.fleet_card.update()
         result,error=(('TXT · управление отключено',False) if player else self._command_results.get(self.selected_id,('Ожидание команды',False)));self.command_status.setText(result);self.command_status.setToolTip(result)
-        self.command_status.setStyleSheet('color: #b43d46; background: #fff1f2; padding: 9px; border-radius: 6px;' if error else '')
+        self.command_status.setStyleSheet(
+            f"color: {COLORS['danger']}; background: {COLORS['danger_soft']}; padding: 9px; border-radius: 6px;" if error else ''
+        )
         self.route_points.setVisible(player is None)
         self.mission_progress.setVisible(player is None)
         if player:self.route_info.setText('TXT · траектория из файла')
