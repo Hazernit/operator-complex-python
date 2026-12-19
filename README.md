@@ -56,14 +56,15 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532387795) | Desktop dev releases | Успешно |
-| [6dd10f5](https://github.com/Hazernit/operator-complex-python/actions/runs/50532967672) | Linux source launcher | В работе |
+| [6dd10f5](https://github.com/Hazernit/operator-complex-python/actions/runs/50532967672) | Linux source launcher | Успешно |
 | [6dd10f5](https://github.com/Hazernit/operator-complex-python/actions/runs/50532967912) | Python tests | В работе |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 6
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #154](https://github.com/Hazernit/operator-complex-python/pull/154) | feat: запускать сцену маятника Gazebo из Desktop (Refs &#35;104) | Открыт |
 | [PR #146](https://github.com/Hazernit/operator-complex-python/pull/146) | Предложить учебные контракты данных v1 и адаптеры | Открыт |
 | [PR #153](https://github.com/Hazernit/operator-complex-python/pull/153) | Добавить модель воспроизведения учебной записи (Refs &#35;8) | Открыт |
 | [PR #151](https://github.com/Hazernit/operator-complex-python/pull/151) | fix(desktop): показывать источник координат TXT на карте (Refs &#35;6) | Открыт |
