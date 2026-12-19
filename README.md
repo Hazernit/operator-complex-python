@@ -39,7 +39,7 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [9c0bec1](https://github.com/Hazernit/operator-complex-python/actions/runs/50518303264) | Desktop dev releases | Успешно |
-| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554614) | Linux source launcher | В работе |
+| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554614) | Linux source launcher | Успешно |
 | [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554561) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
@@ -47,9 +47,9 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | Открыт |
-| [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | Открыт |
 | [PR #131](https://github.com/Hazernit/operator-complex-python/pull/131) | feat: учебная симуляция жизненного цикла БПЛА и состояния аккумулятора | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
+| [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | Открыт |
+| [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
