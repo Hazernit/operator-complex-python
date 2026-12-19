@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 20:40 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 20:41 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -38,18 +38,17 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518682793) | Desktop dev releases | В работе |
+| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518735494) | Desktop dev releases | В работе |
 | [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554614) | Linux source launcher | Успешно |
-| [38a3502](https://github.com/Hazernit/operator-complex-python/actions/runs/50518554561) | Python tests | В работе |
+| [15d7883](https://github.com/Hazernit/operator-complex-python/actions/runs/50518763655) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
-## Открытые PR · 4
+## Открытые PR · 3
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #131](https://github.com/Hazernit/operator-complex-python/pull/131) | feat: учебная симуляция жизненного цикла БПЛА и состояния аккумулятора | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
 | [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | Открыт |
-| [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
