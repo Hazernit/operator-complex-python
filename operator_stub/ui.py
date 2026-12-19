@@ -599,6 +599,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         if not manual:
             self.keyboard_checkbox.setToolTip('Ручное управление недоступно в возможностях адаптера.')
         flight = state.flight_state is not None
+        self.flight_box.setEnabled(flight)
         self.flight_box.setVisible(flight)
         if flight:
             ready = state.connected and not stale and bool(state.info.capabilities)

@@ -59,6 +59,20 @@ def divider():
     return QFrame(objectName='divider')
 
 
+class _PlatformList(QListWidget):
+    def keyPressEvent(self, event):
+        # Native item activation differs on macOS. Handle both Enter keys here
+        # so only the platform list consumes them, never search or dialog fields.
+        if (event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                and event.modifiers() in (Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.KeypadModifier)):
+            item = self.currentItem()
+            if item is not None and not item.isHidden() and not event.isAutoRepeat():
+                self.itemActivated.emit(item)
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+
 class WorkspaceMixin:
     def _fit_inspector(self, height):
         compact = height < 540
@@ -132,7 +146,7 @@ class WorkspaceMixin:
         side.addSpacing(4)
         caption=QHBoxLayout();caption.addWidget(text('ПЛАТФОРМЫ','section'));caption.addStretch();self.fleet_count=text('','sidebarNote');caption.addWidget(self.fleet_count);side.addLayout(caption)
         self.platform_search=QLineEdit();self.platform_search.setPlaceholderText('Найти платформу…');self.platform_search.setClearButtonEnabled(True);self.platform_search.setAccessibleName('Поиск платформ по имени, типу и идентификатору');self.platform_search.textChanged.connect(self._filter_platforms);side.addWidget(self.platform_search)
-        self.platform_list=QListWidget();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(0)
+        self.platform_list=_PlatformList();self.platform_list.setItemDelegate(PlatformDelegate(self.platform_list));self.platform_list.setSpacing(0)
         self.platform_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.platform_list.setAccessibleName('Платформы комплекса')
         for platform_id,state in self.service.platforms.items():
@@ -141,6 +155,8 @@ class WorkspaceMixin:
         self.platform_list.setMinimumHeight(100)
         side.addWidget(self.platform_list,1)
         self.platform_list.currentItemChanged.connect(self._selection_changed)
+        self.platform_list.itemClicked.connect(self._open_platform_card)
+        self.platform_list.itemActivated.connect(self._open_platform_card)
         self.search_empty=text('Платформы не найдены','muted',True);self.search_empty.hide();side.addWidget(self.search_empty)
         self.fleet_card=FleetCardWidget(lambda:self._set_workspace('fleet_map'),self._select_platform_by_kind)
         side.addWidget(self.fleet_card)
@@ -267,6 +283,15 @@ class WorkspaceMixin:
         w=QWidget();v=QVBoxLayout(w);v.setContentsMargins(28,24,28,24);v.addStretch();pic=text('');pic.setPixmap(icon(symbol,COLORS['accent'],48).pixmap(48,48));pic.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(pic)
         h=text(title,'inspectorTitle');h.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(h)
         d=text(description,'muted',True);d.setAlignment(Qt.AlignmentFlag.AlignCenter);v.addWidget(d);v.addStretch();return w
+
+    def _open_platform_card(self, item):
+        was_fleet = self._workspace_mode == 'fleet_map'
+        self.platform_list.setCurrentItem(item)
+        mode = 'sensors' if self.selected_id in self._replays else 'map'
+        if self._workspace_mode != mode:
+            self._set_workspace(mode)
+        if was_fleet and mode == 'map':
+            self.map.fit_map()
 
     def _select_platform_by_kind(self, kind):
         for pid, state in self.service.platforms.items():
