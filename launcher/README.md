@@ -23,6 +23,29 @@ dotnet run --project launcher/OperatorComplex.Launcher.csproj -- --desktop-execu
 
 По [контракту #39](https://github.com/Hazernit/operator-complex-python/issues/39#issuecomment-7656402786) Launcher добавляет `--launcher-ready-file` и `--launcher-launch-id` в отдельную попытку запуска. Desktop атомарно записывает JSON v1 после показа окна и входа в цикл Qt. Launcher сверяет UUID и состояние дочернего процесса, удаляет временные данные этой попытки и завершает только собственный незавершённый процесс при сбое или отмене. Журнал хранит этапы и коды результата без командных строк и содержимого манифеста.
 
+## Linux x64
+
+**DEV из GitHub Releases.** Распакуйте оба Linux-архива одного тега в одну папку, сохраняя разрешения и вложенные каталоги. В этой папке выполните:
+
+```sh
+./launcher/OperatorComplex.Launcher \
+  --desktop-executable "$PWD/OperatorComplexNewInterface/OperatorComplexNewInterface"
+```
+
+Исполняемый файл Desktop можно открыть напрямую через «Запустить» в GNOME Files. Для запуска через Launcher из другого каталога укажите полные пути к обоим файлам. Кавычки нужны и для путей с пробелами. Python и .NET входят в соответствующие DEV-комплекты. Оставьте `launcher.manifest.json` рядом с Launcher и `_internal` рядом с Desktop.
+
+**Исходники.** Из корня checkout с работающими Python ≥3.11, venv, системными библиотеками Qt и SDK из [global.json](../global.json) выполните:
+
+```sh
+sh run-linux.sh --setup-only
+dotnet run --project launcher/OperatorComplex.Launcher.csproj -c Release -- \
+  --desktop-executable "$PWD/.venv/bin/python" --desktop-arg "$PWD/main.py"
+```
+
+Без параметров Launcher не ищет соседний Desktop. Кнопка завершает три проверки манифеста и оставляет окно открытым. При переданном пути дождитесь запуска Desktop и автоматического закрытия Launcher. Не открывайте второй Launcher во время ожидания. Два независимых процесса могут работать одновременно. Журнал по умолчанию находится в `~/.local/share/OperatorComplex/logs/launcher.log` или под `$XDG_DATA_HOME`. Результат `checked` означает только локальные проверки, `ready` подтверждает передачу управления.
+
+[Протокол X11, offline, UUID, ошибки и снимки](../docs/qa/linux-2026-12-19/README.md). На Wayland проверен smoke Desktop в Weston. Обычный сеанс Wayland с Launcher остаётся непроверенным.
+
 ## Запуск и проверка Launcher
 
 Из корня репозитория с .NET SDK из `global.json`:
@@ -44,7 +67,7 @@ Windows 11 x64, .NET SDK 10.0.405, Python 3.12.3, PySide6 6.12.1, PyInstaller 6.
 
 Отдельно проверены неправильный UUID и таймаут, преждевременный выход, отмена закрытием Launcher, отсутствующий EXE и разбитый комплект без обязательного файла конфигурации. Чужие процессы не использовались. Временные каталоги попыток были удалены. Успешный запуск использует локальные ресурсы, физическое отключение сети в этой проверке не выполнялось.
 
-Прошли 34 теста Launcher, 246 тестов Python, release preflight, smoke Desktop, self-contained Launcher Windows x64, Launcher `--verify-bundle` и `--smoke-test`. Нативный запуск macOS/Linux и автоматическая настройка точки входа установщиком требуют отдельной проверки. Зависимости и пересечения проверяются в [PR #72](https://github.com/Hazernit/operator-complex-python/pull/72) и [PR #74](https://github.com/Hazernit/operator-complex-python/pull/74).
+Прошли 34 теста Launcher, 246 тестов Python, release preflight, smoke Desktop, self-contained Launcher Windows x64, Launcher `--verify-bundle` и `--smoke-test`. Результаты нативного запуска на Ubuntu приведены [выше](#linux-x64). Для macOS и автоматической настройки установщиком требуется отдельная проверка. Зависимости и пересечения проверяются в [PR #72](https://github.com/Hazernit/operator-complex-python/pull/72) и [PR #74](https://github.com/Hazernit/operator-complex-python/pull/74).
 
 ## Khokhloma Edition
 
@@ -95,4 +118,4 @@ dotnet restore launcher/OperatorComplex.Launcher.csproj -p:RuntimeIdentifier=win
 
 ## Автоматический выпуск
 
-При появлении одного .csproj укажите явные Version и TargetFramework. CI автоматически обнаружит его, выполнит self-contained publish на целевых ОС и потребует реальный --verify-bundle и --smoke-test (exit 0 только при успехе). При нескольких проектах используйте release.component.json. См. [контракт выпуска](../docs/RELEASES.md#контракт-выпуска-исполняемых-компонентов).
+Проект `OperatorComplex.Launcher.csproj` задаёт Version и TargetFramework. CI обнаруживает его, выполняет self-contained publish и запускает `--verify-bundle` и `--smoke-test` на распакованном комплекте. Эти команды не проверяют переход в Desktop. При нескольких проектах используйте release.component.json. См. [контракт выпуска](../docs/RELEASES.md#контракт-выпуска-исполняемых-компонентов).
