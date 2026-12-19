@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:42 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 21:43 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -53,8 +53,8 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #139](https://github.com/Hazernit/operator-complex-python/pull/139) | feat(web): переключать разделы записей без потери выбора и выровнять нижнюю строку (refs &#35;40, &#35;41) | Открыт |
 | [PR #138](https://github.com/Hazernit/operator-complex-python/pull/138) | feat(desktop): открывать локальную карту по карточке платформы (refs &#35;6) | Открыт |
+| [PR #139](https://github.com/Hazernit/operator-complex-python/pull/139) | feat(web): переключать разделы записей без потери выбора и выровнять нижнюю строку (refs &#35;40, &#35;41) | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
 | [PR #129](https://github.com/Hazernit/operator-complex-python/pull/129) | README &#183; обновить галерею интерфейса | Открыт |
 
