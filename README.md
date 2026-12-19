@@ -1,14 +1,15 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 17:50 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 20:29 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
-## Принято в main · 17
+## Принято в main · 18
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #112](https://github.com/Hazernit/operator-complex-python/pull/112) | feat(contracts): выделить схемы Dashboard v1 для ревью | 19.12  20:29 |
 | [PR #110](https://github.com/Hazernit/operator-complex-python/pull/110) | Недельный отчёт и согласование галереи README | 14.12  06:10 |
 | [PR #83](https://github.com/Hazernit/operator-complex-python/pull/83) | test(ui): verify panel acceptance and narrow Qt layout (refs &#35;43) | 14.12  05:27 |
 | [PR #82](https://github.com/Hazernit/operator-complex-python/pull/82) | feat(web): unify controls and keyboard access (refs &#35;43) | 14.12  05:23 |
@@ -32,11 +33,11 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [028d9e1](https://github.com/Hazernit/operator-complex-python/actions/runs/49203700542) | Desktop dev releases | Успешно |
-| [028d9e1](https://github.com/Hazernit/operator-complex-python/actions/runs/49203480875) | Linux source launcher | Успешно |
-| [028d9e1](https://github.com/Hazernit/operator-complex-python/actions/runs/49203480825) | Python tests | Успешно |
+| [e40f46c](https://github.com/Hazernit/operator-complex-python/actions/runs/50517511865) | Linux source launcher | В работе |
+| [e40f46c](https://github.com/Hazernit/operator-complex-python/actions/runs/50517511862) | Python tests | В работе |
 | [46fde9e](https://github.com/Hazernit/operator-complex-python/actions/runs/49198555268) | Web Playwright | Успешно |
 
-## Открытые PR · 8
+## Открытые PR · 7
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
@@ -46,7 +47,6 @@
 | [PR #95](https://github.com/Hazernit/operator-complex-python/pull/95) | fix: проверить границы desktop-пакетов и метаданные DEV-сборок | Открыт |
 | [PR #96](https://github.com/Hazernit/operator-complex-python/pull/96) | test(integration): проверить сквозной обмен Dashboard v1 | Открыт |
 | [PR #93](https://github.com/Hazernit/operator-complex-python/pull/93) | Добавить поток учебной телеметрии Dashboard v1 (&#35;3) | Черновик |
-| [PR #112](https://github.com/Hazernit/operator-complex-python/pull/112) | feat(contracts): выделить схемы Dashboard v1 для ревью | Черновик |
 | [PR #94](https://github.com/Hazernit/operator-complex-python/pull/94) | feat(backend): снимок Dashboard v1 через GET /api/v1/vehicles | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
