@@ -548,7 +548,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         idle = state.mission_status not in ('RUNNING', 'PAUSED')
         self.start_button.setEnabled(mission and state.connected and not stale and bool(state.route) and idle and state.steerable)
         self.pause_button.setText('Продолжить' if state.mission_status == 'PAUSED' else 'Пауза')
-        self.pause_button.setEnabled(mission and state.connected and not stale and not idle)
+        self.pause_button.setEnabled(mission and state.connected and not stale and not idle
+                                     and (state.mission_status != 'PAUSED' or state.steerable))
         self.cancel_button.setEnabled(player is None and not idle)
         self.clear_button.setEnabled(mission and idle)
         self.load_route_button.setEnabled(mission and idle)

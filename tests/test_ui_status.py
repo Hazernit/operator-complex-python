@@ -21,7 +21,10 @@ else:
     QT_AVAILABLE = True
     from operator_stub.ui import OperatorWindow
 
-from operator_stub.models import FLIGHT_FLYING, FLIGHT_LANDING, FLIGHT_TAKEOFF, Point
+from operator_stub.models import (
+    FLIGHT_FLYING, FLIGHT_GROUND, FLIGHT_LANDING, FLIGHT_RETURN, FLIGHT_TAKEOFF,
+    MISSION_PAUSED, MISSION_RUNNING, Point,
+)
 from operator_stub.presentation import profile_for
 
 
@@ -149,6 +152,24 @@ class UiStatusTests(unittest.TestCase):
         self.assertEqual(state.flight_state, FLIGHT_LANDING)
         self.assertFalse(window.land_button.isEnabled())
         self.assertFalse(any(control.isEnabled() for control in window.direction_buttons))
+
+    def test_resume_button_reflects_local_demo_state(self) -> None:
+        window = self.window
+        window._select_platform("demo-uav")
+        state = window.state
+        state.connected = True
+        state.telemetry_age_s = 0.0
+        state.mission_status = MISSION_PAUSED
+        for phase in (FLIGHT_GROUND, FLIGHT_TAKEOFF, FLIGHT_RETURN, FLIGHT_LANDING, FLIGHT_FLYING):
+            with self.subTest(phase=phase):
+                state.flight_state = phase
+                window._refresh()
+                self.assertEqual(window.pause_button.text(), "Продолжить")
+                self.assertEqual(window.pause_button.isEnabled(), phase == FLIGHT_FLYING)
+        state.mission_status = MISSION_RUNNING
+        window._refresh()
+        self.assertEqual(window.pause_button.text(), "Пауза")
+        self.assertTrue(window.pause_button.isEnabled())
 
     def test_sidebar_switches_single_platform_map_and_preserves_individual_routes(self) -> None:
         window = self.window

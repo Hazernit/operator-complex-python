@@ -39,7 +39,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
                  "semantic": "link_quality_percent",
                  "demo": {"kind": "wave", "amplitude": 4, "period_s": 18}},
                 {"key": "demo_altitude", "label": "Модель: высота", "unit": "м", "value": 0},
-                {"key": "demo_flight_state", "label": "Демо: состояние полёта", "value": "Тестовый статус"},
+                {"key": "demo_flight_state", "label": "Демо: состояние полёта", "value": "На земле"},
             ],
         },
         {
