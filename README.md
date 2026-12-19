@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:11 МСК
+14.12.2026 — 20.12.2026 · Обновлено 19.12.2026 в 22:12 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -50,7 +50,7 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [3130e91](https://github.com/Hazernit/operator-complex-python/actions/runs/50527803992) | Desktop dev releases | Успешно |
-| [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118959) | Linux source launcher | В работе |
+| [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118959) | Linux source launcher | Успешно |
 | [e6e257f](https://github.com/Hazernit/operator-complex-python/actions/runs/50528118854) | Python tests | В работе |
 | [68e113e](https://github.com/Hazernit/operator-complex-python/actions/runs/50526893316) | Web Playwright | Успешно |
 
@@ -58,7 +58,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
 | [PR #137](https://github.com/Hazernit/operator-complex-python/pull/137) | docs: единый Desktop и Simulation — утверждённый визуальный ориентир Khokhloma | Открыт |
+| [PR #143](https://github.com/Hazernit/operator-complex-python/pull/143) | Refs &#35;34: чистая сборка компонентов и нативная регрессия на трёх ОС | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
