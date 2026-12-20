@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 04:55 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 04:56 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -69,10 +69,11 @@
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481165) | Python tests | Успешно |
 | [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
 
-## Открытые PR · 12
+## Открытые PR · 13
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | Черновик |
 | [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; исследование, воспроизводимые испытания и проект ADR-115 | Открыт |
 | [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) | Объединить Desktop, Launcher, учебную гавань Gazebo и установщики трёх ОС | Открыт |
 | [PR #164](https://github.com/Hazernit/operator-complex-python/pull/164) | Учебная телеметрия в Desktop с запуском локального Backend &#183; Refs &#35;7 | Открыт |
