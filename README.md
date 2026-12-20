@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 16:42 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 16:43 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 74
+## Принято в main · 75
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #227](https://github.com/Hazernit/operator-complex-python/pull/227) | fix: validate training export source numbers before rounding (&#35;225) | 20.12  16:42 |
 | [PR #221](https://github.com/Hazernit/operator-complex-python/pull/221) | ci: verify macOS Developer ID and notarization (&#35;60) | 20.12  16:41 |
 | [PR #224](https://github.com/Hazernit/operator-complex-python/pull/224) | docs: record verified progress and open 0.6 acceptance | 20.12  16:35 |
 | [PR #222](https://github.com/Hazernit/operator-complex-python/pull/222) | fix: describe a recording view as closed (&#35;220) | 20.12  16:30 |
@@ -91,16 +92,15 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [145e8b8](https://github.com/Hazernit/operator-complex-python/actions/runs/50632437877) | Desktop dev releases | В работе |
-| [9b8841c](https://github.com/Hazernit/operator-complex-python/actions/runs/50632649602) | Linux source launcher | Успешно |
-| [9b8841c](https://github.com/Hazernit/operator-complex-python/actions/runs/50632649711) | Python tests | В работе |
+| [2d5c86a](https://github.com/Hazernit/operator-complex-python/actions/runs/50632768534) | Linux source launcher | В работе |
+| [2d5c86a](https://github.com/Hazernit/operator-complex-python/actions/runs/50632768622) | Python tests | В работе |
 | [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506105) | Web Playwright | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #228](https://github.com/Hazernit/operator-complex-python/pull/228) | ci: select Ubuntu DEB checks from the exact tested source (&#35;226) | Открыт |
-| [PR #227](https://github.com/Hazernit/operator-complex-python/pull/227) | fix: validate training export source numbers before rounding (&#35;225) | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 | [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
