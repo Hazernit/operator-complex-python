@@ -3,6 +3,7 @@
 Only the contract test environment needs jsonschema. No Desktop, ROS or API imports.
 """
 from collections.abc import Iterable
+from decimal import Decimal, InvalidOperation, localcontext
 import json
 from pathlib import Path
 import sys
@@ -10,14 +11,17 @@ import sys
 from jsonschema import Draft202012Validator, FormatChecker
 
 
-_SCHEMA = json.loads(Path(__file__).with_name("training-v1.schema.json").read_bytes())
+_SCHEMA_BYTES = Path(__file__).with_name("training-v1.schema.json").read_bytes()
 try:
     _UTC_FORMAT = FormatChecker(["date-time"])
 except KeyError as exc:
     raise RuntimeError(
         "RFC 3339 validation unavailable. Install tests/requirements-contracts.txt in the test environment."
     ) from exc
-_VALIDATOR = Draft202012Validator(_SCHEMA, format_checker=_UTC_FORMAT)
+_VALIDATOR = Draft202012Validator(json.loads(_SCHEMA_BYTES), format_checker=_UTC_FORMAT)
+_EXACT_VALIDATOR = Draft202012Validator(json.loads(_SCHEMA_BYTES, parse_float=Decimal), format_checker=_UTC_FORMAT)
+_MAX_FLOAT = Decimal.from_float(sys.float_info.max)
+_INVALID_NUMBER = object()
 
 
 def _unique_pairs(pairs: list[tuple]) -> dict:
@@ -27,6 +31,17 @@ def _unique_pairs(pairs: list[tuple]) -> dict:
             raise ValueError(f"duplicate key {key!r}")
         result[key] = value
     return result
+
+
+def _read_float(token: str):
+    try:
+        return Decimal(token)
+    except InvalidOperation:
+        # A zero significand stays zero even if its exponent exceeds Decimal's range.
+        significand = token.lower().split("e", 1)[0]
+        if not any(digit in significand for digit in "123456789"):
+            return Decimal("-0" if token.startswith("-") else "0")
+        return _INVALID_NUMBER
 
 
 def _check_json(value, path: str) -> None:
@@ -39,25 +54,45 @@ def _check_json(value, path: str) -> None:
             _check_json(item, f"{path}[{index}]")
     elif isinstance(value, str):
         value.encode("utf-8")
+    elif value is _INVALID_NUMBER:
+        raise ValueError(f"{path}: number outside finite range")
+    elif isinstance(value, Decimal):
+        if not value.is_finite() or value.copy_abs() > _MAX_FLOAT:
+            raise ValueError(f"{path}: number outside finite range")
+        if value and float(value) == 0.0:
+            raise ValueError(f"{path}: nonzero number underflows to zero")
     elif type(value) in (int, float) and not -sys.float_info.max <= value <= sys.float_info.max:
         raise ValueError(f"{path}: number outside finite range")
 
 
-def read_document(raw: str | bytes) -> dict:
-    """Decode one UTF-8 document and apply schema and cross-field checks atomically."""
-    text = raw.decode("utf-8") if isinstance(raw, bytes) else raw
-    doc = json.loads(text, object_pairs_hook=_unique_pairs)
-    _check_json(doc, "$")
-    error = next(_VALIDATOR.iter_errors(doc), None)
+def _check_schema(doc, validator: Draft202012Validator) -> None:
+    error = next(validator.iter_errors(doc), None)
     if error is not None:
         kind = doc.get("type") if isinstance(doc, dict) else None
         if kind in ("telemetry", "event", "mission", "state"):
             # Avoid the generic oneOf error and diagnostics for the three unrelated types.
-            specific = _VALIDATOR.evolve(schema={"$ref": f"#/$defs/{kind}"})
+            specific = validator.evolve(schema={"$ref": f"#/$defs/{kind}"})
             error = next(specific.iter_errors(doc), error)
             while error.context:
                 error = error.context[0]
         raise ValueError(f"{error.json_path}: invalid {error.validator}")
+
+
+def _project_numbers(value):
+    if isinstance(value, dict):
+        return {key: _project_numbers(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_project_numbers(item) for item in value]
+    return float(value) if isinstance(value, Decimal) else value
+
+
+def _read_document(raw: str | bytes) -> tuple[dict, dict]:
+    text = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+    with localcontext() as context:
+        context.traps[InvalidOperation] = True
+        doc = json.loads(text, object_pairs_hook=_unique_pairs, parse_float=_read_float)
+    _check_json(doc, "$")
+    _check_schema(doc, _EXACT_VALIDATOR)
     if type(doc["schema_version"]) is not int:
         raise ValueError("$.schema_version: expected integer token")
     if doc["type"] == "telemetry":
@@ -70,7 +105,16 @@ def read_document(raw: str | bytes) -> dict:
                 or (status in ("RUNNING", "PAUSED") and index == size)
                 or (status == "COMPLETED" and index != size)):
             raise ValueError("$.waypoint_index: inconsistent with status or route length")
-    return doc
+    projected = _project_numbers(doc)
+    # Exact in-range inputs can still round past an exclusive bound in the public output.
+    _check_schema(projected, _VALIDATOR)
+    return doc, projected
+
+
+def read_document(raw: str | bytes) -> dict:
+    """Validate the source numbers and return the usual Python JSON value types."""
+    _, projected = _read_document(raw)
+    return projected
 
 
 def read_dataset(records: Iterable[str | bytes], *, complete: bool = False) -> list[dict]:
@@ -86,7 +130,7 @@ def read_dataset(records: Iterable[str | bytes], *, complete: bool = False) -> l
     elapsed = {}
     for number, raw in enumerate(records, 1):
         try:
-            doc = read_document(raw)
+            exact, doc = _read_document(raw)
             if documents and documents[0]["dataset_id"] != doc["dataset_id"]:
                 raise ValueError("$.dataset_id: mixed datasets")
             kind, platform = doc["type"], doc["platform_id"]
@@ -94,9 +138,9 @@ def read_dataset(records: Iterable[str | bytes], *, complete: bool = False) -> l
                 platforms.add(platform)
             if kind == "telemetry" and doc["elapsed_s"] is not None:
                 key = (doc["scene_id"], platform, doc["source"])
-                if doc["elapsed_s"] < elapsed.get(key, 0):
+                if exact["elapsed_s"] < elapsed.get(key, 0):
                     raise ValueError("$.elapsed_s: time moved backwards")
-                elapsed[key] = doc["elapsed_s"]
+                elapsed[key] = exact["elapsed_s"]
             if kind == "mission":
                 if doc["mission_id"] in missions:
                     raise ValueError("$.mission_id: duplicate mission")
