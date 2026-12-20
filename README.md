@@ -89,14 +89,15 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [4fd167e](https://github.com/Hazernit/operator-complex-python/actions/runs/50630890781) | Desktop dev releases | В работе |
-| [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506130) | Linux source launcher | В работе |
+| [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506130) | Linux source launcher | Успешно |
 | [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506112) | Python tests | В работе |
-| [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506105) | Web Playwright | В очереди |
+| [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506105) | Web Playwright | В работе |
 
-## Открытые PR · 5
+## Открытые PR · 6
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #227](https://github.com/Hazernit/operator-complex-python/pull/227) | fix: validate training export source numbers before rounding (&#35;225) | Открыт |
 | [PR #221](https://github.com/Hazernit/operator-complex-python/pull/221) | ci: verify macOS Developer ID and notarization (&#35;60) | Открыт |
 | [PR #224](https://github.com/Hazernit/operator-complex-python/pull/224) | docs: record verified progress and open 0.6 acceptance | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
