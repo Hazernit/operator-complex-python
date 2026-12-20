@@ -1,0 +1,2 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+logged [('/model/lesson_pendulum/odometry', 25), ('/trial/sdf', 1), ('/world/operator_pendulum/changed_state', 625)] replayed 146 [(4000000, -0.733962), (5000000, -0.733962)] [(2437000000, -0.712829), (2454000000, -0.705679)] 1 3.915951733990397e-07

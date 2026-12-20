@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "status": "equal",
+    "different_at_ms": []
+  },
+  "one_difference": {
+    "status": "different",
+    "different_at_ms": [
+      100
+    ]
+  },
+  "other_run": {
+    "status": "wrong_origin",
+    "different_at_ms": null
+  },
+  "other_source": {
+    "status": "wrong_origin",
+    "different_at_ms": null
+  },
+  "other_world": {
+    "status": "wrong_origin",
+    "different_at_ms": null
+  },
+  "other_rule": {
+    "status": "wrong_origin",
+    "different_at_ms": null
+  },
+  "early_finish": {
+    "status": "unfinished",
+    "different_at_ms": null
+  },
+  "time_gap": {
+    "status": "invalid_timeline",
+    "different_at_ms": null
+  },
+  "duplicate": {
+    "status": "invalid_timeline",
+    "different_at_ms": null
+  },
+  "out_of_order": {
+    "status": "invalid_timeline",
+    "different_at_ms": null
+  },
+  "no_label": {
+    "status": "missing_label",
+    "different_at_ms": null
+  }
+}

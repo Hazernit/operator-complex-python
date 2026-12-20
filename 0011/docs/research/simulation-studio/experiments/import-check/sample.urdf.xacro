@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot name="bench" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="preserve" default="false"/>
+  <xacro:arg name="complete" default="true"/>
+  <xacro:macro name="block" params="name x y z mass inertia">
+    <link name="${name}">
+      <xacro:if value="${inertia}">
+        <inertial>
+          <mass value="${mass}"/>
+          <inertia ixx="${mass*(y*y+z*z)/12}" ixy="0" ixz="0"
+                   iyy="${mass*(x*x+z*z)/12}" iyz="0" izz="${mass*(x*x+y*y)/12}"/>
+        </inertial>
+      </xacro:if>
+      <visual><geometry><box size="${x} ${y} ${z}"/></geometry></visual>
+      <collision><geometry><box size="${x} ${y} ${z}"/></geometry></collision>
+    </link>
+  </xacro:macro>
+  <xacro:block name="base" x="0.30" y="0.20" z="0.10" mass="1.0" inertia="true"/>
+  <xacro:block name="marker" x="0.06" y="0.06" z="0.06" mass="0.2" inertia="$(arg complete)"/>
+  <joint name="mount" type="fixed">
+    <parent link="base"/>
+    <child link="marker"/>
+    <origin xyz="0.09 0 0.08"/>
+  </joint>
+  <xacro:if value="$(arg preserve)">
+    <gazebo reference="mount"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+  </xacro:if>
+</robot>
