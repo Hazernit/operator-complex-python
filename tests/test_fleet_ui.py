@@ -1,27 +1,33 @@
 """Protocol and workspace tests without loading a simulator or platform adapters."""
+from io import BytesIO
+import json
 import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import QProcess
 from PySide6.QtWidgets import QApplication
 
 from operator_stub.fleet_session import Stream
 from operator_stub.ui import OperatorWindow
 
 
+STARTING = dict(type="starting", session_id="study", schema_version=1, source="simulation",
+                models=[{"id": "uav"}])
+READY = dict(type="ready", session_id="study")
+VEHICLE = dict(id="uav", name="Аэросъёмка", sensor="altimeter", unit="м",
+               x_m=1., y_m=0., z_m=2., speed_mps=.3, value=2.)
+FRAME = dict(type="frame", sequence=1, session_id="study", sim_time_s=.5, vehicles=[VEHICLE])
+
+
 class FleetProtocolTests(unittest.TestCase):
     def setUp(self):
         self.stream = Stream()
-        self.start = dict(type="starting", session_id="study", schema_version=1, source="simulation",
-                          models=[{"id": "uav"}])
-        self.ready = dict(type="ready", session_id="study")
-        self.vehicle = dict(id="uav", name="Аэросъёмка", sensor="altimeter", unit="м",
-                            x_m=1., y_m=0., z_m=2., speed_mps=.3, value=2.)
-        self.frame = dict(type="frame", sequence=1, session_id="study", sim_time_s=.5, vehicles=[self.vehicle])
+        self.start, self.ready, self.vehicle, self.frame = STARTING, READY, VEHICLE, FRAME
 
     def test_require_simulated_source_and_strict_order(self):
         for event in (self.ready, self.frame, self.start | {"source": "other"},
@@ -94,6 +100,52 @@ class FleetNavigationTests(unittest.TestCase):
         self.assertEqual(self.page.values["Данные"].text(), "Нет показаний")
         self.assertGreaterEqual(self.window.simulation_page.journal.rowCount(), 2)
         self.assertTrue(self.page.models.isEnabled())
+
+    def receive_session_events(self, *events):
+        lines = b"".join((json.dumps(event) + "\n").encode() for event in events)
+        output = BytesIO(lines)
+        process = Mock()
+        process.canReadLine.side_effect = lambda: output.tell() < len(lines)
+        process.readLine.side_effect = output.readline
+        process.bytesAvailable.return_value = 0
+        process.state.return_value = QProcess.ProcessState.NotRunning
+        with patch.object(self.page.session, "process", process):
+            self.page.session._receive()
+
+    def test_premature_pause_or_resume_cannot_make_live_gazebo_ready(self):
+        session = self.page.session
+        first_frames = []
+        live_status = []
+        session.first_frame.connect(lambda: first_frames.append(True))
+        self.page.live_changed.connect(live_status.append)
+        for kind in ("paused", "resumed"):
+            with self.subTest(kind=kind):
+                session.active = True
+                session.failure = ""
+                session.stream = Stream()
+                self.receive_session_events(STARTING, READY, dict(type=kind, session_id="study"))
+                self.assertEqual("Ошибка", self.page.status.text())
+                self.assertEqual("Gazebo · нет данных", self.window.gazebo_status.text())
+                self.assertIn("до первого измерения", self.page.hint.text())
+                self.assertFalse(session.active)
+                self.assertFalse(session.paused)
+        self.assertEqual([], first_frames)
+        self.assertNotIn(True, live_status)
+
+    def test_pause_and_resume_after_a_valid_measurement(self):
+        session = self.page.session
+        first_frame = Mock()
+        session.first_frame.connect(first_frame)
+        session.active = True
+        self.addCleanup(setattr, session, "active", False)
+        self.receive_session_events(STARTING, READY, FRAME, dict(type="paused", session_id="study"))
+        first_frame.assert_called_once_with()
+        self.assertTrue(session.paused)
+        self.assertEqual("Пауза", self.page.status.text())
+        self.receive_session_events(dict(type="resumed", session_id="study"))
+        self.assertFalse(session.paused)
+        self.assertEqual("", session.failure)
+        self.assertEqual("Поступают данные", self.page.status.text())
 
     def test_explicit_gap_breaks_only_affected_trail_and_logs_transitions_once(self):
         page = self.page
