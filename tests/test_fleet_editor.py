@@ -41,6 +41,42 @@ class FleetEditorTests(unittest.TestCase):
         self.ui.show()
         self.app.processEvents()
 
+    def test_edit_decorative_geometry_and_cancel_without_touching_source(self):
+        original = {"shape": "box", "size": [.11, .13, .15], "xyz": [0., 0., .1], "color": "#AA4433"}
+        row = self.ui.rows["uav"]
+        row.set_model(dict(self.doc["models"][0], parts=[original]))
+        def edit(accept):
+            dialog = self.app.activeModalWidget()
+            dialog.add.click()
+            dialog.shape.setCurrentIndex(dialog.shape.findData("cylinder"))
+            dialog.dimensions[1].setValue(.27)
+            dialog.coords[0].setValue(-.17)
+            dialog.accept() if accept else dialog.reject()
+        QTimer.singleShot(0, lambda: edit(False))
+        row.details.click()
+        self.assertEqual(row.model()["parts"], [original])
+        QTimer.singleShot(0, lambda: edit(True))
+        row.details.click()
+        self.ui.save.click()
+        parts = editor._read(self.ui.saved_path)[0]["parts"]
+        self.assertEqual(parts[0], original)
+        self.assertEqual(parts[1]["shape"], "cylinder")
+        self.assertEqual(parts[1]["size"], [.14, .27])
+        self.assertEqual(parts[1]["xyz"], [-.17, 0, .2])
+
+    def test_parts_limit_and_sphere(self):
+        dialog = editor.PartEditor(self.ui, "БЭК", [])
+        self.addCleanup(dialog.deleteLater)
+        self.assertFalse(dialog.remove.isEnabled())
+        for _ in range(13):
+            dialog.add.click()
+        self.assertEqual(len(dialog.parts), 12)
+        self.assertFalse(dialog.add.isEnabled())
+        dialog.remove.click()
+        self.assertTrue(dialog.add.isEnabled())
+        dialog.shape.setCurrentIndex(dialog.shape.findData("sphere"))
+        self.assertEqual(dialog.parts[-1]["size"], [.14])
+
     def test_edit_types_color_and_scale_without_touching_original(self):
         original = self.initial.read_bytes()
         row = self.ui.rows["uav"]

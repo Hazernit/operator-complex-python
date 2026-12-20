@@ -20,6 +20,14 @@ namespace OperatorComplex.Launcher;
 
 internal static class LauncherChecks
 {
+    public static int CheckEnvironment()
+    {
+        var report = RuntimePreparation.Current().InspectAsync(CancellationToken.None).GetAwaiter().GetResult();
+        Console.WriteLine(report.Heading);
+        Console.WriteLine(report.Details);
+        return !report.Ready ? 1 : report.ConfirmGraphics ? 2 : 0;
+    }
+
     public static int VerifyBundle()
     {
         var (manifest, error) = new ManifestService().LoadManifest();
@@ -230,6 +238,9 @@ internal static class LauncherChecks
     private static void VerifyKeyboardNavigation(MainWindow window, Button button)
     {
         var scroll = window.FindControl<ScrollViewer>("WelcomeScroll")!;
+        PressKey(window, PhysicalKey.Tab);
+        Require(window.FindControl<Button>("EnvironmentButton")!.IsFocused,
+            "Tab did not focus the Simulation environment check.");
         PressKey(window, PhysicalKey.Tab);
         Require(scroll.IsFocused, "Tab did not focus the welcome content.");
         Require(scroll.Viewport.Height > 0, "The welcome content has no visible viewport.");

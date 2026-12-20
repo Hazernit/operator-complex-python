@@ -21,9 +21,13 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var options = DesktopLaunchOptions.Parse(desktop.Args ?? []);
+            var chooseSimulation = desktop.Args is ["--choose-simulation"];
+            var options = DesktopLaunchOptions.Parse(chooseSimulation ? [] : desktop.Args ?? []);
             var window = CreateMainWindow(new ManifestService());
-            ((MainWindowViewModel)window.DataContext!).Startup.ConfigureProfiles(new ProfileLaunch(options));
+            var startup = ((MainWindowViewModel)window.DataContext!).Startup;
+            startup.ConfigureProfiles(new ProfileLaunch(options));
+            if (chooseSimulation) startup.UseSimulation = true;
+            if (options.Executable == null) startup.CheckSimulation = window.CheckSimulationAsync;
             desktop.MainWindow = window;
         }
 

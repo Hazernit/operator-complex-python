@@ -24,14 +24,24 @@ def prepare_webengine():
 
 
 class RecordingsPanel(QFrame):
-    def __init__(self):
+    def __init__(self, *, replay=None):
         super().__init__(objectName='surface')
         self._view = None
         self._section = 'recordings'
         self._loaded = False
         self._startup = QTimer(self, singleShot=True, interval=15000)
         self._startup.timeout.connect(self._load_failed)
-        self._pages = QStackedLayout(self)
+        container = QVBoxLayout(self)
+        container.setContentsMargins(0, 0, 0, 0)
+        self.replay = QPushButton("Открыть запись гавани…", objectName="openHarborReplay")
+        self.replay.setToolTip("Выбрать локальный журнал JSONL и воспроизвести без ROS 2 и Gazebo")
+        self._can_replay = replay is not None
+        if self._can_replay:
+            self.replay.clicked.connect(lambda: replay(self))
+        self.replay.hide()
+        container.addWidget(self.replay, alignment=Qt.AlignmentFlag.AlignLeft)
+        self._pages = QStackedLayout()
+        container.addLayout(self._pages, 1)
         self._notice = QWidget()
         layout = QVBoxLayout(self._notice)
         layout.setContentsMargins(24, 24, 24, 24)
@@ -50,6 +60,7 @@ class RecordingsPanel(QFrame):
 
     def show_section(self, section):
         self._section = section
+        self.replay.setVisible(section == 'recordings' and self._can_replay)
         if self._view is None:
             self._open_panel()
         elif self._loaded:

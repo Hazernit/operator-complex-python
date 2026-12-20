@@ -14,6 +14,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 if __package__:
@@ -209,6 +210,23 @@ def smoke(root, info, *, app_entry=None):
     run(desktop, "--smoke-recordings", env=env)
 
 
+def verify_launch_services(target, evidence, version, *, timeout=60):
+    # A short-lived --verify-bundle can exit before open -W registers its
+    # kevent. Require positive evidence from the launched process itself.
+    marker = (evidence / "launch-services.log").resolve()
+    marker.touch(exist_ok=False)
+    run("open", "-n", "--stdout", marker, "--stderr", (evidence / "launch-errors.log").resolve(),
+        target, "--args", "--verify-bundle")
+    until = time.monotonic() + timeout
+    while True:
+        lines = marker.read_text(encoding="utf-8", errors="replace").splitlines()
+        if any(s.startswith("Launcher bundle verified: ") and s.endswith(" " + version) for s in lines):
+            return
+        if time.monotonic() >= until:
+            raise TimeoutError("LaunchServices started no verified Launcher for this version")
+        time.sleep(0.1)
+
+
 def check_dmg(info, evidence):
     entry = info["entry"]
     run("hdiutil", "verify", entry)
@@ -233,7 +251,14 @@ def check_dmg(info, evidence):
         runtime = contents / "Resources/Runtime"
         run("codesign", "--verify", "--deep", runtime / (DESKTOP + ".app"))
         smoke(runtime, info, app_entry=executable)
-        run("open", "-n", "-W", target, "--args", "--verify-bundle")
+        # Gatekeeper policy and ad-hoc integrity are different checks. Record
+        # the policy outcome, including a rejection, without changing settings.
+        assessment = subprocess.run(["spctl", "--assess", "--type", "execute", "--verbose=4", target],
+                                    capture_output=True, timeout=60, text=True)
+        (evidence / "gatekeeper.log").write_text(
+            f"spctl exit={assessment.returncode}\n{assessment.stdout}{assessment.stderr}", encoding="utf-8")
+        print("Gatekeeper assessment", assessment.returncode, assessment.stderr, flush=True)
+        verify_launch_services(target, evidence, info["version"])
         run(sys.executable, ROOT / "scripts/check_launcher_handoff.py", runtime, "--evidence", evidence / "handoff",
             timeout=300)
         shutil.rmtree(target)

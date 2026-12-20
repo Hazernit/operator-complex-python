@@ -15,7 +15,7 @@ import tempfile
 import time
 from uuid import uuid4
 
-from fleet_scene import CATALOG, build_world, gui_config, read_catalog
+from fleet_scene import CATALOG, build_world, gui_config, read_catalog, scene_identity
 from fleet_stream import Measurements, configure, dependencies, ros_reader, set_pause, subscribe
 
 
@@ -50,12 +50,15 @@ class Journal:
         self.session = session
         self.output = output
         self.frames = 0
+        self.partial_frames = 0
 
     def send(self, event, **fields):
         record = {"type": event, "session_id": self.session, **fields}
         if event == "frame":
             self.frames += 1
             record["sequence"] = self.frames
+            if any(row["status"] != "valid" for row in fields["vehicles"]):
+                self.partial_frames += 1
         record["received_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         line = _json(record)
         self.output.write(line + "\n")
@@ -186,15 +189,16 @@ def watch(journal, commands, processes, node, data, executor, gui):
                 journal.send("ready", result_path=journal.path)
             journal.send("frame", **frame)
             next_frame = now + 0.19
-            deadline = now + 5.0
+            if any(row["status"] == "valid" for row in frame["vehicles"]):
+                deadline = now + 5.0
 
 
 def run(args, models, world, gz, journal):
     commands = Commands()
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, commands.interrupt)
-    journal.send("starting", schema_version=1, source="simulation", models=models,
-                 transport=args.transport, result_path=journal.path)
+    journal.send("starting", schema_version=1, observation_policy="partial-v1", source="simulation", models=models,
+                 transport=args.transport, result_path=journal.path, **scene_identity(models, world.read_bytes()))
     reason = "error"
     try:
         with ExitStack() as cleanup:
@@ -221,7 +225,8 @@ def run(args, models, world, gz, journal):
     except Exception as error:
         reason = "error"
         journal.send("error", message=str(error))
-    journal.send("stopped", frames=journal.frames, reason=reason, result_path=journal.path)
+    journal.send("stopped", frames=journal.frames, partial_frames=journal.partial_frames,
+                 reason=reason, result_path=journal.path)
     os.fsync(journal.output.fileno())
     return int(reason == "error")
 

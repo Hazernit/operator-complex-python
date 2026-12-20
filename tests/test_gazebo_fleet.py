@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "simulation" / "gazebo"))
 try:
+    import fleet_lesson
     from fleet_scene import build_world, MAX_BYTES, read_catalog, validate_catalog
     from fleet_stream import configure, Measurements
 finally:
@@ -142,3 +143,106 @@ class MeasurementTests(unittest.TestCase):
         sample = data.take()["vehicles"][0]
         self.assertEqual(2.5, sample["value"])
         self.assertEqual(5.0, sample["speed_mps"])
+
+
+class PartialObservationTests(unittest.TestCase):
+    ids = ("uav", "ugv", "usv")
+
+    def add(self, data, tick, skip=None, lost=None):
+        for key in self.ids:
+            if key != skip or lost == "sensor":
+                data.add(tick, (key, "odom"), (tick / 1e9, 2., 3., .1))
+            if key != skip or lost == "odom":
+                data.add(tick, (key, "sensor"), (tick / 1e9,))
+
+    @staticmethod
+    def rows(data):
+        return {v["id"]: v for v in data.take()["vehicles"]}
+
+    def test_initially_missing_then_stale_for_each_model_and_each_channel(self):
+        for target in self.ids:
+            for channel in (None, "sensor", "odom"):
+                with self.subTest(target=target, channel=channel):
+                    data = Measurements(read_catalog())
+                    self.add(data, 100_000_000, target, channel)
+                    self.assertIsNone(data.take())  # grace for in-flight callbacks
+                    self.add(data, 200_000_000, target, channel)
+                    missing = self.rows(data)
+                    self.assertEqual("missing", missing[target]["status"])
+                    self.assertIsNone(missing[target]["observed_at_s"])
+                    self.add(data, 300_000_000)
+                    self.assertEqual("valid", self.rows(data)[target]["status"])
+                    self.add(data, 400_000_000, target, channel)
+                    self.add(data, 500_000_000, target, channel)
+                    stale = self.rows(data)
+                    self.assertEqual(("stale", 0.3), (stale[target]["status"], stale[target]["observed_at_s"]))
+                    for key in ("x_m", "y_m", "z_m", "speed_mps", "value"):
+                        self.assertIsNone(missing[target][key])
+                        self.assertIsNone(stale[target][key])
+                    for key in set(self.ids) - {target}:
+                        self.assertEqual("valid", stale[key]["status"])
+                        self.assertEqual((0.4, 0.4), (stale[key]["x_m"], stale[key]["value"]))
+                    # Late completion cannot revise a published gap.
+                    self.add(data, 400_000_000)
+                    self.assertIsNone(data.take())
+                    self.add(data, 600_000_000)
+                    restored = self.rows(data)[target]
+                    self.assertEqual(("valid", 0.6), (restored["status"], restored["observed_at_s"]))
+
+    def test_mismatched_sensor_by_one_ns_cannot_fill_the_pair(self):
+        data = Measurements(read_catalog())
+        self.add(data, 100_000_000)
+        data.take()
+        self.add(data, 200_000_000, "usv", "sensor")
+        data.add(200_000_001, ("usv", "sensor"), (1.,))
+        self.add(data, 300_000_000, "usv")
+        self.assertEqual("stale", self.rows(data)["usv"]["status"])
+
+    def test_silence_emits_one_gap_and_discards_expired_backlog(self):
+        data = Measurements(read_catalog())
+        self.add(data, 0)
+        data.take()
+        self.add(data, 100_000_000)
+        stats = SimpleNamespace(sim_time=SimpleNamespace(sec=1, nsec=0), paused=True)
+        data.update_stats(stats)
+        self.assertIsNone(data.take())
+        stats.paused = False
+        data.update_stats(stats)
+        rows = self.rows(data)
+        self.assertTrue(all(v["status"] == "stale" and v["observed_at_s"] == 0 for v in rows.values()))
+        stats.sim_time.sec = 2
+        data.update_stats(stats)
+        self.assertIsNone(data.take())
+        self.add(data, 2_000_000_000)
+        self.assertTrue(all(row["status"] == "valid" for row in self.rows(data).values()))
+
+    def test_partial_frames_sustain_lesson_but_all_channel_loss_times_out(self):
+        for target in (*self.ids, None):
+            with self.subTest(target=target):
+                data = Measurements(read_catalog())
+                events = []
+                clock = SimpleNamespace(tick=-1)
+                clock.monotonic = lambda: 10 + clock.tick / 10
+
+                def step():
+                    clock.tick += 1
+                    sec, nsec = divmod(clock.tick * 100_000_000, 1_000_000_000)
+                    data.update_stats(SimpleNamespace(sim_time=SimpleNamespace(sec=sec, nsec=nsec), paused=False))
+                    if not clock.tick or target:
+                        self.add(data, clock.tick * 100_000_000, target if clock.tick else None)
+                    return "stop" if clock.tick > 70 else None
+
+                journal = SimpleNamespace(path="test", send=lambda kind, **kwargs: events.append((kind, kwargs)))
+                args = (journal, SimpleNamespace(read=step), SimpleNamespace(closed=lambda ready: False),
+                        None, data, None, False)
+                with patch.object(fleet_lesson, "time", clock), patch("fleet_stream.time", clock):
+                    if target:
+                        self.assertEqual("stop", fleet_lesson.watch(*args))
+                        frames = [body for kind, body in events if kind == "frame"]
+                        self.assertGreater(frames[-1]["sim_time_s"], 6)
+                        self.assertEqual(2, sum(r["status"] == "valid" for r in frames[-1]["vehicles"]))
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "Нет синхронных показаний"):
+                            fleet_lesson.watch(*args)
+                        self.assertEqual(51, clock.tick)  # strict deadline, 100 ms polling
+                        self.assertEqual(["ready", "frame", "frame"], [kind for kind, _ in events])

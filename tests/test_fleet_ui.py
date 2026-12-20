@@ -94,3 +94,89 @@ class FleetNavigationTests(unittest.TestCase):
         self.assertEqual(self.page.values["Данные"].text(), "Нет показаний")
         self.assertGreaterEqual(self.window.simulation_page.journal.rowCount(), 2)
         self.assertTrue(self.page.models.isEnabled())
+
+    def test_explicit_gap_breaks_only_affected_trail_and_logs_transitions_once(self):
+        page = self.page
+        good = dict(id="uav", name="Аэросъёмка", status="valid", x_m=1., y_m=1., z_m=2.,
+                    speed_mps=.3, value=2., unit="м", observed_at_s=1.)
+        rover = dict(good, id="ugv", name="Робот", unit="°/с")
+        gap = dict(good, status="stale", x_m=None, y_m=None, z_m=None, value=None, speed_mps=None)
+
+        def publish(seq, uav):
+            page._frame(dict(sequence=seq, sim_time_s=seq, vehicles=[uav, dict(rover, x_m=seq)]))
+
+        publish(1, good)
+        publish(2, gap)
+        count = page.journal.rowCount()
+        publish(3, gap)
+        self.assertEqual(count, page.journal.rowCount())
+        self.assertIn("устарели", page.readings["uav"].text())
+        self.assertNotIn("м/с", page.readings["uav"].text())
+        self.assertEqual("Доступно 1 из 2", page.status.text())
+        self.assertEqual([(1., 1., 2.), None], list(page.plot.points["uav"]))
+        publish(4, dict(good, x_m=4., observed_at_s=4.))
+        self.assertEqual(count + 1, page.journal.rowCount())
+        self.assertEqual([(1., 1., 2.), None, (4., 1., 2.)], list(page.plot.points["uav"]))
+        self.assertEqual([1, 2, 3, 4], [p[0] for p in page.plot.points["ugv"]])
+        self.assertEqual("Поступают данные", page.status.text())
+        page._clear_data()
+        self.assertFalse(any(page.plot.points.values()))
+        publish(5, dict(gap, status="missing", observed_at_s=None))
+        self.assertIn("нет измерений", page.readings["uav"].text())
+        self.assertFalse(page.plot.points["uav"])
+
+    def test_replay_opens_in_lesson_folder_and_is_disabled_during_a_live_run(self):
+        with patch("operator_stub.fleet_replay.open_replay") as open_file:
+            self.page.replay.click()
+            open_file.assert_called_once_with(self.page, self.page.folder)
+            self.page._buttons(True)
+            self.assertFalse(self.page.replay.isEnabled())
+            self.page.replay.click()
+            self.assertEqual(open_file.call_count, 1)
+
+
+class ObservationValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.stream = Stream()
+        self.stream.accept(dict(type="starting", session_id="study", schema_version=1,
+                                observation_policy="partial-v1", source="simulation",
+                                models=[{"id": "uav"}, {"id": "ugv"}]))
+        self.stream.accept(dict(type="ready", session_id="study"))
+        self.air = dict(id="uav", name="Аэросъёмка", sensor="altimeter", unit="м", status="valid",
+                        x_m=1., y_m=0., z_m=2., speed_mps=.3, value=2., observed_at_s=1.)
+        self.land = dict(id="ugv", name="Робот", sensor="imu", unit="°/с", status="missing",
+                         x_m=None, y_m=None, z_m=None, speed_mps=None, value=None, observed_at_s=None)
+
+    def publish(self, seq, rows):
+        return self.stream.accept(dict(type="frame", sequence=seq, session_id="study",
+                                       sim_time_s=float(seq), vehicles=rows))
+
+    def test_reject_mismatch_atomically_and_verify_summary(self):
+        for bad in (dict(self.land, observed_at_s=0.), dict(self.land, status="stale"),
+                    dict(self.land, x_m=0.), dict(self.land, status="unknown"), {},
+                    {k: v for k, v in self.land.items() if k != "value"}, None):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.publish(1, [self.air, bad])
+            self.assertEqual((0, {}, 0), (self.stream.sequence, self.stream.observed, self.stream.partial_frames))
+        self.assertEqual(self.publish(1, [self.air, self.land]), "frame")
+        stale = dict(self.land, id="uav", name=self.air["name"], sensor="altimeter", unit="м",
+                     status="stale", observed_at_s=1.)
+        for change in ({"observed_at_s": 0.}, {"observed_at_s": True}, {"status": "missing"},
+                       {"value": 2.}, {"status": "valid", "observed_at_s": 2.}):
+            with self.assertRaises(ValueError):
+                self.publish(2, [stale | change, self.land])
+        self.publish(2, [stale, self.land])
+        self.publish(3, [dict(self.air, observed_at_s=3.), self.land])
+        final = dict(type="stopped", session_id="study", frames=3, partial_frames=3)
+        for override in ({"frames": 2}, {"partial_frames": 4}, {"frames": False}):
+            with self.assertRaises(ValueError):
+                self.stream.accept(final | override)
+            self.assertFalse(self.stream.ended)
+        self.assertEqual(self.stream.accept(final), "stopped")
+
+    def test_no_readiness_without_a_valid_pair_or_consistent_time(self):
+        for change in ({"status": "missing", "observed_at_s": None, "x_m": None, "y_m": None,
+                        "z_m": None, "speed_mps": None, "value": None},
+                       {"observed_at_s": 1.01}, {"observed_at_s": True}, {"speed_mps": -1}):
+            with self.assertRaises(ValueError):
+                self.publish(1, [self.air | change, self.land])

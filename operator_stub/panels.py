@@ -2,8 +2,15 @@
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QWidget
 
-from frontend.desktop.recordings_panel import RecordingsPanel, prepare_webengine, smoke_recordings
+from frontend.desktop.recordings_panel import RecordingsPanel as _RecordingsPanel, prepare_webengine, smoke_recordings
 from frontend.desktop.simulation_page import SceneLayout, SimulationPage
+from .fleet_replay import open_replay
+
+
+class RecordingsPanel(_RecordingsPanel):
+    def __init__(self):
+        super().__init__(replay=open_replay)
+
 
 class WrappingRow(QWidget):
     """Keep two groups side by side only when their minimum widths fit."""

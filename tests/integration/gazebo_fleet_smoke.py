@@ -60,15 +60,18 @@ class Lesson:
         assert all(e["session_id"] == stopped["session_id"] for e in self.events)
         frames = [e for e in self.events if e["type"] == "frame"]
         assert stopped["frames"] == len(frames)
+        assert stopped["partial_frames"] == sum(
+            any(row["status"] != "valid" for row in event["vehicles"]) for event in frames
+        )
         assert [e["sequence"] for e in frames] == list(range(1, len(frames) + 1))
         assert all(a["sim_time_s"] < b["sim_time_s"] for a, b in zip(frames, frames[1:]))
         print("Closed", stopped["session_id"], reason, len(frames), "frames, journal matches, group gone")
 
 
 @contextmanager
-def lesson(output, *flags):
+def lesson(output, *flags, script=SCRIPT):
     proc = subprocess.Popen(
-        ["/usr/bin/python3", "-u", str(SCRIPT), "--headless", "--managed-group",
+        ["/usr/bin/python3", "-u", str(script), "--headless", "--managed-group",
          "--output-dir", str(output), *flags],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, start_new_session=True,
     )
@@ -151,3 +154,49 @@ def test_custom_manifest_and_disconnected_parent(tmp_path):
         assert (vehicle["id"], vehicle["name"]) == ("ugv", "Почта 7")
         session.process.stdin.close()
         session.verify_shutdown("eof")
+
+
+@pytest.mark.parametrize("transport", ["gazebo", "ros2"])
+def test_real_sensor_disconnect_and_restore_in_one_session(tmp_path, transport):
+    driver = Path(__file__).with_name("gazebo_fleet_disconnect.py")
+    with lesson(tmp_path, "--transport", transport, script=driver) as session:
+        assert session.events[0]["observation_policy"] == "partial-v1"
+        observed = {}
+        phases = []
+        stamps = []
+        healthy_tracks = {"ugv": [], "usv": []}
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            frame = session.receive("frame")
+            gaps = []
+            for v in frame["vehicles"]:
+                key = v["id"]
+                numbers = [v[k] for k in ("x_m", "y_m", "z_m", "speed_mps", "value")]
+                if v["status"] == "valid":
+                    assert all(map(math.isfinite, numbers))
+                    assert v["observed_at_s"] == frame["sim_time_s"]
+                    observed[key] = v["observed_at_s"]
+                else:
+                    gaps.append((key, v["status"]))
+                    assert all(n is None for n in numbers)
+                    assert v["observed_at_s"] == observed.get(key)
+            assert len(gaps) <= 1
+            if gaps == [("uav", "stale")]:
+                stamps.append(time.monotonic())
+                for v in frame["vehicles"]:
+                    if v["id"] in healthy_tracks:
+                        healthy_tracks[v["id"]].append((v["x_m"], v["y_m"]))
+            phase = gaps[0] if gaps else "complete"
+            if not phases or phase != phases[-1]:
+                phases.append(phase)
+                print(transport, frame["sequence"], frame["sim_time_s"], phase)
+            if phases[-2:] == [("usv", "stale"), "complete"]:
+                break
+        assert phases == [("uav", "missing"), "complete", ("uav", "stale"), "complete",
+                          ("ugv", "stale"), "complete", ("usv", "stale"), "complete"]
+        assert stamps[-1] - stamps[0] > 5.0
+        for key, track in healthy_tracks.items():
+            assert len(track) >= 10 and math.dist(track[0], track[-1]) > .1
+            print(transport, key, len(track), "fresh points during the long interruption")
+        session.send("stop")
+        session.verify_shutdown("stop")

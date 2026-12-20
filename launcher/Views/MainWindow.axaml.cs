@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
@@ -7,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using OperatorComplex.Launcher.ViewModels;
+using OperatorComplex.Launcher.Services;
 
 namespace OperatorComplex.Launcher.Views;
 
@@ -38,6 +41,23 @@ public partial class MainWindow : Window
             }
         };
         Closing += OnClosing;
+    }
+
+    private async void OpenPreparation(object? sender, RoutedEventArgs args)
+    {
+        if (DataContext is not MainWindowViewModel model || model.Startup.IsRunning) return;
+        var choice = await new PreparationWindow().ShowForAsync(this, RuntimePreparation.Current());
+        if (choice == PreparationChoice.Desktop) model.Startup.SelectDesktopOnce();
+        if (choice == PreparationChoice.Continue) model.Startup.UseSimulation = true;
+    }
+
+    internal async Task<PreparationChoice> CheckSimulationAsync(CancellationToken token)
+    {
+        var service = RuntimePreparation.Current();
+        var report = await service.InspectAsync(token);
+        token.ThrowIfCancellationRequested();
+        if (report.Ready && !report.ConfirmGraphics) return PreparationChoice.Continue;
+        return await new PreparationWindow().ShowForAsync(this, service, report);
     }
 
     private async void OnClosing(object? sender, WindowClosingEventArgs args)

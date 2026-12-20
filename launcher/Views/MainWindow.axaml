@@ -60,6 +60,12 @@
             <Setter Property="Width" Value="21"/>
             <Setter Property="Height" Value="21"/>
         </Style>
+        <Style Selector="Button.environment">
+            <Setter Property="Content" Value="_Среда Simulation"/>
+        </Style>
+        <Style Selector="Window.compact Button.environment">
+            <Setter Property="Content" Value="_Среда"/>
+        </Style>
         <Style Selector="Button.caption">
             <Setter Property="Foreground" Value="{StaticResource KhokhlomaMutedText}"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -207,9 +213,12 @@
                       PointerPressed="OnTitleBarPointerPressed">
                     <Path Classes="symbol" Data="{StaticResource icon-network}" Width="15" Height="15" VerticalAlignment="Center"/>
                     <TextBlock Classes="muted" Grid.Column="1" VerticalAlignment="Center" Margin="10,0"
-                               Text="{Binding AppName, StringFormat='{}{0} — Launcher'}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                               Text="{Binding AppName, StringFormat='{}{0} — Launcher'}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
                 </Grid>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="EnvironmentButton" Classes="environment" Click="OpenPreparation" ToolTip.Tip="Подготовить среду Simulation"
+                            IsVisible="{Binding !Startup.IsVisible}" Theme="{StaticResource KhokhlomaSecondaryButton}"
+                            Padding="11,5" Margin="0,0,10,0" AutomationProperties.Name="Проверить и подготовить среду Simulation"/>
                     <Button Classes="caption" Content="−" AutomationProperties.Name="Свернуть" Click="MinimizeWindow"/>
                     <Button Classes="caption" Content="□" AutomationProperties.Name="Развернуть или восстановить" Click="ToggleMaximize"/>
                     <Button Classes="caption" Content="×" AutomationProperties.Name="Закрыть" Click="CloseWindow"/>

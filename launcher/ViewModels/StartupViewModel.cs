@@ -41,6 +41,7 @@ public sealed partial class StartupViewModel : ViewModelBase
     private bool _once;
 
     public event Action? DesktopReady;
+    internal Func<CancellationToken, Task<PreparationChoice>>? CheckSimulation { get; set; }
 
     public StartupViewModel(IReadOnlyList<StartupCheck> checks, StartupLog log,
         Func<CancellationToken, Task<DesktopStartStatus>>? launchDesktop = null)
@@ -58,9 +59,7 @@ public sealed partial class StartupViewModel : ViewModelBase
         DesktopCommand = new RelayCommand(() =>
         {
             if (IsRunning) return;
-            UseSimulation = false;
-            RememberProfile = false;
-            _once = true;
+            SelectDesktopOnce();
             IsVisible = false;
         });
     }
@@ -70,6 +69,13 @@ public sealed partial class StartupViewModel : ViewModelBase
     public IAsyncRelayCommand RetryCommand { get; }
     public IRelayCommand BackCommand { get; }
     public IRelayCommand DesktopCommand { get; }
+
+    internal void SelectDesktopOnce()
+    {
+        UseSimulation = false;
+        RememberProfile = false;
+        _once = true;
+    }
 
     internal void ConfigureProfiles(ProfileLaunch profiles)
     {
@@ -182,6 +188,18 @@ public sealed partial class StartupViewModel : ViewModelBase
             {
                 Heading = UseSimulation ? "Проверяем среду Simulation" : "Ожидаем готовности Desktop";
                 IsWaitingForDesktop = true;
+                if (UseSimulation && CheckSimulation is not null)
+                {
+                    var decision = await CheckSimulation(attempt.Token);
+                    attempt.Token.ThrowIfCancellationRequested();
+                    if (decision != PreparationChoice.Continue)
+                    {
+                        if (decision == PreparationChoice.Desktop) SelectDesktopOnce();
+                        launchOutcome = "profile-selection";
+                        IsVisible = false;
+                        return;
+                    }
+                }
                 var session = Guid.Empty;
                 var phase = "preflight";
                 void Update(string stage, Guid id)

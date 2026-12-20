@@ -1,5 +1,6 @@
 """Generate a local SDF world from a bounded, data-only model catalogue."""
 
+import hashlib
 import json
 import math
 import os
@@ -296,6 +297,24 @@ def build_world(models):
     for model in models:
         _platform(world, model)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def scene_identity(models, sdf):
+    """Describe the exact generated input, without claiming physical calibration."""
+    payload = json.dumps(models, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    world = ET.fromstring(sdf).find("world")
+    passports = []
+    for model in models:
+        key = model["id"]
+        body = world.find(f"model[@name='{key}']/link[@name='body']")
+        sensor = body.find("sensor")
+        passports.append({"id": key, "sensor": sensor.get("type"),
+                          "sensor_hz": float(sensor.findtext("update_rate")),
+                          "mass_kg": float(body.findtext("inertial/mass")),
+                          "visuals": len(body.findall("visual")), "collisions": len(body.findall("collision")),
+                          "gravity": body.findtext("gravity") == "true", "calibrated": False})
+    return {"scene_version": 1, "world_sha256": hashlib.sha256(sdf).hexdigest(),
+            "catalog_sha256": hashlib.sha256(payload.encode()).hexdigest(), "passports": passports}
 
 
 def gui_config():
