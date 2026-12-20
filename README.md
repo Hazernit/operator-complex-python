@@ -80,9 +80,9 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 | [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
 | [PR #192](https://github.com/Hazernit/operator-complex-python/pull/192) | Проверить интеграцию 0.5 — три учебных источника, Replay, Gazebo и перенос интерфейса Qt | Открыт |
 | [PR #193](https://github.com/Hazernit/operator-complex-python/pull/193) | &#91;RFC &#35;191&#93; Разбор учебных маршрутов, контрольные точки и границы Assisted | Черновик |
-| [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
