@@ -1,0 +1,29 @@
+{
+  "imu_payloads_identical": true,
+  "runs": [
+    {
+      "clock_samples": 5000,
+      "imu_samples": 51,
+      "log_bytes": 438272,
+      "real_time_factor": 0.9966,
+      "resting_acceleration_z_m_s2": 9.81,
+      "sim_last_ns": 5000000000
+    },
+    {
+      "clock_samples": 5000,
+      "imu_samples": 51,
+      "log_bytes": 438272,
+      "real_time_factor": 0.9978,
+      "resting_acceleration_z_m_s2": 9.81,
+      "sim_last_ns": 5000000000
+    },
+    {
+      "clock_samples": 5000,
+      "imu_samples": 51,
+      "log_bytes": 438272,
+      "real_time_factor": 0.9996,
+      "resting_acceleration_z_m_s2": 9.81,
+      "sim_last_ns": 5000000000
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "observations": 595,
+  "observed_and_reference_pairs": 595,
+  "observed_gap_max_ms": 600,
+  "observed_missing": 5,
+  "paired_mae_m_per_s": 0.004033613,
+  "reference_samples": 600,
+  "reference_zero_to_observed_zero_ms": 300
+}
