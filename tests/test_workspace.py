@@ -210,9 +210,10 @@ class WorkspaceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             missing = str(Path(directory) / "missing-python")
             with patch.dict(os.environ, {"OPERATOR_SIMULATION_PYTHON": missing}):
+                window._set_section("simulation")
                 QTest.mouseClick(window.gazebo_lesson_button, Qt.MouseButton.LeftButton)
                 page = window._gazebo_page
-                self.assertIs(window._workspace_pages.currentWidget(), page)
+                self.assertIs(window.pages.currentWidget(), page)
                 QTest.mouseClick(page.launch_button, Qt.MouseButton.LeftButton)
                 self.assertIsNone(page._group)
                 self.assertIsNone(page.track.x_m)
@@ -220,7 +221,7 @@ class WorkspaceTests(unittest.TestCase):
                 self.assertFalse(page.stop_button.isEnabled())
 
         window._close_gazebo_lesson()
-        self.assertEqual(window._workspace_pages.currentIndex(), 0)
+        self.assertIs(window.pages.currentWidget(), window.native_page)
         self.assertEqual(window._workspace_mode, 'sensors')
         self.assertIs(window._replays[window.selected_id], player)
         self.assertEqual(player.time_s, position)

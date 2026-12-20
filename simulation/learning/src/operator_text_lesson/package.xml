@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>operator_text_lesson</name>
+  <version>0.1.0</version>
+  <description>Local ROS 2 text exchange for the Operator Complex learning workspace.</description>
+  <maintainer email="40500293+Hazernit@users.noreply.github.com">Hazernit</maintainer>
+  <license>NOASSERTION</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>std_msgs</test_depend>
+  <test_depend>rmw_fastrtps_cpp</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

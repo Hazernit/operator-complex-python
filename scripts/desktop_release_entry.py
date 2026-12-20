@@ -58,12 +58,16 @@ def main() -> int:
         sys.stderr = stream
     try:
         args = sys.argv[1:]
+        if args == ["--dashboard-child"]:
+            from backend.desktop_demo import main as serve
+            serve()
+            return 0
         if "--verify-bundle" in args:
             verify_bundle()
             return 0
-        if "--smoke-test" in args:
+        if "--smoke-test" in args or "--smoke-recordings" in args:
             os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-        if "--smoke-test" in args or "--launcher-ready-file" in args:
+        if set(args) & {"--smoke-test", "--smoke-recordings", "--launcher-ready-file"}:
             verify_bundle()
         from operator_stub.__main__ import main as run_operator
 

@@ -37,6 +37,8 @@ public sealed partial class StartupViewModel : ViewModelBase
     private readonly StartupLog _log;
     private readonly Func<CancellationToken, Task<DesktopStartStatus>>? _launchDesktop;
     private CancellationTokenSource? _attempt;
+    private ProfileLaunch? _profiles;
+    private bool _once;
 
     public event Action? DesktopReady;
 
@@ -53,12 +55,48 @@ public sealed partial class StartupViewModel : ViewModelBase
         _launchDesktop = launchDesktop;
         RetryCommand = new AsyncRelayCommand(RunAsync, () => !IsRunning);
         BackCommand = new RelayCommand(BackOrCancel);
+        DesktopCommand = new RelayCommand(() =>
+        {
+            if (IsRunning) return;
+            UseSimulation = false;
+            RememberProfile = false;
+            _once = true;
+            IsVisible = false;
+        });
     }
 
     public ObservableCollection<StartupStep> Steps { get; } = [];
     public int Total => _checks.Count;
     public IAsyncRelayCommand RetryCommand { get; }
     public IRelayCommand BackCommand { get; }
+    public IRelayCommand DesktopCommand { get; }
+
+    internal void ConfigureProfiles(ProfileLaunch profiles)
+    {
+        _profiles = profiles;
+        var saved = profiles.ReadPreference();
+        UseSimulation = saved == "simulation";
+        RememberProfile = saved != null;
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UseDesktop))]
+    [NotifyPropertyChangedFor(nameof(ProfileHint))]
+    public partial bool UseSimulation { get; set; }
+
+    partial void OnUseSimulationChanged(bool value) => _once = false;
+    public bool UseDesktop { get => !UseSimulation; set { if (value) UseSimulation = false; } }
+    public string ProfileHint => UseSimulation
+        ? "Simulation · Учебная сцена Gazebo на Ubuntu 24.04 с ROS 2 Jazzy"
+        : "Desktop · Локальные модели и записи без внешних служб";
+
+    [ObservableProperty]
+    public partial bool RememberProfile { get; set; }
+
+    partial void OnRememberProfileChanged(bool value) => _once = false;
+
+    [ObservableProperty]
+    public partial string Diagnostics { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool IsVisible { get; private set; }
@@ -102,6 +140,7 @@ public sealed partial class StartupViewModel : ViewModelBase
         IsRunning = true;
         HasError = false;
         LogNotice = null;
+        Diagnostics = string.Empty;
         Message = string.Empty;
         Completed = 0;
         Steps.Clear();
@@ -134,19 +173,31 @@ public sealed partial class StartupViewModel : ViewModelBase
                 Completed++;
             }
 
-            if (_launchDesktop is null)
+            if (_launchDesktop is null && _profiles is null)
             {
                 Heading = "Проверка завершена";
                 Message = "Точка входа Desktop не задана. Здесь можно проверить конфигурацию. Откройте основное приложение обычным способом.";
             }
             else
             {
-                Heading = "Ожидаем готовности Desktop";
+                Heading = UseSimulation ? "Проверяем среду Simulation" : "Ожидаем готовности Desktop";
                 IsWaitingForDesktop = true;
-                var status = await _launchDesktop(attempt.Token);
+                var session = Guid.Empty;
+                var phase = "preflight";
+                void Update(string stage, Guid id)
+                {
+                    session = id;
+                    phase = stage;
+                    Heading = stage == "checking" ? "Проверяем файлы установленного комплекта"
+                        : UseSimulation ? "Ждём первый снимок Gazebo · до 90 с" : "Ожидаем готовности Desktop";
+                }
+                var status = _profiles is null ? await _launchDesktop!(attempt.Token)
+                    : await _profiles.StartAsync(UseSimulation, Update, attempt.Token);
                 ready = status == DesktopStartStatus.Ready;
                 if (ready)
                 {
+                    if (!_once && _profiles != null)
+                        _profiles.Remember(RememberProfile ? (UseSimulation ? "simulation" : "desktop") : null);
                     launchOutcome = "ready";
                     Heading = "Desktop готов";
                 }
@@ -159,9 +210,18 @@ public sealed partial class StartupViewModel : ViewModelBase
                         DesktopStartStatus.AlreadyRunning => ("desktop-running", "Desktop уже открыт. Переключитесь в его окно или закройте его перед повтором."),
                         DesktopStartStatus.ExitedBeforeReady => ("early-exit", "Desktop завершился до открытия окна. Проверьте ресурсы комплекта и журнал Desktop."),
                         DesktopStartStatus.TimedOut => ("timeout", "Desktop не подтвердил готовность за отведённое время. Попробуйте ещё раз."),
+                        DesktopStartStatus.SimulationUnavailable => ("profile-unavailable", _profiles?.MissingSimulation ?? "Для этой установки доступен только Desktop."),
+                        DesktopStartStatus.SimulationFailed => ("simulation-failed", "Не получены данные Gazebo. Проверьте ROS 2 Jazzy и Gazebo Harmonic, повторите запуск или выберите Desktop."),
+                        DesktopStartStatus.InvalidDistribution => ("invalid-distribution", "Не удалось проверить файлы комплекта. Восстановите Desktop и Launcher из одного выпуска."),
+                        DesktopStartStatus.RecoveryRequired => ("recovery-required", "Предыдущая сессия прервалась. Закройте её окно и повторите запуск. Процессы с неподтверждённым владельцем не остановлены."),
+                        DesktopStartStatus.SessionUnavailable => ("session-io", "Не удалось сохранить состояние сеанса. Проверьте свободное место и права на личную папку."),
                         DesktopStartStatus.StopFailed => ("stop-failed", "Не удалось завершить предыдущий запуск. Закройте его перед перезапуском Launcher."),
                         _ => ("start-failed", "Не удалось запустить Desktop. Проверьте локальный файл запуска и повторите попытку."),
                     };
+                    var profile = UseSimulation ? "Simulation" : "Desktop";
+                    var idText = session == Guid.Empty ? "—" : session.ToString("D");
+                    Heading = $"Запуск {profile} прерван";
+                    Diagnostics = $"Launcher {typeof(StartupViewModel).Assembly.GetName().Version?.ToString(3)} · {profile} · {phase} · {launchOutcome} · {idText}";
                     StopAtCurrentStep(StepState.Failed, message);
                 }
             }

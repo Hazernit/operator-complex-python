@@ -6,6 +6,12 @@ namespace OperatorComplex.Runtime;
 
 public sealed class RuntimeManager
 {
+    // The local host can relay progress without polling or accepting a stale snapshot.
+    public event Action<SessionIdentity, string>? PhaseChanged;
+    // Opt in only with a provider that can establish the absence of all private resources.
+    // Recovery never signals a process and runs under the same lease as a new launch.
+    public Func<ProcessIdentity, ProcessOwnership>? InspectInterrupted { get; init; }
+
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(25);
     private readonly SessionStore store;
     private readonly IReadOnlyDictionary<string, IRuntimeProvider> providers;
@@ -35,12 +41,13 @@ public sealed class RuntimeManager
             using var lease = store.TryAcquire(directory);
             if (lease is null)
                 return new(RuntimeOutcome.Existing);
-            if (File.Exists(Path.Combine(directory, "active.json")))
+            if (File.Exists(Path.Combine(directory, "active.json")) &&
+                (InspectInterrupted is null || !SessionStore.TryArchiveExited(directory, plan.InstallationId, InspectInterrupted)))
                 return new(RuntimeOutcome.RecoveryRequired, Error: Error("ownership_unverified"));
 
             cancellationToken.ThrowIfCancellationRequested();
             var files = store.Begin(directory, plan.InstallationId, out var identity);
-            var attempt = new Attempt(plan, identity, files, validator, providers, clock);
+            var attempt = new Attempt(plan, identity, files, validator, providers, clock, PhaseChanged);
             return await attempt.RunAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -123,7 +130,8 @@ public sealed class RuntimeManager
     }
 
     private sealed class Attempt(Plan plan, SessionIdentity identity, SessionFiles files, RuntimeValidator validator,
-        IReadOnlyDictionary<string, IRuntimeProvider> providers, TimeProvider clock)
+        IReadOnlyDictionary<string, IRuntimeProvider> providers, TimeProvider clock,
+        Action<SessionIdentity, string>? phaseChanged)
     {
         private readonly Dictionary<string, Slot> slots = plan.Components.ToDictionary(slot => slot.Id, StringComparer.Ordinal);
         private readonly List<Slot> started = [];
@@ -138,6 +146,7 @@ public sealed class RuntimeManager
             try
             {
                 Save();
+                phaseChanged?.Invoke(identity, phase);
                 foreach (var slot in plan.Components.Where(slot => slot.Required))
                     await CheckAsync(slot, cancellationToken);
 
@@ -595,6 +604,7 @@ public sealed class RuntimeManager
             phase = next;
             Save();
             Log("phase", detail: next);
+            phaseChanged?.Invoke(identity, next);
         }
 
         private void Save() => files.WriteSnapshot(Snapshot());

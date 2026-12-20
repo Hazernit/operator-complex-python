@@ -2,7 +2,7 @@
 
 Аудит [#27](https://github.com/Hazernit/operator-complex-python/issues/27) от 19.12.2026 по [`main@3130e91`](https://github.com/Hazernit/operator-complex-python/commit/3130e91b449dfd1878d36cb0f015089e0fa4b282). [Границы и жизненный цикл](SYSTEM_ARCHITECTURE.md) · [Критический путь](TEAM_ROADMAP.md#runtime-path) · [Приёмка этапов](https://github.com/Hazernit/operator-complex-python/issues/109)
 
-Первоначальная проверка охватывала также [галерею #142](https://github.com/Hazernit/operator-complex-python/pull/142). Таблицы ниже учитывают #143, #145–154, #156 и #157. Для [#155](https://github.com/Hazernit/operator-complex-python/pull/155) предусмотрена [отдельная визуальная приёмка](KHOKHLOMA_VISUAL_ACCEPTANCE.md). Результаты прежних запусков и CI сохранены со своими SHA.
+Первоначальная проверка охватывала также [галерею #142](https://github.com/Hazernit/operator-complex-python/pull/142). Таблицы ниже учитывают #143, #145–157. Для [#155](https://github.com/Hazernit/operator-complex-python/pull/155) предусмотрена [отдельная визуальная приёмка](KHOKHLOMA_VISUAL_ACCEPTANCE.md). Результаты прежних запусков и CI сохранены со своими SHA.
 
 **Автономный Desktop работает.** Можно проверять компоненты и распакованные DEV-архивы. Для двух установочных профилей пока нет общего мастера, поставляемого хоста Runtime и готового комплекта Simulation. Приёмка установки остаётся отдельной задачей.
 
@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | [Desktop 0.4.0](../pyproject.toml) | **Реализовано** для автономного запуска. [MockAdapter](../operator_stub/adapters/), карта, записи и [совместимые импорты](../tests/test_component_layout.py) | При каждом переносе повторить три входа, wheel вне checkout и smoke распакованного пакета. Внешний источник в корневом `adapters/` пока отсутствует |
 | [Launcher 0.1.0](../launcher/OperatorComplex.Launcher.csproj) → Desktop | **Реализовано** для соседнего DEV-комплекта и явного пути. [Python](../tests/test_launcher_ready.py) публикует ready v1, [.NET](../tests/launcher/DesktopLaunchTests.cs) проверяет путь, UUID, отмену, таймаут и ранний выход. [Нативный Linux-прогон #140](qa/desktop-autostart-linux/README.md) выполнен на сборке `4163b07` | **Частично** для [#102](https://github.com/Hazernit/operator-complex-python/issues/102). Проверить передачу окна на Windows и macOS, чтение установленного профиля и наблюдение за сессией. Поиск по пути не проверяет совпадение тегов или хешей |
-| [React Web 0.1.0](../frontend/web/package.json) | **Реализовано.** Браузер и [прототип Qt WebEngine](../frontend/desktop/README.md) используют один локальный каталог | Встраивание в основное окно и проверка поставляемых архивов входят в #155 |
+| [React Web 0.1.0](../frontend/web/package.json) | **Реализовано.** Браузер и [единое окно Qt](../frontend/desktop/README.md) используют один локальный каталог. [Тесты WebEngine](../tests/qt_workspace_recordings.py) проверяют состояние фильтров и экспорт JSON | При отсутствии WebEngine или dist доступно сообщение об ограничении. Проверить на чистых установках |
 | [Backend 0.1.0](../backend/pyproject.toml) | **Реализовано.** REST и WebSocket только для чтения. У v1 есть [дополнительное хранилище PostgreSQL](../backend/README.md) и [проверки восстановления](../tests/backend/test_postgres_vehicle_repository.py). У [v2](dashboard-v2.md) отдельный источник simulation | Основной режим автономен. БД устанавливается отдельно. Проверка #10 охватывает v1 |
 | [Runtime Manager 0.1.0](../runtime/README.md) | **Частично.** [Контракты v1](runtime-v1.md), библиотека, проверка владения, журнал, [испытание обоих профилей](../tests/runtime-host/check_processes.py) на Linux. Хост запускает настоящий Desktop и тестовые процессы | Встроить менеджер в поставляемый хост, подключить Launcher и провайдеры, проверить восстановление |
 | [Simulation](../simulation/README.md) | **Частично.** Из Desktop запускается локальный маятник через отдельно настроенный Backend и Gazebo Harmonic на Linux. [Проверка трёх циклов](../tests/integration/gazebo_pendulum_smoke.py) | Встроенный 3D-вид, каталог и поставка среды остаются в плане. В [отдельной проверке TurtleBot3](research/gazebo-display-baseline-2026-12-19.md) GUI работает, а строгая валидация исходного мира возвращает 255 из-за повторяющихся имён |
@@ -38,7 +38,7 @@
 ## Повторная проверка перед демонстрацией
 
 - [Сборка из чистого checkout](../.github/workflows/tests.yml) проверяет Backend и Desktop, хранилище PostgreSQL 16 и совпадение результатов Runtime v1 в Python и .NET. [Отдельный workflow](../.github/workflows/runtime-manager.yml) проверяет библиотеку и дочерние процессы.
-- В Desktop проверьте переход от TXT к локальным данным, источник координат и возврат из занятия. В браузере откройте историю и экспорт отчёта без сетевого Dashboard.
+- В [девяти разделах Desktop](qa/issue-141-workspace/README.md) проверьте переход от TXT к локальным данным, источник координат и возврат из занятия. Ни «История», ни «Аналитика» не требуют сетевого Dashboard.
 - [Учебные документы](training-data-v1.md) остаются предложением. [Модель воспроизведения](../contracts/recorded-playback.md) проверяется отдельно от проигрывателя TXT и от состояний миссии.
 
 ## Локальная проверка исходного среза
