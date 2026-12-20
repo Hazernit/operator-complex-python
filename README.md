@@ -15,6 +15,8 @@
 
 **[Методичка стажёра](docs/INTERN_PLAYBOOK.md) · [Задачи по ролям и версиям](docs/TEAM_ROADMAP.md)**
 
+**[Приёмка 0.5](docs/qa/roadmap-05.md)** · [критерии и открытые задачи](https://github.com/Hazernit/operator-complex-python/milestone/1) · [миграция Desktop](docs/qa/desktop-migration-51/) · [три источника и воспроизведение](docs/qa/recorded-missions-4-8.md) · [Gazebo и ROS 2](docs/qa/gazebo-5-50/). Для проверки без сервера выполните `python main.py --smoke-test` из настроенного окружения. Команда `python -m adapters ugv` выводит фиксированную запись без запуска симулятора.
+
 **Исследования и эксперименты:** [Единый архив Simulation Studio — A, B и C](docs/research/simulation-studio/ARCHIVE_INDEX.md) · [Сравнение симуляторов и модульная установка](docs/research/simulation-studio/README.md) · [Материалы к защите](docs/presentations/research/README.md).
 
 **Технологии и обучение:** [стек по направлениям](docs/TECH_STACK.md) · [новая схема архитектуры](docs/SYSTEM_ARCHITECTURE.md) · [Launcher](launcher/README.md) · [установщик](installer/README.md) · [DevOps](infrastructure/README.md). Python, TypeScript, C#, Go и C++ вводятся постепенно для практики командной разработки, тестирования и выпуска ПО; новые технологии пока не означают готовые функции.

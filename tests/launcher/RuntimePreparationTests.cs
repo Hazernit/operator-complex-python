@@ -80,6 +80,20 @@ public class RuntimePreparationTests
         Assert.Single(tools.Calls);
     }
 
+    [Theory]
+    [InlineData("gl=3.3.0", true)]
+    [InlineData("glx=3.3.42", true)]
+    [InlineData("gl=4.2.0", false)]
+    [InlineData("glx=4.6", false)]
+    [InlineData("gl=unknown", true)]
+    public async Task GraphicsCheckUsesApiVersionOnly(string graphics, bool warning)
+    {
+        var tools = new Tools { Probe = Complete.Replace("gl=4.5", graphics) };
+        var report = await Check(tools).InspectAsync(default);
+        Assert.True(report.Ready);
+        Assert.Equal(warning, report.ConfirmGraphics);
+    }
+
     [Fact]
     public async Task APreviewNeedsExplicitConsentAndRevalidationOfExactVersions()
     {

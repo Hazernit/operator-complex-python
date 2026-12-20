@@ -1,0 +1,65 @@
+{
+  "snapshot": {
+    "schema_version": 1,
+    "stream_id": "fixed-uav",
+    "sequence": 0,
+    "vehicles": [
+      {
+        "id": "lesson-uav",
+        "label": "БПЛА",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:00Z",
+        "position": {
+          "x_m": 18.5,
+          "y_m": 50
+        },
+        "heading_deg": 90,
+        "speed_mps": 1.25,
+        "battery_pct": 85,
+        "link_pct": 90
+      }
+    ]
+  },
+  "updates": [
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "fixed-uav",
+      "sequence": 1,
+      "vehicle": {
+        "id": "lesson-uav",
+        "label": "БПЛА",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:01.250Z",
+        "position": {
+          "x_m": 20.25,
+          "y_m": 50
+        },
+        "heading_deg": null,
+        "speed_mps": 0,
+        "battery_pct": 80,
+        "link_pct": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "fixed-uav",
+      "sequence": 2,
+      "vehicle": {
+        "id": "lesson-uav",
+        "label": "БПЛА",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:04Z",
+        "position": {
+          "x_m": 22.5,
+          "y_m": 50
+        },
+        "heading_deg": 90,
+        "speed_mps": 1.5,
+        "battery_pct": 79,
+        "link_pct": 90
+      }
+    }
+  ]
+}

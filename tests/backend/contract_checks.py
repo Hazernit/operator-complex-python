@@ -17,8 +17,9 @@ from backend.vehicles.models import (
     ResyncRequiredV2, Vehicle, VehicleV2, VehiclesSnapshot, VehiclesSnapshotV2, VehicleUpdate, VehicleUpdateV2,
 )
 from contracts.training_v1_adapters import (
-    from_dashboard_vehicle, from_route_v1, from_sensor_recording, from_session_v1,
+    from_dashboard_vehicle, from_route_v1, from_sensor_recording, from_session_v1, to_dashboard_vehicle,
 )
+from contracts.training_v1_validation import read_dataset, read_document
 from operator_stub.sensor_data import load_recording
 from operator_stub.service import OperatorService
 from operator_stub.dashboard_v1 import DashboardV1Client, StreamCursor
@@ -307,3 +308,98 @@ def test_training_v1_validates_adapted_legacy_data(training_schema):
     route = {"format": "operator-stub-route", "version": 1, "coordinate_system": "demo-local",
              "points": [{"x": 10, "y": 3}]}
     training_schema.validate(from_route_v1(route, **context, mission_id="lesson-route"))
+
+
+def training_example(name):
+    return next(case["document"] for case in TRAINING_CASES if case["name"] == name)
+
+
+@pytest.mark.parametrize("case", TRAINING_CASES, ids=lambda case: case["name"])
+def test_training_reader_checks_shared_fixtures(case):
+    raw = json.dumps(case["document"], ensure_ascii=False).encode()
+    if case["valid"]:
+        assert read_document(raw) == case["document"]
+    else:
+        with pytest.raises(ValueError):
+            read_document(raw)
+
+
+@pytest.mark.parametrize("extension", [
+    '"bad":1e500', '"bad":NaN', '"bad":Infinity', '"nested":{"a":1,"a":2}',
+    '"bad":"\\ud800"', '"schema_version":1',
+])
+def test_training_reader_checks_wire_before_projection(extension):
+    raw = json.dumps(training_example("event-system-warning"))
+    with pytest.raises(ValueError):
+        read_document("{" + extension + "," + raw[1:])
+
+
+@pytest.mark.parametrize(("status", "index"), [
+    ("COMPLETED", 0), ("RUNNING", 1), ("PAUSED", 1), ("IDLE", 2), ("CANCELLED", 2), ("COMPLETED", 1.0),
+])
+def test_training_mission_checks_route_length_and_index(status, index):
+    doc = training_example("mission-completed") | {"status": status, "waypoint_index": index}
+    with pytest.raises(ValueError, match="waypoint_index"):
+        read_document(json.dumps(doc))
+
+
+def test_training_reader_checks_ranges_and_recording_order():
+    frame = training_example("telemetry-relative-recording")
+    beam = frame["ranges"][0]
+    for distance in (0, beam["max_range_m"], None):
+        read_document(json.dumps(frame | {"ranges": [beam | {"range_m": distance}]}))
+    with pytest.raises(ValueError, match=r"ranges\[0\].range_m"):
+        read_document(json.dumps(frame | {"ranges": [beam | {"range_m": beam["max_range_m"] + 1}]}))
+    later = frame | {"elapsed_s": 1}
+    with pytest.raises(ValueError, match="record 2.*elapsed_s"):
+        read_dataset(map(json.dumps, [later, frame]))
+    # Clocks are independent across scenes and platforms.
+    frames = [later, later, frame | {"scene_id": "other"}, frame | {"platform_id": "other"}]
+    assert read_dataset(map(json.dumps, frames)) == frames
+
+
+def test_training_dataset_checks_unique_ids_and_forward_references():
+    state = training_example("state-disconnected")
+    mission = training_example("mission-completed")
+    event = training_example("event-system-warning") | {
+        "mission_id": mission["mission_id"], "platform_id": state["platform_id"],
+    }
+    complete = [event, state, mission]
+    assert read_dataset(map(json.dumps, complete), complete=True) == complete
+    assert read_dataset([json.dumps(event)]) == [event]
+    for records, error in [
+        (complete + [mission], "duplicate mission"), (complete + [event], "duplicate event"),
+        ([event, state], "unknown mission"), ([event, mission], "unknown platform"),
+        ([event, state, state | {"platform_id": "other"}, mission | {"platform_id": "other"}],
+         "another platform"),
+        (complete + [state | {"dataset_id": "other"}], "mixed datasets"),
+    ]:
+        with pytest.raises(ValueError, match=error):
+            read_dataset(map(json.dumps, records), complete=True)
+
+
+def test_integrated_lesson_round_trips_without_reordering_or_filling_nulls():
+    lesson = json.loads((CHECKOUT / "tests/integration/fixtures/dashboard_lesson.json").read_bytes())
+    client = DashboardV1Client()
+    context = {"dataset_id": "lesson", "scene_id": "classroom"}
+    vehicles = lesson["snapshot"]["vehicles"] + [u["vehicle"] for u in lesson["updates"]]
+    wire = [json.dumps(from_dashboard_vehicle(v, **context)) for v in vehicles]
+    canonical = read_dataset(wire, complete=True)
+    projected = [to_dashboard_vehicle(doc, scene_id=context["scene_id"]) for doc in canonical]
+    assert projected == vehicles
+    snapshot = lesson["snapshot"]
+    size = len(snapshot["vehicles"])
+    assert client.accept_snapshot(json.dumps(snapshot | {"vehicles": projected[:size]}))
+    for update, vehicle in zip(lesson["updates"], projected[size:], strict=True):
+        assert client.receive(json.dumps(update | {"vehicle": vehicle})).name == "APPLIED"
+        assert client.cursor.sequence == update["sequence"]
+    for change in ({"schema_version": 1.0}, {"type": "command"}, {"source": "simulation"}):
+        with pytest.raises(ValueError):
+            read_document(json.dumps(canonical[0] | change))
+
+
+def test_exported_desktop_session_is_self_contained():
+    service = OperatorService()
+    service.connect("demo-ugv")
+    docs = from_session_v1(service.export_snapshot(), scene_id="room", dataset_id="export")
+    assert read_dataset(map(json.dumps, docs), complete=True) == docs

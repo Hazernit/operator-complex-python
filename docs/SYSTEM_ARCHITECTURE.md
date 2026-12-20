@@ -31,13 +31,16 @@ flowchart LR
     B --> DB["PostgreSQL по выбору для v1"]
 ```
 
-- **Desktop.** `main.py`, `python -m operator_stub`, `python -m frontend` и `operator-stub` из wheel сходятся в [одной функции](../operator_stub/__main__.py). Сохраняются `bootstrap.py` и исходные запускатели. [Окно](../operator_stub/ui.py) владеет таймером и локальными подключениями, [сервис](../operator_stub/service.py) — состоянием и адаптерами. При закрытии окно снимает ручной ввод, останавливает таймер и отключает модели. Оформление уже вынесено в `frontend.desktop.design`. Старый импорт остаётся через [реэкспорт](../operator_stub/design.py). Допустимые переходы между пакетами и отсутствие циклов проверяет [тест границ](../tests/test_component_layout.py).
+- **Desktop.** `main.py`, `python -m operator_stub`, `python -m frontend` и `operator-stub` из wheel сходятся в [одной функции](../frontend/desktop/app.py). Сохраняются `bootstrap.py` и исходные запускатели. [Окно](../frontend/desktop/ui.py) владеет таймером и локальными подключениями, [сервис](../operator_stub/service.py) — состоянием и адаптерами. При закрытии окно снимает ручной ввод, останавливает таймер и отключает модели. Оформление уже вынесено в `frontend.desktop.design`. Старый импорт остаётся через [реэкспорт](../operator_stub/design.py). Допустимые переходы между пакетами и отсутствие циклов проверяет [тест границ](../tests/test_component_layout.py).
 - **Launcher.** После [PR #140](https://github.com/Hazernit/operator-complex-python/pull/140) пользователь может открыть [Launcher](../launcher/App.axaml.cs) без аргументов и нажать «Запустить приложение». [Автопоиск](../launcher/Services/DesktopBundle.cs) использует только штатную раскладку распакованного комплекта для текущей ОС. Явный локальный `--desktop-executable` имеет приоритет, для запуска из исходников передаётся ещё `--desktop-arg` с путём к `main.py`. [Mutex](../launcher/Program.cs) ограничивает интерактивный Launcher одним экземпляром на пользователя. Обычный Desktop удерживает `QLockFile` в локальном профиле до выхода, включая прямой запуск. Занятый профиль даёт код 4 без нового ready. Это ещё не блокировка по идентификатору установки из [#99](https://github.com/Hazernit/operator-complex-python/issues/99).
 - **FastAPI.** [Backend](../backend/README.md) работает на loopback. У Dashboard v1 по умолчанию данные в памяти и новая эпоха при перезапуске. [PostgreSQL](../backend/vehicles/postgres.py) позволяет сохранять поток и историю. Оба транспорта предназначены для чтения. [Реализация WebSocket](../backend/live.py) проверяет тип сообщения и непрерывность курсора, отклоняет записи клиента и освобождает ожидания при отключении.
 - **Dashboard.** [Клиент](../operator_stub/dashboard_v1.py) применяет снимок и последовательные обновления. Пропуск, новая эпоха или `resync_required` требуют нового снимка. `--dashboard-fixture` воспроизводит данные без сети. HTTP, WebSocket и доставку в учебную таблицу связывает [интеграционный тест](DASHBOARD_INTEGRATION_DEMO.md). В основном окне и на карте штатного сетевого источника пока нет.
 - **Web.** [React](../frontend/web/README.md) читает локальные метаданные трёх записей. [Встроенная панель](../frontend/desktop/recordings_panel.py) разделяет один WebEngine между историей и аналитикой и сохраняет выбранные фильтры. Экспорт использует диалог сохранения JSON. При отсутствии панели Desktop сохраняет локальные режимы.
-- **Занятие Gazebo.** [Страница маятника](../operator_stub/gazebo_lesson.py) запускает [провайдер](../backend/simulation/pendulum.py) в отдельной группе процессов на Linux. Она получает снимки v2 по HTTP и показывает проекцию X. При выходе из раздела провайдер останавливается. [Проверка](../tests/integration/gazebo_pendulum_smoke.py) также читает кадр WebSocket.
+- **Занятие Gazebo.** [Страница маятника](../frontend/desktop/gazebo_lesson.py) запускает [провайдер](../backend/simulation/pendulum.py) в отдельной группе процессов на Linux. Она получает снимки v2 по HTTP и показывает проекцию X. При выходе из раздела провайдер останавливается. [Проверка](../tests/integration/gazebo_pendulum_smoke.py) также читает кадр WebSocket.
 - **Runtime.** [Менеджер](../runtime/README.md) проверяет план и артефакты, запускает зависимости в согласованном порядке и освобождает ресурсы с подтверждённым владельцем. Его [тестовый хост](../tests/runtime-host/) работает отдельно от штатной пары Launcher и Desktop.
+
+- **Автономные источники.** [PlatformAdapter](../adapters/) возвращает фиксированную запись Dashboard v1. [Учебная модель](../operator_stub/recorded_mission.py) проверяет маршрут и порядок данных до просмотра. Движок локального Desktop сохраняет собственные модели в `operator_stub/adapters`. Оба пути работают без подключения оборудования.
+- **Валидация.** [Проект training v1](training-data-v1.md) проверяется отдельно от транспортных контрактов. Записанные кадры Waffle можно проверять без установленного ROS 2. Живой источник `simulation` остаётся в Dashboard v2.
 
 ### Где заканчивается ответственность Launcher
 
@@ -94,14 +97,14 @@ Go, Docker/Compose и учебный Kubernetes остаются отдельн�
 ## Карта репозитория
 
 ```text
-frontend/       # вход Desktop, оформление Qt, Web и встроенные панели
+frontend/       # точка входа и представление Desktop, Qt, Web и встроенные панели
 backend/        # API Dashboard v1/v2, хранилища и провайдер маятника
 contracts/      # Dashboard, Runtime v1 и проект учебных документов
-adapters/       # пока README, действующие модели в operator_stub/adapters/
-simulation/     # инструкция запуска, сцена и провайдер в backend/simulation/
+adapters/       # три автономных источника Dashboard v1 для проверки чтения
+simulation/     # занятия Gazebo, записи Waffle и автономный пакет ROS 2
 runtime/        # библиотека Runtime Manager для .NET 10
 launcher/       # Avalonia, локальный запуск Desktop
-installer/      # пока README
+installer/      # нативные установщики Windows, macOS и Linux
 infrastructure/ # пока README
 tests/
 scripts/
