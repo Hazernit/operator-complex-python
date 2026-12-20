@@ -78,10 +78,11 @@ internal sealed class RuntimePreparation(
             case EnvironmentKind.Windows:
                 if (!tools.Exists(Wsl)) return new("WSL не найден", WindowsHelp);
                 var installed = await tools.RunAsync(Wsl, ["--list", "--quiet"], token);
-                if (!installed.Ok || !ListsUbuntu(installed.Text))
+                if (!installed.Ok) return WslListFailure(installed);
+                if (!ListsUbuntu(installed.Text))
                     return new("Не найдена Ubuntu-24.04", WindowsHelp);
                 var running = await tools.RunAsync(Wsl, ["--list", "--running", "--quiet"], token);
-                if (!running.Ok) return new("Не удалось проверить WSL", WindowsHelp);
+                if (!running.Ok) return WslListFailure(running);
                 if (!ListsUbuntu(running.Text))
                     return new("Ubuntu-24.04 остановлена", "Можно запустить существующий дистрибутив и проверить его компоненты. Установка и перезапуск других дистрибутивов не выполняются.",
                         Action: PreparationAction.StartWsl);
@@ -162,6 +163,10 @@ internal sealed class RuntimePreparation(
             (confirm ? "\nПроверьте драйвер и glxinfo -B. Можно попробовать запуск. Реальная готовность определяется по первому кадру." :
                 "\nГотовность занятия подтвердит первый кадр датчиков. Для Desktop внешние службы не требуются."), true, ConfirmGraphics: confirm);
     }
+
+    private static EnvironmentReport WslListFailure(ToolResult result) => new(
+        result.ExitCode == -2 ? "Превышено время проверки WSL" : "Не удалось проверить WSL",
+        "Проверьте состояние WSL в Windows и повторите проверку. Можно продолжить в Desktop.");
 
     private static bool ListsUbuntu(string output) => output.Replace("\0", "").Split('\n', StringSplitOptions.TrimEntries)
         .Any(name => name.Equals(WslName, StringComparison.OrdinalIgnoreCase));
