@@ -1,11 +1,17 @@
 # Единый операторский комплекс — этап разработки 0.5 (desktop runtime 0.4)
 
 > [!IMPORTANT]
+> **[📋 ДОСКА ЗАДАЧ ПРОЕКТА — открыть Active Sprint](https://github.com/users/Hazernit/projects/2/views/2)**
+>
+> Найдите своё имя пользователя GitHub в [By Assignee — задачи по исполнителям](https://github.com/users/Hazernit/projects/2/views/5) или откройте [мои открытые задачи](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me). Начинайте с задач текущего спринта.
+>
+> [Full Board — все задачи](https://github.com/users/Hazernit/projects/2/views/3) · [Roadmap — версии и этапы](https://github.com/users/Hazernit/projects/2/views/4) · [QA & Review — приёмка](https://github.com/users/Hazernit/projects/2/views/6) · [Research — исследования](https://github.com/users/Hazernit/projects/2/views/7) · [Дорожная карта — роли и задачи](docs/TEAM_ROADMAP.md) · [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
+>
+> **Статусы:** Backlog — резерв; Todo — готово к началу; In progress — в работе; In review — передано на проверку; Blocked — есть препятствие; Done — принято. Меняйте статус в самой Issue; при передаче на проверку приложите PR и результаты тестов. При блокере укажите причину, поставьте Backlog и метку `status:blocked`. Задачи с `requires-approval` требуют отдельного согласования. Не закрывайте задачу до приёмки Team Lead.
+
+> [!IMPORTANT]
 > **Презентации и выступления:** [Актуальные материалы (PPTX, PDF, DOCX) и история редакций](docs/presentations/README.md) · [Постоянная задача #86](https://github.com/Hazernit/operator-complex-python/issues/86). Статус и последняя принятая редакция — на странице материалов.
 
-
-> [!TIP]
-> **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
 
 | **Проект 4. Единый операторский комплекс** | [![Отчёт за текущую неделю](https://raw.githubusercontent.com/Hazernit/operator-complex-python/refs/heads/weekly-reports/week.svg)](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) |
 | :---: | :---: |
