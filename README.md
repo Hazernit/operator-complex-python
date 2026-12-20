@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 06:05 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 06:08 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -74,8 +74,10 @@
 | [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286376) | Python tests | Успешно |
 | [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286368) | Web Playwright | Успешно |
 
-## Открытые PR · 0
+## Открытые PR · 1
 
-Открытых PR в main нет.
+| Ссылка | Изменение или проверка | Время (МСК) или статус |
+| --- | --- | --- |
+| [PR #187](https://github.com/Hazernit/operator-complex-python/pull/187) | Simulation Studio C &#183; модульная установка, переключение Gazebo и Webots и границы Runtime v1 | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
