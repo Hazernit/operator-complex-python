@@ -1,0 +1,7 @@
+{
+  "name": "operator-complex-dashboard-qa",
+  "private": true,
+  "dependencies": {
+    "newman": "6.2.1"
+  }
+}
