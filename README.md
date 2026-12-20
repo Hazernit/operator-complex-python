@@ -7,10 +7,11 @@
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 56
+## Принято в main · 57
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #199](https://github.com/Hazernit/operator-complex-python/pull/199) | Восстановить экспорт Waffle после ошибки записи | 20.12  08:23 |
 | [PR #192](https://github.com/Hazernit/operator-complex-python/pull/192) | Проверить интеграцию 0.5 — три учебных источника, Replay, Gazebo и перенос интерфейса Qt | 20.12  07:30 |
 | [PR #188](https://github.com/Hazernit/operator-complex-python/pull/188) | Архив исследований Simulation Studio A–C: навигация, инвентаризация и резервирование | 20.12  06:51 |
 | [PR #187](https://github.com/Hazernit/operator-complex-python/pull/187) | Simulation Studio C &#183; модульная установка, переключение Gazebo и Webots и границы Runtime v1 | 20.12  06:20 |
@@ -73,16 +74,15 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581365858) | Desktop dev releases | Успешно |
-| [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108362) | Linux source launcher | Успешно |
-| [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108335) | Python tests | Успешно |
+| [b5a8aa7](https://github.com/Hazernit/operator-complex-python/actions/runs/50585686706) | Linux source launcher | В работе |
+| [b5a8aa7](https://github.com/Hazernit/operator-complex-python/actions/runs/50585686710) | Python tests | В работе |
 | [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108333) | Web Playwright | Успешно |
 
-## Открытые PR · 4
+## Открытые PR · 3
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #193](https://github.com/Hazernit/operator-complex-python/pull/193) | &#91;RFC &#35;191&#93; Разбор учебных маршрутов, контрольные точки и границы Assisted | Открыт |
-| [PR #199](https://github.com/Hazernit/operator-complex-python/pull/199) | Восстановить экспорт Waffle после ошибки записи | Открыт |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 | [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
 
