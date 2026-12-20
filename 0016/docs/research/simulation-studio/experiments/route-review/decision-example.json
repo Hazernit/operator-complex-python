@@ -1,0 +1,94 @@
+{
+  "example_version": 2,
+  "origin": "synthetic",
+  "review_session": "illustration-1",
+  "source_event": "sample-20",
+  "prepared_variant": "r2",
+  "illustration": "Fictional review, separate from mixed-route.txt. No command payload.",
+  "source": "recording",
+  "recording": "lesson-demo-7",
+  "attempt": "a1",
+  "platform": "surface-demo",
+  "assignment": {
+    "id": "exercise",
+    "revision": 1,
+    "ordered_targets": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "mode": "Assisted",
+  "events": [
+    {
+      "n": 1,
+      "t_sim_s": 10,
+      "world": "w1",
+      "kind": "conflict",
+      "target": "B",
+      "reason": "occupied_target",
+      "evidence": "sample-20"
+    },
+    {
+      "n": 2,
+      "t_sim_s": 10,
+      "world": "w1",
+      "kind": "proposal",
+      "id": "p1",
+      "target": "B",
+      "replacement": "B2",
+      "reason": "occupied_target",
+      "base_revision": 1
+    },
+    {
+      "n": 3,
+      "t_sim_s": 10,
+      "world": "w1",
+      "kind": "draft_saved",
+      "by": "operator",
+      "proposal": "p1",
+      "draft": "r2",
+      "parent": 1,
+      "ordered_targets": [
+        "A",
+        "B2",
+        "C"
+      ]
+    },
+    {
+      "n": 4,
+      "t_sim_s": 10,
+      "world": "w2",
+      "kind": "invalidated",
+      "proposal": "p1",
+      "draft": "r2",
+      "reason": "world_changed"
+    },
+    {
+      "n": 5,
+      "t_sim_s": 10,
+      "world": "w2",
+      "kind": "review_stopped",
+      "by": "operator",
+      "scope": "review_only"
+    },
+    {
+      "n": 6,
+      "t_sim_s": 10,
+      "world": "w2",
+      "kind": "late_result_ignored",
+      "result_world": "w1",
+      "proposal": "p1",
+      "reason": "stopped"
+    }
+  ],
+  "expected": {
+    "original_revision": 1,
+    "original_target": "B",
+    "visit_confirmed": false,
+    "draft": "stale",
+    "active_attempt_created": false,
+    "mode": "Assisted",
+    "outbound_messages": 0
+  }
+}

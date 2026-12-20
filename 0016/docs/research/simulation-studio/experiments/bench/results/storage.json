@@ -1,0 +1,242 @@
+[
+  {
+    "kind": "mcap",
+    "trial": 1,
+    "write_ms": 5.676734996086452,
+    "read_ms": 4.226511999149807,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 1,
+    "write_ms": 15.318384001147933,
+    "read_ms": 5.499989005329553,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 1,
+    "write_ms": 0.1444489971618168,
+    "read_ms": 0.8898150044842623,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 2,
+    "write_ms": 14.518037998641375,
+    "read_ms": 5.522867999388836,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 2,
+    "write_ms": 0.15902500308584422,
+    "read_ms": 0.8526029996573925,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 2,
+    "write_ms": 1.4519629985443316,
+    "read_ms": 4.488987004151568,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 3,
+    "write_ms": 0.1520770019851625,
+    "read_ms": 0.5788650014437735,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 3,
+    "write_ms": 1.442363005480729,
+    "read_ms": 3.8734069967176765,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 3,
+    "write_ms": 14.098774001467973,
+    "read_ms": 4.938398000376765,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 4,
+    "write_ms": 1.4747289969818667,
+    "read_ms": 3.9411990001099184,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 4,
+    "write_ms": 14.626179996412247,
+    "read_ms": 4.788090001966339,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 4,
+    "write_ms": 0.1712200028123334,
+    "read_ms": 0.8149979985319078,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 5,
+    "write_ms": 14.505527004075702,
+    "read_ms": 4.861666995566338,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 5,
+    "write_ms": 0.15746300050523132,
+    "read_ms": 0.8150579960783944,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 5,
+    "write_ms": 1.441806998627726,
+    "read_ms": 3.9624869968974963,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 6,
+    "write_ms": 0.15046099724713713,
+    "read_ms": 0.8115230011753738,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 6,
+    "write_ms": 1.4927000011084601,
+    "read_ms": 3.7789950001752004,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 6,
+    "write_ms": 14.009139005793259,
+    "read_ms": 4.834362996916752,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 7,
+    "write_ms": 1.4226979983504862,
+    "read_ms": 3.870478001772426,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 7,
+    "write_ms": 14.233645997592248,
+    "read_ms": 4.992399000911973,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 7,
+    "write_ms": 0.15246100520016626,
+    "read_ms": 0.8822569943731651,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 8,
+    "write_ms": 13.999499002238736,
+    "read_ms": 4.743596000480466,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 8,
+    "write_ms": 0.15350800094893202,
+    "read_ms": 0.8076180019997992,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 8,
+    "write_ms": 1.6711419957573526,
+    "read_ms": 4.114456998649985,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 9,
+    "write_ms": 0.15232199802994728,
+    "read_ms": 0.8302179994643666,
+    "size": 323765,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 9,
+    "write_ms": 1.3997829955769703,
+    "read_ms": 4.424769998877309,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 9,
+    "write_ms": 13.936187999206595,
+    "read_ms": 4.916994002996944,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "mcap",
+    "trial": 10,
+    "write_ms": 1.4607530029024929,
+    "read_ms": 3.844623002805747,
+    "size": 350112,
+    "events": 420
+  },
+  {
+    "kind": "sqlite3",
+    "trial": 10,
+    "write_ms": 14.219677999790292,
+    "read_ms": 5.228950998571236,
+    "size": 426726,
+    "events": 420
+  },
+  {
+    "kind": "jsonl",
+    "trial": 10,
+    "write_ms": 0.1532059977762401,
+    "read_ms": 0.8025050046853721,
+    "size": 323765,
+    "events": 420
+  }
+]

@@ -1,0 +1,28 @@
+Node v24.22.3 Chromium 160.0.8195.19
+build 0 03b297536b4491f31502c5e1e18f1aa34661cb0807e1a38f2fd35ec0b1ca9aa8
+{"size":3,"firstCount":3,"exports":["mixed-route","lidar-room"],"width":320,"checks":["summary","report mixed-route","report lidar-room","page2","filtered","frames","duration"],"errors":[]}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: summary
++ actual - expected
+
+  [
+    320,
+    320,
++   442
+-   320
+  ]
+
+    at fit (file://<workspace>/verify-92.mjs:59:12)
+    at async file://<workspace>/verify-92.mjs:66:4 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [ 320, 320, 442 ],
+  expected: [ 320, 320, 320 ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

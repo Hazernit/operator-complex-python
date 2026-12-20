@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178mm" height="90mm" viewBox="0 0 1080 546" role="img" aria-labelledby="title desc">
+<title id="title">Установка компонентов и выбор занятия</title><desc id="desc">Предложение. Пресеты и настройка компонентов используют общий установщик. Desktop предлагает урок. Launcher и Runtime Manager запускают один выбранный путь. Отдельные записи и внешние результаты сравниваются без общих часов.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Lato, DejaVu Sans, sans-serif">
+<text x="24.00" y="40.00" font-size="30" fill="#203639" font-weight="700" text-anchor="start">Установка компонентов и выбор занятия</text>
+<text x="1056.00" y="39.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="end">Предложение к ADR-115</text>
+<g id="component-management">
+<text x="24.00" y="83.00" font-size="23" fill="#203639" font-weight="700" text-anchor="start">1. Установка и обновление</text>
+<rect x="24.00" y="98.00" width="325.00" height="80.00" rx="9" fill="#F2F7F6" stroke="#CDDCD9" stroke-width="1.5"/>
+<text x="186.50" y="134.00" font-size="22" fill="#00665F" font-weight="700" text-anchor="middle">Пресет или флажки</text>
+<text x="186.50" y="161.00" font-size="19" fill="#203639" font-weight="400" text-anchor="middle">Настройки → Компоненты</text>
+<path d="M354.00 138.00 L374.00 138.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M371 132 v12 l10 -6 Z" fill="#00665F"/>
+<rect x="386.00" y="98.00" width="290.00" height="80.00" rx="9" fill="#E6F3F0" stroke="#CDDCD9" stroke-width="1.5"/>
+<text x="531.00" y="134.00" font-size="22" fill="#00665F" font-weight="700" text-anchor="middle">Общий Installer</text>
+<text x="531.00" y="161.00" font-size="19" fill="#203639" font-weight="400" text-anchor="middle">Каталог и зависимости</text>
+<path d="M681.00 138.00 L701.00 138.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M698 132 v12 l10 -6 Z" fill="#00665F"/>
+<rect x="713.00" y="98.00" width="343.00" height="80.00" rx="9" fill="#F2F7F6" stroke="#CDDCD9" stroke-width="1.5"/>
+<text x="884.50" y="134.00" font-size="22" fill="#00665F" font-weight="700" text-anchor="middle">Проверка и откат</text>
+<text x="884.50" y="161.00" font-size="19" fill="#203639" font-weight="400" text-anchor="middle">Только выбранные пакеты</text>
+</g>
+<g id="session">
+<text x="24.00" y="216.00" font-size="23" fill="#203639" font-weight="700" text-anchor="start">2. Запуск занятия</text>
+<text x="1056.00" y="216.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="end">Runtime v1  ·  Два профиля</text>
+<rect x="24.00" y="236.00" width="206.00" height="126.00" rx="9" fill="#F2F7F6" stroke="#CDDCD9" stroke-width="1.5"/>
+<text x="127.00" y="295.00" font-size="22" fill="#00665F" font-weight="700" text-anchor="middle">Desktop</text>
+<text x="127.00" y="322.00" font-size="19" fill="#203639" font-weight="400" text-anchor="middle">Выбор урока</text>
+<path d="M235.00 299.00 L253.00 299.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M250 293 v12 l10 -6 Z" fill="#00665F"/>
+<rect x="264.00" y="236.00" width="250.00" height="126.00" rx="9" fill="#E6F3F0" stroke="#CDDCD9" stroke-width="1.5"/>
+<text x="389.00" y="295.00" font-size="22" fill="#00665F" font-weight="700" text-anchor="middle">Launcher</text>
+<text x="389.00" y="322.00" font-size="19" fill="#203639" font-weight="400" text-anchor="middle">Runtime Manager</text>
+<path d="M519.00 299.00 L530.00 299.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M530.00 258.00 L530.00 327.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M530.00 258.00 L544.00 258.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M541 252 v12 l10 -6 Z" fill="#00665F"/>
+<path d="M530.00 327.00 L544.00 327.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M541 321 v12 l10 -6 Z" fill="#00665F"/>
+<rect x="555.00" y="232.00" width="501.00" height="52.00" rx="9" fill="#F2F7F6" stroke="#CDDCD9" stroke-width="1.5"/>
+<text x="574.00" y="265.00" font-size="21" fill="#00665F" font-weight="700" text-anchor="start">desktop</text>
+<text x="703.00" y="265.00" font-size="20" fill="#203639" font-weight="400" text-anchor="start">Записи, Replay и анализ</text>
+<rect x="555.00" y="294.00" width="501.00" height="75.00" rx="9" fill="#E6F3F0" stroke="#CDDCD9" stroke-width="1.5"/>
+<text x="574.00" y="324.00" font-size="21" fill="#00665F" font-weight="700" text-anchor="start">simulation</text>
+<text x="703.00" y="324.00" font-size="19" fill="#203639" font-weight="400" text-anchor="start">Один владелец урока обязателен</text>
+<text x="703.00" y="351.00" font-size="20" fill="#203639" font-weight="700" text-anchor="start">Gazebo + Jazzy или Webots</text>
+</g>
+<g id="independent-results">
+<text x="24.00" y="405.00" font-size="23" fill="#203639" font-weight="700" text-anchor="start">3. Сравнение независимых результатов</text>
+<rect x="24.00" y="420.00" width="1032.00" height="55.00" rx="9" fill="#FFF4E4" stroke="none" stroke-width="1.5"/>
+<text x="42.00" y="454.00" font-size="20" fill="#203639" font-weight="400" text-anchor="start">Записи  ·  Расчёт MuJoCo  ·  Файлы внешней лаборатории RTX</text>
+<path d="M726.00 447.00 L765.00 447.00" stroke="#00665F" stroke-width="2.5" fill="none"/>
+<path d="M762 441 v12 l10 -6 Z" fill="#00665F"/>
+<text x="915.00" y="455.00" font-size="22" fill="#A45B05" font-weight="700" text-anchor="middle">Comparison Lab</text>
+</g>
+<path d="M24.00 490.00 L1056.00 490.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<text x="24.00" y="524.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="start">MuJoCo и RTX необязательны. У каждого опыта собственные часы, журнал и источник.</text>
+</g></svg>

@@ -1,0 +1,11 @@
+ok space model refuses one byte short
+ok first local activation
+ok unselected WBT absent
+ok missing medium leaves A active
+ok same-size corruption rejected before activation
+ok staged interruption preserves A
+ok valid digest with wrong lesson rate fails content check
+ok previous set restored
+ok repair from local medium in alternate slot
+ok remove managed lesson only, external file and history intact
+Bytes per selected slot 8716
