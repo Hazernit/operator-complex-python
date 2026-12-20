@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 07:28 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 07:30 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 55
+## Принято в main · 56
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #192](https://github.com/Hazernit/operator-complex-python/pull/192) | Проверить интеграцию 0.5 — три учебных источника, Replay, Gazebo и перенос интерфейса Qt | 20.12  07:30 |
 | [PR #188](https://github.com/Hazernit/operator-complex-python/pull/188) | Архив исследований Simulation Studio A–C: навигация, инвентаризация и резервирование | 20.12  06:51 |
 | [PR #187](https://github.com/Hazernit/operator-complex-python/pull/187) | Simulation Studio C &#183; модульная установка, переключение Gazebo и Webots и границы Runtime v1 | 20.12  06:20 |
 | [PR #172](https://github.com/Hazernit/operator-complex-python/pull/172) | Довести локальное занятие от подготовки и 3D до проверки записи | 20.12  05:48 |
@@ -72,17 +73,16 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50578008566) | Desktop dev releases | Успешно |
-| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731441) | Linux source launcher | Успешно |
-| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731509) | Python tests | Успешно |
-| [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286368) | Web Playwright | Успешно |
+| [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108362) | Linux source launcher | В работе |
+| [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108335) | Python tests | В работе |
+| [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108333) | Web Playwright | В работе |
 
-## Открытые PR · 4
+## Открытые PR · 3
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 | [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
-| [PR #192](https://github.com/Hazernit/operator-complex-python/pull/192) | Проверить интеграцию 0.5 — три учебных источника, Replay, Gazebo и перенос интерфейса Qt | Открыт |
 | [PR #193](https://github.com/Hazernit/operator-complex-python/pull/193) | &#91;RFC &#35;191&#93; Разбор учебных маршрутов, контрольные точки и границы Assisted | Черновик |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
