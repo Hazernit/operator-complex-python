@@ -1,0 +1,355 @@
+[
+  {
+    "repo": "klever-coex/clover2-sim",
+    "ref": "cd3b9297bab1b0e0c6df0922d25ae8fa0a8e3cb4",
+    "files": 52,
+    "notices": [],
+    "extensions": {
+      ".sdf": 7,
+      ".glb": 2,
+      ".blend": 1,
+      ".xacro": 0,
+      ".png": 6
+    },
+    "ros_packages": {
+      "clover2_gz_sim/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_sim/package.xml": [
+        "TODO: License declaration"
+      ],
+      "px4_sim/package.xml": [
+        "TODO: License declaration"
+      ]
+    }
+  },
+  {
+    "repo": "klever-coex/clover2-dev",
+    "ref": "ff17b77ce3530697d33c0af36cc8896a16be0b67",
+    "files": 69,
+    "notices": [],
+    "extensions": {
+      ".sdf": 0,
+      ".glb": 0,
+      ".blend": 0,
+      ".xacro": 0,
+      ".png": 0
+    },
+    "ros_packages": {}
+  },
+  {
+    "repo": "klever-coex/clover2",
+    "ref": "d6cf09236373c240bdba7320e75539e7677e7f27",
+    "files": 1208,
+    "notices": [],
+    "extensions": {
+      ".sdf": 0,
+      ".glb": 4,
+      ".blend": 0,
+      ".xacro": 16,
+      ".png": 0
+    },
+    "ros_packages": {
+      "clover2/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_bringup/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_common/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_description/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_display/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_display_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_led/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_led_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_thermal/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_http/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_aruco/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_cam_feature/package.xml": [
+        "TODO"
+      ],
+      "clover2_loc/clover2_map/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_optical_flow/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_pose_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_nav/clover2_fcu_bridge/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_nav/clover2_mavros/package.xml": [
+        "TODO"
+      ],
+      "clover2_nav/clover2_nav_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_ui/clover2_http_plugins/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_ui/clover2_ui/package.xml": [
+        "TODO: License declaration"
+      ]
+    }
+  },
+  {
+    "repo": "FTL-team/clover_sim_basefs",
+    "ref": "1b537ea07b5f8025eea55a9e36eb1e6e19eed1e6",
+    "files": 8,
+    "notices": [],
+    "extensions": {
+      ".sdf": 0,
+      ".glb": 0,
+      ".blend": 0,
+      ".xacro": 0,
+      ".png": 0
+    },
+    "ros_packages": {}
+  },
+  {
+    "repo": "FTL-team/clover_sim",
+    "ref": "dac4fda04955001cc7a64dc5f9812296c3f71cae",
+    "files": 112,
+    "notices": [],
+    "extensions": {
+      ".sdf": 1,
+      ".glb": 0,
+      ".blend": 0,
+      ".xacro": 0,
+      ".png": 4
+    },
+    "ros_packages": {
+      "sim/cloversim/package.xml": [
+        "TODO"
+      ],
+      "tasks/base_task/package.xml": [
+        "TODO"
+      ],
+      "tasks/example_task/package.xml": [
+        "MIT"
+      ]
+    }
+  },
+  {
+    "repo": "FTL-team/cloversim_course",
+    "ref": "df5dc2b4ff1545d871f033f65ea8deb2c49f60f0",
+    "files": 46,
+    "notices": [],
+    "extensions": {
+      ".sdf": 0,
+      ".glb": 0,
+      ".blend": 0,
+      ".xacro": 0,
+      ".png": 10
+    },
+    "ros_packages": {
+      "1_thesquare/package.xml": [
+        "MIT"
+      ],
+      "2_iseeall/package.xml": [
+        "MIT"
+      ],
+      "3_landmid/package.xml": [
+        "MIT"
+      ],
+      "4_flybyline/package.xml": [
+        "MIT"
+      ],
+      "5_posknown/package.xml": [
+        "MIT"
+      ]
+    }
+  },
+  {
+    "repo": "CopterExpress/clover",
+    "ref": "dd9de11593f9ad23969cdd1315ee88b3520ec0b5",
+    "files": 1892,
+    "notices": [
+      "LICENSE",
+      "clover_blocks/www/blockly/LICENSE",
+      "docs/LICENSE"
+    ],
+    "extensions": {
+      ".sdf": 9,
+      ".glb": 0,
+      ".blend": 0,
+      ".xacro": 11,
+      ".png": 862
+    },
+    "ros_packages": {
+      "aruco_pose/package.xml": [
+        "MIT"
+      ],
+      "clover/package.xml": [
+        "MIT"
+      ],
+      "clover_blocks/package.xml": [
+        "MIT"
+      ],
+      "clover_description/package.xml": [
+        "MIT"
+      ],
+      "clover_simulation/package.xml": [
+        "MIT"
+      ],
+      "roswww_static/package.xml": [
+        "MIT"
+      ]
+    }
+  },
+  {
+    "repo": "FTL-team/gzweb",
+    "ref": "d3537bc7ed3dac81963dd373a8dc0bc7524fdba3",
+    "files": 167,
+    "notices": [
+      "LICENSE"
+    ],
+    "extensions": {
+      ".sdf": 4,
+      ".glb": 0,
+      ".blend": 0,
+      ".xacro": 0,
+      ".png": 28
+    },
+    "ros_packages": {
+      "package.xml": [
+        "Apache 2.0"
+      ]
+    }
+  },
+  {
+    "repo": "FTL-team/cloverIDE",
+    "ref": "17edc837b02a82b103959479f1b5d1bd5c33fa84",
+    "files": 106,
+    "notices": [
+      "cloverExtension/LICENSE"
+    ],
+    "extensions": {
+      ".sdf": 0,
+      ".glb": 0,
+      ".blend": 0,
+      ".xacro": 0,
+      ".png": 1
+    },
+    "ros_packages": {}
+  },
+  {
+    "repo": "klever-coex/clover2",
+    "ref": "2b58f2dd848b8b7ad470d0f9820b8bdffcd38380",
+    "files": 1085,
+    "notices": [],
+    "extensions": {
+      ".sdf": 0,
+      ".glb": 4,
+      ".blend": 0,
+      ".xacro": 16,
+      ".png": 0
+    },
+    "ros_packages": {
+      "clover2/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_bringup/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_common/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_description/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_display/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_display_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_led/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_led_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_drivers/clover2_thermal/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_http/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_aruco/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_cam_feature/package.xml": [
+        "TODO"
+      ],
+      "clover2_loc/clover2_map/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_optical_flow/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_loc/clover2_pose_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_nav/clover2_fcu_bridge/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_nav/clover2_mavros/package.xml": [
+        "TODO"
+      ],
+      "clover2_nav/clover2_nav_msgs/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_ui/clover2_http_plugins/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_ui/clover2_ui/package.xml": [
+        "TODO: License declaration"
+      ]
+    }
+  },
+  {
+    "repo": "klever-coex/clover2-sim",
+    "ref": "1bd410197834548f0f743dcbcb5dc6aa73fc3d5c",
+    "files": 52,
+    "notices": [],
+    "extensions": {
+      ".sdf": 7,
+      ".glb": 2,
+      ".blend": 1,
+      ".xacro": 0,
+      ".png": 6
+    },
+    "ros_packages": {
+      "clover2_gz_sim/package.xml": [
+        "TODO: License declaration"
+      ],
+      "clover2_sim/package.xml": [
+        "TODO: License declaration"
+      ],
+      "px4_sim/package.xml": [
+        "TODO: License declaration"
+      ]
+    }
+  }
+]

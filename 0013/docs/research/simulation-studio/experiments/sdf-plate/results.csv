@@ -1,0 +1,6 @@
+case,gz_exit,max_face_delta_mm,course,sdf_sha256
+matched,0,0.0,pass,ba1094134af97c13621a9dfb50d61247b45cbaad138ccc8820b419d19f35f9f3
+thin,0,45.0,fail,bd8b0ec3ab1f1db9052aeb890dc3033f766e1b9f5f9cff01070036eef9a7a1ca
+offset,0,20.0,fail,37b7e64852b0824446b9d9f9f47fc6646d8bb1cb99843be94d5d61bf28a896cb
+decor,0,,fail,3269f5224e84a01e5834bdec0e5e89acfd06eca004756db411367dbf93ad9857
+bad_xml,255,,unreadable,458a0d259bc61b3c610e2e281700b83e4dd0609d0423685712de847a5adced8c

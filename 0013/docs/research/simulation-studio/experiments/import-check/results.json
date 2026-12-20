@@ -1,0 +1,317 @@
+{
+  "os": "Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "python": "3.12.3",
+  "xacro_sha256": "a9c16ccf6a4aefb36bcd9da6bfad73ca3e367bf2a33fa87cc0d6e1adfcad3c8c",
+  "cases": [
+    {
+      "preserve": false,
+      "complete": true,
+      "observations": [
+        {
+          "runs": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "output": {
+            "urdf_sha256": "fda6ce2c528dfd34130657dc5395d9b56bb9e222a98b54fd2e5e070bec50ac00",
+            "sdf_sha256": "7b9fe5779560d93b19eb19b1d88cbc4d879827fbb7c9afc63a3c8b10e7ca0e32",
+            "exit_codes": {
+              "xacro": 0,
+              "convert": 0,
+              "check": 0,
+              "stats": 0
+            },
+            "diagnostics": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "validation": "Valid.",
+            "stats": [
+              "Inertial statistics for model: bench",
+              "---",
+              "Total mass of the model: 1.2",
+              "---",
+              "Centre of mass in model frame:",
+              "X: 0.015",
+              "Y: 0",
+              "Z: 0.0133333",
+              "---",
+              "Moment of inertia matrix:",
+              "0.00535333  0           -0.0012",
+              "0           0.01087     0",
+              "-0.0012     0           0.0123033",
+              "---"
+            ],
+            "inventory": {
+              "link": [
+                "base"
+              ],
+              "joint": [],
+              "frame": [
+                "mount",
+                "marker"
+              ],
+              "collision": [
+                "base_collision",
+                "base_fixed_joint_lump__marker_collision_1"
+              ],
+              "visual": [
+                "base_visual",
+                "base_fixed_joint_lump__marker_visual_1"
+              ]
+            },
+            "mass_kg": 1.2,
+            "center_m": [
+              0.015,
+              0.0,
+              0.0133333
+            ],
+            "semantic_acceptance": true
+          }
+        }
+      ]
+    },
+    {
+      "preserve": false,
+      "complete": false,
+      "observations": [
+        {
+          "runs": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "output": {
+            "urdf_sha256": "e6e98a8d9dc07a05b038b874e57e3796cd18686572f1a40184237ffc88469bb3",
+            "sdf_sha256": "9e281f4d8f181ee5eba2b4ede1cd966e45e08fb0ab4cf0fe9a49dfce7b81ff9f",
+            "exit_codes": {
+              "xacro": 0,
+              "convert": 0,
+              "check": 0,
+              "stats": 0
+            },
+            "diagnostics": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "validation": "Valid.",
+            "stats": [
+              "Inertial statistics for model: bench",
+              "---",
+              "Total mass of the model: 1",
+              "---",
+              "Centre of mass in model frame:",
+              "X: 0",
+              "Y: 0",
+              "Z: 0",
+              "---",
+              "Moment of inertia matrix:",
+              "0.00416667  0           0",
+              "0           0.00833333  0",
+              "0           0           0.0108333",
+              "---"
+            ],
+            "inventory": {
+              "link": [
+                "base"
+              ],
+              "joint": [],
+              "frame": [
+                "mount",
+                "marker"
+              ],
+              "collision": [
+                "base_collision",
+                "base_fixed_joint_lump__marker_collision_1"
+              ],
+              "visual": [
+                "base_visual",
+                "base_fixed_joint_lump__marker_visual_1"
+              ]
+            },
+            "mass_kg": 1.0,
+            "center_m": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "semantic_acceptance": false
+          }
+        }
+      ]
+    },
+    {
+      "preserve": true,
+      "complete": true,
+      "observations": [
+        {
+          "runs": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "output": {
+            "urdf_sha256": "6fcfbc36ebc6a2431a30532db6ca65d563eb8410d268e6d746bac62a7cbcbc68",
+            "sdf_sha256": "dd8b8e7632854764050582a90bb9b9311474ebc5f617750ca9a659a328bef613",
+            "exit_codes": {
+              "xacro": 0,
+              "convert": 0,
+              "check": 0,
+              "stats": 0
+            },
+            "diagnostics": [
+              "",
+              "",
+              "",
+              ""
+            ],
+            "validation": "Valid.",
+            "stats": [
+              "Inertial statistics for model: bench",
+              "---",
+              "Total mass of the model: 1.2",
+              "---",
+              "Centre of mass in model frame:",
+              "X: 0.015",
+              "Y: 0",
+              "Z: 0.0133333",
+              "---",
+              "Moment of inertia matrix:",
+              "0.00535333  0           -0.0012",
+              "0           0.01087     0",
+              "-0.0012     0           0.0123033",
+              "---"
+            ],
+            "inventory": {
+              "link": [
+                "base",
+                "marker"
+              ],
+              "joint": [
+                "mount"
+              ],
+              "frame": [],
+              "collision": [
+                "base_collision",
+                "marker_collision"
+              ],
+              "visual": [
+                "base_visual",
+                "marker_visual"
+              ]
+            },
+            "mass_kg": 1.2,
+            "center_m": [
+              0.015,
+              0.0,
+              0.0133333
+            ],
+            "semantic_acceptance": true
+          }
+        }
+      ]
+    },
+    {
+      "preserve": true,
+      "complete": false,
+      "observations": [
+        {
+          "runs": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "output": {
+            "urdf_sha256": "a6f471964f4c28a4c3e73b8a9fc8e43985d1b0a6b5a0ee33f4446ee32181884e",
+            "sdf_sha256": "62f4db927145fbbbbb6c4f7ca5ba2e028c4fffb251c7ec07f5a5d16aff9443fe",
+            "exit_codes": {
+              "xacro": 0,
+              "convert": 0,
+              "check": 0,
+              "stats": 0
+            },
+            "diagnostics": [
+              "",
+              "Warning [parser_urdf.cc:2774] Error Code 19: Msg: urdf2sdf: link[marker] has no <inertial> block defined. Please ensure this link has a valid mass to prevent any missing links or joints in the resulting SDF model.\nError Code 19: Msg: urdf2sdf: allowing joint lumping by removing any <disableFixedJointLumping> or <preserveFixedJoint> gazebo tag on fixed parent joint[mount], as well as ensuring that ParserConfig::URDFPreserveFixedJoint is false, could help resolve this warning. See http://sdformat.org/tutorials?tut=sdformat_urdf_extensions for more information about this behavior.\nError Code 19: Msg: urdf2sdf: parent joint[mount] ignored.\nWarning [parser_urdf.cc:2777] Error Code 19: Msg: urdf2sdf: link[marker] is not modeled in sdf.",
+              "",
+              ""
+            ],
+            "validation": "Valid.",
+            "stats": [
+              "Inertial statistics for model: bench",
+              "---",
+              "Total mass of the model: 1",
+              "---",
+              "Centre of mass in model frame:",
+              "X: 0",
+              "Y: 0",
+              "Z: 0",
+              "---",
+              "Moment of inertia matrix:",
+              "0.00416667  0           0",
+              "0           0.00833333  0",
+              "0           0           0.0108333",
+              "---"
+            ],
+            "inventory": {
+              "link": [
+                "base"
+              ],
+              "joint": [],
+              "frame": [],
+              "collision": [
+                "base_collision"
+              ],
+              "visual": [
+                "base_visual"
+              ]
+            },
+            "mass_kg": 1.0,
+            "center_m": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "semantic_acceptance": false
+          }
+        }
+      ]
+    }
+  ],
+  "sdformat": "14.9.0",
+  "xacro": "2.1.1-1noble.20261025.230251"
+}

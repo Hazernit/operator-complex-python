@@ -1,0 +1,30 @@
+rosbag2_bagfile_information:
+  version: 9
+  storage_identifier: sqlite3
+  duration:
+    nanoseconds: 20950000000
+  starting_time:
+    nanoseconds_since_epoch: 1000000000
+  message_count: 420
+  topics_with_message_count:
+    - topic_metadata:
+        name: /study/journal
+        type: std_msgs/msg/String
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 420
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths:
+    - sqlite3_0.db3
+  files:
+    - path: sqlite3_0.db3
+      starting_time:
+        nanoseconds_since_epoch: 1000000000
+      duration:
+        nanoseconds: 20950000000
+      message_count: 840
+  custom_data: ~
+  ros_distro: jazzy

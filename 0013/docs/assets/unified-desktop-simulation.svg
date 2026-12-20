@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="992" viewBox="0 0 350 248" font-family="Arial, sans-serif">
+<title>Operator Complex Khokhloma Edition — концепция единого рабочего пространства</title>
+<desc>Тёмно-золотой макет интерфейса с левой навигацией, условной учебной 3D-сценой, статусами источника и журналом телеметрии. Не является снимком работающего приложения.</desc>
+<rect width="350" height="248" rx="7" fill="#141619"/>
+<rect width="350" height="23" rx="6" fill="#25272b"/>
+<text x="10" y="15" font-size="9" font-weight="600" fill="#d5b36c">OPERATOR COMPLEX</text>
+<circle cx="283" cy="12" r="3" fill="#4ade80"/><text x="290" y="15" font-size="7" fill="#ddd">Simulation</text>
+<rect y="23" width="70" height="225" fill="#202226"/>
+<text x="8" y="42" font-size="7.5" fill="#c3c4c6">Рабочий стол</text>
+<text x="8" y="62" font-size="7.5" fill="#c3c4c6">Общая карта</text>
+<rect x="4" y="70" width="62" height="18" rx="3" fill="#51452e"/><text x="8" y="82" font-size="7.5" fill="#e6c37a">3D-симуляция</text>
+<text x="8" y="102" font-size="7.5" fill="#c3c4c6">Телеметрия</text>
+<text x="8" y="122" font-size="7.5" fill="#c3c4c6">Датчики</text>
+<text x="8" y="142" font-size="7.5" fill="#c3c4c6">История</text>
+<text x="8" y="162" font-size="7.5" fill="#c3c4c6">Аналитика</text>
+<text x="8" y="182" font-size="7.5" fill="#c3c4c6">Настройки</text>
+<text x="8" y="226" font-size="7" fill="#6ee7a4">● Backend</text><text x="8" y="238" font-size="7" fill="#6ee7a4">● Gazebo</text>
+<rect x="75" y="29" width="197" height="154" rx="4" fill="#2b3032" stroke="#41474b"/>
+<text x="82" y="41" font-size="8" fill="#eee">Учебная сцена · Gazebo</text>
+<g transform="translate(78 45)">
+<polygon points="95,8 184,57 96,127 7,57" fill="#444a48" stroke="#65716a"/>
+<path d="M95 8 L7 57 M95 8 L184 57" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M106.125 14.125 L18.125 65.75 M84 14.125 L173 65.75" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M117.25 20.25 L29.25 74.5 M73 20.25 L162 74.5" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M128.375 26.375 L40.375 83.25 M62 26.375 L151 83.25" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M139.5 32.5 L51.5 92 M51 32.5 L140 92" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M150.625 38.625 L62.625 100.75 M40 38.625 L129 100.75" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M161.75 44.75 L73.75 109.5 M29 44.75 L118 109.5" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M172.875 50.875 L84.875 118.25 M18 50.875 L107 118.25" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M184 57 L96 127 M7 57 L96 127" stroke="#69716c" stroke-width=".5" fill="none"/>
+<polygon points="47,43 61,36 74,43 60,51" fill="#929d99"/><polygon points="47,43 60,51 60,68 47,60" fill="#65726d"/><polygon points="60,51 74,43 74,60 60,68" fill="#7f8a84"/>
+<polygon points="120,51 134,44 147,51 133,59" fill="#929d99"/><polygon points="120,51 133,59 133,76 120,68" fill="#65726d"/><polygon points="133,59 147,51 147,68 133,76" fill="#7f8a84"/>
+<polygon points="133,85 147,78 160,85 146,93" fill="#929d99"/><polygon points="133,85 146,93 146,110 133,102" fill="#65726d"/><polygon points="146,93 160,85 160,102 146,110" fill="#7f8a84"/>
+<ellipse cx="92" cy="78" rx="13" ry="7" fill="#b9a375" stroke="#e2c481"/><rect x="84" y="70" width="15" height="8" rx="3" fill="#d5b36c"/><circle cx="92" cy="70" r="4" fill="#333"/><text x="92" y="60" font-size="6" fill="#fff" text-anchor="middle">Учебная модель</text>
+</g>
+<rect x="277" y="29" width="68" height="154" rx="4" fill="#202226" stroke="#41474b"/><text x="283" y="42" font-size="8" fill="#d5b36c">Состояние</text>
+<text x="283" y="55" font-size="6.5" fill="#999">Источник</text><text x="283" y="65" font-size="8" fill="#eee">Gazebo</text>
+<text x="283" y="79" font-size="6.5" fill="#999">Связь</text><text x="283" y="89" font-size="8" fill="#eee">Online</text>
+<text x="283" y="103" font-size="6.5" fill="#999">Сессия</text><text x="283" y="113" font-size="8" fill="#eee">Учебная</text>
+<text x="283" y="127" font-size="6.5" fill="#999">Датчики</text><text x="283" y="137" font-size="8" fill="#eee">Доступны</text>
+<text x="283" y="151" font-size="6.5" fill="#999">Режим</text><text x="283" y="161" font-size="8" fill="#eee">Наблюдение</text>
+<rect x="75" y="188" width="270" height="55" rx="4" fill="#202226" stroke="#41474b"/><text x="82" y="200" font-size="8" fill="#d5b36c">Телеметрия · журнал учебной сессии</text>
+<line x1="83" y1="208" x2="263" y2="208" stroke="#41474b" stroke-width=".5"/>
+<line x1="83" y1="215" x2="263" y2="215" stroke="#41474b" stroke-width=".5"/>
+<line x1="83" y1="222" x2="263" y2="222" stroke="#41474b" stroke-width=".5"/>
+<line x1="83" y1="229" x2="263" y2="229" stroke="#41474b" stroke-width=".5"/>
+<line x1="83" y1="236" x2="263" y2="236" stroke="#41474b" stroke-width=".5"/>
+<polyline points="83,231 96,227 110,229 124,220 138,223 152,216 166,222 180,211 195,215 210,211 224,218 239,207 262,212" stroke="#d5b36c" stroke-width="1.5" fill="none"/>
+<text x="282" y="215" font-size="7" fill="#ddd">Запись</text><text x="282" y="228" font-size="7" fill="#6ee7a4">● Активна</text>
+</svg>
