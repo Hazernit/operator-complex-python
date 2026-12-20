@@ -151,6 +151,47 @@ class PolicyTest(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertFalse(im.work_signals([dict(PR, **change)], {10: row}))
 
+    def test_ambiguous_active_status_never_erases_progress(self):
+        for old, current in (("In review", "Todo"), ("In progress", "Todo"),
+                             ("In review", "Backlog"), ("Todo", "Backlog")):
+            with self.subTest(old=old, current=current):
+                row = dict(issue(10, old), status={"name": current})
+                self.assertNotIn(10, plan(row))
+        row = dict(issue(10, "Todo"), status={"name": "In progress"})
+        self.assertEqual(plan(row)[10], "In progress")
+        row = dict(issue(10, "In review", "status:blocked"), status={"name": "Todo"})
+        self.assertEqual(plan(row)[10], "Backlog")
+
+    def test_active_dependency_change_preserves_status_and_capacity(self):
+        row = issue(9, "In review")
+        held = [issue(n, "Todo") for n in range(200, 200 + im.LIMIT - 1)]
+        selected = plan(row, *held, issue(10), released=["v0.6"])
+        self.assertNotIn(9, selected)
+        self.assertEqual(selected[10], "Backlog")
+
+    def test_actions_writes_require_explicit_owner_or_auto_opt_in(self):
+        automatic = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "schedule",
+                     "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": im.REPO,
+                     "GITHUB_RUN_ATTEMPT": "1"}
+        with patch.object(im, "reconcile") as run, redirect_stderr(StringIO()):
+            for env in (automatic, dict(automatic, ISSUE_AUTOMATION_AUTO_APPLY="false"),
+                        dict(automatic, ISSUE_AUTOMATION_AUTO_APPLY="true", ISSUE_AUTOMATION_PAUSED="true"),
+                        dict(automatic, ISSUE_AUTOMATION_AUTO_APPLY="true", GITHUB_EVENT_NAME="pull_request"),
+                        dict(automatic, ISSUE_AUTOMATION_AUTO_APPLY="true", GITHUB_REF="refs/heads/other"),
+                        dict(automatic, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_ACTOR="stranger",
+                             GITHUB_TRIGGERING_ACTOR="stranger")):
+                with (patch.dict(os.environ, env, clear=True), patch("sys.argv", ["issues", "--apply"]),
+                      self.assertRaises(SystemExit)):
+                    im.main()
+            run.assert_not_called()
+            with (patch.dict(os.environ, dict(automatic, ISSUE_AUTOMATION_AUTO_APPLY="true"), clear=True),
+                  patch("sys.argv", ["issues", "--apply"])):
+                im.main()
+            self.assertTrue(run.call_args.args[0].apply)
+            with (patch.dict(os.environ, automatic, clear=True), patch("sys.argv", ["issues", "--dry-run"])):
+                im.main()
+            self.assertFalse(run.call_args.args[0].apply)
+
     def test_never_reopen_duplicate_or_abandoned_work(self):
         old = [issue(30, "Done", state_reason="duplicate"), issue(31, "Done", state_reason="not_planned"),
                dict(issue(32, "Done"), status=None)]
@@ -162,7 +203,8 @@ class PolicyTest(unittest.TestCase):
     def test_cli_rejects_non_lead_and_non_dispatch_decisions(self):
         env = {"GITHUB_ACTIONS": "true", "GITHUB_ACTOR": "Hazernit", "GITHUB_EVENT_NAME": "workflow_dispatch",
                "GITHUB_TRIGGERING_ACTOR": "Hazernit",
-               "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": im.REPO}
+               "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": im.REPO,
+               "GITHUB_RUN_ATTEMPT": "1"}
         with patch.object(im, "reconcile") as run, redirect_stderr(StringIO()):
             for option in ("--activate", "--accept"):
                 for key in env.keys() - {"GITHUB_ACTIONS"}:
@@ -279,6 +321,20 @@ class ReconciliationTest(unittest.TestCase):
         api.writes.clear()
         run_repo(api)
         self.assertFalse(api.writes)
+
+    def test_manual_accept_changes_only_selected_issue(self):
+        unrelated = dict(issue(11, "Todo"), status={"name": "In progress"})
+        api = Repository([issue(10, "In review"), unrelated])
+        run_repo(api, accept=10)
+        self.assertEqual(api.rows[11], unrelated)
+        self.assertTrue(all(path.startswith("issues/10") for path, _, _ in api.writes))
+
+    def test_manual_activate_does_not_use_unapplied_demotions(self):
+        occupied = [issue(n, "Todo", "status:blocked") for n in range(200, 200 + im.LIMIT)]
+        api = Repository([issue(10), *occupied])
+        with self.assertRaisesRegex(ValueError, "Current active pool is full"):
+            run_repo(api, activate=10)
+        self.assertEqual(api.writes, [])
 
     def test_confirm_done_and_retry_without_reclosing(self):
         api = Repository([issue(10, "In review")])

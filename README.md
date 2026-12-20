@@ -1,13 +1,95 @@
 # Единый операторский комплекс — этап разработки 0.5 (desktop runtime 0.4)
 
 > [!IMPORTANT]
+> **[📋 ДОСКА ЗАДАЧ ПРОЕКТА — открыть Active Sprint](https://github.com/users/Hazernit/projects/2/views/2)**
+>
+> **[Мои открытые задачи](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me)** · [By Assignee — задачи по исполнителям](https://github.com/users/Hazernit/projects/2/views/5) · [Как пользоваться доской](#как-пользоваться-доской-задач)
+>
+> Войдите в GitHub, найдите свой логин и начните с задач в **Todo** текущего спринта.
+
+## Как пользоваться доской задач
+
+Для Team Lead: [регламент и автоматическая сверка Issues](docs/ISSUE_MANAGEMENT.md). События и расписание по умолчанию показывают изменения без записи; включение автоматической записи требует явного решения владельца.
+
+### Вкладки доски
+
+| Вкладка | Что в ней находится | Когда открывать |
+| --- | --- | --- |
+| [**Active Sprint**](https://github.com/users/Hazernit/projects/2/views/2) | Открытые задачи, выделенные в текущую рабочую очередь (метка `pool:active`). | Каждый раз перед началом работы. |
+| [**Full Board**](https://github.com/users/Hazernit/projects/2/views/3) | Полная доска по статусам: текущие, будущие и завершённые задачи проекта. | Чтобы видеть общую картину и найти задачи вне текущей очереди. |
+| [**Roadmap**](https://github.com/users/Hazernit/projects/2/views/4) | Задачи с назначенной вехой (Milestone), план по версиям и этапам. | Чтобы понимать, к какому релизу относится работа. |
+| [**By Assignee**](https://github.com/users/Hazernit/projects/2/views/5) | Открытые задачи по исполнителям; совместная карточка может быть видна у нескольких человек. | Чтобы найти все свои задачи, в том числе будущие. |
+| [**QA & Review**](https://github.com/users/Hazernit/projects/2/views/6) | Открытые задачи в статусе In review. | Для проверки результата, тестирования и приёмки. |
+| [**Research**](https://github.com/users/Hazernit/projects/2/views/7) | Исследования и эксперименты с меткой `stage:research`. | Для изучения и сравнения технологий; не означает разрешение на внедрение. |
+
+### Статусы задач
+
+| Статус | Значение | Что делать участнику |
+| --- | --- | --- |
+| ⚪ **Backlog** | Резерв, работа на будущее. | Не начинать без согласования перехода в активную очередь. |
+| 🔵 **Todo** | Задача готова к началу. | Проверить описание, зависимости, допуск и критерии приёмки. |
+| 🟡 **In progress** | Задача в работе. | Вести работу и сообщать о прогрессе или препятствиях. |
+| 🟣 **In review** | Результат готов к проверке. | Приложить ссылку на PR или другие артефакты, результаты тестов и ограничения. |
+| 🔴 **Blocked** | Есть препятствие, без устранения которого работа не продолжается. | Написать причину в Issue, указать что или кто разблокирует работу. |
+| 🟢 **Done** | Работа проверена и принята. | Закрытие после подтверждения Team Lead. |
+
+**Обычный путь:** Backlog → Todo → In progress → In review → Done. При блокере работа приостанавливается. После устранения препятствия согласуйте возвращение в Todo или In progress; если ревью выявило недочёты, верните задачу в работу.
+
+Важно: меняйте статус в **самой Issue**. Для блокера по текущему регламенту выберите Backlog и метку `status:blocked` — на доске предусмотрена колонка Blocked. Не закрывайте Issue и не переводите карточку в Done до приёмки. Active Sprint показывает только открытые задачи с `pool:active`: завершённые ищите в Full Board.
+
+### Приоритеты и версии
+
+| Приоритет | Значение |
+| --- | --- |
+| 🔴 **P0** | Критический: наивысший приоритет, требуется для разблокировки или приёмки важной работы. |
+| 🟠 **P1** | Высокий: важная задача текущего или ближайшего этапа. |
+| 🟡 **P2** | Средний: плановая разработка и улучшения. |
+| ⚪ **P3** | Низкий: необязательные улучшения или исследования. |
+
+- **Target Version / Milestone** — целевая версия проекта (например, v0.6, v0.7 или v1.0); это не статус и не дата сдачи.
+- **Ongoing** — постоянная обязанность без отдельной целевой версии. **Research** — исследование без утверждённой версии.
+- Метки `pool:active` и `pool:backlog` разделяют текущую очередь и резерв. Назначение исполнителя или высокий приоритет сами по себе не разрешают начинать резервную задачу.
+- Метка `requires-approval` означает, что для реализации требуется отдельное решение Team Lead. Подготовка согласованного исследования или документа возможна в пределах самой Issue.
+
+### Как найти свою задачу и начать работу
+
+1. Откройте [By Assignee](https://github.com/users/Hazernit/projects/2/views/5) или [Мои открытые задачи](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me) после входа в GitHub.
+2. В [Active Sprint](https://github.com/users/Hazernit/projects/2/views/2) можно добавить к текущему фильтру `assignee:ВАШ_ЛОГИН` (например, `assignee:Ssonamy`). Чтобы видеть задачи всех участников, уберите только персональный фильтр.
+3. Откройте карточку по названию или номеру `#123`. **Assignees** — исполнители, **Labels** — метки, **Milestone / Target Version** — этап разработки; описание содержит ожидаемый результат, зависимости и критерии приёмки.
+4. Выберите доступную задачу в Todo по своему направлению и приоритету. При начале работы установите **In progress** в Issue.
+5. Если задача заблокирована, опишите препятствие в комментарии и сообщите руководителю. Если результат готов, добавьте PR, тесты, логи или скриншоты по критериям и установите **In review**.
+6. После проверки Team Lead подтверждает результат и завершение. Если нужны исправления, продолжите работу в In progress.
+
+### Дополнительные возможности GitHub Projects
+
+| Элемент | Для чего нужен |
+| --- | --- |
+| Строка фильтра | Временно ограничить отображение по исполнителю, статусу, меткам и другим полям, не меняя сами задачи. |
+| **View** | Настроить поля, группировку, сортировку и отображение текущей вкладки. |
+| **Insights** | Посмотреть статистику и графики по проекту. |
+| **Workflows** | Настроить автоматизацию доски; общие правила меняет ответственный за проект. |
+| **Add status update** | Опубликовать общий статус проекта, а не статус отдельной задачи. |
+| **New view** | Создать дополнительное представление доски; не нужно для обычной работы участника. |
+
+**Полезные ссылки:** [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen) · [Активный пул Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Aactive%22) · [Backlog Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Abacklog%22) · [Milestones — план релизов](https://github.com/Hazernit/operator-complex-python/milestones) · [Дорожная карта по ролям и версиям](docs/TEAM_ROADMAP.md) · [Правила внесения изменений](CONTRIBUTING.md) · [Еженедельная отчётность #25](https://github.com/Hazernit/operator-complex-python/issues/25) · [Технический журнал недели #234](https://github.com/Hazernit/operator-complex-python/issues/234).
+
+**Issues — не только ошибки:** это также задачи, улучшения, исследования и планы. Метка `bug` означает ошибку, `stage:` — этап, `status:` — состояние. При расхождении статуса карточки и меток уточните состояние у Team Lead; автоматизация синхронизации отдельно рассматривается в [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190).
+
+### Ветки репозитория и первый вклад
+
+| Ветки | Назначение |
+| --- | --- |
+| `main` | Основная актуальная версия проекта. |
+| `feature/*`, `fix/*`, `docs/*`, `test/*`, `ci/*`, `qa/*` | Рабочие ветки для конкретных изменений. |
+| `codex/*`, `integration/*`, `review/*` | Рабочие, интеграционные и проверочные ветки. |
+| `archive/*`, `version/*`, `old`, `develop/technical` | Архивные, сохранённые или отдельные технические линии; не используйте их по умолчанию. |
+| `weekly-reports` | Автоматическая отчётность. |
+
+Начинайте с актуальной `main` и отдельной ветки согласованной задачи. Не удаляйте чужие ветки без проверки владельца и связанных PR. Если «Мои открытые задачи» пусто или нет прав на запись, обратитесь к @Hazernit. Не начинайте чужую задачу без согласования: выберите небольшой проверяемый результат, приложите его в Issue или PR и получите ревью.
+
+> [!IMPORTANT]
 > **Презентации и выступления:** [Актуальные материалы (PPTX, PDF, DOCX) и история редакций](docs/presentations/README.md) · [Постоянная задача #86](https://github.com/Hazernit/operator-complex-python/issues/86). Статус и последняя принятая редакция — на странице материалов.
 
-
-> [!TIP]
-> **Задачи команды** · [Active](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+%28category%3Aplanned+OR+category%3Astarted%29) · [Backlog](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+category%3Abacklog) · [Milestones](https://github.com/Hazernit/operator-complex-python/milestones) · [Operator Complex — Development Board](https://github.com/users/Hazernit/projects/2)
->
-> [Мои открытые задачи](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me) · [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen) · [Роли и версии](docs/TEAM_ROADMAP.md) · [Правила работы с задачами](docs/ISSUE_MANAGEMENT.md)
 
 | **Проект 4. Единый операторский комплекс** | [![Отчёт за текущую неделю](https://raw.githubusercontent.com/Hazernit/operator-complex-python/refs/heads/weekly-reports/week.svg)](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) |
 | :---: | :---: |
@@ -16,6 +98,10 @@
 > **Этап разработки 0.5:** переход к гибридной компонентно-модульной структуре. [ADR-001: границы и правила миграции](docs/ADR-001-component-architecture.md). Текущий desktop runtime и опубликованные беты остаются 0.4/0.3; резервные каталоги не означают готовые сервисы. Архив исходного состояния: [archive/v0.4-old](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old).
 
 **[Методичка стажёра](docs/INTERN_PLAYBOOK.md) · [Задачи по ролям и версиям](docs/TEAM_ROADMAP.md)**
+
+**[Приёмка 0.5](docs/qa/roadmap-05.md)** · [веха и принятый объём](https://github.com/Hazernit/operator-complex-python/milestone/1) · [миграция Desktop](docs/qa/desktop-migration-51/) · [три источника и воспроизведение](docs/qa/recorded-missions-4-8.md) · [Gazebo и ROS 2](docs/qa/gazebo-5-50/). Для проверки без сервера выполните `python main.py --smoke-test` из настроенного окружения. Команда `python -m adapters ugv` выводит фиксированную запись без запуска симулятора.
+
+**Исследования и эксперименты:** [Единый архив Simulation Studio — A, B и C](docs/research/simulation-studio/ARCHIVE_INDEX.md) · [Сравнение симуляторов и модульная установка](docs/research/simulation-studio/README.md) · [Материалы к защите](docs/presentations/research/README.md).
 
 **Технологии и обучение:** [стек по направлениям](docs/TECH_STACK.md) · [новая схема архитектуры](docs/SYSTEM_ARCHITECTURE.md) · [Launcher](launcher/README.md) · [установщик](installer/README.md) · [DevOps](infrastructure/README.md). Python, TypeScript, C#, Go и C++ вводятся постепенно для практики командной разработки, тестирования и выпуска ПО; новые технологии пока не означают готовые функции.
 
@@ -129,7 +215,7 @@
 | Windows/macOS-запускатели | ✅ Исходники | `.bat` добавлены из 0.3; реальные сценарии установки на Windows ещё требуют проверки |
 | FastAPI · Dashboard v1 | ✅ Локальное чтение | [Запуск и проверка](backend/README.md) · `GET /api/v1/vehicles` на `127.0.0.1` без БД |
 | WebSocket · Dashboard v1 | ✅ Локальное чтение | Учебный поток с курсором, повтором и resync. В Qt доступен локальный сеанс Dashboard |
-| Хранение учебных сессий | PostgreSQL по выбору | [Подключение в PR #148](https://github.com/Hazernit/operator-complex-python/pull/148) · [Проверка производительности и приёмка #46](https://github.com/Hazernit/operator-complex-python/issues/46) |
+| Постоянное хранение | ⏳ В разработке | [Отдельный этап #3](https://github.com/Hazernit/operator-complex-python/issues/3) |
 | ROS 2 / Gazebo | Учебный стенд Ubuntu | Маятник и гавань. Одометрия через ros_gz или прямой канал Gazebo |
 | Физические платформы | Нет подключения | До испытаний с ответственными командами используется симулятор |
 
@@ -309,21 +395,19 @@ PySide6 UI: список, карта, телеметрия, миссии, дат
 
 В [едином окне Desktop](docs/qa/issue-141-workspace/README.md) доступны локальные модели и TXT. В DEV-комплекте разделы «История» и «Аналитика» используют локальную React-панель. На Linux с настроенным провайдером можно открыть [занятие с маятником Gazebo](simulation/README.md) в разделе «3D-симуляция». На экране видна проекция координаты груза.
 
-[Библиотека Runtime Manager](runtime/README.md) и [контракты Runtime v1](docs/runtime-v1.md) проверяются отдельно. Установка профилей Desktop и Simulation через общий мастер отслеживается в [#103](https://github.com/Hazernit/operator-complex-python/issues/103), запуск и восстановление через Launcher — в [#105](https://github.com/Hazernit/operator-complex-python/issues/105). Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
+[Библиотека Runtime Manager](runtime/README.md) и [контракты Runtime v1](docs/runtime-v1.md) проверяются отдельно. Общий мастер установки двух профилей Desktop и Simulation и подключение менеджера к штатному Launcher остаются в плане. Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
 
 [Архитектура](docs/SYSTEM_ARCHITECTURE.md) · [Матрица готовности и CI](docs/COMPONENT_READINESS.md) · [Критический путь](docs/TEAM_ROADMAP.md#runtime-path) · [История решений](docs/ARCHITECTURE_ROADMAP.md)
 
 ## План разработки
 
-Начните с порученной вам задачи в **Todo**. Проверьте критерии приёмки, зависимости и согласование Team Lead для `requires-approval`. При фактическом начале работы выберите **In progress**. В PR укажите `Refs #номер`, приложите результаты проверок и переведите задачу в **In review**, когда PR готов к проверке. **Done** требует подтверждения всех критериев. Для автоматического перехода по частичному PR укажите первой строкой `Work: #номер`. Для постоянной задачи оставьте обычную ссылку `Refs`.
-
-После приёмки релиза Team Lead проверяет зависимости и свободные места в активном пуле из 15–20 задач. DEV-сборки не открывают следующий этап. [Порядок переходов](docs/ISSUE_MANAGEMENT.md) · [Куда перенесены объединённые задачи](docs/TEAM_ROADMAP.md#consolidated-issues)
+Работа четырёх направлений ведётся параллельно по согласованным контрактам. Подробные задачи и критерии готовности — [GitHub Issues](https://github.com/Hazernit/operator-complex-python/issues).
 
 | Направление | Ветка | Ближайшая цель |
 | --- | --- | --- |
 | Backend и контракты | [`feature/backend`](https://github.com/Hazernit/operator-complex-python/tree/feature/backend) | VehicleTelemetry/VehicleCommand/Mission/MissionEvent, FastAPI, WebSocket, БД |
 | Адаптеры и симуляторы | [`feature/adapters`](https://github.com/Hazernit/operator-complex-python/tree/feature/adapters) | 3 mock-процесса, затем UGV+LiDAR/odometry/safety в Gazebo |
-| Визуализация | [`feature/dashboard`](https://github.com/Hazernit/operator-complex-python/tree/feature/dashboard) | Регрессия Desktop [#51](https://github.com/Hazernit/operator-complex-python/issues/51), приёмка веб-панелей и рабочего пространства [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Визуализация | [`feature/dashboard`](https://github.com/Hazernit/operator-complex-python/tree/feature/dashboard) | Все 3 платформы одновременно, REST/WebSocket/live-данные |
 | Миссии и интеграция | [`feature/missions`](https://github.com/Hazernit/operator-complex-python/tree/feature/missions) | Waypoints, статусы, события, нормальные и аварийные сценарии |
 
 Этапы: **контракты → независимая разработка → три источника на карте → обратный канал команд → сквозные миссии → реальные платформы**. Выполнение любого этапа нужно подтверждать тестами и демонстрацией, а не только наличием файла.

@@ -5,7 +5,7 @@
 | Линия | Исходники | Первая бета | Что сохранить |
 | --- | --- | --- | --- |
 | **Technical** | [`develop/technical`](https://github.com/Hazernit/operator-complex-python/tree/develop/technical) (исходно snapshot 0.3) | [`v0.3.0-beta.1`](https://github.com/Hazernit/operator-complex-python/releases/tag/v0.3.0-beta.1) | Отображение технических данных и старое операторское представление для сравнения |
-| **New Interface** | [`main`](https://github.com/Hazernit/operator-complex-python/tree/main) (0.4) | [`v0.4.0-beta.1`](https://github.com/Hazernit/operator-complex-python/releases/tag/v0.4.0-beta.1) | Переработанный workspace, система дизайна, асинхронный импорт |
+| **New Interface** | [`main`](https://github.com/Hazernit/operator-complex-python/tree/main) (первая бета 0.4) | [`v0.4.0-beta.1`](https://github.com/Hazernit/operator-complex-python/releases/tag/v0.4.0-beta.1) | Переработанный workspace, система дизайна, асинхронный импорт |
 
 Версии **не равнозначны и не заменяют одна другую**. В рабочем плане предстоит сравнить информационные панели и технические элементы, выбрать удачные решения и затем интегрировать их, не смешивая код без ревью. Историческая ветка `version/v0.3` и тег `snapshot/v0.3` сохраняются неизменными.
 
@@ -43,7 +43,9 @@
 
 ## Автоматические DEV-сборки из main
 
-[Desktop dev releases](../.github/workflows/desktop-dev.yml) запускается после успешных Python tests для каждого push/merge в main и собирает ровно проверенный commit. Результат — отдельный prerelease в [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases), без перезаписи Beta/Stable и без отметки Latest.
+[Desktop dev releases](../.github/workflows/desktop-dev.yml) запускается после успешных Python tests для каждого push/merge в main и собирает ровно проверенный commit. Перед созданием DEV workflow сверяет этот SHA с текущим main. Для актуального SHA результатом становится уникальный prerelease без отметки Latest. [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases)
+
+Если main уже перешёл на другой SHA, проверенные сборки, установщики и нативные протоколы остаются в артефактах исходного Actions run. Артефакт `dev-delivery-verified-…` содержит список SHA‑256 файлов, исходный SHA, ссылку на Python CI и статус `superseded`. Хеши хранятся 30 дней, сборки и нативные протоколы — 7 дней. Для длительного хранения копируют конкретные проверенные артефакты и их манифест до истечения срока. Ошибка вызова API или существующий тег остаются явной ошибкой. [#230](https://github.com/Hazernit/operator-complex-python/issues/230)
 
 Версия берётся из `pyproject.toml`, а не номера этапа миграции. Формат тега: `v0.4.0-dev.20261207T143700Z.r12.a1.2e01c55a199e` (пример: UTC, номер запуска, номер попытки, первые 12 символов SHA). Имя пакета: `OperatorComplex-<tag>-new-interface-<platform>.<extension>`.
 
@@ -54,6 +56,16 @@
 | Linux x64 (Ubuntu 24.04) | TAR.GZ с исполняемым файлом и зависимостями |
 
 Все три извлечённых пакета проходят проверку ресурсов, версии, тега, SHA исходников и smoke-test, затем создаётся SHA256SUMS.txt. При сбое любой платформы публикация не выполняется. Linux не гарантирует совместимость со старыми дистрибутивами. Intel Mac и ARM Windows/Linux пока не заявлены. Старые ручные Beta workflows сохраняются без изменения. Сборки остаются неподписанными Windows / ad-hoc macOS, без автообновления.
+
+## Desktop 0.5.0
+
+Минорный выпуск объединяет принятую миграцию Qt, совместимые точки входа, локальный API и просмотр записей, интеграцию Launcher и выпуск установщиков на трёх ОС. Полный номер DEV-тега и контрольные суммы генерируются [проверенным workflow](../.github/workflows/desktop-dev.yml). Launcher, Runtime и сборщик установщика сохраняют собственную версию 0.1.0. Схемы Dashboard и Runtime сохраняют собственные версии. [Приёмка этапа и ограничения](qa/roadmap-05.md)
+
+| ОС | Проверяемый установщик DEV |
+| --- | --- |
+| Ubuntu 24.04 x64 | DEB |
+| Windows x64 | Setup.exe для текущего пользователя |
+| macOS Apple Silicon | DMG с приложением |
 
 ## Контракт выпуска исполняемых компонентов
 

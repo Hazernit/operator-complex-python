@@ -1,26 +1,23 @@
 # Frontend
 
-Desktop UI и представление данных. Пока совместимая точка входа делегирует запуск существующему `operator_stub`. Из корня: `python -m frontend`, проверка: `python -m frontend --smoke-test` после установки текущих зависимостей. Не переносить UI одним большим PR; сохранять существующую упаковку и [стандарт frontend](../docs/FRONTEND_STANDARD.md).
+Основное окно и представления Desktop находятся в [frontend/desktop](desktop/README.md). Локальный режим использует Desktop 0.5.0 с совместимыми точками входа. Для запуска из корня выполните `python -m frontend`. Команда `python -m frontend --smoke-test` проверяет окно и управление локальной моделью без оборудования.
 
+Стек и границы описаны в [стандарте Frontend](../docs/FRONTEND_STANDARD.md), [технологическом стандарте](../docs/TECH_STACK.md) и [архитектуре](../docs/SYSTEM_ARCHITECTURE.md).
 
-Согласованный стек, ограничения и этапы: [TECH_STACK](../docs/TECH_STACK.md). Целевая схема: [SYSTEM_ARCHITECTURE](../docs/SYSTEM_ARCHITECTURE.md).
+## Миграция Desktop и совместимость
 
-## Первый этап миграции desktop (#33)
+После первоначального переноса оформления в #74 реализация окна, страниц, диалогов и их общей точки входа собрана в `frontend.desktop`. [Матрица #51](../docs/qa/desktop-migration-51/README.md) содержит соответствие старых и новых путей, проверенные сценарии и открытые условия приёмки.
 
-Первый этап переносит оформление Qt в `frontend/desktop/design.py`. Модуль зависит только от стандартной библиотеки и PySide6. Основное окно, рабочая область и учебный dashboard пока используют прежний импорт `operator_stub.design`.
+| Способ запуска | Реализация |
+| --- | --- |
+| `python main.py`, `python -m frontend`, `python -m operator_stub`, консольная команда `operator-stub` | Все пути вызывают одну функцию `frontend.desktop.app.main`. Совместимый модуль `operator_stub.__main__` остаётся доступен. |
+| Импорты `operator_stub.ui`, `operator_stub.workspace` и остальных перенесённых представлений | Старый и новый пути возвращают один объект модуля, включая состояние окна и обработчики. |
+| Оформление `operator_stub.design` | Реэкспорт токенов, виджетов и функций из `frontend.desktop.design`. |
+| Сборки из исходников, wheel и PyInstaller | В wheel примеры TXT находятся в `operator_stub/examples`, в checkout и сборке PyInstaller — в `examples` рядом с обоими пакетами. |
 
-| До переноса | После переноса | Проверка совместимости |
-| --- | --- | --- |
-| `operator_stub/design.py` | `frontend/desktop/design.py` содержит единственную реализацию оформления | Старый модуль явно переэкспортирует прежние классы, функции и токены |
-| `operator_stub/ui.py`, `operator_stub/dashboard_fixture.py` → `.design.STYLE` | Старый импорт получает stylesheet из нового модуля | Smoke основного окна и учебного dashboard |
-| `operator_stub/workspace.py` → `.design` | Старый импорт получает `FleetCardWidget`, `PlatformDelegate`, `Sparkline`, `MOTION` и `icon` из нового модуля | Тесты рабочей области и совпадение объектов в старом и новом импорте |
-| `python main.py`, `python -m frontend`, `python -m operator_stub` | Все три по-прежнему вызывают `operator_stub.__main__.main` | Smoke всех трёх точек входа |
-| `operator-stub` из wheel и desktop EXE / app | Те же точки входа. Модуль оформления должен включаться в обе сборки | Установка wheel вне checkout, проверка версии и smoke распакованного desktop |
+Модели, управление, преобразование измерений, источники данных, воркеры и протоколы остаются в `operator_stub`. Сетевой поток `LiveSource` выделен в `operator_stub.dashboard_worker`. Страницы Qt зависят только от перечисленных в [тесте структуры](../tests/test_component_layout.py) интерфейсов. Запуск приложения без установки Backend, WebEngine или Simulation сохранён. Локальная панель React требует отдельной сборки и расширения WebEngine.
 
-Зависимости оформления должны идти из `operator_stub.design` в `frontend.desktop.design`. Новый модуль не должен импортировать `operator_stub`. Логику воспроизведения, модели и источники данных этот перенос не затрагивает.
-
-В `pyproject.toml` явно перечислены пакеты desktop. Учебные записи из `examples/` входят в wheel как `operator_stub/examples/`. Команда `python scripts/check_wheel.py` устанавливает wheel во временное окружение вне checkout, проверяет точки входа и открытие всех записей из меню. Сборка PyInstaller проверяет отдельную точку входа `scripts/desktop_release_entry.py` и ресурсы распакованного архива.
-
+`python scripts/check_wheel.py` строит пакет и проверяет установку вне исходного дерева, три запуска, учебный Dashboard и все три записи из меню. Для PyInstaller проверяется отдельный загрузчик `scripts/desktop_release_entry.py` и распакованная сборка.
 
 ## Учебная телеметрия dashboard (#7)
 

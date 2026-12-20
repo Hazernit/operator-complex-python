@@ -24,6 +24,7 @@ COLORS = {"P0": "B60205", "P1": "D95F02", "P2": "F9C513", "P3": "8C98A5",
           "pool:active": "B6E3FF", "pool:backlog": "EAEFF5", "stage:0.9": "D4C5F9"}
 MANAGED = set(LABELS.values()) | {"pool:active", "pool:backlog"}
 LIMIT = 20
+ACTIVE_RANK = {"Backlog": -1, "Todo": 0, "In progress": 1, "In review": 2}
 
 
 class Api:
@@ -155,6 +156,8 @@ def update(api, issue, status, milestones, *, policy=None):
                 "issue_dependencies_summary", "sub_issues_summary")
         # A previous change in this batch can change the milestone's counters.
         if (any(fresh.get(k) != issue.get(k) for k in keys) or labels(fresh) != labels(issue)
+                or {a["login"] for a in fresh.get("assignees", [])} !=
+                   {a["login"] for a in issue.get("assignees", [])}
                 or (fresh.get("milestone") or {}).get("number") !=
                    (issue.get("milestone") or {}).get("number")):
             raise RuntimeError(f"#{number} changed concurrently. Re-run after inspection.")
@@ -314,6 +317,25 @@ def plan_changes(issues, policy, milestones, released, signals, *, accept=None, 
         if (row.get("issue_dependencies_summary") or {}).get("blocked_by") is None:
             raise RuntimeError(f"#{n} missing GitHub dependency summary")
         blocked = "status:blocked" in tags or not clear_dependencies(row, issues, policy)
+        # Assignment can reset a native Issue to Todo even though a reviewer has
+        # retained status:review. A native downgrade is not proof of intent.
+        # Preserve evidence and count such a card against capacity. Explicit
+        # holds, approval rules and an assigned partial PR remain authoritative.
+        prior = [s for s in ACTIVE if LABELS[s] in tags]
+        uncertain = ("pool:active" in tags and
+                     (status == "Backlog" or len(prior) > 1 or
+                      any(ACTIVE_RANK[s] > ACTIVE_RANK[status] for s in prior)))
+        if (n not in (accept, activate) and uncertain and (n not in signals or status == "Backlog")
+                and "status:blocked" not in tags and "requires-approval" not in tags):
+            print(f"MANUAL #{n}: native {status}, active labels {sorted(prior)}; preserve progress until reviewed")
+            active_count += 1
+            continue
+        if (n not in (accept, activate) and blocked and status in ACTIVE
+                and "pool:active" in tags and "status:blocked" not in tags
+                and "requires-approval" not in tags):
+            print(f"MANUAL #{n}: active work has unresolved dependencies; preserve status pending Lead review")
+            active_count += 1
+            continue
         approval = "requires-approval" in tags
         review_only = approval and n in policy["approval_review"] and status == "In review"
         if n == accept:
@@ -377,6 +399,18 @@ def reconcile(api, policy, args):
     signals = work_signals(api.listing("pulls?state=open&base=main"), issues)
     plan = plan_changes(issues, policy, milestones, released, signals,
                         accept=args.accept, activate=args.activate)
+    # An explicit acceptance/admission approves only that Issue, not every
+    # unrelated difference found during repository reconciliation.
+    selected = args.accept if args.accept is not None else args.activate
+    if selected is not None:
+        if args.activate is not None:
+            current_active = sum(
+                row["state"] == "open" and n != selected and
+                (native(row) in ACTIVE or "pool:active" in labels(row))
+                for n, row in issues.items())
+            if current_active >= LIMIT:
+                raise ValueError("Current active pool is full; do not rely on unapproved demotions")
+        plan = {selected: plan[selected]}
     print("APPLY" if api.apply else "DRY-RUN", Counter(plan.values()), "released targets", sorted(released))
     # Finish or demote before filling a slot, so a failed run cannot oversubscribe.
     for n, status in sorted(plan.items(), key=lambda item: (item[1] in ACTIVE, item[0])):
@@ -415,21 +449,31 @@ def main():
     args = parser.parse_args()
     if args.bootstrap and args.board:
         parser.error("Import the Project after verifying native statuses")
-    if args.accept is not None or args.activate is not None:
-        if (args.accept if args.accept is not None else args.activate) < 1:
-            parser.error("Invalid issue number")
-        if os.environ.get("GITHUB_ACTIONS"):
-            owner = (os.environ.get("GITHUB_ACTOR") == "Hazernit" and
-                     os.environ.get("GITHUB_TRIGGERING_ACTOR", "Hazernit") == "Hazernit" and
-                     os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
-                     os.environ.get("GITHUB_RUN_ATTEMPT", "1") == "1" and
-                     os.environ.get("GITHUB_REF") == "refs/heads/main" and
-                     os.environ.get("GITHUB_REPOSITORY") == REPO)
-        else:
-            owner = subprocess.check_output(["gh", "api", "--hostname", "github.com", "user",
-                                             "--jq", ".login"], text=True, timeout=30).strip() == "Hazernit"
-        if not owner:
+    decision = args.accept is not None or args.activate is not None
+    if decision and (args.accept if args.accept is not None else args.activate) < 1:
+        parser.error("Invalid issue number")
+    if os.environ.get("GITHUB_ACTIONS"):
+        event = os.environ.get("GITHUB_EVENT_NAME")
+        ref = os.environ.get("GITHUB_REF", "")
+        repo_ok = os.environ.get("GITHUB_REPOSITORY") == REPO
+        owner = (repo_ok and ref == "refs/heads/main" and event == "workflow_dispatch"
+                 and os.environ.get("GITHUB_ACTOR") == "Hazernit"
+                 and os.environ.get("GITHUB_TRIGGERING_ACTOR") == "Hazernit"
+                 and os.environ.get("GITHUB_RUN_ATTEMPT") == "1")
+        if decision and not owner:
             parser.error("Manual decisions are reserved for the Team Lead")
+        auto = (repo_ok and os.environ.get("ISSUE_AUTOMATION_AUTO_APPLY") == "true"
+                and ((event in {"issues", "milestone", "schedule"} and ref == "refs/heads/main")
+                     or (event == "release" and re.fullmatch(r"refs/tags/v\d+\.\d+(?:\.\d+)?", ref))))
+        if args.apply and (os.environ.get("ISSUE_AUTOMATION_PAUSED") == "true" or not (owner or auto)):
+            parser.error("Writes are paused or require an explicit owner dispatch / automatic opt-in")
+        if args.apply and args.bootstrap:
+            parser.error("Bootstrap is a local owner-only operation")
+    elif args.apply or decision:
+        owner = subprocess.check_output(["gh", "api", "--hostname", "github.com", "user",
+                                         "--jq", ".login"], text=True, timeout=30).strip() == "Hazernit"
+        if not owner:
+            parser.error("Writes and manual decisions are reserved for the Team Lead")
     config = json.loads((ROOT / ".github/issue-policy.json").read_text(encoding="utf-8"))
     reconcile(Api(args.apply), config, args)
 

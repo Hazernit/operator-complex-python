@@ -50,7 +50,6 @@ jobs:
 
   preview:
     needs: policy
-    if: github.event_name == 'pull_request'
     permissions:
       contents: read
       issues: read
@@ -60,23 +59,44 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/main' }}
           persist-credentials: false
-      - run: python3 scripts/issue_management.py --dry-run
+      - name: Preview the proposed changes (read only)
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'reconcile' }}
+          NUMBER: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          args=(--dry-run)
+          case "$OPERATION" in
+            reconcile) ;;
+            activate|accept)
+              [[ "$NUMBER" =~ ^[1-9][0-9]{0,8}$ ]] || exit 2
+              args+=("--$OPERATION" "$NUMBER")
+              ;;
+            *) exit 2 ;;
+          esac
+          python3 -u scripts/issue_management.py "${args[@]}"
 
   reconcile:
-    needs: policy
-    # PRs only run read-only tests. Never give PR code access to write tokens.
+    needs: [policy, preview]
+    # Automatic events are read-only unless the repository owner explicitly
+    # enables writes. Manual decisions require a fresh owner dispatch on main.
     if: >-
       github.repository == 'Hazernit/operator-complex-python' &&
       github.event_name != 'pull_request' &&
-      (github.ref == 'refs/heads/main' ||
-       (github.event_name == 'release' && !github.event.release.prerelease &&
-        !github.event.release.draft && !contains(github.event.release.tag_name, 'dev'))) &&
       vars.ISSUE_AUTOMATION_PAUSED != 'true' &&
-      (github.event_name != 'workflow_dispatch' ||
-       (github.actor == 'Hazernit' && github.triggering_actor == 'Hazernit' && github.run_attempt == '1'))
+      ((github.event_name == 'workflow_dispatch' &&
+        github.ref == 'refs/heads/main' &&
+        github.actor == 'Hazernit' && github.triggering_actor == 'Hazernit' &&
+        github.run_attempt == '1' && inputs.dry_run == false) ||
+       (github.event_name != 'workflow_dispatch' &&
+        vars.ISSUE_AUTOMATION_AUTO_APPLY == 'true' &&
+        (github.ref == 'refs/heads/main' ||
+         (github.event_name == 'release' && !github.event.release.prerelease &&
+          !github.event.release.draft && !contains(github.event.release.tag_name, 'dev')))))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
@@ -98,7 +118,8 @@ jobs:
           PROJECT_TOKEN: ${{ secrets.OPERATOR_PROJECT_TOKEN }}
           OPERATION: ${{ inputs.operation || 'reconcile' }}
           NUMBER: ${{ inputs.issue }}
-          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          ISSUE_AUTOMATION_AUTO_APPLY: ${{ vars.ISSUE_AUTOMATION_AUTO_APPLY }}
+          ISSUE_AUTOMATION_PAUSED: ${{ vars.ISSUE_AUTOMATION_PAUSED }}
         run: |
           set -euo pipefail
           args=()
@@ -110,6 +131,6 @@ jobs:
               ;;
             *) exit 2 ;;
           esac
-          if [[ "$PREVIEW" != true ]]; then args+=(--apply); fi
+          args+=(--apply)
           if [[ -n "$PROJECT_TOKEN" ]]; then args+=(--board); fi
           python3 -u scripts/issue_management.py "${args[@]}"

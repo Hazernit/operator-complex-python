@@ -2,6 +2,15 @@
 
 [Issue #104](https://github.com/Hazernit/operator-complex-python/issues/104) · [Dashboard v2](../docs/dashboard-v2.md) · [Целевой UX](../docs/UNIFIED_DESKTOP_SIMULATION_UX.md)
 
+## Проверка учебной среды на примере TurtleBot3
+
+[Урок Waffle](gazebo/README.md) позволяет открыть стандартный полигон, записать
+одометрию, данные IMU, сканы LiDAR и положения колёс через односторонний мост ROS 2.
+[Зафиксированную выборку](../docs/qa/gazebo-5-50/waffle.json) можно проверить
+обычным Python без запуска симулятора. [Протокол № 5 и № 50](../docs/qa/gazebo-5-50/README.md)
+содержит два повтора, снимки, известные ограничения и порядок независимой проверки.
+[Упражнение colcon](learning/README.md) проверяет обмен тремя учебными строками.
+
 ## Учебный порт в 3D
 
 [БПЛА, грузовой робот и катер](gazebo/FLEET.md) движутся в одном мире Gazebo Harmonic.

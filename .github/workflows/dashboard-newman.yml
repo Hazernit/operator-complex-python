@@ -1,0 +1,81 @@
+name: Dashboard Newman
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'contracts/dashboard/**'
+      - 'tests/backend/postman/**'
+      - 'tests/backend/run_postman_contracts.py'
+      - 'tests/backend/test_postman_report.py'
+      - 'frontend/web/.nvmrc'
+      - '.github/workflows/dashboard-newman.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'contracts/dashboard/**'
+      - 'tests/backend/postman/**'
+      - 'tests/backend/run_postman_contracts.py'
+      - 'tests/backend/test_postman_report.py'
+      - 'frontend/web/.nvmrc'
+      - '.github/workflows/dashboard-newman.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-only:
+    name: Dashboard REST profiles / Ubuntu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: frontend/web/.nvmrc
+          cache: npm
+          cache-dependency-path: tests/backend/postman/package-lock.json
+      - name: Install Backend and the locked Newman tool
+        run: |
+          python -m pip install ./backend
+          python -m pip check
+          npm ci --prefix tests/backend/postman --ignore-scripts --no-audit --no-fund
+      - name: Check both profiles on loopback and preserve evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dashboard-newman"
+          newman="$PWD/tests/backend/postman/node_modules/.bin/newman"
+          mkdir -p "$out"
+          {
+            git rev-parse HEAD
+            uname -sm
+            python --version
+            node --version
+            "$newman" --version
+          } > "$out/environment.txt" 2>&1
+          sudo unshare --net bash -c '
+            set -euo pipefail
+            ip link set lo up
+            ip -br address
+            test "$(ip -o link | wc -l)" = 1
+            exec setpriv --reuid "$1" --regid "$2" --init-groups --no-new-privs \
+              env PATH="$3" HOME="$4" "$5" "$6" --newman "$7" --output "$8"
+          ' bash "$(id -u)" "$(id -g)" "$PATH" "$HOME" "$(command -v python)" \
+            "$PWD/tests/backend/run_postman_contracts.py" "$newman" "$out/profiles" \
+            2>&1 | tee "$out/run.log"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: dashboard-newman-${{ github.sha }}
+          path: ${{ runner.temp }}/dashboard-newman/
+          if-no-files-found: warn
+          retention-days: 14

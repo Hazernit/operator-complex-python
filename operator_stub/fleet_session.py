@@ -206,6 +206,8 @@ class FleetSession(QObject):
                     if self.stream.sequence == 1:
                         self.first_frame.emit()
                 elif kind in ("paused", "resumed"):
+                    if not self.stream.sequence:
+                        raise ValueError("Событие паузы или продолжения получено до первого измерения Gazebo.")
                     self.deadline = time.monotonic() + 6
                     self.paused = kind == "paused"
                     self.state.emit("paused" if self.paused else "live",

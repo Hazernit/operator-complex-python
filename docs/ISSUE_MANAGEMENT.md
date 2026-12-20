@@ -18,12 +18,12 @@
 1. Сравните Active с [пулом по метке](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Aactive%22) по номерам. Разберите блокеры и очередь ревью до выдачи новой работы. Ориентир — 15–20 активных карточек. Считайте каждую общую задачу один раз.
 2. В By Assignee сверьте ответственных, включая независимого проверяющего. Согласуйте изменения ролей и приоритетов в самой Issue. P0 самый срочный, P3 самый низкий. У задачи должна быть ровно одна метка приоритета и одна `stage:…`.
 3. Проверьте критерии, доказательства, открытые подзадачи и зависимости. У частичного PR оставьте ссылку на недостающий результат. У #117 проверяют проект решения. Это не разрешает реализацию. Для #86 и других постоянных задач фиксируйте итоги каждой итерации без закрытия общей карточки.
-4. В [Issue management](https://github.com/Hazernit/operator-complex-python/actions/workflows/issue-management.yml) проверьте последний запуск, особенно строки `UNVERIFIED`, `MANUAL`, `WARNING` и `ERROR`. После устранения причины запустите новую сверку. Во время ручных исправлений можно приостановить запись переменной Actions `ISSUE_AUTOMATION_PAUSED=true`. Эта переменная не отключает собственные правила GitHub.
+4. В [Issue management](https://github.com/Hazernit/operator-complex-python/actions/workflows/issue-management.yml) проверьте последний запуск, особенно строки `UNVERIFIED`, `MANUAL`, `WARNING` и `ERROR`. По умолчанию события и расписание только показывают различия. Во время ручных исправлений можно приостановить запись переменной Actions `ISSUE_AUTOMATION_PAUSED=true`. Эта переменная не отключает собственные правила GitHub.
 5. Перед выпуском сверьте состав Milestone с принятой версией. Закрывайте веху только после приёмки. Не подставляйте примерные даты ради заполнения шкалы Roadmap. Номер этапа не меняет версию приложения.
 
 ## Как работать с Issue
 
-Меняйте статус под заголовком Issue. В [нативном Active](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests#filtering-by-issue-status) участвуют категории `planned` и `started`. Метки служат для сверки и фильтров. Смена только метки статуса не запускает работу.
+Меняйте статус под заголовком Issue. Если GitHub сбросил статус после назначения, а метка показывает более поздний этап (или активная метка расходится с Backlog), сверка отмечает `MANUAL` и сохраняет прогресс до решения Team Lead. При нерешённых зависимостях уже активная задача без явного блока тоже требует ручного решения, а не автоматического отката. В [нативном Active](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests#filtering-by-issue-status) участвуют категории `planned` и `started`. Метки служат для сверки и фильтров. Смена только метки статуса не запускает работу.
 
 | Статус Issue | Когда использовать | Метки | Колонка |
 | --- | --- | --- | --- |
@@ -52,9 +52,11 @@
 
 ## Запуск и приёмка
 
-После принятия [workflow](../.github/workflows/issue-management.yml) в main сверка выполняется по событиям Issues, закрытию вехи, публикации релиза и дважды в час. Это также резервная проверка изменений PR с маркером Work. Запуски PR только тестируют и читают данные. Скрипт перечитывает текущие состояния, не полагается на порядок уведомлений и пишет только различия. При сбое он останавливается, уже выполненные изменения сохраняются.
+После принятия [workflow](../.github/workflows/issue-management.yml) в main события Issues, закрытие вехи, публикация релиза и расписание (дважды в час) запускают **read-only preview**. Это также резервная проверка PR с маркером Work. Запуски PR всегда только тестируют и читают данные, без токена записи или секрета проекта.
 
-В Actions → Issue management → Run workflow выбирайте main. Сначала оставьте `dry_run` включённым и проверьте журнал. Для применения создайте новый запуск с выключенным `dry_run`. Решения доступны только Hazernit, повтор старого решения через Re-run не применяется.
+Автоматическая запись по событиям отключена по умолчанию; только владелец после проверки нескольких preview может явно включить переменную репозитория `ISSUE_AUTOMATION_AUTO_APPLY=true`. До этого автоматизация не изменяет Issues или Project. Запись после opt-in перечитывает текущие состояния и применяет только различия. При сбое она останавливается, уже выполненные изменения сохраняются. `ISSUE_AUTOMATION_PAUSED=true` имеет приоритет над автоматической и ручной записью.
+
+В Actions → Issue management → Run workflow выбирайте main. Сначала оставьте `dry_run` включённым и проверьте журнал. Для применения создайте новый запуск с выключенным `dry_run`. Ручная запись доступна только Hazernit с исходным запуском на main; повтор старого решения через Re-run не применяется. Операции `activate` и `accept` записывают только выбранную Issue и соответствующую карточку, не применяя остальные расхождения. При допуске свободное место проверяется по фактическому активному пулу, а не по ещё не применённым переносам.
 
 | Операция | Действие |
 | --- | --- |
@@ -66,7 +68,7 @@
 
 ### Локальная сверка
 
-Нужны Python 3.11+ и авторизованный GitHub CLI. Проверяйте аккаунт через `gh auth status`. Для личного проекта нужен доступ `project`. Секреты не помещайте в код, отчёты и команды с аргументами.
+Нужны Python 3.11+ и авторизованный GitHub CLI. Проверяйте аккаунт через `gh auth status`. Локальная запись и ручные решения разрешены только владельцу Hazernit; dry-run сверки доступен с правами чтения. Для личного проекта нужен доступ `project`. Секреты не помещайте в код, отчёты и команды с аргументами.
 
 ```bash
 python scripts/issue_management.py --dry-run --board
@@ -82,7 +84,7 @@ python -m unittest discover -s tests -p test_setup_development_board.py
 1. В [Settings → General](https://github.com/Hazernit/operator-complex-python/settings) → Features → Issues отключите [Auto-close issues with merged linked pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-auto-closing-issues). Проверьте уже открытые PR на закрывающие формулировки.
 2. На [доске](https://github.com/users/Hazernit/projects/2) откройте **… → Workflows**. Выключите **Auto-close issue**. Уберите конфликтующие переходы в Done по merge или добавлению. После первоначальной сверки включите **Statuses → Sync with issue status**. Для новых Issue настройте Auto-add to project с репозиторием `Hazernit/operator-complex-python` и фильтром `is:issue is:open`. Сохраните изменения. [Настройка встроенных правил](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-built-in-automations).
 3. Встроенная синхронизация передаёт последующие изменения в обе стороны для совпадающих названий. **Перемещение в Done закрывает Issue даже при отключённом Auto-close.** Обратное перемещение способно её переоткрыть. Не используйте эти перемещения вместо приёмки. У Blocked нет нативной пары. Для него, Priority и Target Version нужна сверка с API доски. Внешний скрипт только приводит карточку к перечитанному состоянию Issue, второй обработчик обратной записи не нужен.
-4. Для автоматической сверки дополнительных полей в Actions используйте отдельно выпущенный и ограниченный по времени токен с правом записи в личный Project и чтения публичного репозитория. Добавьте его как [Actions secret](https://github.com/Hazernit/operator-complex-python/settings/secrets/actions) с именем `OPERATOR_PROJECT_TOKEN`. Обычный [GITHUB_TOKEN не управляет личной доской](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions). Можно оставить секрет пустым и выполнять `--board` локально. Не копируйте персональную сессию gh в Actions.
+4. Для разрешённой записи дополнительных полей в Actions используйте отдельно выпущенный и ограниченный по времени токен с правом записи в личный Project и чтения публичного репозитория. Добавьте его как [Actions secret](https://github.com/Hazernit/operator-complex-python/settings/secrets/actions) с именем `OPERATOR_PROJECT_TOKEN`. Обычный [GITHUB_TOKEN не управляет личной доской](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions). Можно оставить секрет пустым и выполнять `--board` локально. Не копируйте персональную сессию gh в Actions.
 5. В [Issues → Views](https://github.com/Hazernit/operator-complex-python/issues/views) выберите **New view** или **+**, укажите название и запрос, затем **Save view**. Для общего вида выберите видимость репозитория, если GitHub предлагает этот выбор. В меню **…** выберите **Pin**, если доступно.
 
 | Сохранённый вид Issues | Запрос |

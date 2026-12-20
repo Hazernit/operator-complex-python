@@ -199,7 +199,7 @@ def build(info):
     print("Built", entry, flush=True)
 
 
-def smoke(root, info, *, app_entry=None):
+def smoke(root, info, evidence, *, app_entry=None):
     windows = info["target"] == WINDOWS
     desktop, launcher = verify_pair(root / (DESKTOP if windows else DESKTOP + ".app"), root / "launcher", info)
     env = dict(os.environ, QT_QPA_PLATFORM="windows" if windows else "cocoa",
@@ -208,6 +208,7 @@ def smoke(root, info, *, app_entry=None):
         for flag in ("--verify-bundle", "--smoke-test"):
             run(exe, flag, env=env)
     run(desktop, "--smoke-recordings", env=env)
+    run(desktop, "--dashboard-fixture", "--smoke-test", "--screenshot", evidence / "dashboard-fixture.png", env=env)
 
 
 def verify_launch_services(target, evidence, version, *, timeout=60):
@@ -250,7 +251,7 @@ def check_dmg(info, evidence):
         run("lipo", executable, "-verify_arch", "arm64")
         runtime = contents / "Resources/Runtime"
         run("codesign", "--verify", "--deep", runtime / (DESKTOP + ".app"))
-        smoke(runtime, info, app_entry=executable)
+        smoke(runtime, info, evidence, app_entry=executable)
         # Gatekeeper policy and ad-hoc integrity are different checks. Record
         # the policy outcome, including a rejection, without changing settings.
         assessment = subprocess.run(["spctl", "--assess", "--type", "execute", "--verbose=4", target],
@@ -295,7 +296,7 @@ def check_setup(info, evidence):
             marker = root / "user-recording.txt"
             marker.write_bytes(b"keep")
             run(*args, f"/LOG={evidence / 'reinstall.log'}", timeout=480)
-            smoke(root, info)
+            smoke(root, info, evidence)
             shortcuts("Installed")
         finally:
             run(uninstaller, *options[:3], f"/LOG={evidence / 'uninstall.log'}", timeout=480)

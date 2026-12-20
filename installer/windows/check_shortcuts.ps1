@@ -31,17 +31,91 @@ foreach ($link in $links) {
 }
 if ($Phase -ne 'Installed') { return }
 
-# Start through the actual Start menu shortcut, then close only this installed window.
-Start-Process -FilePath $links[0]
-$deadline = [DateTime]::UtcNow.AddSeconds(45)
-do {
-    Start-Sleep -Milliseconds 250
-    $app = Get-Process -Name 'OperatorComplex.Launcher' -ErrorAction SilentlyContinue |
-        Where-Object { $_.MainWindowHandle -ne 0 -and (Test-InstalledItem $_.Path $expected) } | Select-Object -First 1
-} until ($app -or [DateTime]::UtcNow -gt $deadline)
-if (-not $app) { throw 'The installed Launcher window did not appear' }
-Write-Host "Start menu opened the installed Launcher. PID $($app.Id)"
-$null = $app.Handle
-if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(30000) -or $app.ExitCode -ne 0) {
-    throw 'The installed Launcher did not exit normally'
+function Get-InstalledLauncher([int[]]$ExcludedIds) {
+    Get-Process -Name 'OperatorComplex.Launcher' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Id -notin $ExcludedIds -and (Test-InstalledItem $_.Path $expected) }
+}
+
+$existingIds = @(Get-InstalledLauncher | Select-Object -ExpandProperty Id)
+$startup = [Diagnostics.Stopwatch]::StartNew()
+$app = $null
+try {
+    $app = Start-Process -FilePath $links[0] -PassThru
+}
+catch {
+    # ShellExecute may launch the shortcut without returning a process handle.
+    Write-Host "Start menu launch did not return a process object. $($_.Exception.Message)"
+}
+if ($null -eq $app -or $app.Id -in $existingIds -or -not (Test-InstalledItem $app.Path $expected)) {
+    if ($null -ne $app) { $app.Dispose() }
+    $app = $null
+    Write-Host 'Looking for one new Launcher in the isolated installer directory'
+    do {
+        $candidates = @(Get-InstalledLauncher $existingIds)
+        if ($candidates.Count -gt 1) {
+            throw 'The Start menu shortcut launch has several new matching Launcher processes'
+        }
+        if ($candidates.Count -eq 1) {
+            $app = $candidates[0]
+            break
+        }
+        Start-Sleep -Milliseconds 250
+    } while ($startup.ElapsedMilliseconds -lt 45000)
+}
+if ($null -eq $app) { throw 'The Start menu shortcut did not start a verifiable installed Launcher within 45 seconds' }
+
+$ownsLauncher = $false
+try {
+    # Capture the handle and recheck the file identity before closing or cleaning up.
+    $null = $app.Handle
+    $app.Refresh()
+    $launcherId = $app.Id
+    if ($app.HasExited) { throw "Shortcut process $launcherId exited before startup with code $($app.ExitCode)" }
+    if (-not (Test-InstalledItem $app.Path $expected)) {
+        throw "Shortcut process $launcherId did not run the expected Launcher at $expected. Got '$($app.Path)'."
+    }
+    $ownsLauncher = $true
+    Write-Host "Start menu launched the installed Launcher. PID $launcherId"
+
+    $remaining = 45000 - $startup.ElapsedMilliseconds
+    if ($remaining -le 0 -or -not $app.WaitForInputIdle([int]$remaining)) {
+        throw "The installed Launcher PID $launcherId did not become ready for GUI input within 45 seconds"
+    }
+    do {
+        $app.Refresh()
+        if ($app.HasExited) { throw "The installed Launcher PID $launcherId exited before opening a window with code $($app.ExitCode)" }
+        $window = $app.MainWindowHandle
+        if ($window -ne [IntPtr]::Zero) { break }
+        Start-Sleep -Milliseconds 250
+    } while ($startup.ElapsedMilliseconds -lt 45000)
+    if ($window -eq [IntPtr]::Zero) {
+        throw "The installed Launcher PID $launcherId did not show a main window within 45 seconds"
+    }
+    Write-Host "Start menu opened the installed Launcher. PID $launcherId, window $window"
+    if (-not $app.CloseMainWindow()) {
+        throw "Could not send a normal close request to the installed Launcher PID $launcherId, window $window"
+    }
+    Write-Host "Sent normal close request to installed Launcher PID $launcherId"
+    if (-not $app.WaitForExit(30000)) {
+        throw "The installed Launcher PID $launcherId did not exit within 30 seconds after the close request"
+    }
+    if ($app.ExitCode -ne 0) { throw "The installed Launcher PID $launcherId exited with code $($app.ExitCode)" }
+    Write-Host "The installed Launcher PID $launcherId exited normally with code 0"
+}
+finally {
+    try {
+        if ($ownsLauncher -and -not $app.HasExited) {
+            Write-Warning "Stopping installed Launcher PID $launcherId after the shortcut check failed"
+            $app.Kill()
+            if (-not $app.WaitForExit(10000)) {
+                Write-Warning "Installed Launcher PID $launcherId did not stop within 10 seconds during cleanup"
+            }
+        }
+    }
+    catch {
+        Write-Warning "Could not clean up installed Launcher PID $launcherId. $($_.Exception.Message)"
+    }
+    finally {
+        $app.Dispose()
+    }
 }

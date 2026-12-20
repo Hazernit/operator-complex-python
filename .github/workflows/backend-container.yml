@@ -1,0 +1,60 @@
+name: Backend container
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'infrastructure/check_backend_container.py'
+      - '.github/workflows/backend-container.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'infrastructure/check_backend_container.py'
+      - '.github/workflows/backend-container.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-container:
+    name: Linux x64 build and smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      IMAGE: operator-complex-backend:ci
+      CONTAINER: operator-complex-backend-ci
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build from the Backend context
+        run: docker build --pull --tag "$IMAGE" backend
+      - name: Run with a read-only filesystem and loopback only
+        run: |
+          docker run --detach --name "$CONTAINER" --network none --read-only \
+            --cap-drop ALL --security-opt no-new-privileges=true "$IMAGE"
+      - name: Check health, the packaged fixture and read-only routes
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            state=$(docker inspect --format '{{.State.Status}}/{{.State.Health.Status}}' "$CONTAINER")
+            case "$state" in
+              running/healthy) break ;;
+              running/starting) sleep 2 ;;
+              *) echo "Unexpected container state: $state" >&2; exit 1 ;;
+            esac
+          done
+          test "$state" = running/healthy
+          test "$(docker exec "$CONTAINER" id -u)" = 10001
+          docker exec --interactive "$CONTAINER" /opt/backend/bin/python -I -B - \
+            < infrastructure/check_backend_container.py
+      - name: Capture logs and remove the test container
+        if: ${{ always() }}
+        run: |
+          if docker container inspect "$CONTAINER" > /dev/null 2>&1; then
+            docker logs "$CONTAINER"
+            docker rm --force "$CONTAINER"
+          fi
