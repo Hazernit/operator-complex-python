@@ -337,6 +337,48 @@ def test_training_reader_checks_wire_before_projection(extension):
         read_document("{" + extension + "," + raw[1:])
 
 
+def training_wire_number(document, field, token):
+    return json.dumps(document | {field: "__numeric_token__"}).replace('"__numeric_token__"', token)
+
+
+@pytest.mark.parametrize(("field", "token"), [
+    ("speed_mps", "1e-9999"), ("speed_mps", "-1e-9999"),
+    ("speed_mps", "1e-99999999999999999999"),
+    ("battery_pct", "100.00000000000000001"),
+    ("heading_deg", "359.99999999999999999"),
+    ("speed_mps", '"0.5"'), ("speed_mps", "false"), ("schema_version", "1.0"),
+])
+def test_training_reader_checks_exact_numbers_before_rounding(field, token):
+    frame = training_example("telemetry-dashboard-zero-and-null")
+    raw = training_wire_number(frame, field, token)
+    with pytest.raises(ValueError, match=rf"record 1: \$\.{field}:"):
+        read_dataset([raw], complete=True)
+
+
+@pytest.mark.parametrize("token", ["0", "-0.0", "-0e+99999999999999999999", "0.12500000000000001", "5e-324"])
+def test_training_reader_preserves_representable_values_and_types(token):
+    frame = training_example("telemetry-dashboard-zero-and-null")
+    raw = training_wire_number(frame, "speed_mps", token)
+    expected = json.loads(token)
+    validated = read_document(raw)
+    assert type(validated["speed_mps"]) is type(expected)
+    assert repr(validated["speed_mps"]) == repr(expected)
+    assert to_dashboard_vehicle(validated, scene_id=frame["scene_id"])["speed_mps"] == expected
+
+
+def test_training_reader_checks_exact_range_and_recording_order():
+    frame = training_example("telemetry-relative-recording")
+    beam = frame["ranges"][0] | {"range_m": "__numeric_token__", "max_range_m": 1}
+    raw = json.dumps(frame | {"ranges": [beam]}).replace('"__numeric_token__"', "1.00000000000000001")
+    with pytest.raises(ValueError, match=r"ranges\[0\].range_m"):
+        read_document(raw)
+
+    later, earlier = (training_wire_number(frame, "elapsed_s", token)
+                      for token in ("1.00000000000000002", "1.00000000000000001"))
+    with pytest.raises(ValueError, match=r"record 2: \$\.elapsed_s: time moved backwards"):
+        read_dataset([later, earlier])
+
+
 @pytest.mark.parametrize(("status", "index"), [
     ("COMPLETED", 0), ("RUNNING", 1), ("PAUSED", 1), ("IDLE", 2), ("CANCELLED", 2), ("COMPLETED", 1.0),
 ])
