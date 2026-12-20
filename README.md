@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 16:24 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 16:25 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -87,17 +87,17 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [561859a](https://github.com/Hazernit/operator-complex-python/actions/runs/50630302843) | Desktop dev releases | В работе |
+| [4fd167e](https://github.com/Hazernit/operator-complex-python/actions/runs/50630890781) | Desktop dev releases | В очереди |
 | [4fd167e](https://github.com/Hazernit/operator-complex-python/actions/runs/50630629381) | Linux source launcher | Успешно |
-| [4fd167e](https://github.com/Hazernit/operator-complex-python/actions/runs/50630629345) | Python tests | В работе |
+| [4fd167e](https://github.com/Hazernit/operator-complex-python/actions/runs/50630629345) | Python tests | Успешно |
 | [00b6ef7](https://github.com/Hazernit/operator-complex-python/actions/runs/50589222912) | Web Playwright | Успешно |
 
 ## Открытые PR · 7
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #224](https://github.com/Hazernit/operator-complex-python/pull/224) | docs: record verified progress and open 0.6 acceptance | Открыт |
 | [PR #223](https://github.com/Hazernit/operator-complex-python/pull/223) | ci: measure Harmonic bottle availability on hosted macOS (&#35;98) | Черновик |
+| [PR #224](https://github.com/Hazernit/operator-complex-python/pull/224) | docs: record verified progress and open 0.6 acceptance | Открыт |
 | [PR #222](https://github.com/Hazernit/operator-complex-python/pull/222) | fix: describe a recording view as closed (&#35;220) | Открыт |
 | [PR #221](https://github.com/Hazernit/operator-complex-python/pull/221) | ci: verify macOS Developer ID and notarization (&#35;60) | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
