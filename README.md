@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 05:46 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 05:48 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 52
+## Принято в main · 53
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #172](https://github.com/Hazernit/operator-complex-python/pull/172) | Довести локальное занятие от подготовки и 3D до проверки записи | 20.12  05:48 |
 | [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; профили трёх ОС, испытания Webots и Gazebo, ADR-115 и материалы защиты | 20.12  05:33 |
 | [PR #171](https://github.com/Hazernit/operator-complex-python/pull/171) | Включить проверенные Setup.exe, DMG и DEB в DEV из main | 20.12  05:30 |
 | [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | 20.12  05:30 |
@@ -69,14 +70,12 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [84f3653](https://github.com/Hazernit/operator-complex-python/actions/runs/50571196146) | Desktop dev releases | Успешно |
-| [84f3653](https://github.com/Hazernit/operator-complex-python/actions/runs/50570984916) | Linux source launcher | Успешно |
-| [84f3653](https://github.com/Hazernit/operator-complex-python/actions/runs/50570984905) | Python tests | Успешно |
-| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | Успешно |
+| [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286438) | Linux source launcher | В работе |
+| [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286376) | Python tests | В работе |
+| [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286368) | Web Playwright | В работе |
 
-## Открытые PR · 1
+## Открытые PR · 0
 
-| Ссылка | Изменение или проверка | Время (МСК) или статус |
-| --- | --- | --- |
-| [PR #172](https://github.com/Hazernit/operator-complex-python/pull/172) | Довести локальное занятие от подготовки и 3D до проверки записи | Открыт |
+Открытых PR в main нет.
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
