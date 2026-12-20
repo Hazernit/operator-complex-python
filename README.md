@@ -7,10 +7,11 @@
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 54
+## Принято в main · 55
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #188](https://github.com/Hazernit/operator-complex-python/pull/188) | Архив исследований Simulation Studio A–C: навигация, инвентаризация и резервирование | 20.12  06:51 |
 | [PR #187](https://github.com/Hazernit/operator-complex-python/pull/187) | Simulation Studio C &#183; модульная установка, переключение Gazebo и Webots и границы Runtime v1 | 20.12  06:20 |
 | [PR #172](https://github.com/Hazernit/operator-complex-python/pull/172) | Довести локальное занятие от подготовки и 3D до проверки записи | 20.12  05:48 |
 | [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; профили трёх ОС, испытания Webots и Gazebo, ADR-115 и материалы защиты | 20.12  05:33 |
@@ -71,14 +72,15 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575307407) | Desktop dev releases | Ошибка |
-| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731441) | Linux source launcher | В очереди |
+| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731441) | Linux source launcher | В работе |
 | [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731509) | Python tests | В работе |
 | [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286368) | Web Playwright | Успешно |
 
-## Открытые PR · 1
+## Открытые PR · 2
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
