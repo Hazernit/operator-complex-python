@@ -1,0 +1,7 @@
+pair,full_peak_mib,ended_first,continued,frames_after_exit,joint_s,continued_s,g_joint_fps,w_joint_fps
+p01-gfirst,1266.42188,p01-gfirst-g,p01-gfirst-w,175,5.37451,9.11749,24.93251,21.79496
+p01-wfirst,1266.90625,p01-wfirst-w,p01-wfirst-g,158,5.55212,6.31384,24.99946,23.47639
+p02-gfirst,1255.85938,p02-gfirst-g,p02-gfirst-w,169,5.36076,7.6113,24.99644,22.23544
+p02-wfirst,1261.35547,p02-wfirst-w,p02-wfirst-g,141,6.27511,5.6348,24.97956,20.96286
+p03-gfirst,1246.61719,p03-gfirst-g,p03-gfirst-w,171,5.35996,7.58025,25.0002,22.39099
+p03-wfirst,1245.75,p03-wfirst-w,p03-wfirst-g,142,6.22197,5.66285,24.99787,20.8253

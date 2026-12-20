@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1020" viewBox="0 0 350 255" font-family="Arial, sans-serif">
+<title>Operator Complex — обязательный визуальный референс #141</title>
+<desc>Векторное воспроизведение первого согласованного макета, не снимок работающей программы. Все данные иллюстративны.</desc>
+<rect width="350" height="255" rx="8" fill="#141619"/>
+<rect width="350" height="26" rx="6" fill="#25272b"/>
+<text x="12" y="17" font-size="10" font-weight="600" fill="#d5b36c">OPERATOR COMPLEX</text>
+<circle cx="301" cy="13" r="3" fill="#4ade80"/><text x="309" y="16" font-size="8" fill="#ddd">Online</text>
+<rect y="26" width="84" height="229" fill="#202226"/>
+<text x="9" y="43" font-size="8" fill="#ccc">Рабочий стол</text>
+<text x="9" y="63" font-size="8" fill="#ccc">Управление</text>
+<text x="9" y="83" font-size="8" fill="#ccc">Общая карта</text>
+<rect x="4" y="91" width="76" height="18" rx="4" fill="#51452e"/><text x="9" y="103" font-size="8" fill="#e6c37a">3D-симуляция</text>
+<text x="9" y="123" font-size="8" fill="#ccc">Телеметрия</text>
+<text x="9" y="143" font-size="8" fill="#ccc">Датчики</text>
+<text x="9" y="163" font-size="8" fill="#ccc">История</text>
+<text x="9" y="183" font-size="8" fill="#ccc">Аналитика</text>
+<text x="9" y="203" font-size="8" fill="#ccc">Настройки</text>
+<rect x="89" y="32" width="181" height="158" rx="5" fill="#262b2e" stroke="#41474b"/>
+<text x="98" y="46" font-size="8.5" fill="#d5b36c">Учебная сцена · Gazebo</text>
+<polygon points="179,56 261,107 179,178 97,107" fill="#444a48" stroke="#65716a"/>
+<path d="M179 56 L97 107 M179 56 L261 107" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M189.25 62.375 L107.25 115.875 M168.75 62.375 L250.75 115.875" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M199.5 68.75 L117.5 124.75 M158.5 68.75 L240.5 124.75" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M209.75 75.125 L127.75 133.625 M148.25 75.125 L230.25 133.625" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M220 81.5 L138 142.5 M138 81.5 L220 142.5" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M230.25 87.875 L148.25 151.375 M127.75 87.875 L209.75 151.375" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M240.5 94.25 L158.5 160.25 M117.5 94.25 L199.5 160.25" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M250.75 100.625 L168.75 169.125 M107.25 100.625 L189.25 169.125" stroke="#69716c" stroke-width=".5" fill="none"/>
+<path d="M261 107 L179 178 M97 107 L179 178" stroke="#69716c" stroke-width=".5" fill="none"/>
+<polygon points="130,89 142,82 154,89 142,97" fill="#929d99"/><polygon points="130,89 142,97 142,113 130,105" fill="#65726d"/><polygon points="142,97 154,89 154,105 142,113" fill="#7f8a84"/>
+<polygon points="207,98 219,91 231,98 219,106" fill="#929d99"/><polygon points="207,98 219,106 219,122 207,114" fill="#65726d"/><polygon points="219,106 231,98 231,114 219,122" fill="#7f8a84"/>
+<polygon points="204,141 216,134 228,141 216,149" fill="#929d99"/><polygon points="204,141 216,149 216,165 204,157" fill="#65726d"/><polygon points="216,149 228,141 228,157 216,165" fill="#7f8a84"/>
+<ellipse cx="176" cy="124" rx="13" ry="7" fill="#d5b36c"/><circle cx="176" cy="118" r="5" fill="#333"/>
+<rect x="275" y="32" width="69" height="158" rx="5" fill="#202226" stroke="#41474b"/>
+<text x="282" y="46" font-size="8" fill="#d5b36c">Состояние</text>
+<text x="282" y="60" font-size="7" fill="#999">Источник</text><text x="282" y="72" font-size="8" fill="#eee">Gazebo</text>
+<text x="282" y="88" font-size="7" fill="#999">Платформа</text><text x="282" y="100" font-size="8" fill="#eee">НРТК</text>
+<text x="282" y="116" font-size="7" fill="#999">Данные</text><text x="282" y="128" font-size="8" fill="#eee">Доступны</text>
+<text x="282" y="144" font-size="7" fill="#999">Сессия</text><text x="282" y="156" font-size="8" fill="#eee">Учебная</text>
+<rect x="89" y="196" width="255" height="52" rx="5" fill="#202226" stroke="#41474b"/>
+<text x="98" y="210" font-size="8" fill="#d5b36c">Телеметрия и журнал событий</text>
+<polyline points="98,239 116,229 135,234 152,221 170,229 190,217 207,230 225,222 242,229 262,218 284,224 329,215" fill="none" stroke="#d5b36c" stroke-width="1.5"/>
+<text x="9" y="232" font-size="8" fill="#6ee7a4">● Backend</text><text x="9" y="244" font-size="8" fill="#6ee7a4">● Gazebo</text>
+</svg>

@@ -1,0 +1,12 @@
+catalog-92.json identical dist hashes, 24 series
+3 0 {'catalogReadyMs': (18.5, 22.9), 'firstReportMs': (21.8, 25.5), 'selectMs': (0.4, 0.5), 'chartMs': (1.5, 2)}
+3 1 {'catalogReadyMs': (18.6, 28.2), 'firstReportMs': (21.9, 33.4), 'selectMs': (0.4, 0.7), 'chartMs': (1.2, 1.7)}
+1000 0 {'catalogReadyMs': (51.2, 67.9), 'firstReportMs': (84.35, 101.4), 'selectMs': (1.4, 2.1), 'chartMs': (7, 11.8)}
+1000 1 {'catalogReadyMs': (52.55, 61.1), 'firstReportMs': (77.25, 88.4), 'selectMs': (1.4, 2.1), 'chartMs': (7.15, 12.6)}
+catalog-92-repeat.json identical dist hashes, 24 series
+3 0 {'catalogReadyMs': (18.6, 24.4), 'firstReportMs': (21.8, 27.6), 'selectMs': (0.4, 0.5), 'chartMs': (1.3, 1.8)}
+3 1 {'catalogReadyMs': (18.35, 21.9), 'firstReportMs': (21.5, 25.2), 'selectMs': (0.4, 0.6), 'chartMs': (1.2, 1.6)}
+1000 0 {'catalogReadyMs': (54.4, 70.6), 'firstReportMs': (85.95, 101.3), 'selectMs': (1.4, 2.1), 'chartMs': (6.8, 11.1)}
+1000 1 {'catalogReadyMs': (49.7, 64.4), 'firstReportMs': (76.3, 89.4), 'selectMs': (1.4, 2.1), 'chartMs': (6.9, 11.9)}
+paired 1000-record median deltas (ms): [6.1, -4.6, -2.7, -3.5, -4.2, 10.6, 0.5, 1.9, -10.1, -3.0, -12.1, 3.0]
+faster after: 7 of 12

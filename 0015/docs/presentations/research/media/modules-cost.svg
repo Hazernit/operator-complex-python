@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178mm" height="90mm" viewBox="0 0 1080 546" role="img" aria-labelledby="title desc">
+<title id="title">Память при запуске и время перехода между движками</title><desc id="desc">Медианы пиков суммы RSS дерева процессов за весь запуск и за рабочее окно. Справа показаны пять переходов в каждом направлении от последнего принятого кадра предыдущего запуска до первого принятого кадра следующего.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Lato, DejaVu Sans, sans-serif">
+<text x="24.00" y="40.00" font-size="30" fill="#203639" font-weight="700" text-anchor="start">Память при запуске и время перехода между движками</text>
+<text x="24.00" y="77.00" font-size="20" fill="#435B60" font-weight="400" text-anchor="start">Ubuntu 24.04  ·  Виртуальный экран Xvfb  ·  Камера 640 × 360</text>
+<path d="M24.00 95.00 L1056.00 95.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<path d="M562.00 116.00 L562.00 467.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<g id="peak-rss">
+<text x="24.00" y="132.00" font-size="24" fill="#203639" font-weight="700" text-anchor="start">Медианы пиков RSS, МиБ</text>
+<rect x="24.00" y="153.00" width="20.00" height="13.00" rx="0" fill="#00665F" stroke="none" stroke-width="1.5"/>
+<text x="54.00" y="167.00" font-size="20" fill="#00665F" font-weight="700" text-anchor="start">За весь запуск</text>
+<rect x="252.00" y="153.00" width="20.00" height="13.00" rx="0" fill="#A45B05" stroke="none" stroke-width="1.5"/>
+<text x="282.00" y="167.00" font-size="20" fill="#A45B05" font-weight="700" text-anchor="start">Рабочее окно</text>
+<text x="24.00" y="206.00" font-size="20" fill="#203639" font-weight="700" text-anchor="start">Gazebo  ·  n = 6</text>
+<rect x="24.00" y="216.00" width="260.28" height="15.00" rx="0" fill="#00665F" stroke="none" stroke-width="1.5"/>
+<text x="295.28" y="231.00" font-size="20" fill="#00665F" font-weight="700" text-anchor="start">839,6</text>
+<rect x="24.00" y="241.00" width="166.14" height="15.00" rx="0" fill="#A45B05" stroke="none" stroke-width="1.5"/>
+<text x="201.14" y="256.00" font-size="20" fill="#A45B05" font-weight="700" text-anchor="start">535,9</text>
+<text x="24.00" y="303.00" font-size="20" fill="#203639" font-weight="700" text-anchor="start">Webots  ·  n = 5</text>
+<rect x="24.00" y="313.00" width="132.92" height="15.00" rx="0" fill="#00665F" stroke="none" stroke-width="1.5"/>
+<text x="167.92" y="328.00" font-size="20" fill="#00665F" font-weight="700" text-anchor="start">428,8</text>
+<rect x="24.00" y="338.00" width="126.86" height="15.00" rx="0" fill="#A45B05" stroke="none" stroke-width="1.5"/>
+<text x="161.86" y="353.00" font-size="20" fill="#A45B05" font-weight="700" text-anchor="start">409,2</text>
+<text x="24.00" y="400.00" font-size="20" fill="#203639" font-weight="700" text-anchor="start">Оба вместе  ·  n = 6</text>
+<rect x="24.00" y="410.00" width="390.17" height="15.00" rx="0" fill="#00665F" stroke="none" stroke-width="1.5"/>
+<text x="425.17" y="425.00" font-size="20" fill="#00665F" font-weight="700" text-anchor="start">1 258,6</text>
+<rect x="24.00" y="435.00" width="296.73" height="15.00" rx="0" fill="#A45B05" stroke="none" stroke-width="1.5"/>
+<text x="331.73" y="450.00" font-size="20" fill="#A45B05" font-weight="700" text-anchor="start">957,2</text>
+</g>
+<g id="transition-delay">
+<text x="591.00" y="132.00" font-size="24" fill="#203639" font-weight="700" text-anchor="start">От кадра до кадра, с</text>
+<text x="591.00" y="166.00" font-size="20" fill="#435B60" font-weight="400" text-anchor="start">Каждая точка — один переход</text>
+<path d="M610.00 223.00 L610.00 300.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<path d="M610.00 345.00 L610.00 422.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<text x="610.00" y="457.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="middle">3,0</text>
+<path d="M715.00 223.00 L715.00 300.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<path d="M715.00 345.00 L715.00 422.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<text x="715.00" y="457.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="middle">3,1</text>
+<path d="M820.00 223.00 L820.00 300.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<path d="M820.00 345.00 L820.00 422.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<text x="820.00" y="457.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="middle">3,2</text>
+<path d="M925.00 223.00 L925.00 300.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<path d="M925.00 345.00 L925.00 422.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<text x="925.00" y="457.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="middle">3,3</text>
+<path d="M1030.00 223.00 L1030.00 300.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<path d="M1030.00 345.00 L1030.00 422.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<text x="1030.00" y="457.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="middle">3,4</text>
+<text x="591.00" y="207.00" font-size="21" fill="#203639" font-weight="700" text-anchor="start">Gazebo → Webots</text>
+<text x="1055.00" y="207.00" font-size="21" fill="#00665F" font-weight="700" text-anchor="end">Медиана 3,027 с</text>
+<path d="M610.00 230.00 L1030.00 230.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="637.10" cy="230" r="6" fill="#00665F"><title>Gazebo → Webots, 1 · 3,02581 с</title></circle>
+<path d="M610.00 246.00 L1030.00 246.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="638.39" cy="246" r="6" fill="#00665F"><title>Gazebo → Webots, 2 · 3,02704 с</title></circle>
+<path d="M610.00 262.00 L1030.00 262.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="638.32" cy="262" r="6" fill="#00665F"><title>Gazebo → Webots, 3 · 3,02697 с</title></circle>
+<path d="M610.00 278.00 L1030.00 278.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="698.68" cy="278" r="6" fill="#00665F"><title>Gazebo → Webots, 4 · 3,08446 с</title></circle>
+<path d="M610.00 294.00 L1030.00 294.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="652.77" cy="294" r="6" fill="#00665F"><title>Gazebo → Webots, 5 · 3,04073 с</title></circle>
+<text x="591.00" y="329.00" font-size="21" fill="#203639" font-weight="700" text-anchor="start">Webots → Gazebo</text>
+<text x="1055.00" y="329.00" font-size="21" fill="#00665F" font-weight="700" text-anchor="end">Медиана 3,329 с</text>
+<path d="M610.00 352.00 L1030.00 352.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="986.97" cy="352" r="6" fill="#00665F"><title>Webots → Gazebo, 1 · 3,35902 с</title></circle>
+<path d="M610.00 368.00 L1030.00 368.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="955.49" cy="368" r="6" fill="#00665F"><title>Webots → Gazebo, 2 · 3,32904 с</title></circle>
+<path d="M610.00 384.00 L1030.00 384.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="912.42" cy="384" r="6" fill="#00665F"><title>Webots → Gazebo, 3 · 3,28802 с</title></circle>
+<path d="M610.00 400.00 L1030.00 400.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="964.18" cy="400" r="6" fill="#00665F"><title>Webots → Gazebo, 4 · 3,33731 с</title></circle>
+<path d="M610.00 416.00 L1030.00 416.00" stroke="#E4ECEA" stroke-width="1" fill="none"/>
+<circle cx="905.18" cy="416" r="6" fill="#00665F"><title>Webots → Gazebo, 5 · 3,28112 с</title></circle>
+</g>
+<path d="M24.00 490.00 L1056.00 490.00" stroke="#CDDCD9" stroke-width="1.5" fill="none"/>
+<text x="24.00" y="524.00" font-size="19" fill="#435B60" font-weight="400" text-anchor="start">Сумма RSS может повторно учитывать общие страницы. Переходы измерены без Launcher.</text>
+</g></svg>

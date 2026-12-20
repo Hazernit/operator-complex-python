@@ -17,3 +17,4 @@
 - [Редакция 0012](0012/README.md) · [Исходный коммит 2030c24](https://github.com/Hazernit/operator-complex-python/blob/2030c241634df19c0bdebde994b21e22eebe7dc4/README.md)
 - [Редакция 0013](0013/README.md) · [Исходный коммит 2e34eb0](https://github.com/Hazernit/operator-complex-python/blob/2e34eb0c981a435d9d317f31e0c989dd7a1d1828/README.md)
 - [Редакция 0014](0014/README.md) · [Исходный коммит 9efa881](https://github.com/Hazernit/operator-complex-python/blob/9efa8812b7ee785949f5d73503c85d05acafe37f/README.md)
+- [Редакция 0015](0015/README.md) · [Исходный коммит 2b4d370](https://github.com/Hazernit/operator-complex-python/blob/2b4d3708156ccd2242a307b0294ab2ec898c552f/README.md)

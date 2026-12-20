@@ -1,0 +1,597 @@
+{
+  "scope": "synthetic single snapshot, fixed pose, no model step",
+  "source_sha256": {
+    "operator_stub/service.py": "69e7a353db6a8327899a0c43a6394a4e8809d3e77d96b5067ccb3e385f5bd45d",
+    "operator_stub/world.py": "b6f093583357ed7fc5362b1e7b76a18c14cb984f38080102a55e95f9e717575b",
+    "operator_stub/motion.py": "74aa88fe70d44f57825a79abfb5786ad721ba0f7127c5dfed80b526a0c32f060",
+    "operator_stub/models.py": "4a80fdc7042df71dcb6fe5e936c0efaa84a7855cda4fbaa97adf3d9d4a47c78c",
+    "config/demo_platforms.json": "dddadb9e4e445d13ddbeb5b56150244dceb5fd640171a24b728c89bee721bb21"
+  },
+  "margin_m": 1.0,
+  "passed": 16,
+  "audit_export_synthetic_clock": {
+    "schema_version": 1,
+    "source": "Тестовые данные",
+    "coordinate_system": "Локальное учебное поле в метрах; курс против часовой от +X",
+    "bounds": {
+      "width": 100.0,
+      "height": 70.0
+    },
+    "platforms": [
+      {
+        "id": "synthetic",
+        "name": "БЭК",
+        "kind": "БЭК",
+        "source": "Тестовые данные",
+        "connected": true,
+        "description": "Синтетический снимок",
+        "capabilities": [
+          "mission"
+        ],
+        "mode": "Ожидание",
+        "pose": {
+          "x": 30,
+          "y": 20,
+          "heading": 0
+        },
+        "pose_source": "Синтетическая локализация: одометрия + курс",
+        "yaw_rate_deg_s": 0,
+        "collision": false,
+        "speed": 0.0,
+        "telemetry_age_s": 0,
+        "fields": {},
+        "route": [
+          {
+            "x": 32.1,
+            "y": 20
+          },
+          {
+            "x": 30,
+            "y": 20
+          }
+        ],
+        "mission_status": "COMPLETED",
+        "waypoint_index": 2
+      }
+    ],
+    "events": [
+      {
+        "time": "2000-01-01T00:00:00+00:00",
+        "platform_id": "synthetic",
+        "message": "Достигнута тестовая точка 1/2.",
+        "level": "INFO"
+      },
+      {
+        "time": "2000-01-01T00:00:00+00:00",
+        "platform_id": "synthetic",
+        "message": "Достигнута тестовая точка 2/2.",
+        "level": "INFO"
+      },
+      {
+        "time": "2000-01-01T00:00:00+00:00",
+        "platform_id": "synthetic",
+        "message": "Тестовая миссия завершена.",
+        "level": "INFO"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case": "audit",
+      "pose_xy_heading": [
+        30,
+        20,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          32.1,
+          20
+        ],
+        [
+          30,
+          20
+        ]
+      ],
+      "distance_m": [
+        2.1000000000000014,
+        0.0
+      ],
+      "geometry": [
+        "blocked",
+        "clear"
+      ],
+      "index": 2,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/2.",
+        "Достигнута тестовая точка 2/2.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "cli_default",
+      "pose_xy_heading": [
+        18,
+        10,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          32.1,
+          20
+        ],
+        [
+          30,
+          20
+        ]
+      ],
+      "distance_m": [
+        17.28612160086814,
+        15.620499351813308
+      ],
+      "geometry": [
+        "blocked",
+        "clear"
+      ],
+      "index": 0,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": []
+    },
+    {
+      "case": "json_profile",
+      "pose_xy_heading": [
+        78,
+        45,
+        180
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          32.1,
+          20
+        ],
+        [
+          30,
+          20
+        ]
+      ],
+      "distance_m": [
+        52.266719812898145,
+        54.120236510939236
+      ],
+      "geometry": [
+        "blocked",
+        "clear"
+      ],
+      "index": 0,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": []
+    },
+    {
+      "case": "margin_only",
+      "pose_xy_heading": [
+        30,
+        20,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          31.5,
+          20
+        ],
+        [
+          30,
+          20
+        ]
+      ],
+      "distance_m": [
+        1.5,
+        0.0
+      ],
+      "geometry": [
+        "margin",
+        "clear"
+      ],
+      "index": 2,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/2.",
+        "Достигнута тестовая точка 2/2.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "margin_contact",
+      "pose_xy_heading": [
+        30,
+        20,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          31,
+          20
+        ],
+        [
+          30,
+          20
+        ]
+      ],
+      "distance_m": [
+        1.0,
+        0.0
+      ],
+      "geometry": [
+        "margin",
+        "clear"
+      ],
+      "index": 2,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/2.",
+        "Достигнута тестовая точка 2/2.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "blocked_as_final",
+      "pose_xy_heading": [
+        30,
+        20,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          32.1,
+          20
+        ]
+      ],
+      "distance_m": [
+        2.1000000000000014
+      ],
+      "geometry": [
+        "blocked"
+      ],
+      "index": 0,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": []
+    },
+    {
+      "case": "margin_as_final",
+      "pose_xy_heading": [
+        30.9,
+        20,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          31.5,
+          20
+        ]
+      ],
+      "distance_m": [
+        0.6000000000000014
+      ],
+      "geometry": [
+        "margin"
+      ],
+      "index": 1,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/1.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "free_final",
+      "pose_xy_heading": [
+        18,
+        10,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          18,
+          10
+        ]
+      ],
+      "distance_m": [
+        0.0
+      ],
+      "geometry": [
+        "clear"
+      ],
+      "index": 1,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/1.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "free_repeated",
+      "pose_xy_heading": [
+        78,
+        45,
+        180
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          78,
+          45
+        ],
+        [
+          78,
+          45
+        ]
+      ],
+      "distance_m": [
+        0.0,
+        0.0
+      ],
+      "geometry": [
+        "clear",
+        "clear"
+      ],
+      "index": 2,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/2.",
+        "Достигнута тестовая точка 2/2.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "intermediate_limit",
+      "pose_xy_heading": [
+        18,
+        10,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          20.5,
+          10
+        ],
+        [
+          18,
+          10
+        ]
+      ],
+      "distance_m": [
+        2.5,
+        0.0
+      ],
+      "geometry": [
+        "clear",
+        "clear"
+      ],
+      "index": 2,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/2.",
+        "Достигнута тестовая точка 2/2.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "intermediate_over",
+      "pose_xy_heading": [
+        18,
+        10,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          20.500001,
+          10
+        ],
+        [
+          18,
+          10
+        ]
+      ],
+      "distance_m": [
+        2.500001000000001,
+        0.0
+      ],
+      "geometry": [
+        "clear",
+        "clear"
+      ],
+      "index": 0,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": []
+    },
+    {
+      "case": "final_limits",
+      "pose_xy_heading": [
+        1.2,
+        10,
+        0
+      ],
+      "input_speed_m_s": 0.85,
+      "targets_xy": [
+        [
+          2,
+          10
+        ]
+      ],
+      "distance_m": [
+        0.8
+      ],
+      "geometry": [
+        "clear"
+      ],
+      "index": 1,
+      "status": "COMPLETED",
+      "intercepted": [
+        "halt"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/1.",
+        "Тестовая миссия завершена."
+      ]
+    },
+    {
+      "case": "final_too_far",
+      "pose_xy_heading": [
+        1.2,
+        10,
+        0
+      ],
+      "input_speed_m_s": 0.85,
+      "targets_xy": [
+        [
+          2.000001,
+          10
+        ]
+      ],
+      "distance_m": [
+        0.8000010000000002
+      ],
+      "geometry": [
+        "clear"
+      ],
+      "index": 0,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": []
+    },
+    {
+      "case": "final_too_fast",
+      "pose_xy_heading": [
+        1.2,
+        10,
+        0
+      ],
+      "input_speed_m_s": 0.850001,
+      "targets_xy": [
+        [
+          2,
+          10
+        ]
+      ],
+      "distance_m": [
+        0.8
+      ],
+      "geometry": [
+        "clear"
+      ],
+      "index": 0,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": []
+    },
+    {
+      "case": "fast_intermediate",
+      "pose_xy_heading": [
+        30,
+        20,
+        0
+      ],
+      "input_speed_m_s": 0.850001,
+      "targets_xy": [
+        [
+          32.1,
+          20
+        ],
+        [
+          30,
+          20
+        ]
+      ],
+      "distance_m": [
+        2.1000000000000014,
+        0.0
+      ],
+      "geometry": [
+        "blocked",
+        "clear"
+      ],
+      "index": 1,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": [
+        "Достигнута тестовая точка 1/2."
+      ]
+    },
+    {
+      "case": "decimal_boundary",
+      "pose_xy_heading": [
+        30,
+        20,
+        0
+      ],
+      "input_speed_m_s": 0,
+      "targets_xy": [
+        [
+          30.8,
+          20
+        ]
+      ],
+      "distance_m": [
+        0.8000000000000007
+      ],
+      "geometry": [
+        "clear"
+      ],
+      "index": 0,
+      "status": "RUNNING",
+      "intercepted": [
+        "set_velocity"
+      ],
+      "events": []
+    }
+  ]
+}
