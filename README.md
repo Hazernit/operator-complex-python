@@ -1,25 +1,29 @@
 # Отчёт за 52-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-21.12.2026 — 27.12.2026 · Обновлено 21.12.2026 в 00:36 МСК
+21.12.2026 — 27.12.2026 · Обновлено 21.12.2026 в 00:51 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 0
-
-С понедельника изменений в основной ветке ещё нет.
-
-## Проверки и сборки · 0
-
-На этой неделе запусков для main пока нет.
-
-## Открытые PR · 5
+## Принято в main · 1
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #237](https://github.com/Hazernit/operator-complex-python/pull/237) | docs: make the project task board easy to find | Открыт |
+| [PR #237](https://github.com/Hazernit/operator-complex-python/pull/237) | docs: explain how to use the project task board in README | 21.12  00:50 |
+
+## Проверки и сборки · 2
+
+| Ссылка | Изменение или проверка | Время (МСК) или статус |
+| --- | --- | --- |
+| [0a05c12](https://github.com/Hazernit/operator-complex-python/actions/runs/50684672908) | Linux source launcher | В работе |
+| [0a05c12](https://github.com/Hazernit/operator-complex-python/actions/runs/50684672865) | Python tests | В очереди |
+
+## Открытые PR · 4
+
+| Ссылка | Изменение или проверка | Время (МСК) или статус |
+| --- | --- | --- |
 | [PR #235](https://github.com/Hazernit/operator-complex-python/pull/235) | docs: единая точка входа для участников проекта | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
