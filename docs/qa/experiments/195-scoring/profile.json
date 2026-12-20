@@ -1,0 +1,30 @@
+{
+  "proposal": "profile195-pool-a-v1",
+  "approval": "proposed",
+  "purpose": "Однократное подтверждение учебного наблюдения у измерительной точки",
+  "assignment_id": "pool-a-sampling-point",
+  "attempt_id": "fixture-pool-a-01",
+  "source": {
+    "path": "tests/integration/fixtures/dashboard_lesson.json",
+    "source_commit": "64e70719ed2d9e0c1de7d518ea45ae3266b0b319",
+    "sha256": "d03158516abce9742337bde5c8a5e88f6e61d6237869a8def90f8f806497b787",
+    "stream_id": "lesson / A",
+    "platform_id": "lesson-usv",
+    "kind": "fixture",
+    "sequence": 14,
+    "observed_at": "2026-12-12T12:00:02Z",
+    "clock": "synthetic_utc",
+    "position_m": [8, 11]
+  },
+  "world": {
+    "id": "synthetic-classroom:pool-a:1",
+    "provenance": "synthetic_overlay_for_this_proposal",
+    "coordinates": "local_xy_metres",
+    "bounds_m": [0, 0, 20, 20],
+    "closed_exclusions_m": [[11, 10, 12, 12]],
+    "hull_disk_radius_m": 0.5
+  },
+  "required_waypoints": [
+    {"id": "P1", "position_m": [8, 11], "centre_tolerance_m": 0.5, "minimum_distinct_primary_frames": 1}
+  ]
+}

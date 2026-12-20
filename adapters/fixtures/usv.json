@@ -1,0 +1,42 @@
+{
+  "snapshot": {
+    "schema_version": 1,
+    "stream_id": "fixed-usv",
+    "sequence": 0,
+    "vehicles": [
+      {
+        "id": "lesson-usv",
+        "label": "БЭК",
+        "source": "fixture",
+        "observed_at": null,
+        "position": null,
+        "heading_deg": null,
+        "speed_mps": null,
+        "battery_pct": null,
+        "link_pct": null
+      }
+    ]
+  },
+  "updates": [
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "fixed-usv",
+      "sequence": 1,
+      "vehicle": {
+        "id": "lesson-usv",
+        "label": "БЭК",
+        "source": "fixture",
+        "observed_at": "2026-12-12T12:00:02Z",
+        "position": {
+          "x_m": 8,
+          "y_m": 11
+        },
+        "heading_deg": 15,
+        "speed_mps": 0.8,
+        "battery_pct": 92,
+        "link_pct": 86
+      }
+    }
+  ]
+}

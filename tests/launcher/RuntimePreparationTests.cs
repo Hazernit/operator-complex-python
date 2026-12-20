@@ -22,7 +22,9 @@ public class RuntimePreparationTests
         public int ProbeExit;
         public bool Available = true;
         public string Installed = "Ubuntu-24.04\r\n";
+        public int InstalledExit;
         public string Running = "Ubuntu-24.04\r\n";
+        public int RunningExit;
         public string Vm = "Running";
         public string Preview = Plan;
         public int InstallExit;
@@ -38,7 +40,8 @@ public class RuntimePreparationTests
             {
                 "--simulate" => new(0, Preview),
                 "--disable-internal-agent" => new(InstallExit, ""),
-                "--list" => new(0, arguments.Contains("--running") ? Running : Installed),
+                "--list" when arguments.Contains("--running") => new(RunningExit, Running),
+                "--list" => new(InstalledExit, Installed),
                 "list" => new(0, Vm),
                 _ => new(ProbeExit, Probe)
             });
@@ -78,6 +81,20 @@ public class RuntimePreparationTests
         Assert.Equal(warning, report.ConfirmGraphics);
         Assert.Equal(PreparationAction.None, report.Action);
         Assert.Single(tools.Calls);
+    }
+
+    [Theory]
+    [InlineData("gl=3.3.0", true)]
+    [InlineData("glx=3.3.42", true)]
+    [InlineData("gl=4.2.0", false)]
+    [InlineData("glx=4.6", false)]
+    [InlineData("gl=unknown", true)]
+    public async Task GraphicsCheckUsesApiVersionOnly(string graphics, bool warning)
+    {
+        var tools = new Tools { Probe = Complete.Replace("gl=4.5", graphics) };
+        var report = await Check(tools).InspectAsync(default);
+        Assert.True(report.Ready);
+        Assert.Equal(warning, report.ConfirmGraphics);
     }
 
     [Fact]
@@ -140,6 +157,49 @@ public class RuntimePreparationTests
         tools.Probe = Base.Replace("24.04", "22.04");
         Assert.Equal(PreparationAction.None, (await Check(tools).InspectAsync(default)).Action);
         Assert.DoesNotContain(tools.Calls, call => call.Program == RuntimePreparation.Apt);
+    }
+
+    [Theory]
+    [InlineData(false, -2, "Превышено время проверки WSL")]
+    [InlineData(true, -2, "Превышено время проверки WSL")]
+    [InlineData(false, -1, "Не удалось проверить WSL")]
+    [InlineData(true, -1, "Не удалось проверить WSL")]
+    [InlineData(false, 1, "Не удалось проверить WSL")]
+    [InlineData(true, 1, "Не удалось проверить WSL")]
+    public async Task WslListFailuresKeepDesktopAvailableWithoutGuestActions(bool running, int exit, string heading)
+    {
+        var tools = new Tools { InstalledExit = running ? 0 : exit, RunningExit = running ? exit : 0 };
+        var service = Check(tools, EnvironmentKind.Windows);
+        var report = await service.InspectAsync(default);
+
+        Assert.Equal(heading, report.Heading);
+        Assert.Contains("Desktop", report.Details);
+        Assert.False(report.Ready);
+        Assert.Equal(PreparationAction.None, report.Action);
+        Assert.Contains("не подтверждены", await service.ApplyAsync(report, true, default));
+        Assert.Equal(running ? 2 : 1, tools.Calls.Count);
+        Assert.All(tools.Calls, call =>
+        {
+            Assert.Equal(RuntimePreparation.Wsl, call.Program);
+            Assert.Equal("--list", call.Args[0]);
+            Assert.False(call.Install || call.Handoff);
+        });
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Ubuntu-24.04-backup\r\nother-guest\r\n")]
+    public async Task WslReportsMissingDistroOnlyAfterASuccessfulListWithoutTheExactName(string installed)
+    {
+        var tools = new Tools { Installed = installed };
+        var report = await Check(tools, EnvironmentKind.Windows).InspectAsync(default);
+
+        Assert.Equal("Не найдена Ubuntu-24.04", report.Heading);
+        Assert.Contains("Desktop", report.Details);
+        Assert.False(report.Ready);
+        Assert.Equal(PreparationAction.None, report.Action);
+        var call = Assert.Single(tools.Calls);
+        Assert.Equal(new[] { "--list", "--quiet" }, call.Args);
     }
 
     [Fact]

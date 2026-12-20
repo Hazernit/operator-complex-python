@@ -129,18 +129,25 @@ internal static class EnvironmentProbe
         except Exception: pass
         try:
             import gi
-            gi.require_version("Gdk","3.0")
-            from gi.repository import Gdk
-            win=Gdk.get_default_root_window()
-            if win is not None:
-                ctx=win.create_gl_context()
+            gi.require_version("Gtk","3.0")
+            from gi.repository import Gtk
+            # The X11 root window may lack a compatible GL visual. Realize an
+            # unmapped surface and request the first core version above 3.3.
+            window=Gtk.Window()
+            try:
+                window.realize()
+                ctx=window.get_window().create_gl_context()
                 ctx.set_use_es(False)
+                ctx.set_required_version(4,0)
                 ctx.realize()
                 ctx.make_current()
                 gl=ctypes.CDLL("libGL.so.1")
                 gl.glGetString.restype=ctypes.c_char_p
                 print("gl=" + gl.glGetString(0x1F02).decode().split()[0])
                 print("software=" + str(int(any(s in gl.glGetString(0x1F01).lower() for s in (b'llvmpipe',b'softpipe',b'swrast')))))
+                ctx.clear_current()
+            finally:
+                window.destroy()
         except Exception: pass
         GRAPHICS
         if [ -x /usr/bin/glxinfo ] && [ -n "$DISPLAY" ]; then

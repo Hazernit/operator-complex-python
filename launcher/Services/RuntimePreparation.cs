@@ -78,10 +78,11 @@ internal sealed class RuntimePreparation(
             case EnvironmentKind.Windows:
                 if (!tools.Exists(Wsl)) return new("WSL не найден", WindowsHelp);
                 var installed = await tools.RunAsync(Wsl, ["--list", "--quiet"], token);
-                if (!installed.Ok || !ListsUbuntu(installed.Text))
+                if (!installed.Ok) return WslListFailure(installed);
+                if (!ListsUbuntu(installed.Text))
                     return new("Не найдена Ubuntu-24.04", WindowsHelp);
                 var running = await tools.RunAsync(Wsl, ["--list", "--running", "--quiet"], token);
-                if (!running.Ok) return new("Не удалось проверить WSL", WindowsHelp);
+                if (!running.Ok) return WslListFailure(running);
                 if (!ListsUbuntu(running.Text))
                     return new("Ubuntu-24.04 остановлена", "Можно запустить существующий дистрибутив и проверить его компоненты. Установка и перезапуск других дистрибутивов не выполняются.",
                         Action: PreparationAction.StartWsl);
@@ -112,6 +113,8 @@ internal sealed class RuntimePreparation(
         var python = Version.TryParse(Field("python"), out var pythonVersion) && pythonVersion.Major == 3;
         var gl = fields.GetValueOrDefault("gl", Field("glx"));
         var hasGl = Version.TryParse(gl, out var glVersion);
+        // Compare the API version only. The driver suffix in 3.3.0 is not a newer API.
+        var supportedGl = hasGl && (glVersion!.Major > 3 || (glVersion.Major == 3 && glVersion.Minor > 3));
         var components = Has("ros") && simulation && sdf && Has("transport");
         var report = new StringBuilder();
         void Line(bool ok, string description) => report.AppendLine((ok ? "✓  " : "•  ") + description);
@@ -123,7 +126,7 @@ internal sealed class RuntimePreparation(
         Line(Has("transport"), "Gazebo Transport 13 и сообщения 10" + (Has("transport") ? "" : " · проверьте модули Python"));
         Line(Has("bridge"), "Дополнительный транспорт ROS 2" + (Has("bridge") ? " · мост и Fast DDS" : " · мост не подтверждён"));
         Line(Has("display"), Has("display") ? "Графический сеанс" : "Войдите в графический сеанс Ubuntu");
-        Line(hasGl && glVersion! > new Version(3, 3), "OpenGL " + (hasGl ? gl : "не подтверждён") +
+        Line(supportedGl, "OpenGL " + (hasGl ? gl : "не подтверждён") +
             (Has("software") ? " · программная отрисовка" : "") + " · для Ogre 2 нужна версия выше 3.3");
         EnvironmentReport Issue(string heading, string help) => new(heading, report + "\n" + help);
         if (platform == EnvironmentKind.Mac)
@@ -155,11 +158,15 @@ internal sealed class RuntimePreparation(
             return new("Подготовить Simulation", report + "\n" + plan.Description, Action: PreparationAction.Install, ApprovalKey: plan.Key);
         }
         if (!Has("display")) return Issue("Дисплей недоступен", "Откройте приложение из графического сеанса Ubuntu или выберите Desktop.");
-        var confirm = !hasGl || glVersion! <= new Version(3, 3);
+        var confirm = !supportedGl;
         return new(confirm ? "Нужно проверить графику" : "Основные компоненты найдены", report +
             (confirm ? "\nПроверьте драйвер и glxinfo -B. Можно попробовать запуск. Реальная готовность определяется по первому кадру." :
                 "\nГотовность занятия подтвердит первый кадр датчиков. Для Desktop внешние службы не требуются."), true, ConfirmGraphics: confirm);
     }
+
+    private static EnvironmentReport WslListFailure(ToolResult result) => new(
+        result.ExitCode == -2 ? "Превышено время проверки WSL" : "Не удалось проверить WSL",
+        "Проверьте состояние WSL в Windows и повторите проверку. Можно продолжить в Desktop.");
 
     private static bool ListsUbuntu(string output) => output.Replace("\0", "").Split('\n', StringSplitOptions.TrimEntries)
         .Any(name => name.Equals(WslName, StringComparison.OrdinalIgnoreCase));

@@ -266,12 +266,26 @@ jobs:
         run: python scripts/build_native_installer.py build
       - name: Install, start and remove the native package
         run: python scripts/build_native_installer.py check
+      - name: Reject the unsigned DEV DMG in the strict trust check
+        if: ${{ matrix.platform == 'macOS-arm64' && hashFiles('scripts/verify_macos_distribution.py') != '' }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          images=(native-installers/*.dmg)
+          test "${#images[@]}" -eq 1
+          status=0
+          LC_ALL=C python scripts/verify_macos_distribution.py --team-id AAAAAAAAAA "${images[0]}" \
+            > native-qa/strict-gatekeeper-dev.log 2>&1 || status=$?
+          cat native-qa/strict-gatekeeper-dev.log
+          test "$status" -eq 1
+          grep -Eq '^DMG signature failed \(exit [1-9][0-9]*\): .*code object is not signed at all' native-qa/strict-gatekeeper-dev.log
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: installer-qa-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
           path: |
             native-qa/*.log
+            native-qa/dashboard-fixture.png
             native-qa/verified.json
             native-qa/handoff/
           if-no-files-found: ignore
@@ -311,6 +325,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot desktop-file-utils xvfb xauth openbox xdotool imagemagick libegl1 libgl1 libopengl0 libxkbcommon-x11-0 libx11-xcb1 libwayland-egl1 libwayland-cursor0
+          if [[ -f tests/integration/check_installed_dashboard.py ]]; then
+            sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core dbus-daemon libglib2.0-bin x11-utils
+            python -m pip install ./backend Pillow==13.0.0
+          fi
       - name: Build from this run's component archives and check installation, handoff and removal
         run: |
           (cd packages && sha256sum OperatorComplex-*.tar.gz > SHA256SUMS.txt)
@@ -319,7 +337,13 @@ jobs:
             openbox &
             manager=$!
             trap "kill $manager" EXIT
-            python installer/linux/check_deb.py ubuntu-deb/*.deb --handoff qa/handoff
+            dashboard_args=()
+            if [[ -f tests/integration/check_installed_dashboard.py ]]; then
+              dashboard_args=(--dashboard-evidence qa/handoff/live-dashboard)
+            else
+              echo "The exact tested source has no installed live Dashboard check. Running base DEB installation, handoff and removal checks."
+            fi
+            python installer/linux/check_deb.py ubuntu-deb/*.deb --handoff qa/handoff "${dashboard_args[@]}"
           '
       - uses: actions/upload-artifact@v4
         with:
@@ -364,6 +388,7 @@ jobs:
           path: delivery
           merge-multiple: true
       - name: Check exact artifact set and generate SHA256
+        id: delivery
         run: |
           python - <<'PY'
           import hashlib, json, os
@@ -399,7 +424,14 @@ jobs:
       - name: Publish unique development prerelease
         shell: bash
         run: |
+          record_delivery() {
+            printf 'status=%s\nsource=%s\nmain=%s\ntag=%s\npython_tests=%s\nci=%s\n' \
+              "$1" "$SOURCE_SHA" "${main_sha:-unknown}" "$TAG" "$TEST_RUN_URL" \
+              "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > DEV-DELIVERY.txt
+          }
+          record_delivery verified
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            record_delivery existing-tag-or-release
             echo "Refusing to overwrite existing release/tag: $TAG" >&2
             exit 1
           fi
@@ -422,4 +454,30 @@ jobs:
           Инструкции https://github.com/$GITHUB_REPOSITORY/tree/$SOURCE_SHA/installer
           Только локальная учебная среда. Физические платформы не подключаются.
           EOF
-          gh release create "$TAG" release-files/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false --title "Operator Complex $TAG" --notes-file RELEASE_NOTES.md
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ ! "$main_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Could not verify the current main SHA." >&2
+            exit 1
+          fi
+          if [[ "$SOURCE_SHA" != "$main_sha" ]]; then
+            record_delivery superseded
+            echo "Verified source $SOURCE_SHA was superseded by $main_sha. Installer artifacts remain in this run."
+            exit 0
+          fi
+          if gh release create "$TAG" release-files/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false --title "Operator Complex $TAG" --notes-file RELEASE_NOTES.md; then
+            record_delivery published
+          else
+            status=$?
+            record_delivery publish-failed
+            exit "$status"
+          fi
+      - name: Preserve verification record and artifact digests
+        if: ${{ !cancelled() && steps.delivery.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-delivery-verified-${{ needs.prepare.outputs.tag }}-attempt-${{ github.run_attempt }}
+          path: |
+            DEV-DELIVERY.txt
+            release-files/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

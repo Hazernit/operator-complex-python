@@ -1,0 +1,317 @@
+{
+  "info": {
+    "name": "Operator Complex · Read-only Dashboard v1",
+    "description": "Локальная проверка #52. Запустите всю коллекцию по порядку на отдельном экземпляре API. Используйте demo для штатных фикстур и empty для пустого снимка и каталога. Коллекция проверяет HTTP. Поток WebSocket проверяется отдельно в pytest.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "fixtureProfile",
+      "value": "demo",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Ответ содержит JSON\", function () {",
+          "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json(?:;|$)/i);",
+          "    pm.response.json();",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "OpenAPI локального API",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const spec = pm.response.json();",
+              "const vehicles = \"/api/v1/vehicles\";",
+              "const recordings = \"/api/v1/recordings\";",
+              "const detail = \"/api/v1/recordings/{recording_id}\";",
+              "const operations = {",
+              "    [vehicles]: [\"VehiclesSnapshot\", [\"200\", \"422\", \"500\", \"503\"]],",
+              "    [recordings]: [\"RecordingCatalog\", [\"200\", \"422\", \"500\"]],",
+              "    [detail]: [\"Recording\", [\"200\", \"404\", \"422\", \"500\"]]",
+              "};",
+              "pm.test(\"OpenAPI 3.1 доступна для указанного профиля\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(spec.openapi).to.match(/^3\\.1\\./);",
+              "    pm.expect([\"demo\", \"empty\"]).to.include(pm.variables.get(\"fixtureProfile\"));",
+              "});",
+              "pm.test(\"Публичные пути содержат только GET\", function () {",
+              "    pm.expect(Object.keys(spec.paths)).to.have.members(Object.keys(operations));",
+              "    Object.keys(operations).forEach(function (path) {",
+              "        pm.expect(Object.keys(spec.paths[path]), path).to.eql([\"get\"]);",
+              "        pm.expect(spec.paths[path].get, path).not.to.have.property(\"requestBody\");",
+              "    });",
+              "});",
+              "pm.test(\"Коды и ссылки на схемы ответов согласованы\", function () {",
+              "    Object.entries(operations).forEach(function ([path, [model, expectedStatus]]) {",
+              "        const responses = spec.paths[path].get.responses;",
+              "        pm.expect(Object.keys(responses), path).to.have.members(expectedStatus);",
+              "        expectedStatus.forEach(function (status) {",
+              "            const expectedModel = status === \"200\" ? model : \"ApiError\";",
+              "            const schema = responses[status].content[\"application/json\"].schema;",
+              "            pm.expect(schema.$ref, path + \" \" + status).to.eql(\"#/components/schemas/\" + expectedModel);",
+              "        });",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/openapi.json"
+      }
+    },
+    {
+      "name": "Снимок транспорта",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const snapshot = pm.response.json();",
+              "pm.collectionVariables.set(\"snapshotBeforeInvalidQuery\", JSON.stringify(snapshot));",
+              "pm.test(\"Снимок доступен без кеширования\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\");",
+              "});",
+              "pm.test(\"Версия, идентификатор потока и начальный курсор\", function () {",
+              "    pm.expect(snapshot).to.have.all.keys(\"schema_version\", \"stream_id\", \"sequence\", \"vehicles\");",
+              "    pm.expect(snapshot.schema_version).to.eql(1);",
+              "    pm.expect(snapshot.stream_id).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(snapshot.sequence).to.eql(0);",
+              "    pm.expect(snapshot.vehicles).to.be.an(\"array\");",
+              "});",
+              "pm.test(\"Фикстуры профиля и различие между нулём и отсутствием данных\", function () {",
+              "    if (pm.variables.get(\"fixtureProfile\") === \"empty\") {",
+              "        pm.expect(snapshot.vehicles).to.eql([]);",
+              "        return;",
+              "    }",
+              "    pm.expect(snapshot.vehicles.map(function (row) { return row.id; }))",
+              "        .to.have.members([\"fixture-uav\", \"fixture-ugv\", \"fixture-usv\"]);",
+              "    snapshot.vehicles.forEach(function (row) {",
+              "        pm.expect(row).to.have.all.keys(\"id\", \"label\", \"source\", \"observed_at\", \"position\",",
+              "            \"heading_deg\", \"speed_mps\", \"battery_pct\", \"link_pct\");",
+              "        pm.expect(row.source, row.id).to.eql(\"fixture\");",
+              "    });",
+              "    const ugv = snapshot.vehicles.find(function (row) { return row.id === \"fixture-ugv\"; });",
+              "    const usv = snapshot.vehicles.find(function (row) { return row.id === \"fixture-usv\"; });",
+              "    pm.expect(ugv.speed_mps).to.eql(0);",
+              "    [\"observed_at\", \"position\", \"heading_deg\", \"speed_mps\", \"battery_pct\", \"link_pct\"]",
+              "        .forEach(function (key) { pm.expect(usv[key], key).to.eql(null); });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/vehicles"
+      }
+    },
+    {
+      "name": "Отклонение параметра подписки в REST",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Лишний параметр отклонён с публичной ошибкой 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "    pm.expect(pm.response.json()).to.eql({detail: \"Некорректные параметры запроса\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/vehicles?after=12"
+      }
+    },
+    {
+      "name": "Повторный снимок после ошибки",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Повтор сохраняет снимок, поток и курсор\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\");",
+              "    const previous = pm.collectionVariables.get(\"snapshotBeforeInvalidQuery\");",
+              "    pm.expect(previous, \"Сначала запросите исходный снимок\").to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(pm.response.json()).to.eql(JSON.parse(previous));",
+              "});",
+              "pm.collectionVariables.unset(\"snapshotBeforeInvalidQuery\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/vehicles"
+      }
+    },
+    {
+      "name": "Каталог учебных записей",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const catalog = pm.response.json();",
+              "pm.collectionVariables.set(\"recordingsCatalog\", JSON.stringify(catalog));",
+              "pm.test(\"Каталог доступен без кеширования\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\");",
+              "});",
+              "pm.test(\"Структура каталога и записи выбранного профиля\", function () {",
+              "    pm.expect(catalog.schemaVersion).to.eql(1);",
+              "    pm.expect(catalog.recordings).to.be.an(\"array\");",
+              "    if (pm.variables.get(\"fixtureProfile\") === \"empty\") {",
+              "        pm.expect(catalog.recordings).to.eql([]);",
+              "        return;",
+              "    }",
+              "    pm.expect(catalog.recordings.map(function (row) { return row.id; }))",
+              "        .to.have.members([\"lidar-room\", \"sonar-route\", \"mixed-route\"]);",
+              "    catalog.recordings.forEach(function (row) {",
+              "        pm.expect(row).to.have.all.keys(\"id\", \"title\", \"file\", \"sensors\", \"durationSeconds\", \"frameCount\");",
+              "        pm.expect(row.file, row.id).to.match(/^[a-zA-Z0-9_-]+\\.txt$/);",
+              "        pm.expect(row.title, row.id).to.be.a(\"string\").and.not.empty;",
+              "        pm.expect(row.sensors, row.id).to.be.an(\"array\").and.not.empty;",
+              "        pm.expect(row.durationSeconds, row.id).to.be.a(\"number\").and.at.least(0);",
+              "        pm.expect(Number.isInteger(row.frameCount) && row.frameCount > 0, row.id).to.eql(true);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/recordings"
+      }
+    },
+    {
+      "name": "Карточка lidar-room",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Карточка совпадает с каталогом или отсутствует в пустом профиле\", function () {",
+              "    if (pm.variables.get(\"fixtureProfile\") === \"empty\") {",
+              "        pm.response.to.have.status(404);",
+              "        pm.expect(pm.response.json()).to.eql({detail: \"Запись не найдена\"});",
+              "        return;",
+              "    }",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\");",
+              "    const saved = pm.collectionVariables.get(\"recordingsCatalog\");",
+              "    pm.expect(saved, \"Сначала запросите каталог\").to.be.a(\"string\").and.not.empty;",
+              "    const record = JSON.parse(saved).recordings.find(function (row) { return row.id === \"lidar-room\"; });",
+              "    pm.expect(record).to.be.an(\"object\");",
+              "    pm.expect(pm.response.json()).to.eql(record);",
+              "});",
+              "pm.collectionVariables.unset(\"recordingsCatalog\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/recordings/lidar-room"
+      }
+    },
+    {
+      "name": "Неизвестная запись",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Неизвестный ID возвращает публичную ошибку 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "    pm.expect(pm.response.json()).to.eql({detail: \"Запись не найдена\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/recordings/missing"
+      }
+    }
+  ]
+}

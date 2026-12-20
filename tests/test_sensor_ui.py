@@ -17,7 +17,7 @@ try:
     import PySide6
     from PySide6.QtCore import QCoreApplication, Qt
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QFileDialog
 except ImportError:
     QT_AVAILABLE = False
 else:
@@ -303,6 +303,48 @@ class SensorUiTests(unittest.TestCase):
         self.assertFalse(window.play_button.isEnabled())
         self.assertFalse(window.return_simulation_button.isEnabled())
         self.assertNotEqual(window.metric_values["battery"].text(), "Нет в TXT")
+
+    def test_leaving_recording_exports_a_closed_view_and_preserves_demo_progress(self):
+        window = self.window
+        selected_id = window.selected_id
+        pose = window.state.pose
+        window.service.set_route(selected_id, [Point(pose.x, pose.y)])
+        window.service.start_mission(selected_id)
+        window.service.tick(0.05)
+        demo = window.service.export_snapshot()
+        progress = next(row for row in demo["platforms"] if row["id"] == selected_id)
+        self.assertEqual((progress["mission_status"], progress["waypoint_index"]), ("COMPLETED", 1))
+        target = Path(self.folder.name) / "operator_session.json"
+
+        for at_end in (False, True):
+            with self.subTest(at_end=at_end):
+                window.load_sensor_file(self.recording)
+                player = window._replays[selected_id]
+                if at_end:
+                    window.play_button.click()
+                    player.advance(player.recording.duration)
+                    window._refresh()
+                    self.assertEqual(player.time_s, player.times[-1])
+                    self.assertFalse(player.playing)
+                    self.assertEqual(window.metric_values["mission"].text(), "Запись · пауза")
+                else:
+                    self.assertEqual(player.time_s, player.times[0])
+                    self.assertLess(player.time_s, player.times[-1])
+                window.return_simulation_button.click()
+                with patch.object(QFileDialog, "getSaveFileName", return_value=(str(target), "JSON (*.json)")):
+                    window._export_session()
+                session = json.loads(target.read_text(encoding="utf-8"))
+                self.assertEqual(set(session), set(demo) | {"view"})
+                self.assertEqual(session["schema_version"], demo["schema_version"])
+                self.assertEqual(session["platforms"], demo["platforms"])
+                self.assertEqual(session["view"], {
+                    "selected_platform_id": selected_id, "source": "simulation", "recordings": {},
+                })
+                self.assertEqual(session["events"][:len(demo["events"])], demo["events"])
+                event = session["events"][-1]
+                self.assertEqual(set(event), {"time", "platform_id", "message", "level"})
+                self.assertEqual(event["platform_id"], selected_id)
+                self.assertEqual(event["message"], "Просмотр записи закрыт. Снова отображаются имитируемые датчики.")
 
     def test_recording_hides_simulation_world_and_restores_layer_preference(self):
         window = self.window

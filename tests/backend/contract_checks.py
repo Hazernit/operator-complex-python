@@ -1,6 +1,7 @@
 """Отдельный прогон с JSON Schema и примерами из #1, см. backend/README.md."""
 
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
 
@@ -17,8 +18,12 @@ from backend.vehicles.models import (
     ResyncRequiredV2, Vehicle, VehicleV2, VehiclesSnapshot, VehiclesSnapshotV2, VehicleUpdate, VehicleUpdateV2,
 )
 from contracts.training_v1_adapters import (
-    from_dashboard_vehicle, from_route_v1, from_sensor_recording, from_session_v1,
+    from_dashboard_vehicle, from_route_v1, from_sensor_recording, from_session_v1, to_dashboard_vehicle,
 )
+from contracts.training_v1_validation import main as training_intake_main, read_dataset, read_document
+from operator_stub.models import Point
+from operator_stub.recorded_mission import MissionDraft
+from operator_stub.recorded_playback import PlaybackEvent, PlaybackStatus
 from operator_stub.sensor_data import load_recording
 from operator_stub.service import OperatorService
 from operator_stub.dashboard_v1 import DashboardV1Client, StreamCursor
@@ -307,3 +312,239 @@ def test_training_v1_validates_adapted_legacy_data(training_schema):
     route = {"format": "operator-stub-route", "version": 1, "coordinate_system": "demo-local",
              "points": [{"x": 10, "y": 3}]}
     training_schema.validate(from_route_v1(route, **context, mission_id="lesson-route"))
+
+
+def training_example(name):
+    return next(case["document"] for case in TRAINING_CASES if case["name"] == name)
+
+
+@pytest.mark.parametrize("line_end", [b"", b"\n", b"\r\n"])
+def test_training_intake_reports_hash_and_links_without_confirming_acceptance(tmp_path, capsys, line_end):
+    mission = training_example("mission-completed")
+    event = training_example("event-system-warning") | {
+        "platform_id": mission["platform_id"],
+        "mission_id": mission["mission_id"],
+    }
+    state = training_example("state-disconnected")
+    raw = b"\r\n".join(json.dumps(doc).encode() for doc in (event, mission, state)) + line_end
+    path = tmp_path / "synthetic.jsonl"
+    path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+
+    assert training_intake_main([str(path), "--expected-sha256", digest.upper()]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "scope": "structure-and-references", "acceptance": "not_confirmed", "valid": True,
+        "sha256": digest, "dataset_id": "lesson-export", "records": 3,
+        "records_by_type": {"event": 1, "mission": 1, "state": 1},
+    }
+    assert path.read_bytes() == raw
+
+
+def test_training_intake_rejects_mismatched_hash_before_reading_documents(tmp_path, capsys):
+    path = tmp_path / "synthetic.jsonl"
+    path.write_bytes(b"intentionally invalid JSON")
+    assert training_intake_main([str(path), "--expected-sha256", "0" * 64]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["error"] == "export SHA-256 differs from the expected value"
+    assert report["valid"] is False
+    assert report["acceptance"] == "not_confirmed"
+
+
+@pytest.mark.parametrize(("fixture_name", "expected_error"), [
+    (None, "export is empty"),
+    ("telemetry-numeric-string", "record 1: $.speed_mps"),
+    ("mission-completed", "record 1: $.platform_id: unknown platform"),
+])
+def test_training_intake_rejects_empty_or_incomplete_synthetic_input(tmp_path, capsys, fixture_name, expected_error):
+    raw = b"" if fixture_name is None else json.dumps(training_example(fixture_name)).encode()
+    path = tmp_path / "synthetic.jsonl"
+    path.write_bytes(raw)
+    assert training_intake_main([str(path)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["valid"] is False
+    assert report["acceptance"] == "not_confirmed"
+    assert report["error"].startswith(expected_error)
+    assert report["sha256"] == hashlib.sha256(raw).hexdigest()
+
+
+@pytest.mark.parametrize("case", TRAINING_CASES, ids=lambda case: case["name"])
+def test_training_reader_checks_shared_fixtures(case):
+    raw = json.dumps(case["document"], ensure_ascii=False).encode()
+    if case["valid"]:
+        assert read_document(raw) == case["document"]
+    else:
+        with pytest.raises(ValueError):
+            read_document(raw)
+
+
+@pytest.mark.parametrize("extension", [
+    '"bad":1e500', '"bad":NaN', '"bad":Infinity', '"nested":{"a":1,"a":2}',
+    '"bad":"\\ud800"', '"schema_version":1',
+])
+def test_training_reader_checks_wire_before_projection(extension):
+    raw = json.dumps(training_example("event-system-warning"))
+    with pytest.raises(ValueError):
+        read_document("{" + extension + "," + raw[1:])
+
+
+def training_wire_number(document, field, token):
+    return json.dumps(document | {field: "__numeric_token__"}).replace('"__numeric_token__"', token)
+
+
+@pytest.mark.parametrize(("field", "token"), [
+    ("speed_mps", "1e-9999"), ("speed_mps", "-1e-9999"),
+    ("speed_mps", "1e-99999999999999999999"),
+    ("battery_pct", "100.00000000000000001"),
+    ("heading_deg", "359.99999999999999999"),
+    ("speed_mps", '"0.5"'), ("speed_mps", "false"), ("schema_version", "1.0"),
+])
+def test_training_reader_checks_exact_numbers_before_rounding(field, token):
+    frame = training_example("telemetry-dashboard-zero-and-null")
+    raw = training_wire_number(frame, field, token)
+    with pytest.raises(ValueError, match=rf"record 1: \$\.{field}:"):
+        read_dataset([raw], complete=True)
+
+
+@pytest.mark.parametrize("token", ["0", "-0.0", "-0e+99999999999999999999", "0.12500000000000001", "5e-324"])
+def test_training_reader_preserves_representable_values_and_types(token):
+    frame = training_example("telemetry-dashboard-zero-and-null")
+    raw = training_wire_number(frame, "speed_mps", token)
+    expected = json.loads(token)
+    validated = read_document(raw)
+    assert type(validated["speed_mps"]) is type(expected)
+    assert repr(validated["speed_mps"]) == repr(expected)
+    assert to_dashboard_vehicle(validated, scene_id=frame["scene_id"])["speed_mps"] == expected
+
+
+def test_training_reader_checks_exact_range_and_recording_order():
+    frame = training_example("telemetry-relative-recording")
+    beam = frame["ranges"][0] | {"range_m": "__numeric_token__", "max_range_m": 1}
+    raw = json.dumps(frame | {"ranges": [beam]}).replace('"__numeric_token__"', "1.00000000000000001")
+    with pytest.raises(ValueError, match=r"ranges\[0\].range_m"):
+        read_document(raw)
+
+    later, earlier = (training_wire_number(frame, "elapsed_s", token)
+                      for token in ("1.00000000000000002", "1.00000000000000001"))
+    with pytest.raises(ValueError, match=r"record 2: \$\.elapsed_s: time moved backwards"):
+        read_dataset([later, earlier])
+
+
+@pytest.mark.parametrize(("status", "index"), [
+    ("COMPLETED", 0), ("RUNNING", 1), ("PAUSED", 1), ("IDLE", 2), ("CANCELLED", 2), ("COMPLETED", 1.0),
+])
+def test_training_mission_checks_route_length_and_index(status, index):
+    doc = training_example("mission-completed") | {"status": status, "waypoint_index": index}
+    with pytest.raises(ValueError, match="waypoint_index"):
+        read_document(json.dumps(doc))
+
+
+def test_training_reader_checks_ranges_and_recording_order():
+    frame = training_example("telemetry-relative-recording")
+    beam = frame["ranges"][0]
+    for distance in (0, beam["max_range_m"], None):
+        read_document(json.dumps(frame | {"ranges": [beam | {"range_m": distance}]}))
+    with pytest.raises(ValueError, match=r"ranges\[0\].range_m"):
+        read_document(json.dumps(frame | {"ranges": [beam | {"range_m": beam["max_range_m"] + 1}]}))
+    later = frame | {"elapsed_s": 1}
+    with pytest.raises(ValueError, match="record 2.*elapsed_s"):
+        read_dataset(map(json.dumps, [later, frame]))
+    # Clocks are independent across scenes and platforms.
+    frames = [later, later, frame | {"scene_id": "other"}, frame | {"platform_id": "other"}]
+    assert read_dataset(map(json.dumps, frames)) == frames
+
+
+def test_training_dataset_checks_unique_ids_and_forward_references():
+    state = training_example("state-disconnected")
+    mission = training_example("mission-completed")
+    event = training_example("event-system-warning") | {
+        "mission_id": mission["mission_id"], "platform_id": state["platform_id"],
+    }
+    complete = [event, state, mission]
+    assert read_dataset(map(json.dumps, complete), complete=True) == complete
+    assert read_dataset([json.dumps(event)]) == [event]
+    for records, error in [
+        (complete + [mission], "duplicate mission"), (complete + [event], "duplicate event"),
+        ([event, state], "unknown mission"), ([event, mission], "unknown platform"),
+        ([event, state, state | {"platform_id": "other"}, mission | {"platform_id": "other"}],
+         "another platform"),
+        (complete + [state | {"dataset_id": "other"}], "mixed datasets"),
+    ]:
+        with pytest.raises(ValueError, match=error):
+            read_dataset(map(json.dumps, records), complete=True)
+
+
+def test_integrated_lesson_round_trips_without_reordering_or_filling_nulls():
+    lesson = json.loads((CHECKOUT / "tests/integration/fixtures/dashboard_lesson.json").read_bytes())
+    client = DashboardV1Client()
+    context = {"dataset_id": "lesson", "scene_id": "classroom"}
+    vehicles = lesson["snapshot"]["vehicles"] + [u["vehicle"] for u in lesson["updates"]]
+    wire = [json.dumps(from_dashboard_vehicle(v, **context)) for v in vehicles]
+    canonical = read_dataset(wire, complete=True)
+    projected = [to_dashboard_vehicle(doc, scene_id=context["scene_id"]) for doc in canonical]
+    assert projected == vehicles
+    snapshot = lesson["snapshot"]
+    size = len(snapshot["vehicles"])
+    assert client.accept_snapshot(json.dumps(snapshot | {"vehicles": projected[:size]}))
+    for update, vehicle in zip(lesson["updates"], projected[size:], strict=True):
+        assert client.receive(json.dumps(update | {"vehicle": vehicle})).name == "APPLIED"
+        assert client.cursor.sequence == update["sequence"]
+    for change in ({"schema_version": 1.0}, {"type": "command"}, {"source": "simulation"}):
+        with pytest.raises(ValueError):
+            read_document(json.dumps(canonical[0] | change))
+
+
+def test_exported_desktop_session_is_self_contained():
+    service = OperatorService()
+    service.connect("demo-ugv")
+    docs = from_session_v1(service.export_snapshot(), scene_id="room", dataset_id="export")
+    assert read_dataset(map(json.dumps, docs), complete=True) == docs
+
+
+@pytest.mark.parametrize(("declared_scene", "error"), [
+    pytest.param("synthetic-classroom:1", None, id="matching-world"),
+    pytest.param("synthetic-classroom:2", "selected Dashboard scene", id="different-world"),
+    pytest.param(None, r"invalid required", id="missing-world"),
+])
+def test_recorded_lesson_separates_world_context_from_finished_playback(declared_scene, error):
+    path = CHECKOUT / "tests/integration/fixtures/dashboard_lesson.json"
+    source = path.read_bytes()
+    lesson = json.loads(source)
+    snapshot, updates = lesson["snapshot"], lesson["updates"]
+    context = {"dataset_id": "lesson", "scene_id": "synthetic-classroom:1"}
+    vehicles = snapshot["vehicles"] + [update["vehicle"] for update in updates]
+    telemetry = [from_dashboard_vehicle(vehicle, **context) for vehicle in vehicles]
+    if declared_scene is None:
+        del telemetry[-1]["scene_id"]
+    else:
+        telemetry[-1]["scene_id"] = declared_scene
+
+    def project_lesson():
+        documents = read_dataset(map(json.dumps, telemetry), complete=True)
+        projected = [to_dashboard_vehicle(doc, scene_id=context["scene_id"]) for doc in documents]
+        size = len(snapshot["vehicles"])
+        return {"snapshot": snapshot | {"vehicles": projected[:size]}, "updates": [
+            update | {"vehicle": vehicle} for update, vehicle in zip(updates, projected[size:], strict=True)
+        ]}
+
+    view_lesson = lesson
+    if error is None:
+        view_lesson = project_lesson()
+        assert view_lesson == lesson
+    else:
+        with pytest.raises(ValueError, match=error):
+            project_lesson()
+
+    route = MissionDraft("lesson-uav", (Point(22.5, 50),))
+    session = route.prepare(view_lesson).transition(PlaybackEvent.START)
+    for update in view_lesson["updates"]:
+        session = session.transition(PlaybackEvent.RECORD, sequence=update["sequence"])
+    session = session.transition(PlaybackEvent.FINISH)
+    assert session.state.status == PlaybackStatus.COMPLETED
+    assert session.state.sequence == 16
+    assert session.vehicle["position"] == {"x_m": 22.5, "y_m": 50}
+    plan = from_route_v1(session.route.to_route_v1(), **context, mission_id="qa-world")
+    export = read_document(json.dumps(plan))
+    assert export["waypoint_index"] is None
+    assert export["status"] is None
+    assert path.read_bytes() == source
+    assert lesson == json.loads(source)
