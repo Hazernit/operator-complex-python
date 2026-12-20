@@ -59,10 +59,13 @@ def check(package: Path, handoff: Path | None) -> None:
         for binary in (launcher, desktop):
             for flag in ("--verify-bundle", "--smoke-test"):
                 run(binary, flag)
+        dashboard_args = ["--dashboard-fixture", "--smoke-test"]
         if handoff:
             environment["QT_QPA_PLATFORM"] = "xcb"
             driver = Path(__file__).resolve().parents[2] / "scripts/check_launcher_handoff.py"
             run(sys.executable, driver, bundle, "--evidence", handoff)
+            dashboard_args.extend(["--screenshot", handoff / "dashboard-fixture.png"])
+        run(desktop, *dashboard_args)
         run(*dpkg, "--remove", "operator-complex")
         if any(path.exists() for path in (shortcut, icon, bundle)):
             raise ValueError("Installed components remain after removal")

@@ -272,6 +272,7 @@ jobs:
           name: installer-qa-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
           path: |
             native-qa/*.log
+            native-qa/dashboard-fixture.png
             native-qa/verified.json
             native-qa/handoff/
           if-no-files-found: ignore
