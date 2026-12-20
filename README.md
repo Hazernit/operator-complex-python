@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 16:17 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 16:18 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -91,10 +91,11 @@
 | [561859a](https://github.com/Hazernit/operator-complex-python/actions/runs/50629974306) | Python tests | В работе |
 | [00b6ef7](https://github.com/Hazernit/operator-complex-python/actions/runs/50589222912) | Web Playwright | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 6
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #222](https://github.com/Hazernit/operator-complex-python/pull/222) | fix: describe a recording view as closed (&#35;220) | Открыт |
 | [PR #221](https://github.com/Hazernit/operator-complex-python/pull/221) | ci: verify macOS Developer ID and notarization (&#35;60) | Открыт |
 | [PR #218](https://github.com/Hazernit/operator-complex-python/pull/218) | docs: define the proposed scope of one training lesson (&#35;175) | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
