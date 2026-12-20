@@ -297,7 +297,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.map.reset_observations(self.selected_id)
         self.map.bounds = (0, 100, 0, 70)
         self.map.fit_map()
-        self.service.note(self.selected_id, 'Просмотр записи завершён. Снова отображаются имитируемые датчики.')
+        self.service.note(self.selected_id, 'Просмотр записи закрыт. Снова отображаются имитируемые датчики.')
         self._refresh()
 
     def _ingest_recording(self, player, rebuild=False, previous_index=None, platform_id=None):
