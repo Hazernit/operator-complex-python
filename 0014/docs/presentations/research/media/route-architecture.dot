@@ -1,0 +1,30 @@
+digraph Review {
+  graph [bgcolor="#16191d", pad=".38", ranksep=".46", nodesep=".32", fontname="DejaVu Sans", fontcolor="#eeeeee", fontsize=18, labelloc=t, labeljust=l, outputorder=edgesfirst]
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin=".23,.15", fillcolor="#262b2e", fontcolor="#eeeeee", color="#646e73", penwidth=1.2]
+  edge [fontname="DejaVu Sans", fontsize=11, color="#a6b0b6", fontcolor="#d6dadd", arrowsize=.75, penwidth=1.4]
+  graph [label="01    От наблюдения к разбору маршрута     /     Проект RFC 191\n "]
+  live [label="Локальная DEMO\nСохранённый снимок сервиса"]
+  gazebo [label="Gazebo · наблюдение\nПроверенный журнал занятия"]
+  file [label="Запись · TXT или JSONL\nWebots только как опыт по файлу"]
+  {rank=same; live; gazebo; file}
+  obs [label="Копия данных только для чтения\nИсточник, попытка, время, качество, версия мира и задания",fillcolor="#283843", color="#73b9da"]
+  history [label="Разбор в Desktop\nФакты, пропуски и конфликты"]
+  variants [label="Учебные варианты\nЗаранее размеченные ветви"]
+  forecast [label="Отдельный прогноз\nМомент расчёта и горизонт"]
+  {rank=same; history; variants; forecast}
+  view [label="Единый Desktop · карта и инспектор\nОператор сравнивает версии и видит основания",fillcolor="#3e3524", color="#d5b36c", fontcolor="#f4d18c"]
+  journal [label="Отдельный журнал решений\nПометка о выборе при допуске"]
+  none [label="Граница разбора\nНет выхода к адаптерам и движкам", color="#d89488", fillcolor="#3d2c2d"]
+  live -> obs
+  gazebo -> obs
+  file -> obs
+  obs -> history
+  obs -> variants [style=dashed]
+  obs -> forecast [style=dashed]
+  history -> view
+  variants -> view [style=dashed]
+  forecast -> view [style=dashed]
+  view -> journal [style=dashed, label="  решение оператора"]
+  journal -> none [style=dotted, arrowhead=none, color="#d89488"]
+  {rank=same; journal; none}
+}

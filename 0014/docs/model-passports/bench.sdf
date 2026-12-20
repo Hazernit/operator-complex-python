@@ -1,0 +1,56 @@
+<sdf version='1.11'>
+  <model name='bench'>
+    <link name='base'>
+      <inertial>
+        <pose>0.014999999999999999 0 0.013333333333333331 0 0 0</pose>
+        <mass>1.2</mass>
+        <inertia>
+          <ixx>0.0053533333333333341</ixx>
+          <ixy>0</ixy>
+          <ixz>-0.0011999999999999999</ixz>
+          <iyy>0.010869999999999999</iyy>
+          <iyz>0</iyz>
+          <izz>0.012303333333333329</izz>
+        </inertia>
+      </inertial>
+      <collision name='base_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.29999999999999999 0.20000000000000001 0.10000000000000001</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name='base_fixed_joint_lump__marker_collision_1'>
+        <pose>0.089999999999999997 0 0.080000000000000002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.059999999999999998 0.059999999999999998 0.059999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name='base_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.29999999999999999 0.20000000000000001 0.10000000000000001</size>
+          </box>
+        </geometry>
+      </visual>
+      <visual name='base_fixed_joint_lump__marker_visual_1'>
+        <pose>0.089999999999999997 0 0.080000000000000002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.059999999999999998 0.059999999999999998 0.059999999999999998</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <frame name='mount' attached_to='base'>
+      <pose>0.089999999999999997 0 0.080000000000000002 0 0 0</pose>
+    </frame>
+    <frame name='marker' attached_to='mount'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+  </model>
+</sdf>

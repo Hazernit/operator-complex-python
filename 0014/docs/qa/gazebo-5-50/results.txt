@@ -1,0 +1,151 @@
+repeat-1
+
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+2026-12-20T03:49:33Z
+2030c241634df19c0bdebde994b21e22eebe7dc4
+x86_64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Python 3.12.3
+cmake version 3.28.3
+8.15.0
+python3-colcon-core	0.21.3+upstream-1
+python3-pytest	7.4.4-1
+ros-jazzy-ament-cmake	2.5.7-1noble.20261025.225914
+ros-jazzy-nav2-minimal-tb3-sim	1.0.1-1noble.20261105.143350
+ros-jazzy-rclpy	7.1.13-1noble.20261105.084753
+ros-jazzy-ros-gz-bridge	1.0.25-1noble.20261105.093704
+ros-jazzy-sdformat-vendor	0.0.14-1noble.20261031.120928
+ros-jazzy-xacro	2.1.1-1noble.20261025.230251
+Summary: 1 package finished [1.13s]
+Получено 3 из 3: ['01 Начало', '02 Измерение', '03 Конец']
+1: ============================== 1 passed in 0.24s ===============================
+1/1 Test #1: text_exchange ....................   Passed    0.74 sec
+Summary: 1 package finished [0.89s]
+Summary: 2 tests, 0 errors, 0 failures, 0 skipped
+GZ_PARTITION operator-tb3-9fafb6cb3b4d4a9a922a8cc642d21e9f
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+GZ_PARTITION operator-tb3-ce779bde664144a6a0826ea8f194a78f
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+libEGL warning: egl: failed to create dri2 screen
+Получены данные Gazebo: /odom, /imu, /scan.
+GZ_PARTITION operator-tb3-7d37cac6aca448cfa38100c0862fa4d3
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+[WARN] [1797738580.956380114] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1797738581.167521558] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[INFO] [1797738581.179097026] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[INFO] [1797738581.181085579] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[INFO] [1797738581.182125814] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[INFO] [1797738581.182417507] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+libEGL warning: egl: failed to create dri2 screen
+/odom  5 замеров  36000000…180000000 нс
+/imu  5 замеров  6000000…27000000 нс
+/scan  5 замеров  6000000…801000000 нс
+/joint_states  5 замеров  72000000…216000000 нс
+LiDAR  1800 из 1800 конечных дальностей, 0.482…4.709 м
+Одометрия  последняя скорость X -3.193e-13 м/с
+/odom  5 замеров  36000000…180000000 нс
+/imu  5 замеров  6000000…27000000 нс
+/scan  5 замеров  6000000…801000000 нс
+/joint_states  5 замеров  72000000…216000000 нс
+LiDAR  1800 из 1800 конечных дальностей, 0.482…4.709 м
+Одометрия  последняя скорость X -3.193e-13 м/с
+training-v1 PASS 10
+GZ_PARTITION operator-tb3-1274be6fe05246fc96de1a61a3adc316
+libEGL warning: egl: failed to create dri2 screen
+    - ground_plane
+    - turtlebot3_world
+    - turtlebot3_waffle
+world.png 1000 845
+waffle.png 1000 845
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+06:49:47: GL_RENDERER = llvmpipe (LLVM 20.1.2, 256 bits)
+06:49:47: GL_VENDOR = Mesa
+06:49:47: GL_VERSION = 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+
+533f4436e7bca54e6ba527f0aa311cfdaf22002b9d108ca96dee13270a16821d  run.log
+7376983a4dd481651bc95fb672007f82165e48329d5477d8ccc4562fd7913c66  sources.sha256
+327c3993a12fd4e30edef1aa03d8b13aca196629087eaf6ca269afa6cec7c096  text_exchange.xunit.xml
+8d031328fdefacf4cb6534f488f89c4809164b8cb297217b456c9264d0eec962  waffle.json
+91896b09b600d35b382370a8dc8a7171977d93492f06716cdf13cfd6b64d8a12  training.jsonl
+2517827f7add7ad5cc504551d21ff26410a02e1eebe17fce5dbde9bd0dfc094f  world.png
+6978d3423d7f65dc32a3ca8cc7d5e112c6ece9f16c02a47fcb59591c2c98f8c6  waffle.png
+
+repeat-2
+
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+2026-12-20T03:49:54Z
+2030c241634df19c0bdebde994b21e22eebe7dc4
+x86_64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Python 3.12.3
+cmake version 3.28.3
+8.15.0
+python3-colcon-core	0.21.3+upstream-1
+python3-pytest	7.4.4-1
+ros-jazzy-ament-cmake	2.5.7-1noble.20261025.225914
+ros-jazzy-nav2-minimal-tb3-sim	1.0.1-1noble.20261105.143350
+ros-jazzy-rclpy	7.1.13-1noble.20261105.084753
+ros-jazzy-ros-gz-bridge	1.0.25-1noble.20261105.093704
+ros-jazzy-sdformat-vendor	0.0.14-1noble.20261031.120928
+ros-jazzy-xacro	2.1.1-1noble.20261025.230251
+Summary: 1 package finished [1.19s]
+Получено 3 из 3: ['01 Начало', '02 Измерение', '03 Конец']
+1: ============================== 1 passed in 0.26s ===============================
+1/1 Test #1: text_exchange ....................   Passed    0.79 sec
+Summary: 1 package finished [0.94s]
+Summary: 2 tests, 0 errors, 0 failures, 0 skipped
+GZ_PARTITION operator-tb3-a67290b4e48d4e95ae685088a2a03b0f
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+GZ_PARTITION operator-tb3-ef509faa75864b719e0746a0f1a1819c
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+libEGL warning: egl: failed to create dri2 screen
+Получены данные Gazebo: /odom, /imu, /scan.
+GZ_PARTITION operator-tb3-c35fca310cdd4b778cca5c15061bf77d
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+[WARN] [1797738601.760271886] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1797738601.968926679] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[INFO] [1797738601.980525023] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[INFO] [1797738601.982592836] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[INFO] [1797738601.983667307] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[INFO] [1797738601.983964738] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+libEGL warning: egl: failed to create dri2 screen
+/odom  5 замеров  36000000…180000000 нс
+/imu  5 замеров  3000000…21000000 нс
+/scan  5 замеров  6000000…801000000 нс
+/joint_states  5 замеров  72000000…216000000 нс
+LiDAR  1800 из 1800 конечных дальностей, 0.483…4.703 м
+Одометрия  последняя скорость X -3.193e-13 м/с
+/odom  5 замеров  36000000…180000000 нс
+/imu  5 замеров  3000000…21000000 нс
+/scan  5 замеров  6000000…801000000 нс
+/joint_states  5 замеров  72000000…216000000 нс
+LiDAR  1800 из 1800 конечных дальностей, 0.483…4.703 м
+Одометрия  последняя скорость X -3.193e-13 м/с
+training-v1 PASS 10
+GZ_PARTITION operator-tb3-804b2513a83d400abaa01e4f3ea19847
+libEGL warning: egl: failed to create dri2 screen
+    - ground_plane
+    - turtlebot3_world
+    - turtlebot3_waffle
+world.png 1000 845
+waffle.png 1000 845
+SDF SHA-256 bc5a174d4e7c636a75b64ce15c3f1b9b224be91092a7039bdfafd8b902586324
+Valid.
+06:50:08: GL_RENDERER = llvmpipe (LLVM 20.1.2, 256 bits)
+06:50:08: GL_VENDOR = Mesa
+06:50:08: GL_VERSION = 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+
+d361f562bac2571043ed882e6ca093ffe1dbe4fa5091a5323ffb867a613ed13d  run.log
+7376983a4dd481651bc95fb672007f82165e48329d5477d8ccc4562fd7913c66  sources.sha256
+96daf81beb04a12c5c54f960d1ce5130ba489f0c872582113ca89b0becc98140  text_exchange.xunit.xml
+4867c9d6c34abf2d11dde762ed63b4b0c6a0822525501aa80fe910aa6c902f80  waffle.json
+4ee5523817acd3518cb2caddc2ddda998e97b867cac0c9a10bc4e3644dd7d1f2  training.jsonl
+1da6dd170766c2cda3bf5b8f10ba2ea3753ed8bbff40276c8798d0d101a16608  world.png
+9daf63fd54cb843c2348c4fc997c0274f400ceacbf497840df5050878cca5152  waffle.png

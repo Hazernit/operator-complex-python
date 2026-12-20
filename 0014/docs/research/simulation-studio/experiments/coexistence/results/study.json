@@ -1,0 +1,25 @@
+{
+  "geometry": "18f96a7be4789b75913565044a062ac970afe22c52b2fd13c180324993b5a3f4",
+  "worlds": {
+    "webots": "acfc09865680fbf95bca4a9450414115b468d289fa7eec6438cb8d120db102ed",
+    "gazebo": "37106609b9c7b40877da14509bd51f9655c4a1d956e64b69f1159402a7e9b28b"
+  },
+  "storage": {
+    "ros_jazzy_prefix": {
+      "allocated": 874844160,
+      "apparent": 750920890
+    },
+    "webots": {
+      "allocated": 481853440,
+      "apparent": 459678081
+    },
+    "webots_archive": 150340411
+  },
+  "runs": 25,
+  "frames": 4050,
+  "switches": 10,
+  "overlap": 6,
+  "idle_checks": 50,
+  "shortest_continuation": 141,
+  "recovery_s": 3.204333633
+}

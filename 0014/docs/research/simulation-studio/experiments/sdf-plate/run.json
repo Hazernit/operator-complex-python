@@ -1,0 +1,66 @@
+{
+  "environment": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "gz_sdf_versions": "14.9.0",
+    "tolerance_m": 0.001
+  },
+  "cases": {
+    "matched": {
+      "command": [
+        "gz",
+        "sdf",
+        "-k",
+        "matched.sdf"
+      ],
+      "returncode": 0,
+      "stdout": "Valid.\n",
+      "stderr": ""
+    },
+    "thin": {
+      "command": [
+        "gz",
+        "sdf",
+        "-k",
+        "thin.sdf"
+      ],
+      "returncode": 0,
+      "stdout": "Valid.\n",
+      "stderr": ""
+    },
+    "offset": {
+      "command": [
+        "gz",
+        "sdf",
+        "-k",
+        "offset.sdf"
+      ],
+      "returncode": 0,
+      "stdout": "Valid.\n",
+      "stderr": ""
+    },
+    "decor": {
+      "command": [
+        "gz",
+        "sdf",
+        "-k",
+        "decor.sdf"
+      ],
+      "returncode": 0,
+      "stdout": "Valid.\n",
+      "stderr": ""
+    },
+    "bad_xml": {
+      "command": [
+        "gz",
+        "sdf",
+        "-k",
+        "bad_xml.sdf"
+      ],
+      "returncode": 255,
+      "stdout": "",
+      "stderr": "Error Code 1: Msg: Error parsing XML in file [bad_xml.sdf]: Error=XML_ERROR_MISMATCHED_ELEMENT ErrorID=14 (0xe) Line number=2: XMLElement name=model\nError Code 1: Msg: Unable to read file: [bad_xml.sdf]\n"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "attempt": "01-webots",
+  "source": "simulation",
+  "engine": "webots",
+  "geometry": "18f96a7be4789b75913565044a062ac970afe22c52b2fd13c180324993b5a3f4",
+  "world": "acfc09865680fbf95bca4a9450414115b468d289fa7eec6438cb8d120db102ed",
+  "events": 110,
+  "outcome": "complete",
+  "journal": "ed5972ffcbf3f9c20b339afe62174f6b2e54fe7521c217b121fa27e747f40f1c"
+}

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178mm" height="90mm" viewBox="0 0 1080 546" role="img" aria-labelledby="name description">
+<title id="name">Один Desktop и два профиля Runtime v1</title>
+<desc id="description">Предложение к ADR-115. Launcher передаёт выбор занятия в Runtime Manager. Профиль desktop открывает запись или Mock. Профиль simulation предназначен для основного занятия Gazebo или экспериментального практикума Webots. Внешняя RTX-лаборатория предоставляет только разрешённые файлы. Общий просмотр и анализ выполняются в Desktop, который можно открыть напрямую.</desc>
+<g font-family="Lato, DejaVu Sans, sans-serif">
+<g id="heading">
+<rect x="0" y="0" width="1080" height="546" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
+<text x="24" y="40" font-size="32" fill="#203639" font-weight="700" text-anchor="start">Один Desktop и два профиля Runtime v1</text>
+<text x="1056" y="39" font-size="20" fill="#435B60" font-weight="400" text-anchor="end">Предложение к ADR-115</text>
+</g>
+<g id="local-entry">
+<rect x="24" y="69" width="766" height="86" rx="10" fill="#F2F7F6" stroke="#ABC1BE" stroke-width="1.8"/>
+<text x="163" y="104" font-size="26" fill="#00665F" font-weight="700" text-anchor="middle">Launcher</text>
+<text x="163" y="134" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Выбор занятия</text>
+<path d="M288 112 H347" stroke="#00665F" stroke-width="2.7"/><path d="M344 105 v14 l10 -7 Z" fill="#00665F"/>
+<text x="558" y="104" font-size="26" fill="#00665F" font-weight="700" text-anchor="middle">Runtime Manager</text>
+<text x="558" y="134" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Проверка среды и запуск</text>
+<path d="M538 155 V170 H146 V179" fill="none" stroke="#00665F" stroke-width="2.7" stroke-linejoin="round"/>
+<path d="M146 177 V183" stroke="#00665F" stroke-width="2.7"/><path d="M139 180 h14 l-7 10 Z" fill="#00665F"/>
+<path d="M538 170 V183" stroke="#00665F" stroke-width="2.7"/><path d="M531 180 h14 l-7 10 Z" fill="#00665F"/>
+</g>
+<g id="desktop-profile">
+<rect x="24" y="192" width="244" height="191" rx="10" fill="#FFFFFF" stroke="#ABC1BE" stroke-width="1.8"/>
+<rect x="25" y="193" width="242" height="51" rx="9" fill="#E6F3F0" stroke="none" stroke-width="1.8"/>
+<text x="146" y="227" font-size="24" fill="#00665F" font-weight="700" text-anchor="middle">desktop</text>
+<text x="146" y="290" font-size="26" fill="#00665F" font-weight="700" text-anchor="middle">Анализ</text>
+<text x="146" y="326" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Запись или Mock</text>
+<text x="146" y="354" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Без симулятора</text>
+<path d="M146 384 V411" stroke="#00665F" stroke-width="2.7"/><path d="M139 408 h14 l-7 10 Z" fill="#00665F"/>
+</g>
+<g id="simulation-profile">
+<rect x="286" y="192" width="504" height="191" rx="10" fill="#FFFFFF" stroke="#ABC1BE" stroke-width="1.8"/>
+<rect x="287" y="193" width="502" height="51" rx="9" fill="#E6F3F0" stroke="none" stroke-width="1.8"/>
+<text x="538" y="227" font-size="24" fill="#00665F" font-weight="700" text-anchor="middle">simulation</text>
+<path d="M538 263 V365" stroke="#ABC1BE" stroke-width="1.6"/>
+<text x="412" y="290" font-size="26" fill="#00665F" font-weight="700" text-anchor="middle">Gazebo</text>
+<text x="412" y="326" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Harmonic и Jazzy</text>
+<text x="412" y="354" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Основной путь</text>
+<text x="664" y="290" font-size="26" fill="#894B05" font-weight="700" text-anchor="middle">Webots</text>
+<text x="664" y="326" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Практикум без ROS</text>
+<text x="664" y="354" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">Эксперимент</text>
+<path d="M412 384 V411" stroke="#00665F" stroke-width="2.7"/><path d="M405 408 h14 l-7 10 Z" fill="#00665F"/>
+<path d="M664 384 V411" stroke="#00665F" stroke-width="2.7"/><path d="M657 408 h14 l-7 10 Z" fill="#00665F"/>
+</g>
+<g id="external-laboratory">
+<rect x="812" y="69" width="244" height="314" rx="10" fill="#FFF4E4" stroke="#894B05" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="934" y="104" font-size="23" fill="#894B05" font-weight="700" text-anchor="middle">Внешний стенд</text>
+<text x="934" y="134" font-size="20" fill="#894B05" font-weight="400" text-anchor="middle">Эксперимент</text>
+<path d="M831 157 H1037" stroke="#894B05" opacity=".45"/>
+<text x="934" y="209" font-size="25" fill="#203639" font-weight="700" text-anchor="middle">Лаборатория</text>
+<text x="934" y="240" font-size="25" fill="#203639" font-weight="700" text-anchor="middle">RTX</text>
+<text x="934" y="289" font-size="22" fill="#894B05" font-weight="700" text-anchor="middle">Isaac Sim</text>
+<text x="934" y="326" font-size="19" fill="#203639" font-weight="400" text-anchor="middle">Только разрешённые</text>
+<text x="934" y="354" font-size="20" fill="#203639" font-weight="400" text-anchor="middle">файлы</text>
+<path d="M934 384 V411" stroke="#894B05" stroke-width="2.7"/><path d="M927 408 h14 l-7 10 Z" fill="#894B05"/>
+</g>
+<g id="shared-view">
+<rect x="24" y="420" width="1032" height="80" rx="10" fill="#00665F" stroke="none" stroke-width="1.8"/>
+<text x="540" y="454" font-size="27" fill="#FFFFFF" font-weight="700" text-anchor="middle">Desktop  ·  Общий просмотр и анализ</text>
+<text x="540" y="483" font-size="20" fill="#FFFFFF" font-weight="400" text-anchor="middle">Источник данных, время, пропуски и журнал занятия</text>
+<text x="540" y="532" font-size="20" fill="#435B60" font-weight="400" text-anchor="middle">Desktop доступен напрямую. При смене источника начинается новый сеанс.</text>
+</g>
+</g></svg>
