@@ -73,27 +73,40 @@ class MissionDraft:
         # A step always consumes one global sequence, even for a different platform.
         first = snapshot["sequence"]
         observations = [_encode(vehicles[self.platform_id])]
+        accepted_updates: dict[int, str] = {}
         for update in recording["updates"]:
-            result = client.receive(_encode(update))
+            encoded = _encode(update)
+            result = client.receive(encoded)
             if result == UpdateResult.IGNORED:
                 # The live client drops old updates. A self-contained recording
                 # also has a known lower bound and a fixed platform inventory.
-                if update["sequence"] < first or update["vehicle"]["id"] not in vehicles:
+                sequence = update["sequence"]
+                if sequence < first or update["vehicle"]["id"] not in vehicles:
                     raise ValueError("Повтор вне границ записи или для неизвестной платформы")
+                # The initial snapshot does not contain a primary vehicle_update.
+                previous = accepted_updates.get(sequence)
+                if previous is not None and not _same_update(previous, encoded):
+                    raise ValueError(f"Конфликт повторного обновления Dashboard v1, sequence={sequence}")
                 continue
             if result != UpdateResult.APPLIED:
                 raise ValueError("Нарушена последовательность или формат обновлений Dashboard v1")
+            accepted_updates[update["sequence"]] = encoded
             vehicle = update["vehicle"]
             observations.append(_encode(vehicle) if vehicle["id"] == self.platform_id else observations[-1])
         state = PlaybackState.from_recording(first, first + len(observations) - 1)
         return RecordedMission(self, snapshot["stream_id"], state, tuple(observations))
 
 
-def _encode(document: object) -> str:
+def _encode(document: object, *, sort_keys: bool = False) -> str:
     try:
-        return json.dumps(document, allow_nan=False)
+        return json.dumps(document, allow_nan=False, sort_keys=sort_keys)
     except (TypeError, ValueError, RecursionError) as error:
         raise ValueError("Ожидаются данные JSON с конечными числами") from error
+
+
+def _same_update(left: str, right: str) -> bool:
+    # Object member order does not change the received JSON document.
+    return left == right or _encode(json.loads(left), sort_keys=True) == _encode(json.loads(right), sort_keys=True)
 
 
 @dataclass(frozen=True, slots=True)
