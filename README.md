@@ -70,7 +70,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575307407) | Desktop dev releases | В очереди |
+| [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575307407) | Desktop dev releases | В работе |
 | [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575039978) | Linux source launcher | Успешно |
 | [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575039953) | Python tests | Успешно |
 | [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286368) | Web Playwright | Успешно |
