@@ -20,6 +20,9 @@ from contracts.training_v1_adapters import (
     from_dashboard_vehicle, from_route_v1, from_sensor_recording, from_session_v1, to_dashboard_vehicle,
 )
 from contracts.training_v1_validation import read_dataset, read_document
+from operator_stub.models import Point
+from operator_stub.recorded_mission import MissionDraft
+from operator_stub.recorded_playback import PlaybackEvent, PlaybackStatus
 from operator_stub.sensor_data import load_recording
 from operator_stub.service import OperatorService
 from operator_stub.dashboard_v1 import DashboardV1Client, StreamCursor
@@ -403,3 +406,53 @@ def test_exported_desktop_session_is_self_contained():
     service.connect("demo-ugv")
     docs = from_session_v1(service.export_snapshot(), scene_id="room", dataset_id="export")
     assert read_dataset(map(json.dumps, docs), complete=True) == docs
+
+
+@pytest.mark.parametrize(("declared_scene", "error"), [
+    pytest.param("synthetic-classroom:1", None, id="matching-world"),
+    pytest.param("synthetic-classroom:2", "selected Dashboard scene", id="different-world"),
+    pytest.param(None, r"invalid required", id="missing-world"),
+])
+def test_recorded_lesson_separates_world_context_from_finished_playback(declared_scene, error):
+    path = CHECKOUT / "tests/integration/fixtures/dashboard_lesson.json"
+    source = path.read_bytes()
+    lesson = json.loads(source)
+    snapshot, updates = lesson["snapshot"], lesson["updates"]
+    context = {"dataset_id": "lesson", "scene_id": "synthetic-classroom:1"}
+    vehicles = snapshot["vehicles"] + [update["vehicle"] for update in updates]
+    telemetry = [from_dashboard_vehicle(vehicle, **context) for vehicle in vehicles]
+    if declared_scene is None:
+        del telemetry[-1]["scene_id"]
+    else:
+        telemetry[-1]["scene_id"] = declared_scene
+
+    def project_lesson():
+        documents = read_dataset(map(json.dumps, telemetry), complete=True)
+        projected = [to_dashboard_vehicle(doc, scene_id=context["scene_id"]) for doc in documents]
+        size = len(snapshot["vehicles"])
+        return {"snapshot": snapshot | {"vehicles": projected[:size]}, "updates": [
+            update | {"vehicle": vehicle} for update, vehicle in zip(updates, projected[size:], strict=True)
+        ]}
+
+    view_lesson = lesson
+    if error is None:
+        view_lesson = project_lesson()
+        assert view_lesson == lesson
+    else:
+        with pytest.raises(ValueError, match=error):
+            project_lesson()
+
+    route = MissionDraft("lesson-uav", (Point(22.5, 50),))
+    session = route.prepare(view_lesson).transition(PlaybackEvent.START)
+    for update in view_lesson["updates"]:
+        session = session.transition(PlaybackEvent.RECORD, sequence=update["sequence"])
+    session = session.transition(PlaybackEvent.FINISH)
+    assert session.state.status == PlaybackStatus.COMPLETED
+    assert session.state.sequence == 16
+    assert session.vehicle["position"] == {"x_m": 22.5, "y_m": 50}
+    plan = from_route_v1(session.route.to_route_v1(), **context, mission_id="qa-world")
+    export = read_document(json.dumps(plan))
+    assert export["waypoint_index"] is None
+    assert export["status"] is None
+    assert path.read_bytes() == source
+    assert lesson == json.loads(source)
