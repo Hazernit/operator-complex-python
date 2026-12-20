@@ -4,7 +4,7 @@
 
 ## Контекст и границы
 
-Действуют [ADR-001](ADR-001-component-architecture.md), [единый стек](TECH_STACK.md), [Runtime v1](runtime-v1.md) и [Khokhloma](KHOKHLOMA_VISUAL_ACCEPTANCE.md). Desktop должен работать автономно. На исходном [main](https://github.com/Hazernit/operator-complex-python/tree/e2ec6f046ed4832b02e89a9dd049a040bdf7dec2) уже есть проекция маятника, а [#168](https://github.com/Hazernit/operator-complex-python/pull/168) предлагает более широкий набор. Окончательный выбор границ виртуального обмена относится к [#117](https://github.com/Hazernit/operator-complex-python/issues/117) и [#166](https://github.com/Hazernit/operator-complex-python/pull/166). Потребность университета в работе с аппаратурой отдельно рассматривает [#118](https://github.com/Hazernit/operator-complex-python/issues/118). Настоящий ADR не расширяет эти полномочия.
+Действуют [ADR-001](ADR-001-component-architecture.md), [единый стек](TECH_STACK.md), [Runtime v1](runtime-v1.md) и [Khokhloma](KHOKHLOMA_VISUAL_ACCEPTANCE.md). Desktop должен работать автономно. На исходном [main](https://github.com/Hazernit/operator-complex-python/tree/e2ec6f046ed4832b02e89a9dd049a040bdf7dec2) уже есть проекция маятника, а [#168](https://github.com/Hazernit/operator-complex-python/pull/168) вошёл в main ea4aea3 и расширил этот набор. Окончательный выбор границ виртуального обмена относится к [#117](https://github.com/Hazernit/operator-complex-python/issues/117) и [#166](https://github.com/Hazernit/operator-complex-python/pull/166). Потребность университета в работе с аппаратурой отдельно рассматривает [#118](https://github.com/Hazernit/operator-complex-python/issues/118). Настоящий ADR не расширяет эти полномочия.
 
 ## Выбор и доказательства
 
@@ -33,3 +33,11 @@
 - Для отмены пилота отключить только новый вид или провайдер. Сохранить прямой Desktop, старые записи и последний проверенный профиль.
 
 Порядок рассмотрения — сверка данных и сценариев владельцами, независимое архитектурное ревью, решение руководителя с датой и областью применения. Изменения задач, контрактов и сроков выносятся отдельно. [План и точки проверки](research/simulation-studio/PROPOSED_ROADMAP.md) · [Весь отчёт](research/simulation-studio/README.md).
+
+## Дополнение B от 20.12.2026 · Proposed
+
+Рекомендовано сохранить [две схемные категории и несколько вариантов занятий](research/simulation-studio/CROSS_PLATFORM_PROFILES.md). Независимо развивать Harmonic и Jazzy на Windows x64, macOS arm64 и Ubuntu x64. Вариант «четыре профиля в Runtime v1» отклонён из-за закрытого перечня значений. Установка всех сред сразу увеличивает расходы, а перенос Webots вместо Gazebo оставляет невыполненным требование основного профиля.
+
+[Эксперимент](research/simulation-studio/experiments/paired/README.md) обосновал ранний пилот Webots. Он быстрее открывал поток и занимал меньше памяти на исследованной Ubuntu. Время модели могло заметно отставать. Поставку рассмотреть только после независимого урока на учебных ПК, проверки версий, ресурсов и темпа. [Isaac Sim](research/simulation-studio/ISAAC_SIM_RESEARCH.md) проверять на отдельной подходящей станции. Без согласованной лицензии и выигрыша на задаче зрения оставить обмен файлами. У [Clover2](research/simulation-studio/CLOVER2_RESEARCH.md) рассматривать отдельные элементы после проверки прав.
+
+Один движок на опыт. Независимые ID попыток, единицы, активный контакт, хеш каждого мира и фактический источник обязательны для сравнения. Отказ не переключает эксперимент на Mock или другой движок. Пилот общих наблюдений не меняет Runtime, Dashboard и статус документа. Вернуться к выбору после сквозной приёмки трёх ОС и второго независимо проверенного урока.

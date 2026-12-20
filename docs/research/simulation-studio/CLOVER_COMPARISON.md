@@ -1,5 +1,7 @@
 # Что перенять у Clover для учебных миров
 
+**Дополнение B.** [Срез 11 деревьев Clover2 и Advanced CloverSim](CLOVER2_RESEARCH.md) уточняет решение по каждому компоненту. [Синтетический тест](experiments/clover2/README.md) отделяет неполный опыт от ошибки студента.
+
 **Рекомендация.** Первым сквозным сценарием сделать повторное открытие изменённого учебного мира на другом компьютере. Студент выбирает исходную сцену, меняет разрешённый объект, наблюдает результат и передаёт преподавателю два отдельных артефакта — версию мира и запись опыта. Преподаватель может проверить как исходные условия, так и наблюдения. Для начала достаточно шаблона и инспектора параметров.
 
 ## Урок Филиппа Баталина
@@ -43,9 +45,9 @@
 
 ## Что есть в Operator Complex на 20 декабря 2026 года
 
-Основание для сравнения — [main, e2ec6f0](https://github.com/Hazernit/operator-complex-python/blob/e2ec6f046ed4832b02e89a9dd049a040bdf7dec2/simulation/README.md) и отдельно открытый [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168), снимок `860eec3`. Его [описание гавани](https://github.com/Hazernit/operator-complex-python/blob/860eec395b9305b2a1a648e650086529804fe6c8/simulation/gazebo/FLEET.md), [настройки моделей](https://github.com/Hazernit/operator-complex-python/blob/860eec395b9305b2a1a648e650086529804fe6c8/docs/TRAINING_MODELS.md) и [сценарий TurtleBot3](https://github.com/Hazernit/operator-complex-python/blob/860eec395b9305b2a1a648e650086529804fe6c8/simulation/gazebo/README.md) описывают кандидата на интеграцию. Наличие кода в PR не означает его приёмки.
+Основание для сравнения — [main, e2ec6f0](https://github.com/Hazernit/operator-complex-python/blob/e2ec6f046ed4832b02e89a9dd049a040bdf7dec2/simulation/README.md) и принятый позднее [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168), снимок `860eec3`. Его [описание гавани](https://github.com/Hazernit/operator-complex-python/blob/860eec395b9305b2a1a648e650086529804fe6c8/simulation/gazebo/FLEET.md), [настройки моделей](https://github.com/Hazernit/operator-complex-python/blob/860eec395b9305b2a1a648e650086529804fe6c8/docs/TRAINING_MODELS.md) и [сценарий TurtleBot3](https://github.com/Hazernit/operator-complex-python/blob/860eec395b9305b2a1a648e650086529804fe6c8/simulation/gazebo/README.md) описывают состав main после слияния в ea4aea3. В таблице разделены два исторических среза.
 
-| Возможность | В main | Дополнительно в #168 | Недостающий результат и существующая задача |
+| Возможность | В main e2ec6f0 | Добавлено в main с #168 | Недостающий результат и существующая задача |
 | --- | --- | --- | --- |
 | Первое занятие | Маятник из Desktop в подготовленном окружении, контроль свежести через Dashboard v2 | Выбор гавани и маятника, проверка запуска, раздельные сеансы | Подтвердить полный цикл в установленном профиле вне checkout, включая отказ и возврат к локальной записи. [#104](https://github.com/Hazernit/operator-complex-python/issues/104) |
 | Трёхмерная сцена | Индикатор маятника в Desktop. [Отдельное подтверждение GUI с Waffle](https://github.com/Hazernit/operator-complex-python/blob/e2ec6f046ed4832b02e89a9dd049a040bdf7dec2/docs/research/gazebo-display-baseline-2026-12-19.md) | Гавань в отдельном Gazebo GUI, три кинематические модели, камера обзора, пауза | Рабочая 3D-зона в центре Khokhloma с правым инспектором и нижней телеметрией остаётся целью [#141](https://github.com/Hazernit/operator-complex-python/issues/141). Внешнее окно не закрывает визуальную приёмку. |

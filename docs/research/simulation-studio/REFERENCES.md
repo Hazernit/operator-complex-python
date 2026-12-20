@@ -18,4 +18,8 @@
 
 ## Научный корпус и повтор
 
-[19 библиографических карточек S01–S19](SCIENTIFIC_REVIEW.md) содержат авторов, год, идентификатор или прямой адрес работы, метод, результат, пределы интерпретации и применение. S01 и S02 прочитаны по аннотациям. Числовые результаты авторов и наши расчёты приведены раздельно. Исходники испытаний — [стенд](experiments/bench/README.md), [конвертация](experiments/import-check/README.md), [плашка](experiments/sdf-plate/check_plate.py), [синтетические временные ряды](experiments/validation-example/README.md), [потеря источника](experiments/partial-source/README.md).
+[24 библиографические карточки S01–S24](SCIENTIFIC_REVIEW.md) содержат авторов, год, идентификатор или прямой адрес работы, метод, результат, пределы интерпретации и применение. S01 и S02 прочитаны по аннотациям. Числовые результаты авторов и наши расчёты приведены раздельно. Исходники испытаний — [стенд](experiments/bench/README.md), [конвертация](experiments/import-check/README.md), [плашка](experiments/sdf-plate/check_plate.py), [синтетические временные ряды](experiments/validation-example/README.md), [потеря источника](experiments/partial-source/README.md).
+
+## Новые проверки B
+
+[Официальные сведения по платформам и REP-2000](CROSS_PLATFORM_PROFILES.md) · [теги Webots и драйверы](WEBOTS_RESEARCH.md) · [NVIDIA, OpenUSD и оборудование](ISAAC_SIM_RESEARCH.md) · [срезы Clover2 и FTL](CLOVER2_RESEARCH.md) · [два формата контакта](VISUAL_QUALITY_RESEARCH.md). В каждой главе указаны первичные ссылки, наблюдения и предел вывода.

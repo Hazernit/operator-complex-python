@@ -1,5 +1,7 @@
 # Что уже существует и что ещё предстоит принять
 
+**Повторная сверка B.** На момент проверки [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) слит в [main ea4aea3](https://github.com/Hazernit/operator-complex-python/commit/ea4aea36d3d88aaa52a3d3f5ab9238b7dd4e1a3b). Сверено совпадение дерева 7ccbd0dd с 860eec3. Ветка исследования уже включала это слияние в 925dd61. Таблицы ниже фиксируют историческое состояние этапа A. [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) дополняется в своей ветке. Количества ниже относятся к срезу до его открытия. Материалы для [#86](https://github.com/Hazernit/operator-complex-python/issues/86) отделены от утверждённой презентации.
+
 **Срез на 20 декабря 2026 года до открытия исследовательского PR.** Проверены списки всех 86 Issues (74 открыты, 12 закрыты), 82 PR (12 открыты, 70 закрыты) и 97 удалённых веток. Разобраны актуальные части карточек, история и обсуждения ключевых задач, документы, изменения и локальные протоколы. Это тематический аудит, без построчного ревью всех PR. Полный указатель с состояниями и ветками сохранён в локальном приложении. [Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue) · [PR](https://github.com/Hazernit/operator-complex-python/pulls?q=is%3Apr) · [ветки](https://github.com/Hazernit/operator-complex-python/branches/all)
 
 ## Что брать за исходную версию

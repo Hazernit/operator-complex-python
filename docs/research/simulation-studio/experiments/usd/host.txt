@@ -1,0 +1,22 @@
+Capture UTC = 2026-12-20T02:05:28Z
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Linux 7.0.0-44-generic x86_64
+model name	: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
+cpu cores	: 8
+Logical processors online = 16
+MemTotal:       65677224 kB
+Space available in work area (bytes) = 361360371712
+Storage ROTA,TYPE,TRAN
+   0 disk nvme
+   0 part nvme
+Python 3.12.3
+isaacsim in PATH = no
+isaac-sim.sh in PATH = no
+isaac-sim.compatibility_check.sh in PATH = no
+name, driver_version, memory.total [MiB], memory.free [MiB], compute_cap
+NVIDIA GeForce RTX 4070, 620.73.04, 12282 MiB, 10992 MiB, 8.9
+Vulkan device = NVIDIA GeForce RTX 4070
+API = 1.4.357
+rayTracingPipeline = 1
+accelerationStructure = 1
+rayQuery = 1
