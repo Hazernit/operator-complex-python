@@ -90,7 +90,29 @@ def _run_window(args, app):
     if args.launcher_ready_file is not None:
         from .launcher_ready import publish_ready
 
+        simulation = os.environ.get("OPERATOR_LAUNCH_PROFILE") == "simulation"
+        pending = True
+        stop_request = args.launcher_ready_file.with_name("stop.request")
+        monitor = QTimer(window, interval=200)
+
+        def cancellation_requested():
+            nonlocal pending
+            try:
+                if stop_request.stat().st_size > 64 or stop_request.read_text("ascii") != str(args.launcher_launch_id):
+                    return False
+            except (OSError, UnicodeError):
+                return False
+            pending = False
+            monitor.stop()
+            window.close()
+            app.quit()
+            return True
+
         def notify_launcher() -> None:
+            nonlocal pending
+            if not pending or cancellation_requested():
+                return
+            pending = False
             try:
                 if not window.isVisible():
                     raise RuntimeError('Окно Desktop ещё не видимо')
@@ -101,7 +123,25 @@ def _run_window(args, app):
                 window.close()
                 app.quit()
 
-        QTimer.singleShot(0, notify_launcher)
+        monitor.timeout.connect(cancellation_requested)
+        monitor.start()
+        if simulation:
+            window._open_fleet()
+            fleet = window._fleet_page
+
+            def check_startup(ok, message):
+                nonlocal pending
+                if pending:
+                    pending = False
+                    result[0] = 5
+                    window.close()
+                    app.quit()
+
+            fleet.session.first_frame.connect(notify_launcher)
+            fleet.session.finished.connect(check_startup)
+            QTimer.singleShot(0, lambda: None if cancellation_requested() else fleet.start())
+        else:
+            QTimer.singleShot(0, notify_launcher)
     if args.smoke_test or args.screenshot:
         def inspect():
             try:

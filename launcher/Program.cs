@@ -16,6 +16,8 @@ sealed class Program
         {
             return args switch
             {
+                ["--runtime-host", "desktop" or "simulation", var seconds] =>
+                    Services.RuntimeHost.RunAsync(args[1], seconds).GetAwaiter().GetResult(),
                 ["--verify-bundle"] => LauncherChecks.VerifyBundle(),
                 ["--smoke-test"] => LauncherChecks.SmokeTest(),
                 _ => RunInteractive(args),

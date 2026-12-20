@@ -4,6 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetLockFilePath Condition="'$(RuntimeIdentifier)' != ''">$(MSBuildProjectDirectory)/packages.$(RuntimeIdentifier).lock.json</NuGetLockFilePath>
     <Version>0.1.0</Version>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Local session lifecycle manager for Operator Complex Desktop and Simulation.</Description>

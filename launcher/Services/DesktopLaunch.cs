@@ -59,6 +59,11 @@ public enum DesktopStartStatus
     ExitedBeforeReady,
     TimedOut,
     StopFailed,
+    SimulationUnavailable,
+    SimulationFailed,
+    InvalidDistribution,
+    RecoveryRequired,
+    SessionUnavailable,
 }
 
 internal sealed class DesktopLaunch(DesktopLaunchOptions options, string? launcherDirectory = null)
@@ -96,6 +101,8 @@ internal sealed class DesktopLaunch(DesktopLaunchOptions options, string? launch
                 UseShellExecute = false,
             };
             foreach (var argument in options.Arguments) process.StartInfo.ArgumentList.Add(argument);
+            // An inherited shell setting must never silently turn a direct Desktop launch into Simulation.
+            process.StartInfo.Environment.Remove("OPERATOR_LAUNCH_PROFILE");
             process.StartInfo.ArgumentList.Add("--launcher-ready-file");
             process.StartInfo.ArgumentList.Add(readyFile);
             process.StartInfo.ArgumentList.Add("--launcher-launch-id");
@@ -164,7 +171,7 @@ internal sealed class DesktopLaunch(DesktopLaunchOptions options, string? launch
         }
     }
 
-    private static bool MatchesReadyFile(string path, Guid launchId)
+    internal static bool MatchesReadyFile(string path, Guid launchId)
     {
         try
         {

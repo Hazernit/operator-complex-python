@@ -2,6 +2,13 @@
 
 [Issue #104](https://github.com/Hazernit/operator-complex-python/issues/104) · [Dashboard v2](../docs/dashboard-v2.md) · [Целевой UX](../docs/UNIFIED_DESKTOP_SIMULATION_UX.md)
 
+## Учебный порт в 3D
+
+[БПЛА, грузовой робот и катер](gazebo/FLEET.md) движутся в одном мире Gazebo Harmonic.
+Можно осмотреть сцену, приостановить время, получить синхронные показания трёх
+виртуальных датчиков и сохранить занятие. Для выбора геометрии предусмотрен
+[локальный каталог моделей](gazebo/fleet_models.json).
+
 ## Маятник
 
 Одна локальная сцена для Ubuntu x64 с Gazebo Harmonic. Груз на шарнире стартует

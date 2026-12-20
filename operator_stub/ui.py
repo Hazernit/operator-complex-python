@@ -122,6 +122,7 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
         self.resize(1440, 900)
         self.setMinimumSize(1100, 720)
         self.setStyleSheet(STYLE)
+        self._fleet_page = None
         self._gazebo_page = None
         self._live_dashboard = None
         self._build()
@@ -436,6 +437,12 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
 
     def _stop(self):
         self._release_manual()
+        if self._fleet_page is not None and self.pages.currentWidget() is self._fleet_page:
+            self._fleet_page.session.stop()
+            return
+        if self._gazebo_page is not None and self.pages.currentWidget() is self._gazebo_page:
+            self._gazebo_page.stop()
+            return
         player = self._replays.get(self.selected_id)
         if player:
             player.playing = False
@@ -935,6 +942,8 @@ class OperatorWindow(WorkspaceMixin, QMainWindow):
             self._live_dashboard.close()
         self._save_workspace()
         self.recordings_page.release()
+        if self._fleet_page is not None:
+            self._fleet_page.session.shutdown()
         if self._gazebo_page is not None:
             self._gazebo_page.shutdown()
         self._pending_imports.clear()

@@ -1,0 +1,21 @@
+{
+  "component": "installer",
+  "version": "0.1.0",
+  "distribution": "pull-request-artifact",
+  "targets": {
+    "Windows-x64": {
+      "format": "exe",
+      "output": "native-installers",
+      "entry": "OperatorComplex-{tag}-installer-v{version}-Windows-x64-Setup.exe",
+      "build": [["python", "scripts/build_native_installer.py", "build"]],
+      "smoke": [["python", "scripts/build_native_installer.py", "check", "--entry", "{entry}"]]
+    },
+    "macOS-arm64": {
+      "format": "dmg",
+      "output": "native-installers",
+      "entry": "OperatorComplex-{tag}-installer-v{version}-macOS-arm64.dmg",
+      "build": [["python", "scripts/build_native_installer.py", "build"]],
+      "smoke": [["python", "scripts/build_native_installer.py", "check", "--entry", "{entry}"]]
+    }
+  }
+}

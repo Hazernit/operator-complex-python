@@ -221,6 +221,7 @@ class WorkspaceMixin:
         self.pages.addWidget(self.native_page)
         self.simulation_page = SimulationPage()
         self.pages.addWidget(self.simulation_page)
+        self.simulation_page.fleet_button.clicked.connect(self._open_fleet)
         self.gazebo_lesson_button = self.simulation_page.lesson_button
         self.gazebo_lesson_button.clicked.connect(self._open_gazebo_lesson)
         self.settings_page = self._build_settings_page()
@@ -309,6 +310,21 @@ class WorkspaceMixin:
         self.gazebo_status.setText('Gazebo · данные' if live else 'Gazebo · нет данных')
         for label in (self.backend_status, self.gazebo_status):
             label.setStyleSheet("color: " + COLORS['success'] if live else "")
+
+    def _open_fleet(self):
+        from .fleet_page import FleetPage
+
+        if self._fleet_page is None:
+            self._fleet_page = FleetPage(self._close_gazebo_lesson, self.simulation_page.journal)
+            self._fleet_page.live_changed.connect(self._fleet_live)
+            self.pages.addWidget(self._fleet_page)
+        self._show_section('simulation', self._fleet_page)
+        self._fleet_page.start_button.setFocus()
+
+    def _fleet_live(self, live):
+        if self.pages.currentWidget() is self._fleet_page:
+            self._lesson_live(live)
+            self.backend_status.setText('Канал · локальный' if live else 'Backend · нет связи')
 
     def _open_gazebo_lesson(self):
         from .gazebo_lesson import GazeboLessonPage
@@ -489,6 +505,10 @@ class WorkspaceMixin:
 
     def _set_section(self, section):
         if section == 'simulation':
+            fleet = self._fleet_page
+            if fleet is not None and self.pages.currentWidget() is fleet and fleet.session.active:
+                self.section_buttons[section].setChecked(True)
+                return
             lesson = self._gazebo_page
             if lesson is not None and self.pages.currentWidget() is lesson and lesson.session_active:
                 self.section_buttons[section].setChecked(True)
@@ -509,6 +529,9 @@ class WorkspaceMixin:
 
     def _show_section(self, section, page):
         self._release_manual()
+        if self._fleet_page is not None and self.pages.currentWidget() is self._fleet_page and page is not self._fleet_page:
+            self._fleet_page.session.stop()
+            self._fleet_live(False)
         if self._gazebo_page is not None and self.pages.currentWidget() is self._gazebo_page and page is not self._gazebo_page:
             self._gazebo_page.stop()
             self.statusBar().clearMessage()
@@ -523,6 +546,7 @@ class WorkspaceMixin:
         self.pages.setCurrentWidget(page)
         self.platform_sidebar.setVisible(section != 'control')
         self.overall_status.setVisible(page is self.native_page)
+        self.workspace_stop.setText('Стоп' if page in (self._fleet_page, self._gazebo_page) else 'Стоп демо')
         self.workspace_stop.setVisible(page is not self.native_page)
         history = section == 'history'
         self.subnav.setVisible(history or section == 'analytics')

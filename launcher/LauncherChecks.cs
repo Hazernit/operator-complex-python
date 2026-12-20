@@ -44,6 +44,15 @@ internal static class LauncherChecks
                 throw new InvalidOperationException(error ?? "The bundled manifest could not be loaded.");
             }
 
+            if (!OperatingSystem.IsLinux())
+            {
+                var profiles = new ProfileLaunch(DesktopLaunchOptions.Parse([]));
+                var result = profiles.StartAsync(true, (_, _) => { }, CancellationToken.None).GetAwaiter().GetResult();
+                Require(result == DesktopStartStatus.SimulationUnavailable &&
+                    profiles.MissingSimulation is { } reason && reason.Contains("Ubuntu") && reason.Contains("Desktop"),
+                    "The unsupported local provider must explain the available Desktop option.");
+            }
+
             AppBuilder.Configure<App>()
                 .WithInterFont()
                 .UseHeadless(new AvaloniaHeadlessPlatformOptions())
@@ -238,13 +247,34 @@ internal static class LauncherChecks
             "Page Up did not scroll the welcome content back.");
 
         PressKey(window, PhysicalKey.Tab);
+        var desktop = window.FindControl<RadioButton>("DesktopProfile")!;
+        var simulation = window.FindControl<RadioButton>("SimulationProfile")!;
+        var remember = window.FindControl<CheckBox>("RememberProfile")!;
+        Require(desktop.IsChecked == true && simulation.IsChecked == false,
+            "The default profile must be Desktop.");
+        Require(desktop.IsFocused, "Tab did not focus the profile selector.");
+        PressKey(window, PhysicalKey.Tab);
+        if (simulation.IsFocused)
+        {
+            PressKey(window, PhysicalKey.Space);
+            Require(simulation.IsChecked == true && desktop.IsChecked == false,
+                "Keyboard selection did not activate Simulation.");
+            PressKey(window, PhysicalKey.Tab, RawInputModifiers.Shift);
+            PressKey(window, PhysicalKey.Space);
+            Require(desktop.IsChecked == true && simulation.IsChecked == false,
+                "Keyboard selection did not restore Desktop.");
+            PressKey(window, PhysicalKey.Tab);
+            PressKey(window, PhysicalKey.Tab);
+        }
+        Require(remember.IsFocused, "Tab did not focus the profile preference.");
+        PressKey(window, PhysicalKey.Tab);
         Require(button.IsEffectivelyEnabled && button.IsFocused, "Tab did not focus the start button.");
         var focusRing = button.GetVisualDescendants().OfType<Border>().SingleOrDefault(border => border.Name == "FocusRing");
         Require(focusRing?.IsEffectivelyVisible == true && !button.ClipToBounds && button.FocusAdorner is null,
             "The start button must show one unclipped keyboard focus ring.");
 
         PressKey(window, PhysicalKey.Tab, RawInputModifiers.Shift);
-        Require(scroll.IsFocused, "Shift+Tab did not return to the welcome content.");
+        Require(remember.IsFocused, "Shift+Tab did not return to the profile preference.");
         PressKey(window, PhysicalKey.Tab);
         VerifyStartup(window, button);
     }

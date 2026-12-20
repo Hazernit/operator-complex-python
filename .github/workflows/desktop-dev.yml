@@ -214,6 +214,63 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+  # Installers consume the verified archives from this PR run only. They are never release inputs.
+  native-installers:
+    name: Install and remove ${{ matrix.platform }}
+    if: github.event_name == 'pull_request'
+    needs: [prepare, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: Windows-x64
+          - os: macos-15
+            platform: macOS-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
+      PLATFORM: ${{ matrix.platform }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dev-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
+          path: packages
+      - name: Build native Desktop and Launcher installer
+        run: python scripts/build_native_installer.py build
+      - name: Install, start and remove the native package
+        run: python scripts/build_native_installer.py check
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: installer-qa-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
+          path: |
+            native-qa/*.log
+            native-qa/verified.json
+            native-qa/handoff/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
+          path: |
+            native-installers/*.exe
+            native-installers/*.dmg
+            native-installers/*.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
   # A separate, read-only packaging experiment. The release asset set stays unchanged.
   linux-deb:
     name: Ubuntu Desktop DEB

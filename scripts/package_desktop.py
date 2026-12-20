@@ -87,6 +87,11 @@ def main() -> None:
         "--add-data", f"{source / 'examples'}{os.pathsep}examples",
         "--hidden-import", "PySide6.QtTest",
     ]
+    fleet = ("fleet_lesson.py", "fleet_scene.py", "fleet_stream.py", "fleet_models.json")
+    include_fleet = args.edition == "new-interface" and (source / "simulation/gazebo/fleet_lesson.py").is_file()
+    if include_fleet:
+        for name in fleet:
+            command.extend(["--add-data", f"{source / 'simulation/gazebo' / name}{os.pathsep}simulation/gazebo"])
     if (source / "backend/desktop_demo.py").is_file() and args.edition == "new-interface":
         command.extend(["--collect-submodules", "uvicorn"])
         catalog = source / "backend/demo-recordings.json"
@@ -134,6 +139,12 @@ def main() -> None:
         executable = folder / exe_name
         if not executable.is_file() or not os.access(executable, os.X_OK):
             raise RuntimeError(f"Linux executable missing or not executable: {executable}")
+        if include_fleet:
+            assets = [exe_name, "_internal/config/demo_platforms.json",
+                      *(f"_internal/simulation/gazebo/{name}" for name in fleet)]
+            release_info["runtime_assets"] = {
+                name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in assets
+            }
         (folder / "RELEASE_INFO.json").write_text(json.dumps(release_info, indent=2) + "\n", encoding="utf-8")
         # tar preserves executable bits and PyInstaller symbolic links.
         with tarfile.open(result_zip, "w:gz", dereference=False) as archive:

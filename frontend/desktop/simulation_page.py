@@ -84,7 +84,7 @@ class SceneLayout(QWidget):
 
 class SimulationPage(SceneLayout):
     states = {
-        "idle": ("Маятник", "Для занятия нужны Linux, Gazebo Harmonic и локальный Backend.\nДоступна проекция отклонения груза. Встроенный 3D-вид пока недоступен."),
+        "idle": ("Учебная гавань", "Три модели, датчики и запись занятия. Интерактивный мир откроется в Gazebo.\nДля запуска нужны Ubuntu 24.04, Gazebo Harmonic и ROS 2 Jazzy."),
         "unavailable": ("Среда недоступна", "Проверьте установку Gazebo и Backend на Linux."),
         "loading": ("Загружается", "Ожидаем сведения о состоянии учебной среды."),
         "empty": ("Нет данных", "Учебная среда ещё не передала данные сцены."),
@@ -99,11 +99,14 @@ class SimulationPage(SceneLayout):
         for label in (self.message, self.detail):
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             self.stage.addWidget(label)
-        self.lesson_button = QPushButton("Учебная сцена Gazebo", objectName="primary")
+        self.values["Платформа"].setText("БПЛА · НРТК · БЭК")
+        self.fleet_button = QPushButton("Гавань · 3D", objectName="primary")
+        self.stage.addWidget(self.fleet_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+        self.lesson_button = QPushButton("Маятник · 2D")
         self.stage.addWidget(self.lesson_button, alignment=Qt.AlignmentFlag.AlignHCenter)
         self.stage.addStretch()
         self.status = self.values["Сессия"]
-        self.telemetry.addWidget(self._label("После запуска здесь появятся координаты груза и время измерения.", "muted"))
+        self.telemetry.addWidget(self._label("Выберите сцену. Показания и время появятся после запуска.", "muted"))
         self.telemetry.addStretch()
         self.show_state("idle")
 
