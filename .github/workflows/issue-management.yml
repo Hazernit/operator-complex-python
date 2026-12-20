@@ -1,0 +1,115 @@
+name: Issue management
+
+on:
+  issues:
+    types: [opened, reopened, closed, status_changed, labeled, unlabeled, assigned, milestoned, demilestoned]
+  milestone:
+    types: [closed]
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - .github/workflows/issue-management.yml
+      - .github/issue-policy.json
+      - scripts/issue_management.py
+      - scripts/setup_development_board.py
+      - tests/test_issue_management.py
+      - tests/test_setup_development_board.py
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        description: Accept confirms ALL criteria and closes the selected issue
+        options: [reconcile, activate, accept]
+        default: reconcile
+      issue:
+        description: Issue number for activate or accept
+        type: string
+      dry_run:
+        type: boolean
+        description: Preview without writing
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/main' }}
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_issue_management.py
+          python3 -m unittest discover -s tests -p test_setup_development_board.py
+
+  preview:
+    needs: policy
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 scripts/issue_management.py --dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  reconcile:
+    needs: policy
+    # PRs only run read-only tests. Never give PR code access to write tokens.
+    if: >-
+      github.repository == 'Hazernit/operator-complex-python' &&
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' ||
+       (github.event_name == 'release' && !github.event.release.prerelease &&
+        !github.event.release.draft && !contains(github.event.release.tag_name, 'dev'))) &&
+      vars.ISSUE_AUTOMATION_PAUSED != 'true' &&
+      (github.event_name != 'workflow_dispatch' ||
+       (github.actor == 'Hazernit' && github.triggering_actor == 'Hazernit' && github.run_attempt == '1'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: issue-management
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Reconcile current GitHub state
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT_TOKEN: ${{ secrets.OPERATOR_PROJECT_TOKEN }}
+          OPERATION: ${{ inputs.operation || 'reconcile' }}
+          NUMBER: ${{ inputs.issue }}
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=()
+          case "$OPERATION" in
+            reconcile) ;;
+            activate|accept)
+              [[ "$NUMBER" =~ ^[1-9][0-9]{0,8}$ ]] || exit 2
+              args+=("--$OPERATION" "$NUMBER")
+              ;;
+            *) exit 2 ;;
+          esac
+          if [[ "$PREVIEW" != true ]]; then args+=(--apply); fi
+          if [[ -n "$PROJECT_TOKEN" ]]; then args+=(--board); fi
+          python3 -u scripts/issue_management.py "${args[@]}"

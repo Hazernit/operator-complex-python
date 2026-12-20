@@ -5,7 +5,9 @@
 
 
 > [!TIP]
-> **Команде проекта:** [📋 Полная дорожная карта — задачи, роли, версии 0.5–1.0](docs/TEAM_ROADMAP.md). Выберите своё направление и перейдите к связанным Issues. [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen).
+> **Задачи команды** · [Active](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+%28category%3Aplanned+OR+category%3Astarted%29) · [Backlog](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+category%3Abacklog) · [Milestones](https://github.com/Hazernit/operator-complex-python/milestones) · [Operator Complex — Development Board](https://github.com/users/Hazernit/projects/2)
+>
+> [Мои открытые задачи](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me) · [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen) · [Роли и версии](docs/TEAM_ROADMAP.md) · [Правила работы с задачами](docs/ISSUE_MANAGEMENT.md)
 
 | **Проект 4. Единый операторский комплекс** | [![Отчёт за текущую неделю](https://raw.githubusercontent.com/Hazernit/operator-complex-python/refs/heads/weekly-reports/week.svg)](https://github.com/Hazernit/operator-complex-python/tree/weekly-reports) |
 | :---: | :---: |
@@ -127,7 +129,7 @@
 | Windows/macOS-запускатели | ✅ Исходники | `.bat` добавлены из 0.3; реальные сценарии установки на Windows ещё требуют проверки |
 | FastAPI · Dashboard v1 | ✅ Локальное чтение | [Запуск и проверка](backend/README.md) · `GET /api/v1/vehicles` на `127.0.0.1` без БД |
 | WebSocket · Dashboard v1 | ✅ Локальное чтение | Учебный поток с курсором, повтором и resync. В Qt доступен локальный сеанс Dashboard |
-| Постоянное хранение | ⏳ В разработке | [Отдельный этап #3](https://github.com/Hazernit/operator-complex-python/issues/3) |
+| Хранение учебных сессий | PostgreSQL по выбору | [Подключение в PR #148](https://github.com/Hazernit/operator-complex-python/pull/148) · [Проверка производительности и приёмка #46](https://github.com/Hazernit/operator-complex-python/issues/46) |
 | ROS 2 / Gazebo | Учебный стенд Ubuntu | Маятник и гавань. Одометрия через ros_gz или прямой канал Gazebo |
 | Физические платформы | Нет подключения | До испытаний с ответственными командами используется симулятор |
 
@@ -307,19 +309,21 @@ PySide6 UI: список, карта, телеметрия, миссии, дат
 
 В [едином окне Desktop](docs/qa/issue-141-workspace/README.md) доступны локальные модели и TXT. В DEV-комплекте разделы «История» и «Аналитика» используют локальную React-панель. На Linux с настроенным провайдером можно открыть [занятие с маятником Gazebo](simulation/README.md) в разделе «3D-симуляция». На экране видна проекция координаты груза.
 
-[Библиотека Runtime Manager](runtime/README.md) и [контракты Runtime v1](docs/runtime-v1.md) проверяются отдельно. Общий мастер установки двух профилей Desktop и Simulation и подключение менеджера к штатному Launcher остаются в плане. Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
+[Библиотека Runtime Manager](runtime/README.md) и [контракты Runtime v1](docs/runtime-v1.md) проверяются отдельно. Установка профилей Desktop и Simulation через общий мастер отслеживается в [#103](https://github.com/Hazernit/operator-complex-python/issues/103), запуск и восстановление через Launcher — в [#105](https://github.com/Hazernit/operator-complex-python/issues/105). Работа с физическим оборудованием в [#27](https://github.com/Hazernit/operator-complex-python/issues/27) не входит.
 
 [Архитектура](docs/SYSTEM_ARCHITECTURE.md) · [Матрица готовности и CI](docs/COMPONENT_READINESS.md) · [Критический путь](docs/TEAM_ROADMAP.md#runtime-path) · [История решений](docs/ARCHITECTURE_ROADMAP.md)
 
 ## План разработки
 
-Работа четырёх направлений ведётся параллельно по согласованным контрактам. Подробные задачи и критерии готовности — [GitHub Issues](https://github.com/Hazernit/operator-complex-python/issues).
+Начните с порученной вам задачи в **Todo**. Проверьте критерии приёмки, зависимости и согласование Team Lead для `requires-approval`. При фактическом начале работы выберите **In progress**. В PR укажите `Refs #номер`, приложите результаты проверок и переведите задачу в **In review**, когда PR готов к проверке. **Done** требует подтверждения всех критериев. Для автоматического перехода по частичному PR укажите первой строкой `Work: #номер`. Для постоянной задачи оставьте обычную ссылку `Refs`.
+
+После приёмки релиза Team Lead проверяет зависимости и свободные места в активном пуле из 15–20 задач. DEV-сборки не открывают следующий этап. [Порядок переходов](docs/ISSUE_MANAGEMENT.md) · [Куда перенесены объединённые задачи](docs/TEAM_ROADMAP.md#consolidated-issues)
 
 | Направление | Ветка | Ближайшая цель |
 | --- | --- | --- |
 | Backend и контракты | [`feature/backend`](https://github.com/Hazernit/operator-complex-python/tree/feature/backend) | VehicleTelemetry/VehicleCommand/Mission/MissionEvent, FastAPI, WebSocket, БД |
 | Адаптеры и симуляторы | [`feature/adapters`](https://github.com/Hazernit/operator-complex-python/tree/feature/adapters) | 3 mock-процесса, затем UGV+LiDAR/odometry/safety в Gazebo |
-| Визуализация | [`feature/dashboard`](https://github.com/Hazernit/operator-complex-python/tree/feature/dashboard) | Все 3 платформы одновременно, REST/WebSocket/live-данные |
+| Визуализация | [`feature/dashboard`](https://github.com/Hazernit/operator-complex-python/tree/feature/dashboard) | Регрессия Desktop [#51](https://github.com/Hazernit/operator-complex-python/issues/51), приёмка веб-панелей и рабочего пространства [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
 | Миссии и интеграция | [`feature/missions`](https://github.com/Hazernit/operator-complex-python/tree/feature/missions) | Waypoints, статусы, события, нормальные и аварийные сценарии |
 
 Этапы: **контракты → независимая разработка → три источника на карте → обратный канал команд → сквозные миссии → реальные платформы**. Выполнение любого этапа нужно подтверждать тестами и демонстрацией, а не только наличием файла.
