@@ -1,0 +1,111 @@
+Ubuntu 24.04.5 LTS x86_64 · 19.12.2026
+Native X11 windows in Xephyr / Openbox. Exit status of native QA harness: 0.
+Build source: 4163b07de9a23d814b6c60991fb57b1a7891f79f
+Build tree: f8810100e132215281d22fc755f518c37a2d940b
+Local build tag: v0.4.0-dev.20261219T184345Z.r0.a1.4163b07de9a2
+
+SHA-256 (native Linux x64 archives):
+537afc173bc66c7ee79196b8d2979c26e87f27de60ac614341d5f92cc83c512d  OperatorComplex-v0.4.0-dev.20261219T184345Z.r0.a1.4163b07de9a2-new-interface-Linux-x64.tar.gz
+239542234fdbadbbd81a31d0822b50a7cc05e52cb2f4cbc77619036c30478a88  OperatorComplex-v0.4.0-dev.20261219T184345Z.r0.a1.4163b07de9a2-launcher-v0.1.0-Linux-x64.tar.gz
+
+Native UI acceptance (X11 button clicks, process and ready observations):
+source run 1/5: cwd='Вне комплекта'; offline=False; user arguments=4
+Launcher 124616 exit=0 | Desktop 124673 visible | schema_version=1 event=ready launch_id=d9be31f8-183f-4838-b70e-0408d5e86465
+Desktop 124673 exit=0; no ready directory or Desktop lock left
+source run 2/5: cwd='Вне комплекта'; offline=False; user arguments=4
+Launcher 124681 exit=0 | Desktop 124735 visible | schema_version=1 event=ready launch_id=88425452-0bc6-4ad2-bf50-6fa1077c6d2c
+Desktop 124735 exit=0; no ready directory or Desktop lock left
+source run 3/5: cwd='Вне комплекта'; offline=False; user arguments=4
+Launcher 124744 exit=0 | Desktop 124798 visible | schema_version=1 event=ready launch_id=4836c2ed-9d1f-4f00-8f79-44cc64e2bf2f
+Desktop 124798 exit=0; no ready directory or Desktop lock left
+source run 4/5: cwd='Вне комплекта'; offline=False; user arguments=4
+Launcher 124806 exit=0 | Desktop 124860 visible | schema_version=1 event=ready launch_id=b94689b1-824d-4789-87b8-86a48d41ab35
+Desktop 124860 exit=0; no ready directory or Desktop lock left
+source run 5/5: cwd='Вне комплекта'; offline=True; user arguments=4
+Launcher 124869 exit=0 | Desktop 124944 visible | schema_version=1 event=ready launch_id=a1de2125-4826-47f1-a647-7cd992437695
+Desktop 124944 exit=0; no ready directory or Desktop lock left
+Offline check: AF_INET + AF_INET6 socket() => EPERM (inherited across exec)
+package run 1/5: cwd='Вне комплекта'; offline=False; user arguments=0
+Second Launcher 125023 exit=4, no window; first PID 124967 still visible
+Launcher 124967 exit=0 | Desktop 125033 visible | schema_version=1 event=ready launch_id=34b745a0-19d8-4857-83d4-d63a81170ee0
+Desktop 125033 exit=0; no ready directory or Desktop lock left
+package run 2/5: cwd='Вне комплекта'; offline=False; user arguments=0
+Launcher 125041 exit=0 | Desktop 125095 visible | schema_version=1 event=ready launch_id=ec541c5c-bbec-46eb-bb61-0d617e553fce
+Existing Desktop PID 125095 kept; direct second PID 125104 exit=4; second Launcher reported desktop-running
+Desktop 125095 exit=0; no ready directory or Desktop lock left
+package run 3/5: cwd='Вне комплекта'; offline=False; user arguments=0
+Launcher 125173 exit=0 | Desktop 125246 visible | schema_version=1 event=ready launch_id=e83902d6-fdd2-4d7d-b50b-a9db7f795089
+Desktop 125246 exit=0; no ready directory or Desktop lock left
+package run 4/5: cwd='Вне комплекта'; offline=False; user arguments=0
+Launcher 125254 exit=0 | Desktop 125308 visible | schema_version=1 event=ready launch_id=2d60fd9a-310f-418b-8ef1-89c5cf1f6331
+Desktop 125308 exit=0; no ready directory or Desktop lock left
+package run 5/5: cwd='Вне комплекта'; offline=True; user arguments=0
+Launcher 125316 exit=0 | Desktop 125373 visible | schema_version=1 event=ready launch_id=e74a0e01-fdb0-42ae-beb7-cf754101c992
+Desktop 125373 exit=0; no ready directory or Desktop lock left
+Offline check: AF_INET + AF_INET6 socket() => EPERM (inherited across exec)
+Removed OperatorComplexNewInterface: outcome=missing-bundle; no ready or Desktop lock
+Launcher 125382 exit=0 | Desktop 125436 visible | schema_version=1 event=ready launch_id=455a2438-e28d-4a6d-897b-0b436be75f83
+Desktop 125436 exit=0; no ready directory or Desktop lock left
+Removed demo_platforms.json: outcome=early-exit; no ready or Desktop lock
+Launcher 125445 exit=0 | Desktop 125500 visible | schema_version=1 event=ready launch_id=8cc4aaa0-bcd9-4dd5-8600-8b52e3fa4d45
+Desktop 125500 exit=0; no ready directory or Desktop lock left
+Cancelled; UUID=807dd25a-6779-489d-a2dd-7afc00e20511, fixture stopped
+Two timeout retries, distinct UUIDs, no ready or live children: 3cdcea99-2bc3-4034-aae5-acf5b192e30e 19281c5f-8b07-4075-a299-3aeef9a18fa9
+Launcher 125568 exit=0 | Desktop 125622 visible | schema_version=1 event=ready launch_id=8da9acf3-71d3-4693-9c4e-d5e50aaef751
+Owned Desktop 125622 SIGKILL; stale-lock recovery checked on the next launch
+Launcher 125644 exit=0 | Desktop 125706 visible | schema_version=1 event=ready launch_id=56c62245-f197-4ed6-8e36-fb49a126c22b
+Desktop 125706 exit=0; no ready directory or Desktop lock left
+
+Launcher journal (source, package, missing files, cancellation/timeout, crash recovery):
+
+[source]
+2026-12-19T18:45:40.1812462+00:00 checks=3/3 outcome=ready
+2026-12-19T18:45:42.5019555+00:00 checks=3/3 outcome=ready
+2026-12-19T18:45:44.8916911+00:00 checks=3/3 outcome=ready
+2026-12-19T18:45:47.1666382+00:00 checks=3/3 outcome=ready
+2026-12-19T18:45:49.5665610+00:00 checks=3/3 outcome=ready
+
+[package]
+2026-12-19T18:45:52.1897324+00:00 checks=3/3 outcome=ready
+2026-12-19T18:45:54.5905258+00:00 checks=3/3 outcome=ready
+2026-12-19T18:45:57.1208681+00:00 checks=3/3 outcome=desktop-running
+2026-12-19T18:45:59.4400413+00:00 checks=3/3 outcome=ready
+2026-12-19T18:46:01.8381813+00:00 checks=3/3 outcome=ready
+2026-12-19T18:46:04.3759576+00:00 checks=3/3 outcome=ready
+
+[missing]
+2026-12-19T18:46:06.4613584+00:00 checks=3/3 outcome=missing-bundle
+2026-12-19T18:46:07.0752145+00:00 checks=3/3 outcome=ready
+2026-12-19T18:46:09.2344418+00:00 checks=3/3 outcome=early-exit
+2026-12-19T18:46:09.8266396+00:00 checks=3/3 outcome=ready
+
+[cancel-timeout]
+2026-12-19T18:46:12.2417100+00:00 checks=3/3 outcome=cancelled
+2026-12-19T18:46:14.4540029+00:00 checks=3/3 outcome=timeout
+2026-12-19T18:46:16.8452598+00:00 checks=3/3 outcome=timeout
+
+[crash-recovery]
+2026-12-19T18:46:19.3734124+00:00 checks=3/3 outcome=ready
+2026-12-19T18:46:21.8481010+00:00 checks=3/3 outcome=ready
+
+Packaged binaries from an unrelated working directory:
+Bundled examples and demo config verified.
+Bundled examples and demo config verified.
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+Launcher bundle verified: Operator Complex 0.4.0
+Launcher smoke test passed: group layout, contrast, button states, keyboard navigation, configuration checks and manifest error.
+
+Source smoke:
+UI smoke test passed: route, pause/resume, disconnect/reconnect, held controls and focused-widget keyboard; no hardware access.
+
+Python pytest:
+474 passed in 20.68s
+
+Python unittest:
+Ran 309 tests in 10.306s
+OK
+
+Release preflight:
+Preflight passed (contract only; native build/smoke results must be checked separately).
+
+Launcher .NET 10.0.405: 38 passed, 0 failed, 0 skipped (locked restore, Release test).

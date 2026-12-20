@@ -1,0 +1,42 @@
+{
+  "duration_s": 24.0,
+  "length_m": 28.271486,
+  "missing_pose_at_12s": {
+    "coverage": 0.9375,
+    "invalid_bridge_length_m": 1.766353,
+    "reference_edges": 32,
+    "valid_edges": 30,
+    "valid_length_m": 26.504603
+  },
+  "negative_control_wrong_demo_rectangle_s": [
+    7.5,
+    8.25,
+    9.0,
+    9.75,
+    10.5,
+    11.25,
+    12.0,
+    12.75
+  ],
+  "one_step": {
+    "hold_mean_error_m": 0.883485,
+    "horizon_s": 0.75,
+    "linear_max_error_m": 0.043544,
+    "linear_mean_error_m": 0.043362,
+    "pairs": 31
+  },
+  "predicate_example": {
+    "centre_clear_with_1m_margin": true,
+    "final_test_at_rest": true,
+    "first_distance_m": 2.1,
+    "first_inside_obstacle": true,
+    "intermediate_test": true
+  },
+  "rows": {
+    "lidar": 792,
+    "pose": 33,
+    "sonar": 99
+  },
+  "sample_times_in_recording_rectangle_s": [],
+  "source_sha256": "1fb00a4cc5095ac133c41c2c0898c4aa331bd842d25a35626eb4ff0b179d238d"
+}

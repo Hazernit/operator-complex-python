@@ -1,0 +1,5 @@
+{
+  "version": 1, "model": "bench", "mass_kg": 1.2,
+  "center_m": [0.015, 0, 0.013333333333333334],
+  "visuals": 2, "collisions": 2, "frames": ["marker"], "fixed_joints": []
+}

@@ -1,0 +1,30 @@
+0a7172fc3f1f5102ad4a886e15c159841de34383
+
+> operator-complex-web@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:324715) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:324775) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:324819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/e2e/recordings.spec.ts:9:1 › loads the production panel with only local resources (246ms)
+  ✓   2 [chromium] › tests/e2e/recordings.spec.ts:38:1 › paginates history, resets to page one on filter and switches chart metrics (431ms)
+  ✓   3 [chromium] › tests/e2e/recordings.spec.ts:65:1 › shows loading while the data request is pending (183ms)
+  ✓   4 [chromium] › tests/e2e/recordings.spec.ts:83:1 › shows an empty state for a valid empty catalog (138ms)
+  ✓   5 [chromium] › tests/e2e/recordings.spec.ts:90:1 › shows an empty filter result without losing the source list (253ms)
+  ✓   6 [chromium] › tests/e2e/recordings.spec.ts:101:1 › retries the local JSON after HTTP failure without reloading the document (249ms)
+  ✓   7 [chromium] › tests/e2e/recordings.spec.ts:123:1 › reports an incompatible JSON schema (159ms)
+  ✓   8 [chromium] › tests/e2e/recordings.spec.ts:132:3 › keeps the whole history table visible at 320px (188ms)
+  ✓   9 [chromium] › tests/e2e/recordings.spec.ts:132:3 › keeps the whole history table visible at 390px (183ms)
+  ✓  10 [chromium] › tests/e2e/reports.spec.ts:4:1 › previews a recording and downloads the validated JSON file (269ms)
+  ✓  11 [chromium] › tests/e2e/reports.spec.ts:28:1 › exposes an understandable export error if Blob creation is unavailable (197ms)
+  ✓  12 [chromium] › tests/e2e/reports.spec.ts:39:1 › does not expose export for an empty catalog (164ms)
+  ✓  13 [chromium] › tests/e2e/reports.spec.ts:48:1 › saves page size and chart metric, restores them on reload, and discards cancelled edits (495ms)
+  ✓  14 [chromium] › tests/e2e/reports.spec.ts:72:1 › leaves the settings dialog open if local storage rejects the save (377ms)
+
+  14 passed (7.0s)

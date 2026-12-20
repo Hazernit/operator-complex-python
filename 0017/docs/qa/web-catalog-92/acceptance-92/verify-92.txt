@@ -1,0 +1,10 @@
+Node v24.22.3 Chromium 160.0.8195.19
+build 0 03b297536b4491f31502c5e1e18f1aa34661cb0807e1a38f2fd35ec0b1ca9aa8
+{"size":3,"firstCount":3,"exports":["mixed-route","lidar-room"],"width":320,"checks":["summary","report mixed-route","report lidar-room","page2","filtered","frames","duration"],"scrollWidths":[320,320,320,320,320,320,320],"errors":[]}
+{"size":1000,"firstCount":1000,"exports":["record-999","record-0"],"width":320,"checks":["summary","report record-999","report record-0","page2","filtered","frames","duration"],"scrollWidths":[442,442,442,442,442,442,442],"errors":[]}
+build 1 68cdfc282849986be57a27ffa761a0163e58e5f10453ae110821bfc7adfbaed3
+{"size":3,"firstCount":3,"exports":["mixed-route","lidar-room"],"width":320,"checks":["summary","report mixed-route","report lidar-room","page2","filtered","frames","duration"],"scrollWidths":[320,320,320,320,320,320,320],"errors":[]}
+{"size":1000,"firstCount":1000,"exports":["record-999","record-0"],"width":320,"checks":["summary","report record-999","report record-0","page2","filtered","frames","duration"],"scrollWidths":[320,320,320,320,320,320,320],"errors":[]}
+build 2 c6cab1b4fbe59ce9d616aee587683c93e410615dd49c6dfef5e29ed4cbdf6d90
+{"size":3,"firstCount":3,"exports":["mixed-route","lidar-room"],"width":320,"checks":["summary","report mixed-route","report lidar-room","page2","filtered","frames","duration"],"scrollWidths":[320,320,320,320,320,320,320],"errors":[]}
+{"size":1000,"firstCount":1000,"exports":["record-999","record-0"],"width":320,"checks":["summary","report record-999","report record-0","page2","filtered","frames","duration"],"scrollWidths":[320,320,320,320,320,320,320],"errors":[]}
