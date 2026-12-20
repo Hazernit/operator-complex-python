@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -113,3 +114,17 @@ class TurtleBotRecordingTests(unittest.TestCase):
             rows = [json.loads(row) for row in output.read_text(encoding="utf-8").splitlines()]
             self.assertEqual(rows, list(tb3.training_documents(self.data)))
             self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+
+    def test_redirected_cli_preserves_russian_text_on_legacy_code_pages(self):
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work) / "учебная запись.jsonl"
+            env = dict(os.environ, PYTHONIOENCODING="cp1252:strict")
+            cmd = [sys.executable, "-S", str(Path(tb3.__file__)), str(FIXED), "--training-v1", str(output)]
+            success = subprocess.run(cmd, env=env, capture_output=True, check=True)
+            self.assertIn("Учебная телеметрия v1", success.stdout.decode("utf-8"))
+            before = output.read_bytes()
+            self.assertEqual([json.loads(row) for row in before.splitlines()], list(tb3.training_documents(self.data)))
+            repeated = subprocess.run(cmd, env=env, capture_output=True)
+            self.assertNotEqual(repeated.returncode, 0)
+            self.assertIn("Проверка записи не пройдена", repeated.stderr.decode("utf-8"))
+            self.assertEqual(output.read_bytes(), before)

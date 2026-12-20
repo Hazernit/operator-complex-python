@@ -222,6 +222,11 @@ def read(path):
 
 
 if __name__ == "__main__":
+    # Redirected streams on Windows may default to a legacy code page. A
+    # Russian status line must not abort export of an otherwise valid sample.
+    for stream in (sys.stdout, sys.stderr):
+        if not stream.isatty():
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Сверить записанные измерения Waffle без Gazebo и ROS 2")
     parser.add_argument("sample", type=Path)
     parser.add_argument("--training-v1", type=Path, help="записать проекцию телеметрии в новый JSONL")
