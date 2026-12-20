@@ -1,0 +1,25 @@
+digraph Proposal {
+  graph [bgcolor="#16191d", pad=".38", ranksep=".46", nodesep=".32", fontname="DejaVu Sans", fontcolor="#eeeeee", fontsize=18, labelloc=t, labeljust=l, outputorder=edgesfirst]
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin=".23,.15", fillcolor="#262b2e", fontcolor="#eeeeee", color="#646e73", penwidth=1.2]
+  edge [fontname="DejaVu Sans", fontsize=11, color="#a6b0b6", fontcolor="#d6dadd", arrowsize=.75, penwidth=1.4]
+  graph [label="02    Судьба предложения в Assisted     /     Проект RFC 191\n "]
+  alert [label="Конфликт\nИсходная точка остаётся в задании", fillcolor="#3d2c2d", color="#d89488"]
+  known [label="Проверены мир, данные и вся ветвь?"]
+  wait [label="Нельзя подтвердить\nПоказать причину и сохранить паузу"]
+  pending [label="Вариант для сравнения\nОператор видит изменения и ограничения", color="#d5b36c", fillcolor="#3e3524"]
+  revoked [label="Вариант отозван\nПовторная проверка вручную"]
+  saved [label="Черновик новой редакции\nБез запуска и зачёта точки",color="#73b9da",fillcolor="#283843"]
+  stop [label="СТОП в любой момент\nПрервать разбор и отклонить поздние ответы",color="#ef978b",fillcolor="#3d2c2d"]
+  end [label="Журнал хранит причину и прежние версии\nЗачёт требует отдельных фактических данных"]
+  alert -> known
+  known -> pending [label="  да"]
+  known -> wait [label="  нет или неизвестно"]
+  pending -> revoked [label="  отказ, истёк срок или мир изменился"]
+  pending -> saved [label="  согласие и повторная сверка"]
+  saved -> end
+  revoked -> end
+  wait -> end
+  stop -> end [color="#ef978b"]
+  {rank=same; alert; stop}
+  {rank=same; revoked; saved}
+}

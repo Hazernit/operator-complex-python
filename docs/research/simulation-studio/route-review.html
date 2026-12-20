@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ru" data-model="ground" data-case="segment">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Operator Complex · Разбор учебного маршрута — концептуальный макет</title>
+<style>
+:root {
+  color-scheme: dark;
+  --canvas:#141619; --bar:#25272b; --surface:#202226; --alt:#262b2e; --line:#41474b;
+  --text:#eee; --sub:#abb1b5; --gold:#d5b36c; --active:#e6c37a; --selected:#51452e;
+  --ok:#6ee7a4; --danger:#ffd4d2; --red:#d68b89; --fact:#b6a3e4; --future:#a9c7eb; --variant:#7cc0b3;
+  --gap:clamp(10px,1vw,18px);
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--canvas); color:var(--text); font:14px/1.45 "Segoe UI","Open Sans","DejaVu Sans",sans-serif}
+h1,h2,h3,p,dl,dd,ul,ol {margin:0}
+h1 {color:var(--gold); font-size:clamp(19px,1.67vw,28px); font-weight:700; letter-spacing:.03em}
+h2,h3 {font-weight:600; color:var(--gold); font-size:17px}
+h3 {font-size:15px}
+small,.small {font-size:12px; color:var(--sub)}
+header,.line,.tools,.connections li {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header {min-height:clamp(60px,8vh,92px); padding:12px clamp(18px,2.1vw,36px); background:var(--bar); border-bottom:1px solid var(--line); flex-wrap:wrap}
+.preview {font-size:13px; color:var(--sub); text-align:right}
+.preview strong {color:var(--text); font-weight:600}
+.preview span {padding:0 12px; color:var(--gold)}
+.page {min-height:calc(100vh - clamp(60px,8vh,92px)); display:grid; grid-template-columns:clamp(196px,18.3vw,340px) minmax(0,1fr)}
+aside {background:var(--surface); padding:20px 14px; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:32px; justify-content:space-between}
+ul,ol {padding:0; list-style:none}
+.navigation li {padding:clamp(8px,1.42vh,18px) 16px; font-size:clamp(14px,1.14vw,18px); border:1px solid transparent; margin-bottom:3px}
+.navigation [aria-current] {background:var(--selected); color:var(--active); border-color:#80693d; border-radius:6px; font-weight:600}
+.connections {margin:0 12px; padding-top:12px; border-top:1px solid var(--line); font-size:13px}
+.connections li {padding:5px 0}
+.connections span {font-size:12px; color:var(--sub)}
+main {padding:var(--gap); display:grid; grid-template-columns:minmax(0,1fr) clamp(282px,22vw,400px); gap:var(--gap); grid-template-rows:1fr auto; min-width:0}
+.panel {background:var(--surface); border:1px solid var(--line); border-radius:10px; min-width:0}
+.workspace {display:flex; flex-direction:column; overflow:hidden}
+.tools {padding:14px 18px; flex-wrap:wrap; gap:10px}
+.tools h2 {font-size:18px}
+select,input {font:inherit; accent-color:var(--gold)}
+select {background:var(--alt); border:1px solid #737b80; border-radius:6px; padding:6px 9px; font-size:13px; color:var(--text); max-width:100%; cursor:pointer}
+:focus-visible {outline:2px solid var(--active); outline-offset:3px}
+.switches {display:flex; flex-wrap:wrap; gap:8px}
+.map {background:#202627; display:grid; align-items:center; flex:1; position:relative; border-block:1px solid var(--line)}
+.map svg,.section svg {width:100%; height:auto; display:block}
+.map svg {max-height:58vh; min-height:300px}
+.map text,.section text {font-family:"Segoe UI","Open Sans","DejaVu Sans",sans-serif; font-size:15px; fill:var(--text); font-weight:600}
+.map .base {font-size:13px; font-weight:500; fill:#c1cac7; letter-spacing:.04em}
+.map .caption {paint-order:stroke; stroke:#202627; stroke-width:5px; stroke-linejoin:round}
+.map .point {font-size:16px; text-anchor:middle; dominant-baseline:central}
+.map .planned,.section .planned {fill:none; stroke:var(--gold); stroke-width:3; stroke-dasharray:13 7}
+.map .sampled,.section .sampled {fill:none; stroke:var(--fact); stroke-width:5; stroke-linecap:round}
+.map .prediction,.section .prediction {fill:none; stroke:var(--future); stroke-width:5; stroke-dasharray:1 10; stroke-linecap:round}
+.map .option {fill:none; stroke:var(--variant); stroke-width:4; stroke-dasharray:15 5 3 5; stroke-linejoin:round}
+.map .block,.section .block {fill:url(#occupied); stroke:#edb478; stroke-width:2}
+.map .note {font-size:15px; fill:var(--active)}
+.map .sea,.map .sky,.section,.onlyGoal,.onlyLoss {display:none}
+[data-model="water"] .land {display:none}
+[data-model="water"] .sea,[data-model="air"] .sky,[data-model="air"] .section {display:block}
+[data-model="air"] .map svg {max-height:48vh}
+[data-case="target"] .onlyGoal,[data-case="lost"] .onlyLoss {display:inline}
+[data-case="target"] .onSegment,[data-case="lost"] .onSegment,[data-case="lost"] .ifFresh {display:none}
+[data-case="lost"] .position {opacity:.72}
+[data-hidden] {display:none!important}
+.section {background:#1b2024; border-bottom:1px solid var(--line); padding:10px 18px 6px}
+.section .line {flex-wrap:wrap; gap:4px 12px}
+.section text {font-size:13px; fill:#c8cece}
+.section svg {max-height:145px}
+.layers {padding:13px 18px 15px}
+.layers .line {margin-bottom:10px; flex-wrap:wrap; gap:5px}
+.layerlist {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 14px}
+.layerlist label {cursor:pointer; display:flex; align-items:center; gap:8px; font-size:13px; min-height:24px}
+.layerlist label:hover {color:var(--active)}
+input {width:15px; height:15px; margin:0; flex:none; cursor:pointer}
+label:has(input:not(:checked)) {color:var(--sub)}
+label:has(input:not(:checked)) i {opacity:.45}
+i {font-style:normal; flex:none; display:inline-block; width:24px; text-align:center; font-weight:600; line-height:15px}
+.plan {border-top:2px dashed var(--gold)}
+.actual {border-top:4px solid var(--fact); border-radius:3px}
+.change {height:3px; background:linear-gradient(to right,var(--variant) 0 52%,transparent 52% 68%,var(--variant) 68% 80%,transparent 80% 92%,var(--variant) 92%)}
+.pred {border-top:3px dotted var(--future)}
+.band {height:13px; background:#a9c7eb40; border:1px solid #a9c7eb99; clip-path:polygon(0 40%,100% 0,100% 100%,0 60%)}
+.diff {color:var(--active); font-size:19px}
+.area,.unknown,.forbid {border:1px solid #edb478; height:14px; background:repeating-linear-gradient(135deg,#815735 0 2px,#473827 2px 6px); border-radius:2px}
+.unknown {border-color:#a1acb4; background:radial-gradient(circle,#a1acb4 1px,transparent 1.3px) 0 0/5px 5px}
+.forbid {border-color:var(--red); background:repeating-linear-gradient(45deg,#683d41 0 2px,#36282b 2px 6px)}
+.pin {color:var(--ok); font-size:18px}
+.cause {color:var(--active); font-size:16px}
+.inspector {padding:clamp(14px,1.3vw,24px); display:flex; flex-direction:column; gap:16px}
+.badge {font-size:12px; color:var(--active); background:var(--selected); border-radius:5px; padding:4px 9px; line-height:1.4; font-weight:600}
+dl,.targets {display:grid; gap:9px}
+dl>div,.targets li {display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+dt,.muted {color:var(--sub)}
+dd {text-align:right}
+.inspector dl,.targets {font-size:13px}
+.alert {border-radius:6px; border:1px solid #80693d; background:#322b20; padding:13px; font-size:13px}
+.alert h3 {color:var(--active); font-size:15px; margin-bottom:6px}
+.alert p+p {margin-top:7px; color:#dfd3bf}
+.targets {margin-top:11px; font-variant-numeric:tabular-nums}
+.targets li {gap:4px}
+.targets strong {font-weight:500}
+.good {color:var(--ok)}
+.warn {color:var(--active)}
+.rule {padding-top:13px; margin-top:auto; border-top:1px solid var(--line); font-size:12px; color:#d5d9db}
+.rule p+p {margin-top:8px}
+.rule b {color:var(--danger); font-weight:600}
+footer {grid-column:1/-1; display:grid; grid-template-columns:minmax(220px,32%) 1fr; gap:22px; padding:16px 20px}
+footer .events {border-left:1px solid var(--line); padding-left:22px}
+footer h2 {margin-bottom:12px; font-size:16px}
+.readout {display:flex; gap:clamp(18px,2.8vw,48px)}
+.readout strong {display:block; font-size:21px; font-weight:600; font-variant-numeric:tabular-nums}
+.readout span {font-size:12px; color:var(--sub)}
+.events ol {display:grid; gap:7px; font-size:13px}
+.events li {display:grid; grid-template-columns:70px 1fr; gap:10px}
+time {font-variant-numeric:tabular-nums; color:var(--sub)}
+@media (min-width:1650px) {
+  body {font-size:16px}
+  .layerlist label,.inspector dl,.targets,.events ol,.alert,select,.preview {font-size:15px}
+  .small,small,.rule,.readout span {font-size:14px}
+  .inspector {gap:22px}
+  .layers,footer {padding:20px 24px}
+  .layerlist,.events ol {row-gap:10px}
+  h2,.tools h2 {font-size:20px}
+}
+@media (min-width:1081px) {
+  :root {--gap:12px}
+  header {min-height:clamp(54px,7vh,80px)}
+  .page {min-height:calc(100vh - clamp(54px,7vh,80px))}
+  .tools {padding:10px 18px}
+  .layers {padding:10px 18px 12px}
+  .layers .line {margin-bottom:6px}
+  .layerlist {row-gap:3px}
+  .inspector {gap:13px}
+  footer {padding:10px 20px}
+  footer h2 {margin-bottom:7px}
+  .map svg {max-height:calc(100vh - 460px)}
+}
+@media (min-width:1081px) and (max-height:850px) {
+  :root {--gap:9px}
+  .tools {padding-block:8px}
+  .layers {padding-block:8px}
+  .layerlist {row-gap:2px}
+  .layerlist label {min-height:21px}
+  .inspector {gap:10px; padding:13px 15px}
+  .inspector dl,.targets {gap:6px}
+  .targets {margin-top:7px}
+  .alert {padding:10px 12px}
+  .alert p+p,.rule p+p {margin-top:4px}
+  .rule {padding-top:8px}
+  .map svg {max-height:calc(100vh - 423px)}
+  footer {padding-block:9px}
+  .events ol {gap:5px}
+  .readout strong {font-size:19px}
+}
+@media (min-width:1650px) { .map svg {max-height:calc(100vh - 503px)} }
+@media (max-width:1260px) {
+  .page {grid-template-columns:178px minmax(0,1fr)}
+  aside {padding-inline:9px}
+  .navigation li {padding-inline:12px}
+  .connections {margin-inline:4px}
+  .layerlist label {gap:5px; font-size:12px}
+  .layerlist {column-gap:8px}
+  .layers,.tools {padding-inline:13px}
+  .inspector {gap:13px}
+  .connections li {flex-wrap:wrap; gap:4px 9px}
+}
+@media (max-width:1080px) {
+  .page {display:block}
+  aside {padding:7px 12px; display:block; border:0}
+  .navigation {display:flex; overflow:auto; gap:6px}
+  .navigation li {font-size:13px; white-space:nowrap; margin:0; padding:6px 8px}
+  .connections {display:flex; gap:22px; padding:0; border:0; margin-top:4px}
+  .connections li {font-size:12px; padding:0}
+}
+@media (max-width:900px) {
+  main {grid-template-columns:1fr}
+  .inspector {display:grid; grid-template-columns:1fr 1fr; gap:16px 24px}
+  .inspector>.line,.rule {grid-column:1/-1}
+  .rule {margin:0}
+  .map svg {min-height:0}
+  .layerlist label {font-size:13px; gap:8px}
+  footer {grid-template-columns:1fr; gap:14px}
+  footer .events {padding:14px 0 0; border-top:1px solid var(--line); border-left:none}
+}
+@media (max-width:610px) {
+  header {gap:4px}
+  .preview {font-size:12px; text-align:left}
+  .preview span {padding:0 4px}
+  .layerlist {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layerlist label {font-size:12px; gap:5px}
+  .inspector {display:flex}
+  .map,.section {overflow:auto}
+  .map {display:block}
+  .map svg,.section svg {min-width:635px}
+  .map svg,[data-model="air"] .map svg {max-height:none}
+  .events li {grid-template-columns:58px 1fr}
+  .connections {gap:12px; flex-wrap:wrap}
+  .layers .line {display:block}
+  .layers small {display:block; margin-top:5px}
+}
+@media (max-width:390px) {
+  .layerlist {grid-template-columns:1fr}
+  .layerlist label {min-height:30px}
+}
+@media print {
+  @page {size:A3 landscape; margin:8mm}
+  * {print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  .page {min-height:auto}
+  header {min-height:unset}
+  .map svg {max-height:450px}
+  .panel {break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>OPERATOR COMPLEX</h1>
+  <p class="preview"><strong>Концептуальный макет</strong><span> / </span>Синтетические данные<span> / </span>Только просмотр</p>
+</header>
+<div class="page">
+  <aside aria-label="Образец навигации Desktop">
+    <ul class="navigation">
+      <li>Рабочий стол</li><li aria-current="page">Управление</li><li>Общая карта</li><li>3D-симуляция</li>
+      <li>Телеметрия</li><li>Датчики</li><li>История</li><li>Аналитика</li><li>Настройки</li>
+    </ul>
+    <ul class="connections"><li>Backend <span>○ отключён</span></li><li>Gazebo <span>○ отключён</span></li></ul>
+  </aside>
+  <main>
+    <section class="workspace panel" aria-labelledby="maptitle">
+      <div class="tools">
+        <h2 id="maptitle">Разбор маршрута</h2>
+        <div class="switches">
+          <select id="model" aria-label="Иллюстрация платформы">
+            <option value="ground">Наземная · XY</option><option value="water">Водная · XY</option><option value="air">Воздушная · XY и Z</option>
+          </select>
+          <select id="case" aria-label="Иллюстрация конфликта">
+            <option value="segment">Преграда на пути</option><option value="target">Цель занята</option><option value="lost">Потеря датчика</option>
+          </select>
+        </div>
+      </div>
+      <div class="map" role="region" aria-label="Схема учебной сцены" tabindex="0">
+        <svg viewBox="0 0 800 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="maplabel mapdesc">
+          <title id="maplabel">Карта учебного участка, вид сверху</title>
+          <desc id="mapdesc">Посещены точки 1 и 2. Преграда на пути к точке 3. Бирюзовый вариант B ожидает проверки. Прогноз оканчивается перед преградой.</desc>
+          <defs>
+            <pattern id="occupied" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="10" height="10" fill="#503d2c"/><path d="M1 0V10" stroke="#ad8055" stroke-width="3"/>
+            </pattern>
+            <pattern id="exclusion" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <rect width="10" height="10" fill="#3c2b2e"/><path d="M1 0V10" stroke="#784b4e" stroke-width="3"/>
+            </pattern>
+            <pattern id="unseen" width="11" height="11" patternUnits="userSpaceOnUse">
+              <rect width="11" height="11" fill="#31393d"/><circle cx="4" cy="4" r="1.4" fill="#7e8b94"/>
+            </pattern>
+            <pattern id="water" width="49" height="30" patternUnits="userSpaceOnUse">
+              <rect width="49" height="30" fill="#21333a"/><path d="M1 8Q6 4 11 8T21 8M28 22Q33 18 38 22T48 22" fill="none" stroke="#30474e"/>
+            </pattern>
+            <pattern id="plots" width="24" height="18" patternUnits="userSpaceOnUse">
+              <path d="M0 3H24M0 12H24" stroke="#3b4842" fill="none"/>
+            </pattern>
+            <g id="tree"><circle r="8" cx="2" cy="3" fill="#202c28"/><circle r="7" stroke="#47594c" fill="#34453c"/><path d="M-5 0Q-3 -5 1 -5" fill="none" stroke="#56685a"/></g>
+            <g id="shed"><rect x="4" y="5" width="74" height="37" rx="2" fill="#1e2526"/><rect width="74" height="37" rx="2" fill="#414b4a" stroke="#5b6866"/><path d="M0 19H74M10 19L0 0M10 19L0 37M64 19L74 0M64 19L74 37" stroke="#596461" fill="none"/></g>
+          </defs>
+          <g class="land">
+            <rect width="800" height="430" fill="#293532"/>
+            <path d="M0 0H224V136L84 256H0ZM0 414L215 258L280 267L281 430H0Z M590 0H800V85H724L622 193L555 151Z" fill="#303e38"/>
+            <path d="M0 170H102L278 0H309L90 214L0 257Z M257 430V296H416V430Z M733 367H800V430H726Z" fill="url(#plots)"/>
+            <g fill="none" stroke-linejoin="round">
+              <path d="M-14 430L276 221H652L789 -30 M268 221L381 85H570L655 221 M466 435V235 M-20 177L73 177L226 20L381 20V85" stroke="#4b5651" stroke-width="74"/>
+              <path d="M-14 430L276 221H652L789 -30 M268 221L381 85H570L655 221 M466 435V235 M-20 177L73 177L226 20L381 20V85" stroke="#38413e" stroke-width="70"/>
+              <path d="M-14 430L276 221H652L789 -30 M268 221L381 85H570L655 221 M466 435V235 M-20 177L73 177L226 20L381 20V85" stroke="#59625a" stroke-width="1.5" stroke-dasharray="11 15"/>
+            </g>
+            <path d="M0 294L159 166M333 430V298H405M533 430V300L586 262M611 69L644 104L710 0" fill="none" stroke="#536158" stroke-width="2"/>
+            <g><use href="#shed" x="286" y="316"/><use href="#shed" x="286" y="367"/><use href="#shed" x="441" y="3"/><use href="#shed" x="524" y="3"/></g>
+            <g>
+              <use href="#tree" x="41" y="279"/><use href="#tree" x="59" y="266"/><use href="#tree" x="81" y="250"/><use href="#tree" x="105" y="229"/>
+              <use href="#tree" x="196" y="165"/><use href="#tree" x="218" y="144"/><use href="#tree" x="241" y="124"/><use href="#tree" x="262" y="103"/>
+              <use href="#tree" x="168" y="370"/><use href="#tree" x="192" y="353"/><use href="#tree" x="214" y="338"/><use href="#tree" x="239" y="320"/>
+              <use href="#tree" x="570" y="349"/><use href="#tree" x="569" y="368"/><use href="#tree" x="558" y="385"/><use href="#tree" x="580" y="395"/>
+              <use href="#tree" x="757" y="193"/><use href="#tree" x="740" y="219"/><use href="#tree" x="726" y="244"/><use href="#tree" x="747" y="248"/>
+              <use href="#tree" x="395" y="358"/><use href="#tree" x="398" y="377"/><use href="#tree" x="383" y="397"/>
+            </g>
+          </g>
+          <g class="sea">
+            <rect width="800" height="430" fill="url(#water)"/>
+            <g stroke="#62726a" stroke-width="3" fill="#37453e">
+              <path d="M0 0H339L275 89L156 139L129 190L0 266Z M205 430V381H332V327H422V430Z M515 430V366H588V331H800V430Z M800 0H770L752 139L800 199Z"/>
+              <path d="M347 328V286H364V328M380 328V286H397V328M566 367V310H581V367" fill="#56625c"/>
+            </g>
+            <use href="#shed" x="260" y="32"/><use href="#shed" x="331" y="355"/>
+            <path d="M-15 301L150 207L180 158L296 108L364 0M155 430L199 354L304 347V303 M476 430V330L531 330" fill="none" stroke="#4c6972" stroke-dasharray="4 10" stroke-width="2"/>
+          </g>
+          <g data-layer="forbid">
+            <rect x="54" y="42" width="153" height="81" rx="4" fill="url(#exclusion)" stroke="#d68b89" stroke-width="2"/>
+            <path d="M76 71L88 83M88 71L76 83" stroke="#ffd4d2" stroke-width="3" stroke-linecap="round"/>
+            <text x="100" y="82" style="fill:var(--danger)">Запрет</text>
+            <text x="75" y="104" style="font-size:14px;fill:var(--danger)">Все высоты</text>
+          </g>
+          <g data-layer="unknown">
+            <path d="M607 357L671 300L800 287V430H607Z" fill="url(#unseen)" stroke="#9ba7ae" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <text x="698" y="367" class="caption" text-anchor="middle">? · Нет данных</text>
+            <g class="onlyLoss">
+              <path d="M384 166L581 164L605 274L384 274Z" fill="url(#unseen)" stroke="#9ba7ae" stroke-width="2" stroke-dasharray="6 6"/>
+              <text x="493" y="195" text-anchor="middle" class="caption">? · Геометрия неизвестна</text>
+            </g>
+          </g>
+          <g data-layer="occupied">
+            <rect class="block onSegment" x="433" y="172" width="88" height="101" rx="4"/>
+            <rect class="block onlyGoal" x="606" y="172" width="90" height="101" rx="4"/>
+          </g>
+          <path data-layer="plan" class="planned" d="M92 349L281 221H651L716 91"/>
+          <g data-layer="actual">
+            <path class="sampled" d="M92 349L121 337L158 326L193 309L217 286L239 254L258 238L281 221L307 219L340 221"/>
+            <g fill="#e1d6fa"><circle cx="121" cy="337" r="3"/><circle cx="158" cy="326" r="3"/><circle cx="193" cy="309" r="3"/><circle cx="217" cy="286" r="3"/><circle cx="239" cy="254" r="3"/><circle cx="258" cy="238" r="3"/><circle cx="307" cy="219" r="3"/></g>
+          </g>
+          <g data-layer="change" class="onSegment">
+            <path class="option" d="M340 221L407 124H544L609 221H651"/>
+            <g fill="#233936" stroke="#7cc0b3" stroke-width="2.5"><path d="M407 117L414 124L407 131L400 124Z"/><path d="M544 117L551 124L544 131L537 124Z"/></g>
+            <text class="caption" x="475" y="104" text-anchor="middle" style="fill:#9eead8">Вариант B</text>
+          </g>
+          <g class="ifFresh">
+            <path data-layer="band" d="M340 221Q382 218 423 207V255Q385 235 340 221Z" fill="#a9c7eb" fill-opacity=".29" stroke="#a9c7eb" stroke-opacity=".68"/>
+            <path data-layer="pred" class="prediction" d="M340 221Q383 224 422 231"/>
+          </g>
+          <g data-layer="diff">
+            <path d="M193 281V309M187 281H199M187 309H199" stroke="#f3d09d" stroke-width="2.3" fill="none"/>
+            <text x="178" y="291" text-anchor="end" class="note caption">|ΔY| 3,5 м</text>
+          </g>
+          <g data-layer="pin">
+            <g fill="#243d32" stroke="#6ee7a4" stroke-width="2.5">
+              <circle cx="92" cy="349" r="16"/><circle cx="281" cy="221" r="16"/>
+            </g>
+            <text class="point" x="92" y="349">1</text><text class="point" x="281" y="221">2</text>
+            <path d="M112 349L117 354L127 342M301 204L306 209L316 197" fill="none" stroke="#6ee7a4" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="651" cy="221" r="17" stroke="#e6c37a" stroke-width="3" fill="#433824"/>
+            <text class="point" x="651" y="221">3</text>
+            <circle cx="716" cy="91" r="16" stroke="#c3cccd" stroke-width="2" stroke-dasharray="5 3" fill="#273034"/>
+            <text class="point" x="716" y="91">4</text>
+          </g>
+          <g class="position" data-layer="actual">
+            <circle cx="340" cy="221" r="14" fill="#322c40" stroke="#d7c8f4" stroke-width="2"/>
+            <path d="M333 213L350 221L333 229L336 221Z" fill="#e1d6fa"/>
+            <path d="M340 238V251" stroke="#d7c8f4" stroke-width="1.5"/>
+            <text x="340" y="269" text-anchor="middle" class="caption ifFresh" style="fill:#e1d6fa">Пауза</text>
+            <text x="330" y="269" text-anchor="middle" class="caption onlyLoss" style="fill:#e1d6fa">Последний замер</text>
+          </g>
+          <g data-layer="cause">
+            <g class="onSegment">
+              <path d="M433 210L433 231M423 221H443" stroke="#ffdb9c" stroke-width="3"/>
+              <path d="M477 260V297" stroke="#e6c37a" stroke-width="1.5"/>
+              <rect x="385" y="293" width="184" height="35" rx="6" fill="#322b20" stroke="#b48e50"/>
+              <text x="477" y="316" text-anchor="middle" class="note">!  Проход закрыт</text>
+            </g>
+            <g class="onlyGoal">
+              <path d="M651 253V283" stroke="#e6c37a" stroke-width="2"/>
+              <rect x="554" y="280" width="194" height="35" rx="6" fill="#322b20" stroke="#b48e50"/>
+              <text x="651" y="303" text-anchor="middle" class="note">!  Точка 3 занята</text>
+            </g>
+            <g class="onlyLoss">
+              <rect x="386" y="293" width="208" height="35" rx="6" fill="#322b20" stroke="#b48e50"/>
+              <text x="490" y="316" text-anchor="middle" class="note">!  Датчик недоступен</text>
+            </g>
+          </g>
+          <g fill="none" stroke="#c8d2cf" stroke-width="2"><path d="M35 392V400H115V392M75 396V400M758 76V39L751 53M758 39L765 53"/></g>
+          <text x="75" y="387" text-anchor="middle" class="base caption">10 м</text>
+          <text x="758" y="30" text-anchor="middle" class="caption">Y</text>
+          <text x="400" y="409" text-anchor="middle" class="base caption sky">Проекция XY  ·  сечение по высоте ниже</text>
+        </svg>
+      </div>
+      <div class="section" tabindex="0" role="region" aria-label="Вертикальный разрез">
+        <div class="line"><h3>Разрез по исходной линии 2 → 3</h3><small>Без боковых отклонений</small></div>
+        <svg viewBox="0 0 768 126" role="img" aria-label="На исходном отрезке высота 12 метров. Вне сечения запрет действует на любой высоте.">
+          <g fill="none" stroke="#474f53"><path d="M62 9V100H718M62 55H718M62 10H718" stroke-dasharray="5 4"/><path d="M62 9V100H718V9"/></g>
+          <text x="5" y="14">24 м</text><text x="5" y="59">12 м</text><text x="14" y="103">0 м</text>
+          <g data-layer="occupied">
+            <rect x="331" y="32.5" width="156" height="67.5" class="block onSegment"/>
+            <rect x="638" y="32.5" width="80" height="67.5" class="block onlyGoal"/>
+            <text class="onSegment" x="409" y="26" text-anchor="middle">18 м</text><text class="onlyGoal" x="680" y="26" text-anchor="middle">18 м</text>
+          </g>
+          <rect data-layer="unknown" class="onlyLoss" x="245" y="10" width="372" height="90" fill="url(#unseen)"/>
+          <path class="planned" data-layer="plan" d="M62 55H718"/>
+          <path class="sampled" data-layer="actual" d="M62 55H167"/>
+          <g class="ifFresh">
+            <path data-layer="band" d="M167 55L312 42V68Z" fill="#a9c7eb" fill-opacity=".27"/>
+            <path data-layer="pred" class="prediction" d="M167 55H312"/>
+          </g>
+          <g data-layer="pin"><text x="62" y="120" text-anchor="middle">КТ 2</text><text x="718" y="120" text-anchor="middle">КТ 3</text></g>
+          <text x="390" y="120" text-anchor="middle">Расстояние вдоль отрезка · 46,25 м</text>
+        </svg>
+      </div>
+      <div class="layers">
+        <div class="line"><h3>Слои карты</h3><small id="layerNote">Видимость слоёв не меняет ограничения.</small></div>
+        <div class="layerlist" role="group" aria-label="Видимость слоёв карты">
+          <label><input type="checkbox" checked value="plan"><i class="plan"></i>Исходный план</label>
+          <label><input type="checkbox" checked value="actual"><i class="actual"></i>Факт</label>
+          <label><input type="checkbox" checked value="change"><i class="change"></i>Предложение</label>
+          <label><input type="checkbox" checked value="pred"><i class="pred"></i>Прогноз</label>
+          <label><input type="checkbox" checked value="band"><i class="band"></i>Неопределённость</label>
+          <label><input type="checkbox" checked value="diff"><i class="diff" aria-hidden="true">↕</i>Отклонение</label>
+          <label><input type="checkbox" checked value="occupied"><i class="area"></i>Занято</label>
+          <label><input type="checkbox" checked value="unknown"><i class="unknown"></i>Неизвестно</label>
+          <label><input type="checkbox" checked value="forbid"><i class="forbid"></i>Запреты</label>
+          <label><input type="checkbox" checked value="pin"><i class="pin" aria-hidden="true">①</i>Контрольные точки</label>
+          <label><input type="checkbox" checked value="cause"><i class="cause" aria-hidden="true">!</i>Причины</label>
+        </div>
+      </div>
+    </section>
+    <section class="inspector panel" aria-labelledby="inspect">
+      <div class="line"><h2 id="inspect">Состояние</h2><span class="badge">Пауза</span></div>
+      <dl>
+        <div><dt>Источник</dt><dd>Учебный пример</dd></div>
+        <div><dt>Платформа</dt><dd id="platform">НРТК · земля</dd></div>
+        <div><dt>Данные</dt><dd id="quality">Снимок сцены</dd></div>
+        <div><dt>Сессия</dt><dd id="session">Урок 01 · сцена 1</dd></div>
+        <div><dt>Режим в примере</dt><dd>Assisted</dd></div>
+      </dl>
+      <div class="alert" role="status" aria-atomic="true">
+        <h3 id="reason">Преграда между 2 и 3</h3>
+        <p id="detail">Путь перекрыт. Точка 3 ещё не посещена.</p>
+        <p id="decision">Вариант B сохраняет цель. Нужно подтверждение оператора.</p>
+      </div>
+      <div>
+        <h3>Контрольные точки</h3>
+        <ol class="targets">
+          <li><strong>01</strong><span class="good">✓ Посещена</span></li>
+          <li><strong>02</strong><span class="good">✓ Посещена</span></li>
+          <li><strong>03</strong><span class="warn" id="target">Путь перекрыт</span></li>
+          <li><strong>04</strong><span class="muted">Ожидает</span></li>
+        </ol>
+      </div>
+      <div class="rule">
+        <p><b>Запрет действует на всех высотах,</b> даже при скрытом слое.</p>
+        <p><b>СТОП имеет приоритет.</b> В макете нет управления движением.</p>
+      </div>
+    </section>
+    <footer class="panel">
+      <section>
+        <h2>Телеметрия примера</h2>
+        <div class="readout"><div><strong>2 из 4</strong><span>Посещено</span></div><div><strong id="metric">3,5 м</strong><span id="metricLabel">Отклонение |ΔY|</span></div></div>
+        <p class="small" id="forecastInfo" style="margin-top:10px">Прогноз на 2 с до паузы. Полоса показывает возможный разброс.</p>
+      </section>
+      <section class="events">
+        <h2>Журнал событий</h2>
+        <ol>
+          <li><time>00:00:12</time><span>Подтверждено посещение точки 2. Исходный план сохранён.</span></li>
+          <li><time>00:00:15</time><span id="event2">Обнаружена преграда на отрезке 2 → 3. Урок приостановлен.</span></li>
+          <li><time>00:00:16</time><span id="event3">Показан вариант B. Решение оператора не получено.</span></li>
+        </ol>
+      </section>
+    </footer>
+  </main>
+</div>
+<script>
+'use strict';
+// Fictitious snapshots only. No timer, input feed, storage, transport or execution.
+const examples = {
+  segment: {
+    quality:'Снимок сцены', session:'Урок 01 · сцена 1', reason:'Преграда между 2 и 3',
+    detail:'Путь перекрыт. Точка 3 ещё не посещена.',
+    decision:'Вариант B сохраняет цель. Нужно подтверждение оператора.',
+    target:'Путь перекрыт', event2:'Обнаружена преграда на отрезке 2 → 3. Урок приостановлен.',
+    event3:'Показан вариант B. Решение оператора не получено.',
+    mapdesc:'Посещены точки 1 и 2. Преграда на пути к точке 3. Вариант B ожидает проверки. Прогноз оканчивается перед преградой.'
+  },
+  target: {
+    quality:'Снимок сцены', session:'Урок 01 · сцена 2', reason:'Точка 3 занята',
+    detail:'Цель попала внутрь занятой области. Даже свободный подход не подтверждает посещение.',
+    decision:'Допустимого варианта нет. Для другой цели нужна новая редакция задания с отдельным решением оператора.',
+    target:'Недоступна', event2:'Занята сама точка 3. Урок приостановлен.',
+    event3:'Посещение не засчитано. Цель не заменена. Вариант отсутствует.',
+    mapdesc:'Посещены точки 1 и 2. Точка 3 занята. Варианта нет. Цель не заменена.'
+  },
+  lost: {
+    quality:'Устарели', session:'Урок 01 · сцена 3', reason:'Потеря датчика',
+    detail:'Доступность цели неизвестна. Маркер показывает последнее измеренное положение.',
+    decision:'Вариант отозван, прогноз скрыт. Возврат данных требует повторной проверки. Урок остаётся на паузе.',
+    target:'Нет подтверждения', event2:'Пропал сигнал датчика. Урок приостановлен.',
+    event3:'Предложение и прогноз сняты. Продолжение без решения заблокировано.',
+    mapdesc:'Посещены точки 1 и 2. Потеря датчика. Положение устарело, доступность цели неизвестна. Прогноз и предложение отсутствуют.'
+  }
+};
+const el = id => document.getElementById(id);
+const inputs = [...document.querySelectorAll('.layerlist input')];
+function displaySnapshot() {
+  const model = el('model').value, key = el('case').value;
+  document.documentElement.dataset.model = model;
+  document.documentElement.dataset.case = key;
+  for (const [id, text] of Object.entries(examples[key])) el(id).textContent = text;
+  el('platform').textContent = {ground:'НРТК · земля', water:'БЭК · вода', air:'БПЛА · воздух'}[model];
+  if (model === 'air' && key !== 'lost') {
+    el('detail').textContent = key === 'target'
+      ? 'Цель на высоте 12 м внутри объёма высотой 18 м. Проекция XY недостаточна для зачёта.'
+      : 'На исходной линии высота 12 м. Преграда достигает 18 м. Точка 3 ещё не посещена.';
+  }
+  el('forecastInfo').textContent = key === 'lost'
+    ? 'Отклонение по прошлому измерению. Прогноз недоступен.'
+    : 'Прогноз на 2 с из кадра до паузы. Полоса показывает возможный разброс.';
+  for (const input of inputs) {
+    const absent = (input.value === 'change' && key !== 'segment')
+      || (key === 'lost' && ['pred', 'band', 'occupied'].includes(input.value));
+    input.disabled = absent;
+    input.parentElement.title = absent ? 'Слой отсутствует в этом примере' : '';
+    input.parentElement.style.color = absent ? '#abb1b5' : '';
+    input.parentElement.style.cursor = absent ? 'default' : '';
+  }
+  displayLayers();
+}
+function displayLayers() {
+  for (const input of inputs) {
+    for (const item of document.querySelectorAll('[data-layer="' + input.value + '"]'))
+      item.toggleAttribute('data-hidden', !input.checked || input.disabled);
+  }
+  const missing = inputs.some(input => input.disabled);
+  const hidden = inputs.filter(input => !input.checked && !input.disabled).length;
+  el('layerNote').textContent = [
+    hidden ? 'Скрыто слоёв · ' + hidden : '',
+    missing ? 'Серым отмечены недоступные слои.' : '',
+    !missing && !hidden ? 'Видимость слоёв не меняет ограничения.' : ''
+  ].filter(Boolean).join('   ');
+}
+el('model').addEventListener('change', displaySnapshot);
+el('case').addEventListener('change', displaySnapshot);
+for (const input of inputs) input.addEventListener('change', displayLayers);
+displaySnapshot();
+</script>
+</body>
+</html>
