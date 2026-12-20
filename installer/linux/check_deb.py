@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 
-def check(package: Path, handoff: Path | None) -> None:
+def check(package: Path, handoff: Path | None, dashboard: Path | None = None) -> None:
     with package.open("rb") as stream:
         sha = hashlib.file_digest(stream, "sha256").hexdigest()
     if package.with_suffix(".deb.sha256").read_text(encoding="ascii") != f"{sha}  {package.name}\n":
@@ -66,6 +66,17 @@ def check(package: Path, handoff: Path | None) -> None:
             run(sys.executable, driver, bundle, "--evidence", handoff)
             dashboard_args.extend(["--screenshot", handoff / "dashboard-fixture.png"])
         run(desktop, *dashboard_args)
+        if dashboard:
+            driver = Path(__file__).resolve().parents[2] / "tests/integration/check_installed_dashboard.py"
+            environment["QT_QPA_PLATFORM"] = "xcb"
+            run("dbus-run-session", "--", "bash", "-ec", """
+export QT_ACCESSIBILITY=1 QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 NO_AT_BRIDGE=0
+for property in IsEnabled ScreenReaderEnabled; do
+    gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \\
+        --method org.freedesktop.DBus.Properties.Set org.a11y.Status "$property" '<true>'
+done
+exec "$@"
+""", "bash", sys.executable, driver, desktop, "--evidence", dashboard)
         run(*dpkg, "--remove", "operator-complex")
         if any(path.exists() for path in (shortcut, icon, bundle)):
             raise ValueError("Installed components remain after removal")
@@ -79,5 +90,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("--handoff", type=Path, help="Record a native X11 handoff in a fresh directory")
+    parser.add_argument("--dashboard-evidence", type=Path, help="Check the installed live Dashboard in X11")
     args = parser.parse_args()
-    check(args.package.resolve(strict=True), args.handoff.resolve() if args.handoff else None)
+    check(args.package.resolve(strict=True), args.handoff.resolve() if args.handoff else None,
+          args.dashboard_evidence.resolve() if args.dashboard_evidence else None)

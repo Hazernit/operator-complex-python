@@ -312,6 +312,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot desktop-file-utils xvfb xauth openbox xdotool imagemagick libegl1 libgl1 libopengl0 libxkbcommon-x11-0 libx11-xcb1 libwayland-egl1 libwayland-cursor0
+          sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core dbus-daemon libglib2.0-bin x11-utils
+          python -m pip install ./backend Pillow==13.0.0
       - name: Build from this run's component archives and check installation, handoff and removal
         run: |
           (cd packages && sha256sum OperatorComplex-*.tar.gz > SHA256SUMS.txt)
@@ -320,7 +322,7 @@ jobs:
             openbox &
             manager=$!
             trap "kill $manager" EXIT
-            python installer/linux/check_deb.py ubuntu-deb/*.deb --handoff qa/handoff
+            python installer/linux/check_deb.py ubuntu-deb/*.deb --handoff qa/handoff --dashboard-evidence qa/handoff/live-dashboard
           '
       - uses: actions/upload-artifact@v4
         with:

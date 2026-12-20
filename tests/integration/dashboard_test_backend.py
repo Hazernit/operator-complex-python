@@ -4,6 +4,7 @@ import asyncio
 from collections import deque
 from contextlib import closing, contextmanager
 from http.client import HTTPConnection
+import json
 import multiprocessing
 import socket
 import sys
@@ -183,9 +184,37 @@ async def serve(control, app, commands):
             await serving
 
 
-def run_server(control, initial, checkout):
+def trace_connections(app, path):
+    def log(scope, event):
+        record = {
+            "event": event,
+            "type": scope["type"],
+            "method": scope.get("method"),
+            "path": scope["path"],
+            "client": scope["client"][0],
+            "query": scope["query_string"].decode("ascii"),
+        }
+        with path.open("a", encoding="utf-8") as output:
+            output.write(json.dumps(record) + "\n")
+
+    async def traced(scope, receive, send):
+        kind = scope["type"]
+        if kind in ("http", "websocket"):
+            log(scope, "request")
+        try:
+            await app(scope, receive, send)
+        finally:
+            if kind == "websocket":
+                log(scope, "disconnect")
+
+    return traced
+
+
+def run_server(control, initial, checkout, trace=None):
     with control:
         app, commands = reference_app(initial) if checkout is None else project_app(initial, checkout)
+        if trace is not None:
+            app = trace_connections(app, trace)
         asyncio.run(serve(control, app, commands))
 
 
@@ -227,11 +256,11 @@ class LoopbackBackend:
 
 
 @contextmanager
-def local_backend(initial, checkout=None):
+def local_backend(initial, checkout=None, *, trace=None):
     context = multiprocessing.get_context("spawn")
     parent, child = context.Pipe()
     with parent, child:
-        process = context.Process(target=run_server, args=(child, initial, checkout))
+        process = context.Process(target=run_server, args=(child, initial, checkout, trace))
         process.start()
         child.close()
         backend = None
