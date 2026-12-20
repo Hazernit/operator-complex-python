@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 18:17 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 18:18 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -98,10 +98,11 @@
 | [6d4f656](https://github.com/Hazernit/operator-complex-python/actions/runs/50642658527) | Python tests | В очереди |
 | [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506105) | Web Playwright | Успешно |
 
-## Открытые PR · 3
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #231](https://github.com/Hazernit/operator-complex-python/pull/231) | ci: publish DEV only from the current verified main revision (&#35;230) | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 | [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
