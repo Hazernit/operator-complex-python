@@ -308,7 +308,7 @@ Kubernetes — отдельный учебный профиль для вспо�
 | Версия | Этап | Результат |
 | :---: | --- | --- |
 | 0.5 | Архитектурный переход · согласованный объём принят | Миграция, совместимость, Backend, контракты, Launcher, установщики и первая React-панель |
-| 0.6 | Расширение технологического стека | PostgreSQL, C++, React, полноценный Windows-установщик, Docker, Playwright, Allure |
+| 0.6 | [Расширение технологического стека · в работе](#stage-06-progress) | PostgreSQL, C++, React, полноценный Windows-установщик, Docker, Playwright, Allure |
 | 0.7 | Многоязычная интеграция | Go, Docker Compose, отчёты, расширенное тестирование, macOS-упаковка |
 | 0.8 | Инфраструктурное развитие | Kubernetes, улучшение производительности, Linux-упаковка, обновления приложения |
 | 0.9 | Стабилизация | Helm, Prometheus, Grafana, проверка надёжности и откатов |
@@ -352,6 +352,22 @@ flowchart LR
 **Контроль на каждом этапе.** [#109](https://github.com/Hazernit/operator-complex-python/issues/109) действует после каждого значимого блока, объединения зависимых PR и перед выпуском. QG-01…06 охватывают этапы 0.5…1.0. Владельцы компонентов предоставляют результаты на точном SHA, независимый QA повторяет проверки, Team Lead принимает решение. Прохождение Runtime не закрывает остальные требования проекта. Для выпуска нужны все обязательные строки, отсутствие блокирующих дефектов и решение Team Lead.
 
 **Ответственность.** Frontend ведёт UI Desktop, Launcher и Web, Backend — API и форматы данных, направление симуляции — проверку среды и ресурсов, DevOps — сборки и установку. Дмитрий (@Hazernit) координирует архитектуру и приёмку. На дату среза ему назначены #27, #97, #99, #102, #104 и #109. Предложения в остальных RT требуют подтверждения в GitHub. Таблица не меняет назначения.
+
+<a id="stage-06-progress"></a>
+
+### Результаты 0.6 на 20.12.2026
+
+| Проверка | Доказательства и оставшиеся критерии |
+| --- | --- |
+| Dashboard API и PostgreSQL | Комплект Newman принят через [#202](https://github.com/Hazernit/operator-complex-python/pull/202). Профили `demo` и `empty` прошли по 19 проверок. В [CI на `main`](https://github.com/Hazernit/operator-complex-python/actions/runs/50593885842) прошёл PostgreSQL 16. Независимый повтор записывается в [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
+| Учебный C++ | [#204](https://github.com/Hazernit/operator-complex-python/pull/204) принят. Сборка C++17 и четыре проверки CTest прошли на Ubuntu. Эталонные скорости сверены с записью #4. [Команды сборки](../adapters/cpp-recording-example/README.md) |
+| Записи и три источника | [#205](https://github.com/Hazernit/operator-complex-python/pull/205) исправляет конфликтный повтор учебного обновления в [#203](https://github.com/Hazernit/operator-complex-python/issues/203). [#207](https://github.com/Hazernit/operator-complex-python/pull/207) подтверждает из исходников на Ubuntu совместное чтение трёх записей в штатном Dashboard. В [#9](https://github.com/Hazernit/operator-complex-python/issues/9) остаются происхождение мира и независимая проверка. В [#10](https://github.com/Hazernit/operator-complex-python/issues/10) остаются полная матрица ОС и программы испытаний в согласованном объёме |
+| Docker | [#206](https://github.com/Hazernit/operator-complex-python/pull/206) добавляет отдельный контейнер Backend. Linux CI проверяет сборку, UID, готовность, каталог и HTTP/WebSocket. Объём приёмки ведётся в [#61](https://github.com/Hazernit/operator-complex-python/issues/61) |
+| Установщики Desktop | [DEV r251](https://github.com/Hazernit/operator-complex-python/releases/tag/v0.5.0-dev.20261220T070134Z.r251.a1.3ec76b5ae17c) прошёл проверки пакетов на трёх ОС в CI. На Ubuntu дополнительно проверен встроенный режим локальных фикстур из DEB. Политика Gatekeeper отклоняет ad hoc приложение. Подпись и нотарификация ведутся в [#60](https://github.com/Hazernit/operator-complex-python/issues/60) |
+| Нативный Simulation | [#98](https://github.com/Hazernit/operator-complex-python/issues/98) требует стенда Apple Silicon и измерений отрисовки. [#100](https://github.com/Hazernit/operator-complex-python/issues/100) ведёт реальные прогоны провайдеров, включая Windows 11 WSLg и Apple Silicon. Результаты Desktop CI относятся к профилю Desktop |
+| Данные команд и оценка задания | Для [#116](https://github.com/Hazernit/operator-complex-python/issues/116) ожидаются три независимых учебных экспорта с подтверждением владельцев. Для [#195](https://github.com/Hazernit/operator-complex-python/issues/195) нужны утверждённый профиль занятия и происхождение первичных событий по [#119](https://github.com/Hazernit/operator-complex-python/issues/119) |
+
+Приёмка [QG‑02](https://github.com/Hazernit/operator-complex-python/issues/109) остаётся открытой до совместного протокола и обязательных проверок этапа. Реестр [#194](https://github.com/Hazernit/operator-complex-python/issues/194) сохраняет отложенные требования и независимые проверки 0.5. Архитектурные решения по [#117](https://github.com/Hazernit/operator-complex-python/issues/117) и [#175](https://github.com/Hazernit/operator-complex-python/issues/175) имеют отдельный порядок согласования.
 
 <a id="rfc-191-plan"></a>
 
