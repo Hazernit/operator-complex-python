@@ -5,7 +5,7 @@
 | Линия | Исходники | Первая бета | Что сохранить |
 | --- | --- | --- | --- |
 | **Technical** | [`develop/technical`](https://github.com/Hazernit/operator-complex-python/tree/develop/technical) (исходно snapshot 0.3) | [`v0.3.0-beta.1`](https://github.com/Hazernit/operator-complex-python/releases/tag/v0.3.0-beta.1) | Отображение технических данных и старое операторское представление для сравнения |
-| **New Interface** | [`main`](https://github.com/Hazernit/operator-complex-python/tree/main) (0.4) | [`v0.4.0-beta.1`](https://github.com/Hazernit/operator-complex-python/releases/tag/v0.4.0-beta.1) | Переработанный workspace, система дизайна, асинхронный импорт |
+| **New Interface** | [`main`](https://github.com/Hazernit/operator-complex-python/tree/main) (первая бета 0.4) | [`v0.4.0-beta.1`](https://github.com/Hazernit/operator-complex-python/releases/tag/v0.4.0-beta.1) | Переработанный workspace, система дизайна, асинхронный импорт |
 
 Версии **не равнозначны и не заменяют одна другую**. В рабочем плане предстоит сравнить информационные панели и технические элементы, выбрать удачные решения и затем интегрировать их, не смешивая код без ревью. Историческая ветка `version/v0.3` и тег `snapshot/v0.3` сохраняются неизменными.
 
@@ -54,6 +54,16 @@
 | Linux x64 (Ubuntu 24.04) | TAR.GZ с исполняемым файлом и зависимостями |
 
 Все три извлечённых пакета проходят проверку ресурсов, версии, тега, SHA исходников и smoke-test, затем создаётся SHA256SUMS.txt. При сбое любой платформы публикация не выполняется. Linux не гарантирует совместимость со старыми дистрибутивами. Intel Mac и ARM Windows/Linux пока не заявлены. Старые ручные Beta workflows сохраняются без изменения. Сборки остаются неподписанными Windows / ad-hoc macOS, без автообновления.
+
+## Desktop 0.5.0
+
+Минорный выпуск объединяет принятую миграцию Qt, совместимые точки входа, локальный API и просмотр записей, интеграцию Launcher и выпуск установщиков на трёх ОС. Полный номер DEV-тега и контрольные суммы генерируются [проверенным workflow](../.github/workflows/desktop-dev.yml). Launcher, Runtime и сборщик установщика сохраняют собственную версию 0.1.0. Схемы Dashboard и Runtime сохраняют собственные версии. [Приёмка этапа и ограничения](qa/roadmap-05.md)
+
+| ОС | Проверяемый установщик DEV |
+| --- | --- |
+| Ubuntu 24.04 x64 | DEB |
+| Windows x64 | Setup.exe для текущего пользователя |
+| macOS Apple Silicon | DMG с приложением |
 
 ## Контракт выпуска исполняемых компонентов
 
