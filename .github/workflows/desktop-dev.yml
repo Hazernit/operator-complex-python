@@ -274,11 +274,11 @@ jobs:
           images=(native-installers/*.dmg)
           test "${#images[@]}" -eq 1
           status=0
-          python scripts/verify_macos_distribution.py --team-id AAAAAAAAAA "${images[0]}" \
+          LC_ALL=C python scripts/verify_macos_distribution.py --team-id AAAAAAAAAA "${images[0]}" \
             > native-qa/strict-gatekeeper-dev.log 2>&1 || status=$?
           cat native-qa/strict-gatekeeper-dev.log
           test "$status" -eq 1
-          grep -Eq '^DMG signature failed \(exit [1-9][0-9]*\):' native-qa/strict-gatekeeper-dev.log
+          grep -Eq '^DMG signature failed \(exit [1-9][0-9]*\): .*code object is not signed at all' native-qa/strict-gatekeeper-dev.log
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

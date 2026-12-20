@@ -70,6 +70,7 @@ class MacDistributionTests(unittest.TestCase):
         stdout, stderr = b"", b""
         if tool == verifier.CODESIGN:
             self.assertEqual(action, "--verify")
+            self.assertTrue(args[-2].startswith("-R=anchor apple generic"))
             if f'certificate leaf[subject.OU] = "{self.signed_team}"' not in args[-2]:
                 return CompletedProcess(args, 1, b"", b"code failed to satisfy specified code requirement(s)")
         elif tool == verifier.SPCTL and action == "--status":
@@ -123,7 +124,7 @@ class MacDistributionTests(unittest.TestCase):
         signatures = [call for call in self.calls if call[0] == verifier.CODESIGN]
         self.assertEqual(len(signatures), 4)
         for call in signatures:
-            requirement = call[call.index("-R") + 1]
+            requirement = call[-2].removeprefix("-R=")
             self.assertIn(f'certificate leaf[subject.OU] = "{TEAM}"', requirement)
             self.assertIn("anchor apple generic", requirement)
             self.assertIn("certificate leaf[field.1.2.840.113635.100.6.1.13] exists", requirement)

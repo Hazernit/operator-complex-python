@@ -53,7 +53,7 @@ def verify_signature(stage, target, requirement, *, bundle_id=None):
     if bundle_id:
         options = ["--deep"]
         requirement += f' and identifier "{bundle_id}" and info[CFBundleIdentifier] = "{bundle_id}"'
-    native(stage, CODESIGN, "--verify", "--strict", *options, "-R", requirement, target)
+    native(stage, CODESIGN, "--verify", "--strict", *options, f"-R={requirement}", target)
 
 
 def assess(stage, target, assessment_type, *options):
