@@ -1,7 +1,7 @@
 # Отчёт за 52-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-21.12.2026 — 27.12.2026 · Обновлено 21.12.2026 в 00:26 МСК
+21.12.2026 — 27.12.2026 · Обновлено 21.12.2026 в 00:30 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -15,10 +15,11 @@
 
 На этой неделе запусков для main пока нет.
 
-## Открытые PR · 4
+## Открытые PR · 5
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #237](https://github.com/Hazernit/operator-complex-python/pull/237) | docs: make the project task board easy to find | Открыт |
 | [PR #235](https://github.com/Hazernit/operator-complex-python/pull/235) | docs: единая точка входа для участников проекта | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
