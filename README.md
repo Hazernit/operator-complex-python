@@ -80,15 +80,16 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [3742da3](https://github.com/Hazernit/operator-complex-python/actions/runs/50596324227) | Desktop dev releases | В работе |
+| [ab4e7bf](https://github.com/Hazernit/operator-complex-python/actions/runs/50596537325) | Desktop dev releases | В очереди |
 | [ab4e7bf](https://github.com/Hazernit/operator-complex-python/actions/runs/50596409597) | Linux source launcher | Успешно |
 | [ab4e7bf](https://github.com/Hazernit/operator-complex-python/actions/runs/50596409623) | Python tests | В работе |
 | [00b6ef7](https://github.com/Hazernit/operator-complex-python/actions/runs/50589222912) | Web Playwright | Успешно |
 
-## Открытые PR · 4
+## Открытые PR · 5
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #211](https://github.com/Hazernit/operator-complex-python/pull/211) | Уточнить готовность и завершение Launcher из ярлыка Windows | Открыт |
 | [PR #208](https://github.com/Hazernit/operator-complex-python/pull/208) | Проверять учебный Dashboard из установщиков и обновить Roadmap | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
