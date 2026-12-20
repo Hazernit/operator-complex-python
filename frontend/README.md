@@ -1,6 +1,6 @@
 # Frontend
 
-Основное окно и представления Desktop находятся в [frontend/desktop](desktop/README.md). Локальный режим использует совместимый runtime 0.4.0. Для запуска из корня выполните `python -m frontend`. Команда `python -m frontend --smoke-test` проверяет окно и управление локальной моделью без оборудования.
+Основное окно и представления Desktop находятся в [frontend/desktop](desktop/README.md). Локальный режим использует Desktop 0.5.0 с совместимыми точками входа. Для запуска из корня выполните `python -m frontend`. Команда `python -m frontend --smoke-test` проверяет окно и управление локальной моделью без оборудования.
 
 Стек и границы описаны в [стандарте Frontend](../docs/FRONTEND_STANDARD.md), [технологическом стандарте](../docs/TECH_STACK.md) и [архитектуре](../docs/SYSTEM_ARCHITECTURE.md).
 
