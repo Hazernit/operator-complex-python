@@ -29,13 +29,19 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q -p anyio.pytest_plugin \
 
 Для ручного просмотра импортируйте коллекцию в Postman. В переменной `baseUrl` укажите адрес отдельно запущенного локального API, а в `fixtureProfile` — `demo` или `empty` по данным сервера. Запустите всю коллекцию по порядку. Повторный GET сравнивает ответ со снимком из начала того же прогона. По умолчанию указаны `http://127.0.0.1:8000` и `demo`.
 
-Для автоматического прогона установите Newman 6.2.1 в отдельный временный npm-каталог. [Скрипт запуска](../../tests/backend/run_postman_contracts.py) поднимет локальное приложение отдельно для каждого профиля. Передайте путь к Newman и укажите новый каталог для проверки. В нём сохраняются отчёты `demo.json` и `empty.json`. Python-окружение должно содержать Backend из шага выше. [Документация Newman](https://learning.postman.com/docs/reference/newman-cli/installing-running-newman/)
+Для автоматического прогона установите Newman 6.2.1 и зафиксированные транзитивные зависимости из npm lock-файла во временном каталоге. [Скрипт запуска](../../tests/backend/run_postman_contracts.py) поднимет локальное приложение отдельно для каждого профиля. Передайте путь к Newman и укажите новый каталог для проверки. В нём сохраняются отчёты `demo.json` и `empty.json`. Python-окружение должно содержать Backend из шага выше. [Документация Newman](https://learning.postman.com/docs/reference/newman-cli/installing-running-newman/)
 
 ```sh
 qa_dir="$(mktemp -d)"
-npm install --prefix "$qa_dir/newman" --cache "$qa_dir/npm-cache" --ignore-scripts --no-audit --no-fund --save-exact newman@6.2.1
+mkdir "$qa_dir/newman"
+cp tests/backend/postman/{package.json,package-lock.json} "$qa_dir/newman/"
+npm ci --prefix "$qa_dir/newman" --ignore-scripts --no-audit --no-fund
 python tests/backend/run_postman_contracts.py --newman "$qa_dir/newman/node_modules/.bin/newman" --output "$qa_dir/newman-results"
 ```
+
+Для каждого профиля нужны семь выполненных запросов и 19 проверок без ошибок и пропусков. Скрипт проверяет отдельные записи `executions` в отчёте. Newman 6.2.1 для `pm.test.skip` сохраняет `pending=0`, поэтому одно поле статистики не выявляет пропуски. Скрипт пытается выполнить оба профиля и возвращает ошибку, если хотя бы один не прошёл.
+
+[Dashboard Newman CI](../../.github/workflows/dashboard-newman.yml) запускает оба профиля на Ubuntu в отдельном сетевом пространстве только с `lo`. Артефакт содержит SHA checkout, версии инструментов, журнал и необработанные JSON. Сбой сохраняет статус ошибки и оставляет доступные отчёты для диагностики.
 
 ## Результаты и передача на независимую проверку
 

@@ -13,12 +13,37 @@ import uvicorn
 
 ROOT = Path(__file__).resolve().parents[2]
 COLLECTION = Path(__file__).with_name("postman") / "dashboard-readonly.postman_collection.json"
+EXPECTED_REQUESTS = 7
+EXPECTED_ASSERTIONS = 19
 sys.path.insert(0, str(ROOT))
 
 from backend.main import create_app
 from backend.recordings import InMemoryRecordings
 from backend.vehicles.memory import InMemoryVehicleRepository
 from backend.vehicles.models import VehiclesSnapshot
+
+
+def require_complete_report(outcome):
+    try:
+        run = json.loads(outcome.read_bytes())["run"]
+        requests, assertions = (run["stats"][key] for key in ("requests", "assertions"))
+        executions = run["executions"]
+        checks = [check for item in executions for check in item["assertions"]]
+        skipped = sum(check["skipped"] is not False for check in checks)
+        has_errors = any(check.get("error") for check in checks) or bool(run["failures"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise RuntimeError(f"Invalid Newman report {outcome}.") from error
+
+    expected_stats = {"total": EXPECTED_REQUESTS, "pending": 0, "failed": 0}
+    expected_assertions = {"total": EXPECTED_ASSERTIONS, "pending": 0, "failed": 0}
+    if (requests != expected_stats or assertions != expected_assertions
+            or len(executions) != EXPECTED_REQUESTS or len(checks) != EXPECTED_ASSERTIONS
+            or skipped or has_errors):
+        raise RuntimeError(
+            f"Incomplete or failing Newman report {outcome}. "
+            f"Expected {EXPECTED_REQUESTS} requests and {EXPECTED_ASSERTIONS} assertions without skips or errors. "
+            f"Recorded {len(executions)} requests, {len(checks)} assertions and {skipped} skips."
+        )
 
 
 async def check_profile(profile, newman, directory):
@@ -59,20 +84,22 @@ async def check_profile(profile, newman, directory):
                     await runner.wait()
             if status or not outcome.is_file():
                 raise RuntimeError(f"Newman failed in the {profile} profile. See {outcome}.")
-            run = json.loads(outcome.read_bytes())["run"]
-            requests, assertions = (run["stats"][key] for key in ("requests", "assertions"))
-            if (not requests["total"] or not assertions["total"] or requests["failed"]
-                    or assertions["failed"] or run["failures"]):
-                raise RuntimeError(f"Invalid or failing Newman results in {outcome}.")
-            print(f"{profile}: {requests['total']} requests, {assertions['total']} assertions passed", flush=True)
+            require_complete_report(outcome)
+            print(f"{profile}: {EXPECTED_REQUESTS} requests, {EXPECTED_ASSERTIONS} assertions passed", flush=True)
         finally:
             server.should_exit = True
             await asyncio.wait_for(server_task, timeout=10)
 
 
 async def check_collection(newman, directory):
+    errors = []
     for profile in ("demo", "empty"):
-        await check_profile(profile, newman, directory)
+        try:
+            await check_profile(profile, newman, directory)
+        except (RuntimeError, OSError) as error:
+            errors.append(f"{profile}: {type(error).__name__}: {error}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 
 def main():
@@ -87,7 +114,10 @@ def main():
         parser.error(f"Missing collection: {COLLECTION}")
     output = args.output.resolve()
     output.mkdir(parents=True)
-    asyncio.run(check_collection(str(Path(runner).resolve()), output))
+    try:
+        asyncio.run(check_collection(str(Path(runner).resolve()), output))
+    except RuntimeError as error:
+        parser.exit(1, f"{error}\n")
 
 
 if __name__ == "__main__":
