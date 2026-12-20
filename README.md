@@ -68,7 +68,7 @@
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537742737) | Desktop dev releases | Успешно |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691883) | Linux source launcher | Успешно |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691976) | Python tests | В работе |
-| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | В работе |
+| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | Успешно |
 
 ## Открытые PR · 2
 
