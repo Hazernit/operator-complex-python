@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 06:58 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 07:03 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -71,15 +71,16 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50578008566) | Desktop dev releases | В работе |
+| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50578008566) | Desktop dev releases | Успешно |
 | [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731441) | Linux source launcher | Успешно |
 | [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731509) | Python tests | Успешно |
 | [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286368) | Web Playwright | Успешно |
 
-## Открытые PR · 2
+## Открытые PR · 3
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #192](https://github.com/Hazernit/operator-complex-python/pull/192) | Проверить интеграцию 0.5 — три учебных источника, Replay, Gazebo и перенос интерфейса Qt | Открыт |
 | [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 
