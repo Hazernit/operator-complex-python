@@ -20,7 +20,7 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [0306b64](https://github.com/Hazernit/operator-complex-python/actions/runs/50686245040) | Desktop dev releases | В работе |
-| [0306b64](https://github.com/Hazernit/operator-complex-python/actions/runs/50686246868) | Linux source launcher | В работе |
+| [0306b64](https://github.com/Hazernit/operator-complex-python/actions/runs/50686246868) | Linux source launcher | Успешно |
 | [0306b64](https://github.com/Hazernit/operator-complex-python/actions/runs/50686246941) | Python tests | В работе |
 
 ## Открытые PR · 2
