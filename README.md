@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 03:10 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 03:33 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -73,7 +73,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) | Интеграция Desktop, Launcher, учебных моделей Gazebo и поставки для трёх ОС | Черновик |
+| [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) | Объединить Desktop, Launcher, учебную гавань Gazebo и установщики трёх ОС | Открыт |
 | [PR #164](https://github.com/Hazernit/operator-complex-python/pull/164) | Учебная телеметрия в Desktop с запуском локального Backend &#183; Refs &#35;7 | Открыт |
 | [PR #167](https://github.com/Hazernit/operator-complex-python/pull/167) | Показать актуальные координаты TXT и занятие Gazebo в галерее &#183; Refs &#35;130 | Открыт |
 | [PR #165](https://github.com/Hazernit/operator-complex-python/pull/165) | Приёмка общей карты и производительности каталога &#183; Refs &#35;6, &#35;92 | Открыт |
