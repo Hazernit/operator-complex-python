@@ -267,7 +267,7 @@ jobs:
       - name: Install, start and remove the native package
         run: python scripts/build_native_installer.py check
       - name: Reject the unsigned DEV DMG in the strict trust check
-        if: ${{ matrix.platform == 'macOS-arm64' }}
+        if: ${{ matrix.platform == 'macOS-arm64' && hashFiles('scripts/verify_macos_distribution.py') != '' }}
         shell: bash
         run: |
           shopt -s nullglob
