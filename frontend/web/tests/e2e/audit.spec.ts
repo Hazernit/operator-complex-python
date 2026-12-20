@@ -5,6 +5,8 @@ test('displays audit discrepancies offline and rejects a forged status', async (
   await page.goto('/#reports');
   const audit = page.getByRole('region', { name: 'Сверка сообщений rosbag2' });
   await expect(audit).toBeVisible();
+  await expect(audit.getByRole('button', { name: 'Открыть отчёт…' })).toBeVisible();
+  await expect(audit.locator('.settings-button,.export-button')).toHaveCount(0);
   await context.setOffline(true);
   const input = audit.locator('input');
   const report = { schemaVersion: 1, storage: 'mcap', sha256: 'f'.repeat(64), consistent: false,

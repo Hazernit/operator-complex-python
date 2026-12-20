@@ -45,7 +45,7 @@ export function AuditPanel({ audits }: { audits: readonly RecordingAudit[] }) {
           <h2 id="audit-title">Сверка сообщений rosbag2</h2>
           <p>Откройте JSON из утилиты bag_audit. Панель читает только локальный отчёт, исходный архив остаётся на диске.</p>
         </div>
-        <button type="button" className="settings-button" onClick={() => input.current?.click()}>Открыть отчёт…</button>
+        <button type="button" className="secondary-button audit-open" onClick={() => input.current?.click()}>Открыть отчёт…</button>
         <input ref={input} hidden type="file" accept=".json,application/json" aria-label="Протокол сверки rosbag2"
           onChange={event => {
             const file = event.currentTarget.files?.[0];
