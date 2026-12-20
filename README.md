@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 04:56 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 05:08 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 48
+## Принято в main · 49
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) | Объединить Desktop, Launcher, учебную гавань Gazebo и установщики трёх ОС | 20.12  05:08 |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | 19.12  23:43 |
 | [PR #157](https://github.com/Hazernit/operator-complex-python/pull/157) | docs: обязательный визуальный референс Khokhloma для &#35;141 и &#35;155 | 19.12  23:39 |
 | [PR #156](https://github.com/Hazernit/operator-complex-python/pull/156) | docs: подтвердить отображение TurtleBot3 на Ubuntu (Refs &#35;24) | 19.12  23:34 |
@@ -65,26 +66,15 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537742737) | Desktop dev releases | Успешно |
-| [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481251) | Linux source launcher | Успешно |
-| [e2ec6f0](https://github.com/Hazernit/operator-complex-python/actions/runs/50537481165) | Python tests | Успешно |
-| [92e3d27](https://github.com/Hazernit/operator-complex-python/actions/runs/50532130549) | Web Playwright | Успешно |
+| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691883) | Linux source launcher | В работе |
+| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691976) | Python tests | В работе |
+| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | В работе |
 
-## Открытые PR · 13
+## Открытые PR · 2
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | Черновик |
 | [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; исследование, воспроизводимые испытания и проект ADR-115 | Открыт |
-| [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) | Объединить Desktop, Launcher, учебную гавань Gazebo и установщики трёх ОС | Открыт |
-| [PR #164](https://github.com/Hazernit/operator-complex-python/pull/164) | Учебная телеметрия в Desktop с запуском локального Backend &#183; Refs &#35;7 | Открыт |
-| [PR #167](https://github.com/Hazernit/operator-complex-python/pull/167) | Показать актуальные координаты TXT и занятие Gazebo в галерее &#183; Refs &#35;130 | Открыт |
-| [PR #165](https://github.com/Hazernit/operator-complex-python/pull/165) | Приёмка общей карты и производительности каталога &#183; Refs &#35;6, &#35;92 | Открыт |
-| [PR #162](https://github.com/Hazernit/operator-complex-python/pull/162) | DEB для Ubuntu 24.04 x64 с ярлыком и проверкой удаления &#183; Refs &#35;59 | Открыт |
-| [PR #158](https://github.com/Hazernit/operator-complex-python/pull/158) | Каталог учебных записей в FastAPI &#183; Refs &#35;44 | Открыт |
-| [PR #155](https://github.com/Hazernit/operator-complex-python/pull/155) | Единое рабочее пространство Operator Complex &#183; Refs &#35;141 | Открыт |
-| [PR #166](https://github.com/Hazernit/operator-complex-python/pull/166) | Предложить критерии приёмки виртуальных моделей &#183; Refs &#35;117 | Открыт |
-| [PR #163](https://github.com/Hazernit/operator-complex-python/pull/163) | Проверяемый запуск TurtleBot3 Waffle в Gazebo Harmonic &#183; Refs &#35;30 | Открыт |
-| [PR #160](https://github.com/Hazernit/operator-complex-python/pull/160) | Два локальных узла ROS 2 в учебном пакете colcon &#183; Refs &#35;49 | Открыт |
-| [PR #159](https://github.com/Hazernit/operator-complex-python/pull/159) | Одометрия Gazebo через ROS 2 и восстановление занятия &#183; Refs &#35;104 | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
