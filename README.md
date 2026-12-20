@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 07:34 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 07:43 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -72,7 +72,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581365858) | Desktop dev releases | В работе |
+| [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581365858) | Desktop dev releases | Успешно |
 | [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108362) | Linux source launcher | Успешно |
 | [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108335) | Python tests | Успешно |
 | [649cf37](https://github.com/Hazernit/operator-complex-python/actions/runs/50581108333) | Web Playwright | Успешно |
@@ -81,8 +81,8 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #193](https://github.com/Hazernit/operator-complex-python/pull/193) | &#91;RFC &#35;191&#93; Разбор учебных маршрутов, контрольные точки и границы Assisted | Черновик |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
 | [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190) | Управление задачами — нативные статусы Issues, Milestones и Development Board | Открыт |
-| [PR #193](https://github.com/Hazernit/operator-complex-python/pull/193) | &#91;RFC &#35;191&#93; Разбор учебных маршрутов, контрольные точки и границы Assisted | Черновик |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
