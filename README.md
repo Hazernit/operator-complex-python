@@ -1,16 +1,17 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 05:30 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 05:31 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 50
+## Принято в main · 51
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #171](https://github.com/Hazernit/operator-complex-python/pull/171) | Включить проверенные Setup.exe, DMG и DEB в DEV из main | 20.12  05:30 |
 | [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | 20.12  05:30 |
 | [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) | Объединить Desktop, Launcher, учебную гавань Gazebo и установщики трёх ОС | 20.12  05:08 |
 | [PR #144](https://github.com/Hazernit/operator-complex-python/pull/144) | docs: аудит архитектуры и готовности профилей Desktop и Simulation (Refs &#35;27) | 19.12  23:43 |
@@ -67,15 +68,14 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568961143) | Desktop dev releases | Успешно |
-| [d107c7f](https://github.com/Hazernit/operator-complex-python/actions/runs/50570662409) | Linux source launcher | В работе |
-| [d107c7f](https://github.com/Hazernit/operator-complex-python/actions/runs/50570662421) | Python tests | В работе |
+| [25d553b](https://github.com/Hazernit/operator-complex-python/actions/runs/50570750336) | Linux source launcher | В работе |
+| [25d553b](https://github.com/Hazernit/operator-complex-python/actions/runs/50570750274) | Python tests | В работе |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | Успешно |
 
-## Открытые PR · 2
+## Открытые PR · 1
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; профили трёх ОС, испытания Webots и Gazebo, ADR-115 и материалы защиты | Открыт |
-| [PR #171](https://github.com/Hazernit/operator-complex-python/pull/171) | Включить проверенные Setup.exe, DMG и DEB в DEV из main | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
