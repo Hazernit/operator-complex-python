@@ -1,5 +1,7 @@
 # Operator Complex для Ubuntu 24.04 x64
 
+Если в [DEV-выпуске](https://github.com/Hazernit/operator-complex-python/releases) есть DEB, скачайте его целиком и сверьте хеш с одноимённой строкой в `SHA256SUMS.txt`. Сборка для PR доступна через Actions. Файлы разных тегов не объединяйте.
+
 Пробный пакет [#59](https://github.com/Hazernit/operator-complex-python/issues/59) устанавливает
 Desktop и Launcher из одного DEV-выпуска. Он рассчитан на Ubuntu 24.04 amd64 с графическим сеансом
 и glibc 2.39. Python, Qt 6 и среда .NET входят в комплект. Системные библиотеки перечислены в
@@ -9,7 +11,7 @@ Docker, ROS 2 или Gazebo. [Дополнительная учебная сце
 ## Как установить
 
 1. В [Desktop dev releases](https://github.com/Hazernit/operator-complex-python/actions/workflows/desktop-dev.yml)
-   выберите успешный запуск для нужного SHA. При наличии артефакта `ubuntu-deb-<тег>` распакуйте его и откройте
+   выберите успешный запуск для нужного SHA. При наличии артефакта `installer-<тег>-Linux-x64` распакуйте его и откройте
    каталог с одним файлом `.deb` и его `.deb.sha256`. Для скачивания артефакта GitHub может потребоваться вход.
 2. Убедитесь, что доверяете источнику. В этом каталоге выполните `sha256sum -c ./*.deb.sha256` и
    продолжайте только при результате `OK`. Контрольная сумма позволяет проверить целостность,

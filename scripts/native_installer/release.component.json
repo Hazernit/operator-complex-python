@@ -1,7 +1,7 @@
 {
   "component": "installer",
   "version": "0.1.0",
-  "distribution": "pull-request-artifact",
+  "distribution": "verified-dev-installer",
   "targets": {
     "Windows-x64": {
       "format": "exe",
