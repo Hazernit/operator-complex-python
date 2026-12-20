@@ -40,4 +40,4 @@
 
 **Проверен ли автоматический объезд?** Нет. Выполнены анализ файлов и проверка макета. Передача команд в симуляторы отсутствует. [Границы архитектуры](media/route-architecture.svg) и [решение оператора](media/route-decision.svg) показаны как предложения.
 
-**Утверждена ли архитектура?** [ADR-191](../../ADR-191-route-decision.md) имеет статус Proposed. Нужны независимое ревью и решение Team Lead. [Полное исследование](../../research/simulation-studio/ROUTE_DECISION_RESEARCH.md) · [RFC #191](https://github.com/Hazernit/operator-complex-python/issues/191)
+**Утверждена ли архитектура?** [ADR-191](../../ADR-191-route-decision.md) принят с условиями 20.12.2026. Обязателен Manual в 0.7. Возможность Assisted рассматривается после его приёмки. [Полное исследование](../../research/simulation-studio/ROUTE_DECISION_RESEARCH.md) · [RFC #191](https://github.com/Hazernit/operator-complex-python/issues/191)

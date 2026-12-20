@@ -1,6 +1,6 @@
 # От наблюдения до решения оператора
 
-[Исследование](ROUTE_DECISION_RESEARCH.md) · [Проект ADR-191](../../ADR-191-route-decision.md) · [RFC #191](https://github.com/Hazernit/operator-complex-python/issues/191) · 20.12.2026
+[Исследование](ROUTE_DECISION_RESEARCH.md) · [Принятый ADR-191](../../ADR-191-route-decision.md) · [RFC #191](https://github.com/Hazernit/operator-complex-python/issues/191) · 20.12.2026
 
 ## 1. Граница чтения
 
