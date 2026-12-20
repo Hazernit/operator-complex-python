@@ -20,8 +20,8 @@
 - [7. DevOps и инфраструктура — Дмитрий](#direction-7)
 - [8. Управление проектом — Team Lead](#direction-8)
 - [9. Общая дорожная карта по версиям](#versions)
-  - [Критический путь двух профилей](#runtime-path) · [Матрица готовности](COMPONENT_READINESS.md)
   - [Учебный полёт, камеры и реальная платформа](#flight-camera)
+  - [Критический путь двух профилей](#runtime-path) · [Матрица готовности](COMPONENT_READINESS.md)
 - [10. Распределение ролей](#roles)
 - [11. Технологии и образовательная польза](#technologies)
 
@@ -311,11 +311,42 @@ flowchart LR
 
 Совместимость: desktop runtime 0.4 сохраняется до подтверждённой миграции. Версии 0.5–1.0 — план, а не номера уже выпущенных бинарников. [Архив 0.4](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.4-old) · [Архив 0.5 до расширения стека](https://github.com/Hazernit/operator-complex-python/tree/archive/v0.5-old). Планы не отменяют уже согласованные задачи и критерии приёмки. 
 
+<a id="flight-camera"></a>
+
+### ПД № 4 · учебный полёт, камеры и реальная платформа
+
+[План и очередь задач #174](https://github.com/Hazernit/operator-complex-python/issues/174) · [Активный пул команды](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Aactive%22) · [Проект ADR-117](ADR-117-virtual-acceptance.md)
+
+**Порядок старта на 20.12.2026.** В Todo по меткам команды входят координация [#174](https://github.com/Hazernit/operator-complex-python/issues/174) и подготовка решения [#175](https://github.com/Hazernit/operator-complex-python/issues/175). Остальные 11 задач остаются в Backlog. Hazernit и Daniil-Ver-S вместе ведут #174 и все 12 связанных задач. Для #175 они сверяют модель с Ssonamy. Решение принимает Hazernit. Разработка и испытания на оборудовании требуют отдельного согласования. Актуальные назначения и статусы ведём в GitHub Issues.
+
+**Первый показ в 0.7.** Студент открывает занятие из Desktop, проверяет пульт, взлетает, переключается между видом с борта и внешней камерой, садится и начинает новую попытку. До оформления «Гавани» нужно проверить управляемость и задержку на простой площадке. Если готовность ядра или компьютера не подтверждена, переносим занятие и продолжаем обязательную приёмку.
+
+| Этап | Результат | Исполнители | Приоритет | Что нужно получить |
+| :---: | --- | --- | :---: | --- |
+| 0.6 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175) Границы занятия и критерии полёта | Hazernit, Daniil-Ver-S | P1 | Схема сеанса и решение Team Lead |
+| 0.6 | [#177](https://github.com/Hazernit/operator-complex-python/issues/177) Панель видео и состояния потоков | Hazernit, Daniil-Ver-S | P1 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175), тестовые кадры |
+| 0.7 | [#176](https://github.com/Hazernit/operator-complex-python/issues/176) USB-пульт и резервный ввод | Hazernit, Daniil-Ver-S | P2 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175), допуск к USB |
+| 0.7 | [#178](https://github.com/Hazernit/operator-complex-python/issues/178) Динамическая модель Gazebo | Hazernit, Daniil-Ver-S | P2 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175), проверенная среда [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| 0.7 | [#179](https://github.com/Hazernit/operator-complex-python/issues/179) FPV и внешняя камера | Hazernit, Daniil-Ver-S | P2 | [#177](https://github.com/Hazernit/operator-complex-python/issues/177), [#178](https://github.com/Hazernit/operator-complex-python/issues/178), единое время модели и камеры |
+| 0.7 | [#180](https://github.com/Hazernit/operator-complex-python/issues/180) Первый свободный полёт в Desktop | Hazernit, Daniil-Ver-S | P2 | [#176](https://github.com/Hazernit/operator-complex-python/issues/176), [#179](https://github.com/Hazernit/operator-complex-python/issues/179), совместимость с [#104](https://github.com/Hazernit/operator-complex-python/issues/104) и [#105](https://github.com/Hazernit/operator-complex-python/issues/105) |
+| 0.8 | [#181](https://github.com/Hazernit/operator-complex-python/issues/181) Полигон и облёт «Гавани» | Hazernit, Daniil-Ver-S | P2 | [#180](https://github.com/Hazernit/operator-complex-python/issues/180), проверенная задержка на простой площадке |
+| 0.8 | [#182](https://github.com/Hazernit/operator-complex-python/issues/182) История попыток и разбор | Hazernit, Daniil-Ver-S | P2 | [#180](https://github.com/Hazernit/operator-complex-python/issues/180), [#181](https://github.com/Hazernit/operator-complex-python/issues/181), события маршрута и идентификаторы попыток |
+| 0.8 | [#184](https://github.com/Hazernit/operator-complex-python/issues/184) Физическая камера на стенде | Hazernit, Daniil-Ver-S, notorious-b-i-g | P2 | [#177](https://github.com/Hazernit/operator-complex-python/issues/177), паспорт источника и допуск |
+| 0.8 | [#185](https://github.com/Hazernit/operator-complex-python/issues/185) Сопоставление источников и телеметрия | Hazernit, Daniil-Ver-S | P1 | [#116](https://github.com/Hazernit/operator-complex-python/issues/116), [#117](https://github.com/Hazernit/operator-complex-python/issues/117), [#118](https://github.com/Hazernit/operator-complex-python/issues/118), цифровые доказательства и разрешение на стенд |
+| 1.0 | [#183](https://github.com/Hazernit/operator-complex-python/issues/183) Независимая проверка на трёх ОС | Hazernit, Daniil-Ver-S, notorious-b-i-g | P2 | [#181](https://github.com/Hazernit/operator-complex-python/issues/181), [#182](https://github.com/Hazernit/operator-complex-python/issues/182), протоколы для [#107](https://github.com/Hazernit/operator-complex-python/issues/107) и [#109](https://github.com/Hazernit/operator-complex-python/issues/109) |
+| 1.0 | [#186](https://github.com/Hazernit/operator-complex-python/issues/186) Приёмка задания на реальной платформе | Hazernit, Daniil-Ver-S | P1 | [#185](https://github.com/Hazernit/operator-complex-python/issues/185), допуск на конкретное задание и протокол завершения |
+
+**Как распределена работа.** После [#175](https://github.com/Hazernit/operator-complex-python/issues/175) ввод, просмотр и динамику можно готовить параллельно. Работы Desktop идут по очереди от панели к полёту и разбору. Проверка видео на стенде зависит от просмотра, полигон для неё не нужен. В 0.9 проверяем восстановление после потери ввода и кадра, повторяем сценарии на доступных ОС и фиксируем пробелы перед 1.0.
+
+**Обязательная приёмка ПД.** Для [#185](https://github.com/Hazernit/operator-complex-python/issues/185) цель 0.8 — сопоставить форматы и подготовить паспорт цифровой пары. Закрыть задачу можно только по результатам реального обмена. Для [#186](https://github.com/Hazernit/operator-complex-python/issues/186) нужны подтверждённая сквозная проверка трёх цифровых типов, согласованный сценарий и безопасное завершение на одной реальной платформе. Приоритет этих работ выше оформления полигона. Видео факультативно. Пульт действует только в выбранном виртуальном занятии. Отдельная диагностика [#173](https://github.com/Hazernit/operator-complex-python/issues/173) не блокирует первый полёт.
+
 <a id="runtime-path"></a>
 
 ### Критический путь двух профилей установки
 
 [Архитектура и владение процессами](SYSTEM_ARCHITECTURE.md) · [Матрица готовности](COMPONENT_READINESS.md) · [#27](https://github.com/Hazernit/operator-complex-python/issues/27)
+
+Таблица сохраняет исходные номера RT для сверки требований. После объединения задач запуск и восстановление ведутся в [#105](https://github.com/Hazernit/operator-complex-python/issues/105), проверка среды в [#50](https://github.com/Hazernit/operator-complex-python/issues/50), визуальная приёмка в [#55](https://github.com/Hazernit/operator-complex-python/issues/55), проверка поставки в [#107](https://github.com/Hazernit/operator-complex-python/issues/107). Актуальные назначения приведены в [By Assignee](https://github.com/users/Hazernit/projects/2/views/5).
 
 **Desktop** можно проверять через прямой запуск и Launcher. [Runtime v1](runtime-v1.md) и [библиотека менеджера](../runtime/README.md) проверяются на общих примерах и тестовых процессах. [Маятник](../simulation/README.md) запускается из Desktop при наличии окружения Linux. Таблица описывает условия завершения этапов, включая поставку и восстановление.
 
@@ -337,36 +368,7 @@ flowchart LR
 
 **Контроль на каждом этапе.** [#109](https://github.com/Hazernit/operator-complex-python/issues/109) действует после каждого значимого блока, объединения зависимых PR и перед выпуском. QG-01…06 охватывают этапы 0.5…1.0. Владельцы компонентов предоставляют результаты на точном SHA, независимый QA повторяет проверки, Team Lead принимает решение. Прохождение Runtime не закрывает остальные требования проекта. Для выпуска нужны все обязательные строки, отсутствие блокирующих дефектов и решение Team Lead.
 
-**Ответственность.** Frontend ведёт UI Desktop, Launcher и Web, Backend — API и форматы данных, направление симуляции — проверку среды и ресурсов, DevOps — сборки и установку. Дмитрий (@Hazernit) координирует архитектуру и приёмку. Таблица сохраняет исходные номера RT для сверки требований. После объединения задач запуск и восстановление ведутся в [#105](https://github.com/Hazernit/operator-complex-python/issues/105), проверка среды в [#50](https://github.com/Hazernit/operator-complex-python/issues/50), визуальная приёмка в [#55](https://github.com/Hazernit/operator-complex-python/issues/55), проверка поставки в [#107](https://github.com/Hazernit/operator-complex-python/issues/107). Текущие назначения указаны в GitHub.
-
-<a id="flight-camera"></a>
-
-### ПД № 4 · учебный полёт, камеры и реальная платформа
-
-[План и очередь задач #174](https://github.com/Hazernit/operator-complex-python/issues/174) · [Активный пул команды](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Aactive%22) · [Проект ADR-117](ADR-117-virtual-acceptance.md)
-
-**Порядок старта на 20.12.2026.** В Todo по меткам команды входят координация [#174](https://github.com/Hazernit/operator-complex-python/issues/174) и подготовка решения [#175](https://github.com/Hazernit/operator-complex-python/issues/175). Остальные 11 задач остаются в Backlog. Wisysr описывает границы занятия, Ssonamy проверяет модель, Hazernit принимает решение. Разработка и испытания на оборудовании требуют отдельного согласования. Актуальные назначения и статусы ведём в GitHub Issues.
-
-**Первый показ в 0.7.** Студент открывает занятие из Desktop, проверяет пульт, взлетает, переключается между видом с борта и внешней камерой, садится и начинает новую попытку. До оформления «Гавани» нужно проверить управляемость и задержку на простой площадке. Если готовность ядра или компьютера не подтверждена, переносим занятие и продолжаем обязательную приёмку.
-
-| Этап | Результат | Ответственный | Приоритет | Что нужно получить |
-| :---: | --- | --- | :---: | --- |
-| 0.6 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175) Границы занятия и критерии полёта | Wisysr | P1 | Схема сеанса и решение Team Lead |
-| 0.6 | [#177](https://github.com/Hazernit/operator-complex-python/issues/177) Панель видео и состояния потоков | Daniil-Ver-S | P1 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175), тестовые кадры |
-| 0.7 | [#176](https://github.com/Hazernit/operator-complex-python/issues/176) USB-пульт и резервный ввод | nefrvpene | P2 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175), допуск к USB |
-| 0.7 | [#178](https://github.com/Hazernit/operator-complex-python/issues/178) Динамическая модель Gazebo | Ssonamy | P2 | [#175](https://github.com/Hazernit/operator-complex-python/issues/175), проверенная среда [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
-| 0.7 | [#179](https://github.com/Hazernit/operator-complex-python/issues/179) FPV и внешняя камера | Wisysr | P2 | [#177](https://github.com/Hazernit/operator-complex-python/issues/177), [#178](https://github.com/Hazernit/operator-complex-python/issues/178), единое время модели и камеры |
-| 0.7 | [#180](https://github.com/Hazernit/operator-complex-python/issues/180) Первый свободный полёт в Desktop | Daniil-Ver-S | P2 | [#176](https://github.com/Hazernit/operator-complex-python/issues/176), [#179](https://github.com/Hazernit/operator-complex-python/issues/179), совместимость с [#104](https://github.com/Hazernit/operator-complex-python/issues/104) и [#105](https://github.com/Hazernit/operator-complex-python/issues/105) |
-| 0.8 | [#181](https://github.com/Hazernit/operator-complex-python/issues/181) Полигон и облёт «Гавани» | Wisysr | P2 | [#180](https://github.com/Hazernit/operator-complex-python/issues/180), проверенная задержка на простой площадке |
-| 0.8 | [#182](https://github.com/Hazernit/operator-complex-python/issues/182) История попыток и разбор | Daniil-Ver-S | P2 | [#180](https://github.com/Hazernit/operator-complex-python/issues/180), [#181](https://github.com/Hazernit/operator-complex-python/issues/181), события маршрута и идентификаторы попыток |
-| 0.8 | [#184](https://github.com/Hazernit/operator-complex-python/issues/184) Физическая камера на стенде | notorious-b-i-g | P2 | [#177](https://github.com/Hazernit/operator-complex-python/issues/177), паспорт источника и допуск |
-| 0.8 | [#185](https://github.com/Hazernit/operator-complex-python/issues/185) Сопоставление источников и телеметрия | nefrvpene | P1 | [#116](https://github.com/Hazernit/operator-complex-python/issues/116), [#117](https://github.com/Hazernit/operator-complex-python/issues/117), [#118](https://github.com/Hazernit/operator-complex-python/issues/118), цифровые доказательства и разрешение на стенд |
-| 1.0 | [#183](https://github.com/Hazernit/operator-complex-python/issues/183) Независимая проверка на трёх ОС | notorious-b-i-g | P2 | [#181](https://github.com/Hazernit/operator-complex-python/issues/181), [#182](https://github.com/Hazernit/operator-complex-python/issues/182), протоколы для [#107](https://github.com/Hazernit/operator-complex-python/issues/107) и [#109](https://github.com/Hazernit/operator-complex-python/issues/109) |
-| 1.0 | [#186](https://github.com/Hazernit/operator-complex-python/issues/186) Приёмка задания на реальной платформе | Hazernit | P1 | [#185](https://github.com/Hazernit/operator-complex-python/issues/185), допуск на конкретное задание и протокол завершения |
-
-**Как распределена работа.** После [#175](https://github.com/Hazernit/operator-complex-python/issues/175) ввод, просмотр и динамику можно готовить параллельно. Работы Desktop идут по очереди от панели к полёту и разбору. Проверка видео на стенде зависит от просмотра, полигон для неё не нужен. В 0.9 проверяем восстановление после потери ввода и кадра, повторяем сценарии на доступных ОС и фиксируем пробелы перед 1.0.
-
-**Обязательная приёмка ПД.** Для [#185](https://github.com/Hazernit/operator-complex-python/issues/185) цель 0.8 — сопоставить форматы и подготовить паспорт цифровой пары. Закрыть задачу можно только по результатам реального обмена. Для [#186](https://github.com/Hazernit/operator-complex-python/issues/186) нужны подтверждённая сквозная проверка трёх цифровых типов, согласованный сценарий и безопасное завершение на одной реальной платформе. Приоритет этих работ выше оформления полигона. Видео факультативно. Пульт действует только в выбранном виртуальном занятии. Отдельная диагностика [#173](https://github.com/Hazernit/operator-complex-python/issues/173) не блокирует первый полёт.
+**Ответственность.** Frontend ведёт UI Desktop, Launcher и Web, Backend — API и форматы данных, направление симуляции — проверку среды и ресурсов, DevOps — сборки и установку. Дмитрий (@Hazernit) координирует архитектуру и приёмку. Текущие назначения по открытым задачам приведены [в начале дорожной карты](#как-пользоваться-страницей).
 
 <a id="roles"></a>
 
@@ -377,7 +379,7 @@ flowchart LR
 | [Дмитрий / @Hazernit](https://github.com/Hazernit) | Team Lead | Backend, Architect, DevOps, Release Engineer | [Backend](#direction-2) · [Installer](#direction-6) · [DevOps](#direction-7) · [Управление](#direction-8) |
 | [Даниил / @Daniil-Ver-S](https://github.com/Daniil-Ver-S) | Frontend Developer | Desktop, Web, C#/.NET Developer | [Frontend](#direction-1) |
 | [Матвей / @nefrvpene](https://github.com/nefrvpene) | Software Developer | C++, демонстрационные компоненты | [Адаптеры](#direction-3) |
-| [@Wisysr](https://github.com/Wisysr) | Robotics Simulation Engineer | Виртуальная камера, полигон и границы занятия | [Учебный полёт](#flight-camera) |
+| [@Wisysr](https://github.com/Wisysr) | Robotics Simulation Engineer | Учебное моделирование · [открытые задачи](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3AWisysr) | [Учебный полёт](#flight-camera) |
 | [@Ssonamy](https://github.com/Ssonamy) | Simulation Developer | Учебная среда, Gazebo, ROS 2 | [Симуляция](#direction-4) |
 | [@notorious-b-i-g](https://github.com/notorious-b-i-g) | Research | Исследование технологий и совместимости | [Симуляция](#direction-4) |
 | [Арсений / @Arslange](https://github.com/Arslange) | Временно не участвует | Задачи перераспределены, роль сохранена в истории команды | [QA](#direction-5) |
