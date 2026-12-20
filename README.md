@@ -91,7 +91,7 @@
 | --- | --- | --- |
 | [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631828881) | Desktop dev releases | В работе |
 | [145e8b8](https://github.com/Hazernit/operator-complex-python/actions/runs/50631985150) | Linux source launcher | Успешно |
-| [145e8b8](https://github.com/Hazernit/operator-complex-python/actions/runs/50631985140) | Python tests | В очереди |
+| [145e8b8](https://github.com/Hazernit/operator-complex-python/actions/runs/50631985140) | Python tests | В работе |
 | [5c6fca6](https://github.com/Hazernit/operator-complex-python/actions/runs/50631506105) | Web Playwright | Успешно |
 
 ## Открытые PR · 6
