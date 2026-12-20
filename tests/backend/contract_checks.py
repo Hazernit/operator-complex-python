@@ -1,6 +1,7 @@
 """Отдельный прогон с JSON Schema и примерами из #1, см. backend/README.md."""
 
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from backend.vehicles.models import (
 from contracts.training_v1_adapters import (
     from_dashboard_vehicle, from_route_v1, from_sensor_recording, from_session_v1, to_dashboard_vehicle,
 )
-from contracts.training_v1_validation import read_dataset, read_document
+from contracts.training_v1_validation import main as training_intake_main, read_dataset, read_document
 from operator_stub.models import Point
 from operator_stub.recorded_mission import MissionDraft
 from operator_stub.recorded_playback import PlaybackEvent, PlaybackStatus
@@ -315,6 +316,55 @@ def test_training_v1_validates_adapted_legacy_data(training_schema):
 
 def training_example(name):
     return next(case["document"] for case in TRAINING_CASES if case["name"] == name)
+
+
+@pytest.mark.parametrize("line_end", [b"", b"\n", b"\r\n"])
+def test_training_intake_reports_hash_and_links_without_confirming_acceptance(tmp_path, capsys, line_end):
+    mission = training_example("mission-completed")
+    event = training_example("event-system-warning") | {
+        "platform_id": mission["platform_id"],
+        "mission_id": mission["mission_id"],
+    }
+    state = training_example("state-disconnected")
+    raw = b"\r\n".join(json.dumps(doc).encode() for doc in (event, mission, state)) + line_end
+    path = tmp_path / "synthetic.jsonl"
+    path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+
+    assert training_intake_main([str(path), "--expected-sha256", digest.upper()]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "scope": "structure-and-references", "acceptance": "not_confirmed", "valid": True,
+        "sha256": digest, "dataset_id": "lesson-export", "records": 3,
+        "records_by_type": {"event": 1, "mission": 1, "state": 1},
+    }
+    assert path.read_bytes() == raw
+
+
+def test_training_intake_rejects_mismatched_hash_before_reading_documents(tmp_path, capsys):
+    path = tmp_path / "synthetic.jsonl"
+    path.write_bytes(b"intentionally invalid JSON")
+    assert training_intake_main([str(path), "--expected-sha256", "0" * 64]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["error"] == "export SHA-256 differs from the expected value"
+    assert report["valid"] is False
+    assert report["acceptance"] == "not_confirmed"
+
+
+@pytest.mark.parametrize(("fixture_name", "expected_error"), [
+    (None, "export is empty"),
+    ("telemetry-numeric-string", "record 1: $.speed_mps"),
+    ("mission-completed", "record 1: $.platform_id: unknown platform"),
+])
+def test_training_intake_rejects_empty_or_incomplete_synthetic_input(tmp_path, capsys, fixture_name, expected_error):
+    raw = b"" if fixture_name is None else json.dumps(training_example(fixture_name)).encode()
+    path = tmp_path / "synthetic.jsonl"
+    path.write_bytes(raw)
+    assert training_intake_main([str(path)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["valid"] is False
+    assert report["acceptance"] == "not_confirmed"
+    assert report["error"].startswith(expected_error)
+    assert report["sha256"] == hashlib.sha256(raw).hexdigest()
 
 
 @pytest.mark.parametrize("case", TRAINING_CASES, ids=lambda case: case["name"])
