@@ -8,6 +8,7 @@
 
 20.12.2026 · [RFC #191](https://github.com/Hazernit/operator-complex-python/issues/191) · [исходный срез 2e34eb0](https://github.com/Hazernit/operator-complex-python/commit/2e34eb0c981a435d9d317f31e0c989dd7a1d1828) · [обсуждение изменений](https://github.com/Hazernit/operator-complex-python/pulls?q=is%3Apr+191+in%3Abody). Отдельное предложение для рассмотрения в 0.6. Историческая опись A–C ниже сохранена.
 
+- [Ревью на 649cf37 и план](ROUTE_REVIEW.md), [проверка БЭК](experiments/route-review/USV_PROBE.md), [два плана и одна запись](experiments/route-review/README.md#replay), [PR #193](https://github.com/Hazernit/operator-complex-python/pull/193).
 - [Исследование](ROUTE_DECISION_RESEARCH.md), [проект ADR-191](../../ADR-191-route-decision.md), [аудит кода](ROUTE_CODE_AUDIT.md), [распределение ответственности и схемы](ROUTE_ARCHITECTURE.md).
 - [Сравнение технологий](ROUTE_TECHNOLOGIES.md), [30 контрольных сценариев](ROUTE_SCENARIOS.md), [повтор вычислений](experiments/route-review/README.md), [результат](experiments/route-review/result.json), [пример истории](experiments/route-review/decision-example.json).
 - [Макет Khokhloma для открытия локально](route-review.html), [вид карты](../../presentations/research/media/route-ground.png), [профиль высоты](../../presentations/research/media/route-air.png), [два кадра и выступление для #86](../../presentations/research/ROUTE_DECISIONS.md).

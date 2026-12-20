@@ -112,6 +112,8 @@ internal sealed class RuntimePreparation(
         var python = Version.TryParse(Field("python"), out var pythonVersion) && pythonVersion.Major == 3;
         var gl = fields.GetValueOrDefault("gl", Field("glx"));
         var hasGl = Version.TryParse(gl, out var glVersion);
+        // Compare the API version only. The driver suffix in 3.3.0 is not a newer API.
+        var supportedGl = hasGl && (glVersion!.Major > 3 || (glVersion.Major == 3 && glVersion.Minor > 3));
         var components = Has("ros") && simulation && sdf && Has("transport");
         var report = new StringBuilder();
         void Line(bool ok, string description) => report.AppendLine((ok ? "✓  " : "•  ") + description);
@@ -123,7 +125,7 @@ internal sealed class RuntimePreparation(
         Line(Has("transport"), "Gazebo Transport 13 и сообщения 10" + (Has("transport") ? "" : " · проверьте модули Python"));
         Line(Has("bridge"), "Дополнительный транспорт ROS 2" + (Has("bridge") ? " · мост и Fast DDS" : " · мост не подтверждён"));
         Line(Has("display"), Has("display") ? "Графический сеанс" : "Войдите в графический сеанс Ubuntu");
-        Line(hasGl && glVersion! > new Version(3, 3), "OpenGL " + (hasGl ? gl : "не подтверждён") +
+        Line(supportedGl, "OpenGL " + (hasGl ? gl : "не подтверждён") +
             (Has("software") ? " · программная отрисовка" : "") + " · для Ogre 2 нужна версия выше 3.3");
         EnvironmentReport Issue(string heading, string help) => new(heading, report + "\n" + help);
         if (platform == EnvironmentKind.Mac)
@@ -155,7 +157,7 @@ internal sealed class RuntimePreparation(
             return new("Подготовить Simulation", report + "\n" + plan.Description, Action: PreparationAction.Install, ApprovalKey: plan.Key);
         }
         if (!Has("display")) return Issue("Дисплей недоступен", "Откройте приложение из графического сеанса Ubuntu или выберите Desktop.");
-        var confirm = !hasGl || glVersion! <= new Version(3, 3);
+        var confirm = !supportedGl;
         return new(confirm ? "Нужно проверить графику" : "Основные компоненты найдены", report +
             (confirm ? "\nПроверьте драйвер и glxinfo -B. Можно попробовать запуск. Реальная готовность определяется по первому кадру." :
                 "\nГотовность занятия подтвердит первый кадр датчиков. Для Desktop внешние службы не требуются."), true, ConfirmGraphics: confirm);

@@ -50,6 +50,10 @@ class ReviewExample(unittest.TestCase):
 
     def test_example_integrity_only(self):
         example = json.loads((HERE / "decision-example.json").read_text())
+        self.assertEqual(example["origin"], "synthetic")
+        self.assertEqual(example["prepared_variant"], example["events"][2]["draft"])
+        self.assertEqual(example["source_event"], example["events"][0]["evidence"])
+        self.assertEqual({e["t_sim_s"] for e in example["events"]}, {10})
         self.assertEqual([e["n"] for e in example["events"]], list(range(1, 7)))
         self.assertEqual(example["assignment"]["ordered_targets"], ["A", "B", "C"])
         self.assertEqual(example["events"][2]["ordered_targets"], ["A", "B2", "C"])

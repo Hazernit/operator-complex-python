@@ -1,4 +1,9 @@
 {
+  "example_version": 2,
+  "origin": "synthetic",
+  "review_session": "illustration-1",
+  "source_event": "sample-20",
+  "prepared_variant": "r2",
   "illustration": "Fictional review, separate from mixed-route.txt. No command payload.",
   "source": "recording",
   "recording": "lesson-demo-7",
