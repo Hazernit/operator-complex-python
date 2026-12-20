@@ -1,6 +1,7 @@
 """Reproduce the local TurtleBot3 Waffle lesson from nav2_minimal_tb3_sim 1.0.1."""
 
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import math
 import os
@@ -66,6 +67,21 @@ def stop_simulation(process):
         process.wait()
 
 
+@contextmanager
+def launch(command):
+    """Each service has its own process group and closes before returning a recording."""
+    guarded = ["/usr/bin/setpriv", "--pdeathsig", "KILL", "--", "/bin/sh", "-c",
+               'test "$PPID" = "$1" || exit 125\nshift\nexec "$@"',
+               "tb3-lesson", str(os.getpid()), *command]
+    with subprocess.Popen(guarded, start_new_session=True, stdin=subprocess.DEVNULL) as process:
+        try:
+            yield process
+        finally:
+            stop_simulation(process)
+        if process.returncode:
+            raise RuntimeError(f"{command[0]} завершился с кодом {process.returncode}.")
+
+
 def probe(path):
     from gz.msgs10.imu_pb2 import IMU
     from gz.msgs10.laserscan_pb2 import LaserScan
@@ -91,7 +107,7 @@ def probe(path):
         if not node.subscribe(schema, topic, callback(topic, valid)):
             raise RuntimeError(f"Ошибка подписки на {topic}.")
     command = ["gz", "sim", "--force-version", "8", "-r", "-s", "--headless-rendering", path]
-    with subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL) as process:
+    with launch(command) as process:
         try:
             deadline = monotonic() + 40
             while pending := [topic for topic, event in received.items() if not event.is_set()]:
@@ -100,11 +116,8 @@ def probe(path):
                 received[pending[0]].wait(0.2)
             print("Получены данные Gazebo: /odom, /imu, /scan.", flush=True)
         finally:
-            stop_simulation(process)
             for topic in received:
                 node.unsubscribe(topic)
-        if process.returncode:
-            raise RuntimeError(f"Gazebo завершился с кодом {process.returncode}.")
 
 
 def main():
@@ -112,7 +125,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="сверить файлы и SDF без запуска")
     mode.add_argument("--probe", action="store_true", help="проверить датчики без окна, нужен EGL")
+    mode.add_argument("--record", type=Path, metavar="FILE", help="сохранить выборку ROS 2 в новый JSON")
     args = parser.parse_args()
+    if args.record is not None and os.path.lexists(args.record):
+        raise RuntimeError("Выберите новое имя записи, существующий файл не заменяется.")
     if os.environ.get("ROS_DISTRO") != "jazzy":
         raise RuntimeError("Выполните source /opt/ros/jazzy/setup.bash.")
     from ament_index_python.packages import get_package_share_directory
@@ -123,24 +139,36 @@ def main():
         GZ_SIM_RESOURCE_PATH=f"{share / 'models'}:{share.parent}", SDF_PATH=str(share / "models"),
     )
     os.environ.pop("GZ_RELAY", None)
+    print("GZ_PARTITION", os.environ["GZ_PARTITION"], flush=True)
     with tempfile.TemporaryDirectory(prefix="operator-tb3-") as work:
         path = Path(work) / "lesson.sdf"
         prepare(share, path)
         if args.probe:
             probe(path)
+        elif args.record is not None:
+            import tb3_recording
+
+            data = tb3_recording.record(path, launch)
+            tb3_recording.save(data, args.record)
+            tb3_recording.report(data)
         elif not args.check:
             command = ["gz", "sim", "--force-version", "8", "-r", path]
-            with subprocess.Popen(command, start_new_session=True) as process:
+            with launch(command) as process:
                 try:
                     process.wait()
                 except KeyboardInterrupt:
-                    stop_simulation(process)
-                if process.returncode:
-                    raise RuntimeError(f"Gazebo завершился с кодом {process.returncode}.")
+                    pass  # launch() shuts down only this lesson's process group.
+
+
+def terminate(signum, frame):
+    raise KeyboardInterrupt
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, terminate)
     try:
         main()
-    except (ImportError, KeyError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except (ImportError, KeyError, OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         sys.exit(f"Урок TurtleBot3 недоступен. {error}")

@@ -4,10 +4,37 @@ from graphlib import CycleError, TopologicalSorter
 import importlib
 from importlib.util import find_spec, resolve_name
 from pathlib import Path
+import subprocess
+import sys
 import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+DESKTOP_ALIASES = {
+    "__main__": "app",
+    **{name: name for name in (
+        "dashboard_fixture", "dashboard_live", "fleet_editor", "fleet_page", "fleet_replay",
+        "gazebo_lesson", "map_widget", "panels", "presentation", "ui", "workspace",
+    )},
+}
+
+# Only these runtime APIs may be used by each Desktop module. There is no
+# blanket exception for new dependencies or imports from unrelated services.
+DESKTOP_RUNTIME = {
+    "app": {"launcher_ready", "models"},
+    "dashboard_fixture": {"dashboard_data", "dashboard_v1", "models"},
+    "dashboard_live": {"dashboard_data", "dashboard_worker"},
+    "fleet_editor": {"model_passports"},
+    "fleet_page": {"fleet_session"},
+    "fleet_replay": {"fleet_session", "lesson_recording"},
+    "gazebo_lesson": {"dashboard_data", "dashboard_v2"},
+    "map_widget": {"sensor_data", "world"},
+    "presentation": {"models"},
+    "ui": {"models", "motion", "playback", "recording_loader", "sensor_data", "service"},
+    "workspace": {"models"},
+}
 
 
 class RuntimeImports(ast.NodeVisitor):
@@ -85,15 +112,64 @@ class ComponentLayoutTests(unittest.TestCase):
         except CycleError as error:
             self.fail("Runtime import cycle: " + " -> ".join(error.args[1]))
 
-    def test_only_compatibility_modules_cross_desktop_boundaries(self):
+    def test_only_declared_desktop_dependencies_cross_the_boundary(self):
         imports = desktop_imports()
         allowed = {("frontend.__main__", "operator_stub.__main__"),
-                   ("operator_stub.design", "frontend.desktop.design"),
-                   ("operator_stub.panels", "frontend.desktop.recordings_panel"),
-                   ("operator_stub.panels", "frontend.desktop.simulation_page")}
+                   ("operator_stub.design", "frontend.desktop.design")}
+        for source, target in DESKTOP_ALIASES.items():
+            allowed.add((f"operator_stub.{source}", "frontend.desktop"))
+            allowed.add((f"operator_stub.{source}", f"frontend.desktop.{target}"))
+        for module, dependencies in DESKTOP_RUNTIME.items():
+            allowed.update((f"frontend.desktop.{module}", f"operator_stub.{dep}") for dep in dependencies)
         cross = {(module, name) for module, names in imports.items() for name in names & imports.keys()
                  if module.split(".", 1)[0] != name.split(".", 1)[0]}
-        self.assertEqual(cross - allowed, set())
+        self.assertEqual(cross, allowed)
+
+    def test_legacy_modules_do_not_reimplement_a_view_or_import_a_service(self):
+        for name in DESKTOP_ALIASES:
+            with self.subTest(module=name):
+                path = ROOT / "operator_stub" / (name + ".py")
+                tree = ast.parse(path.read_text(encoding="utf-8"))
+                self.assertFalse(any(isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                                     for node in ast.walk(tree)))
+                visitor = RuntimeImports("operator_stub")
+                visitor.visit(tree)
+                self.assertEqual(visitor.names, {"sys", "frontend.desktop",
+                                                 "frontend.desktop." + DESKTOP_ALIASES[name]})
+
+    def test_runtime_keeps_workers_but_not_qt_views(self):
+        widgets = {(module, name) for module, dependencies in desktop_imports().items()
+                   if module.startswith("operator_stub.") for name in dependencies
+                   if name.startswith("PySide6.QtWidgets")}
+        self.assertEqual(widgets, set())
+
+    @unittest.skipUnless(find_spec("PySide6"), "PySide6 not installed")
+    def test_both_import_orders_share_one_implementation_in_a_fresh_interpreter(self):
+        probe = """
+from importlib import import_module
+from pathlib import Path
+import sys
+sys.path.insert(0, sys.argv[1])
+for old, new in ALIASES.items():
+    first = 'operator_stub.' + old
+    second = 'frontend.desktop.' + new
+    if sys.argv[2] == 'canonical':
+        first, second = second, first
+    a, b = import_module(first), import_module(second)
+    if a is not b or Path(a.__file__).resolve().parent != Path(sys.argv[1]) / 'frontend/desktop':
+        raise AssertionError((first, second, a, b))
+if import_module('frontend.desktop.ui').OperatorWindow.__module__ != 'frontend.desktop.ui':
+    raise AssertionError('The window must be defined in Desktop')
+if import_module('operator_stub.dashboard_live').LiveSource.__module__ != 'operator_stub.dashboard_worker':
+    raise AssertionError('The network worker must remain in the runtime')
+"""
+        for order in ("canonical", "legacy"):
+            with self.subTest(first=order):
+                result = subprocess.run(
+                    [sys.executable, "-I", "-c", probe.replace("ALIASES", repr(DESKTOP_ALIASES)),
+                     str(ROOT), order], text=True, capture_output=True, timeout=30,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipUnless(find_spec("PySide6"), "PySide6 not installed")
     def test_legacy_qt_design_exports_the_desktop_implementation(self):

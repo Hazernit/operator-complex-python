@@ -1,0 +1,45 @@
+{
+  "snapshot": {
+    "schema_version": 1,
+    "stream_id": "fixed-ugv",
+    "sequence": 0,
+    "vehicles": [
+      {
+        "id": "lesson-ugv",
+        "label": "НРТК",
+        "source": "recording",
+        "observed_at": "2026-12-12T12:00:00Z",
+        "position": {
+          "x_m": 0,
+          "y_m": -3
+        },
+        "heading_deg": 0,
+        "speed_mps": 0,
+        "battery_pct": 76,
+        "link_pct": 0
+      }
+    ]
+  },
+  "updates": [
+    {
+      "schema_version": 1,
+      "type": "vehicle_update",
+      "stream_id": "fixed-ugv",
+      "sequence": 1,
+      "vehicle": {
+        "id": "lesson-ugv",
+        "label": "НРТК",
+        "source": "recording",
+        "observed_at": "2026-12-12T12:00:03Z",
+        "position": {
+          "x_m": 0,
+          "y_m": -2.5
+        },
+        "heading_deg": 5,
+        "speed_mps": 0.5,
+        "battery_pct": 75,
+        "link_pct": 95
+      }
+    }
+  ]
+}
