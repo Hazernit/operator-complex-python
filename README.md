@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 10:20 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 10:21 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -82,10 +82,11 @@
 | [cd2c52f](https://github.com/Hazernit/operator-complex-python/actions/runs/50595428322) | Python tests | Успешно |
 | [00b6ef7](https://github.com/Hazernit/operator-complex-python/actions/runs/50589222912) | Web Playwright | Успешно |
 
-## Открытые PR · 6
+## Открытые PR · 7
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #208](https://github.com/Hazernit/operator-complex-python/pull/208) | Проверять учебный Dashboard из установщиков и обновить Roadmap | Открыт |
 | [PR #207](https://github.com/Hazernit/operator-complex-python/pull/207) | Проверить три учебных источника в штатном Dashboard | Открыт |
 | [PR #206](https://github.com/Hazernit/operator-complex-python/pull/206) | Упаковать вспомогательный API в отдельный Docker-образ | Открыт |
 | [PR #205](https://github.com/Hazernit/operator-complex-python/pull/205) | Отклонять противоречивый повтор учебной записи | Открыт |
