@@ -1,4 +1,4 @@
-"""Standalone Qt WebEngine prototype for the local recordings panel (#41)."""
+"""Restricted Qt WebEngine host for the local recordings panel."""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +8,7 @@ import sys
 
 from PySide6.QtCore import QByteArray, QEvent, QFile, QIODevice, QTimer, QUrl
 from PySide6.QtWebEngineCore import (
+    QWebEngineDownloadRequest,
     QWebEnginePage,
     QWebEngineProfile,
     QWebEngineSettings,
@@ -18,12 +19,13 @@ from PySide6.QtWebEngineCore import (
     QWebEngineUrlSchemeHandler,
 )
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QFileDialog, QWidget
 
 SCHEME = "operator-recordings"
 HOST = "panel"
 ENTRY = "/index.html"
 PANEL_URL = f"{SCHEME}://{HOST}{ENTRY}"
+REPORT_NAME = re.compile(r"report-[a-z0-9-]{1,60}\.json\Z")
 ASSET = re.compile(r"/assets/[A-Za-z0-9._-]+\.(?:js|css|json)\Z")
 CONTENT_TYPES = {
     ".html": QByteArray(b"text/html; charset=utf-8"),
@@ -44,6 +46,18 @@ def register_panel_scheme() -> None:
         scheme.setSyntax(QWebEngineUrlScheme.Syntax.Host)
         scheme.setFlags(QWebEngineUrlScheme.Flag.SecureScheme | QWebEngineUrlScheme.Flag.FetchApiAllowed)
         QWebEngineUrlScheme.registerScheme(scheme)
+
+
+def workspace_scheme_ready() -> bool:
+    return bool(QWebEngineUrlScheme.schemeByName(QByteArray(SCHEME.encode("ascii"))).name())
+
+
+def workspace_url(section: str) -> QUrl:
+    if section not in ("recordings", "overview", "reports", "about"):
+        raise ValueError(f"Unknown recordings section: {section}")
+    url = QUrl(PANEL_URL)
+    url.setFragment(f"desktop/{section}")
+    return url
 
 
 def local_path(url: QUrl) -> str | None:
@@ -109,15 +123,33 @@ class PanelPage(QWebEnginePage):
         return None
 
 
-def create_view(dist: Path, app: QApplication) -> QWebEngineView:
+def save_workspace_report(download: QWebEngineDownloadRequest, view: QWebEngineView) -> None:
+    filename = download.suggestedFileName()
+    if (download.page() is not view.page()
+            or download.url().scheme() != "blob"
+            or not download.url().toString().startswith(f"blob:{SCHEME}://{HOST}/")
+            or download.mimeType() != "application/json"
+            or not REPORT_NAME.fullmatch(filename)):
+        download.cancel()
+        return
+    target, _ = QFileDialog.getSaveFileName(view, "Сохранить отчёт", filename, "JSON (*.json)")
+    if not target:
+        download.cancel()
+        return
+    path = Path(target)
+    download.setDownloadDirectory(str(path.parent))
+    download.setDownloadFileName(path.name)
+    download.accept()
+
+
+def create_view(dist: Path, app: QApplication, *, parent: QWidget | None = None) -> QWebEngineView:
     profile = QWebEngineProfile(app)
     assets = PanelAssets(dist, profile)
     interceptor = LocalOnlyRequests(profile)
     profile.installUrlSchemeHandler(QByteArray(SCHEME.encode("ascii")), assets)
     profile.setUrlRequestInterceptor(interceptor)
-    profile.downloadRequested.connect(lambda download: download.cancel())
 
-    view = QWebEngineView()
+    view = QWebEngineView(parent)
     page = PanelPage(profile, view)
     settings = page.settings()
     for attribute in (
@@ -129,9 +161,13 @@ def create_view(dist: Path, app: QApplication) -> QWebEngineView:
         settings.setAttribute(attribute, False)
     view.setPage(page)
     view.destroyed.connect(profile.deleteLater)
-    view.setWindowTitle("Учебные записи · Operator Complex · Qt WebEngine")
-    view.resize(1280, 900)
-    view.load(QUrl(PANEL_URL))
+    if parent is None:
+        profile.downloadRequested.connect(lambda download: download.cancel())
+        view.setWindowTitle("Учебные записи · Operator Complex · Qt WebEngine")
+        view.resize(1280, 900)
+        view.load(QUrl(PANEL_URL))
+    else:
+        profile.downloadRequested.connect(lambda download: save_workspace_report(download, view))
     return view
 
 

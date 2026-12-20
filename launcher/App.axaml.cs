@@ -22,8 +22,9 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var options = DesktopLaunchOptions.Parse(desktop.Args ?? []);
-            var launch = new DesktopLaunch(options);
-            desktop.MainWindow = CreateMainWindow(new ManifestService(), launchDesktop: launch.StartAsync);
+            var window = CreateMainWindow(new ManifestService());
+            ((MainWindowViewModel)window.DataContext!).Startup.ConfigureProfiles(new ProfileLaunch(options));
+            desktop.MainWindow = window;
         }
 
         base.OnFrameworkInitializationCompleted();

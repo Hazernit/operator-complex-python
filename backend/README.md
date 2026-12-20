@@ -309,3 +309,28 @@ python -m pytest -q tests/backend/test_postgres_vehicle_repository.py
 
 [ADR-001](../docs/ADR-001-component-architecture.md) · [Стек](../docs/TECH_STACK.md) ·
 [Архитектура](../docs/SYSTEM_ARCHITECTURE.md)
+
+## Каталог учебных записей v1
+
+Тот же сервер без PostgreSQL отдаёт метаданные трёх [примеров](../examples/).
+Список совпадает с [автономным каталогом Web](../frontend/web/src/data/demo-recordings.json).
+Его [копия в пакете Backend](demo-recordings.json) проверяется тестом на совпадение
+при каждом изменении. Установка одного пакета не требует исходников другого.
+
+```sh
+curl -i http://127.0.0.1:8000/api/v1/recordings
+curl -i http://127.0.0.1:8000/api/v1/recordings/lidar-room
+```
+
+Первый запрос возвращает объект с полями `schemaVersion` и `recordings`.
+Второй возвращает одну запись.
+
+```json
+{"id":"lidar-room","title":"Сканирование помещения","file":"lidar-room.txt","sensors":["lidar"],"durationSeconds":20,"frameCount":41}
+```
+
+Поиск выполняется по ID, без чтения пути из запроса. Для отсутствующего ID сервер
+возвращает 404, для неверного формата или параметра запроса — 422. Поддерживается
+только чтение. В памяти допускается до 500 описаний, входной JSON ограничен 256 КиБ.
+Состав каталога при создании приложения можно задать через `create_app(recordings=...)`.
+Проверка из корня проекта — `python -m pytest -q tests/backend/test_recordings_api.py`.

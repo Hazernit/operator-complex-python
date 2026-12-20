@@ -22,8 +22,8 @@ flowchart LR
     F["Локальные фикстуры"] --> C
     C --> Q["Учебная таблица Qt"]
     W["React dist + JSON"] --> R["Браузер"]
-    W --> E["Отдельный прототип Qt WebEngine"]
-    E -. "Интеграция #155" .-> D
+    W --> E["Qt WebEngine · История и Аналитика"]
+    D --> E
     D --> G["Провайдер маятника · Linux"]
     G --> Z["Gazebo Harmonic"]
     G --> V["Dashboard v2 · отдельный поток"]
@@ -35,7 +35,7 @@ flowchart LR
 - **Launcher.** После [PR #140](https://github.com/Hazernit/operator-complex-python/pull/140) пользователь может открыть [Launcher](../launcher/App.axaml.cs) без аргументов и нажать «Запустить приложение». [Автопоиск](../launcher/Services/DesktopBundle.cs) использует только штатную раскладку распакованного комплекта для текущей ОС. Явный локальный `--desktop-executable` имеет приоритет, для запуска из исходников передаётся ещё `--desktop-arg` с путём к `main.py`. [Mutex](../launcher/Program.cs) ограничивает интерактивный Launcher одним экземпляром на пользователя. Обычный Desktop удерживает `QLockFile` в локальном профиле до выхода, включая прямой запуск. Занятый профиль даёт код 4 без нового ready. Это ещё не блокировка по идентификатору установки из [#99](https://github.com/Hazernit/operator-complex-python/issues/99).
 - **FastAPI.** [Backend](../backend/README.md) работает на loopback. У Dashboard v1 по умолчанию данные в памяти и новая эпоха при перезапуске. [PostgreSQL](../backend/vehicles/postgres.py) позволяет сохранять поток и историю. Оба транспорта предназначены для чтения. [Реализация WebSocket](../backend/live.py) проверяет тип сообщения и непрерывность курсора, отклоняет записи клиента и освобождает ожидания при отключении.
 - **Dashboard.** [Клиент](../operator_stub/dashboard_v1.py) применяет снимок и последовательные обновления. Пропуск, новая эпоха или `resync_required` требуют нового снимка. `--dashboard-fixture` воспроизводит данные без сети. HTTP, WebSocket и доставку в учебную таблицу связывает [интеграционный тест](DASHBOARD_INTEGRATION_DEMO.md). В основном окне и на карте штатного сетевого источника пока нет.
-- **Web.** [React](../frontend/web/README.md) читает локальные метаданные трёх записей. Доступны просмотр и экспорт отчёта в браузере или в [прототипе Qt WebEngine](../frontend/desktop/README.md). Основное окно сохраняет автономные режимы.
+- **Web.** [React](../frontend/web/README.md) читает локальные метаданные трёх записей. [Встроенная панель](../frontend/desktop/recordings_panel.py) разделяет один WebEngine между историей и аналитикой и сохраняет выбранные фильтры. Экспорт использует диалог сохранения JSON. При отсутствии панели Desktop сохраняет локальные режимы.
 - **Занятие Gazebo.** [Страница маятника](../operator_stub/gazebo_lesson.py) запускает [провайдер](../backend/simulation/pendulum.py) в отдельной группе процессов на Linux. Она получает снимки v2 по HTTP и показывает проекцию X. При выходе из раздела провайдер останавливается. [Проверка](../tests/integration/gazebo_pendulum_smoke.py) также читает кадр WebSocket.
 - **Runtime.** [Менеджер](../runtime/README.md) проверяет план и артефакты, запускает зависимости в согласованном порядке и освобождает ресурсы с подтверждённым владельцем. Его [тестовый хост](../tests/runtime-host/) работает отдельно от штатной пары Launcher и Desktop.
 
@@ -94,7 +94,7 @@ Go, Docker/Compose и учебный Kubernetes остаются отдельн�
 ## Карта репозитория
 
 ```text
-frontend/       # вход Desktop, оформление Qt, Web и прототип WebEngine
+frontend/       # вход Desktop, оформление Qt, Web и встроенные панели
 backend/        # API Dashboard v1/v2, хранилища и провайдер маятника
 contracts/      # Dashboard, Runtime v1 и проект учебных документов
 adapters/       # пока README, действующие модели в operator_stub/adapters/

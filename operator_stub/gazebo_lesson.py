@@ -1,21 +1,25 @@
 """Опциональное занятие Gazebo в основном окне Desktop."""
 
+from collections import deque
 from datetime import datetime, timezone
+from html import escape
 import json
+from math import sqrt
 import os
 from pathlib import Path
 import signal
 import sys
 from time import monotonic
 
-from PySide6.QtCore import QPointF, QProcess, QProcessEnvironment, Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import QPointF, Signal, QProcess, QProcessEnvironment, Qt, QTimer, QUrl
+from PySide6.QtGui import QColor, QPainter, QPen, QRadialGradient, QStandardItem
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkProxy, QNetworkReply, QNetworkRequest
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from .dashboard_data import DashboardStatus
 from .dashboard_v2 import DashboardV2Client
 from .design import COLORS
+from .panels import SceneLayout, WrappingRow
 
 
 class PendulumTrack(QWidget):
@@ -34,26 +38,98 @@ class PendulumTrack(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        center = self.width() / 2
-        half = max(1, center - 30)
-        axis = self.height() / 2
-        painter.setPen(QPen(QColor(COLORS["muted"]), 1.5))
-        painter.drawLine(QPointF(center - half, axis), QPointF(center + half, axis))
-        for mark in (center - half, center, center + half):
-            painter.drawLine(QPointF(mark, axis - 7), QPointF(mark, axis + 7))
-        if self.x_m is not None:
-            x = center + half * max(-1.0, min(1.0, self.x_m))
-            painter.setBrush(QColor(COLORS["accent"]))
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.drawEllipse(QPointF(x, axis), 10, 10)
+        # Geometry in metres from backend/simulation/pendulum.sdf. Only a fresh
+        # Dashboard X sample determines the bob position. No local time stepping.
+        width, height = self.width(), self.height()
+        if self.x_m is None:
+            painter.setPen(QColor(COLORS["muted"]))
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Ожидание координат Gazebo")
+            return
+        scale = min(width / 3.9, height / 3.5)
+        origin = QPointF(width * .5, height * .76)
+
+        def project(x, y, z=0.0):
+            return origin + QPointF((x - .56 * y) * scale, (.17 * x + .32 * y - z) * scale)
+
+        grid = QColor(COLORS["line"])
+        painter.setPen(QPen(grid, 1))
+        for index in range(-5, 6):
+            offset = index * .25
+            painter.drawLine(project(-1.25, offset), project(1.25, offset))
+            painter.drawLine(project(offset, -1.25), project(offset, 1.25))
+        painter.setPen(QPen(QColor(COLORS["control"]), 1.5))
+        painter.drawLine(project(-1, 0), project(1, 0))
+        for x in (-1, 0, 1):
+            tick = project(x, 0)
+            painter.drawLine(tick, tick + QPointF(0, 5))
+            painter.drawText(tick + QPointF(-10, 21), f"{x} м")
+
+        length, radius = 1.3, .16 * scale
+        x = self.x_m
+        if abs(x) > length:
+            return
+        pivot = project(0, 0, 2.4)
+        bob = project(x, 0, 2.4 - sqrt(length ** 2 - x ** 2))
+        shadow = project(x, 0)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(0, 0, 0, 85))
+        painter.drawEllipse(shadow, radius, .29 * radius)
+        painter.setPen(QPen(QColor(COLORS["muted"]), max(2, scale * .04)))
+        painter.drawLine(pivot, bob)
+        painter.setPen(QPen(QColor(COLORS["accent"]), 2))
+        painter.setBrush(QColor(COLORS["surface"]))
+        painter.drawEllipse(pivot, 6, 6)
+        gradient = QRadialGradient(bob, 1.2 * radius, bob - QPointF(.36 * radius, .38 * radius))
+        gradient.setColorAt(0, QColor(COLORS["text"]))
+        gradient.setColorAt(.55, QColor(COLORS["accent"]))
+        gradient.setColorAt(1, QColor(COLORS["accent_soft"]))
+        painter.setBrush(gradient)
+        painter.drawEllipse(bob, radius, radius)
 
 
-class GazeboLessonPage(QWidget):
+class PositionHistory(QWidget):
+    """Signed X coordinates from the last 100 distinct Dashboard samples."""
+
+    def __init__(self):
+        super().__init__()
+        self.samples = deque(maxlen=100)
+        self.cursor = None
+        self.setMinimumHeight(36)
+        self.setAccessibleName("Отклонение груза по оси X, от −1 до +1 м")
+
+    def record(self, cursor, position):
+        if cursor != self.cursor or (position is None and self.samples and self.samples[-1] is not None):
+            self.samples.append(position)
+            self.cursor = cursor
+            self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        mid = self.height() / 2
+        painter.setPen(QPen(QColor(COLORS["line"]), 1))
+        painter.drawLine(QPointF(0, mid), QPointF(self.width(), mid))
+        painter.setPen(QPen(QColor(COLORS["accent"]), 2))
+        previous = None
+        for index, value in enumerate(self.samples):
+            if value is None:
+                previous = None
+                continue
+            x = self.width() * index / max(1, len(self.samples) - 1)
+            point = QPointF(x, mid - (mid - 2) * max(-1, min(1, value)))
+            if previous is not None:
+                painter.drawLine(previous, point)
+            previous = point
+
+
+class GazeboLessonPage(SceneLayout):
+    live_changed = Signal(bool)
     START_TIMEOUT_S = 18
     STOP_TIMEOUT_MS = 3300
+    JOURNAL_LIMIT = 100
 
-    def __init__(self, back, parent=None):
-        super().__init__(parent)
+    def __init__(self, back, parent=None, *, journal=None):
+        super().__init__(parent, journal=journal)
         self._client = DashboardV2Client()
         self._port = None
         self._reply = None
@@ -80,12 +156,15 @@ class GazeboLessonPage(QWidget):
         self._kill_timer.timeout.connect(self._kill_owned_group)
         self._stderr = ""
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(26, 22, 26, 22)
+        self.stage.addWidget(self._label("Схема маятника · X по данным Gazebo", "muted"))
+        self.track = PendulumTrack()
+        self.stage.addWidget(self.track, 1)
+        controls = WrappingRow()
         buttons = QHBoxLayout()
-        back_button = QPushButton("К локальным моделям и записям")
+        buttons.setSpacing(controls.row.spacing())
+        back_button = QPushButton("К моделям и записям")
         back_button.clicked.connect(back)
-        buttons.addWidget(back_button)
+        controls.row.addWidget(back_button, 0, Qt.AlignmentFlag.AlignLeft)
         buttons.addStretch()
         self.launch_button = QPushButton("Запустить маятник", objectName="primary")
         self.launch_button.clicked.connect(self.start)
@@ -94,32 +173,43 @@ class GazeboLessonPage(QWidget):
         self.stop_button.clicked.connect(self.stop)
         self.stop_button.setEnabled(False)
         buttons.addWidget(self.stop_button)
-        layout.addLayout(buttons)
-        layout.addWidget(QLabel("Учебная сцена · Маятник", objectName="heading"))
-        description = QLabel("Наблюдайте, как груз проходит через положение равновесия и меняет направление.")
-        description.setWordWrap(True)
-        layout.addWidget(description)
-        self.status = QLabel("Сцена остановлена", objectName="commandStatus")
-        self.status.setTextFormat(Qt.TextFormat.PlainText)
-        self.status.setWordWrap(True)
-        layout.addWidget(self.status)
-        layout.addWidget(QLabel("Горизонтальное отклонение X · от −1 до +1 м", objectName="muted"))
-        self.track = PendulumTrack()
-        layout.addWidget(self.track, 1)
-        self.reading = QLabel("Показаний пока нет")
-        self.reading.setWordWrap(True)
-        layout.addWidget(self.reading)
+        controls.row.addLayout(buttons, 1)
+        self.stage.addWidget(controls)
+        self.status = self._label("Сцена остановлена", "muted")
+        self.reading = self._label("Показаний пока нет", "sceneValue")
+        self._stream_live = False
+        self.history = PositionHistory()
+        self.telemetry.addWidget(self.status)
+        self.telemetry.addWidget(self.reading)
+        self.telemetry.addWidget(self.history, 1)
+
+    def _record_event(self, kind, message, detail=None):
+        now = datetime.now(timezone.utc)
+        item = QStandardItem(f"{now:%H:%M:%S}  {message}")
+        item.setData(kind, Qt.ItemDataRole.UserRole)
+        item.setToolTip(f"<qt>{escape(detail or message)}</qt>")
+        if self.journal.rowCount() >= self.JOURNAL_LIMIT:
+            self.journal.removeRow(0)
+        self.journal.appendRow(item)
+
+    def _reject_start(self, message):
+        self._show_unavailable(message)
+        self._record_event("error", "Ошибка запуска занятия", message)
+
+    @property
+    def session_active(self):
+        return self._process.state() != QProcess.ProcessState.NotRunning
 
     def start(self):
-        if self._process.state() != QProcess.ProcessState.NotRunning:
+        if self.session_active:
             return
         if sys.platform != "linux":
-            self._show_unavailable("Провайдер этого занятия доступен на Linux.")
+            self._reject_start("Провайдер этого занятия доступен на Linux.")
             return
         configured = os.environ.get("OPERATOR_SIMULATION_PYTHON")
         python = configured or (None if getattr(sys, "frozen", False) else sys.executable)
         if not python or not Path(python).is_absolute() or not Path(python).is_file():
-            self._show_unavailable("Укажите Python с Backend и Gazebo в OPERATOR_SIMULATION_PYTHON.")
+            self._reject_start("Укажите Python с Backend и Gazebo в OPERATOR_SIMULATION_PYTHON.")
             return
 
         env = QProcessEnvironment.systemEnvironment()
@@ -132,6 +222,9 @@ class GazeboLessonPage(QWidget):
         self._process.setProcessEnvironment(env)
         self._client = DashboardV2Client()
         self._port = None
+        self.history.samples.clear()
+        self.history.cursor = None
+        self.history.update()
         self._started_at = monotonic()
         self._ready = self._stopping = False
         self._failure = None
@@ -139,6 +232,7 @@ class GazeboLessonPage(QWidget):
         self.status.setToolTip("")
         self.launch_button.setEnabled(False)
         self.stop_button.setEnabled(True)
+        self._record_event("start", "Запрошен запуск занятия")
         self._show_unavailable("Запуск Gazebo. Ожидание одометрии…")
         self._poller.start()
         self._process.start(python, ["-m", "backend.simulation.pendulum"])
@@ -207,10 +301,19 @@ class GazeboLessonPage(QWidget):
                     "Телеметрия Gazebo устарела." if self._ready else "Ожидание одометрии Gazebo…",
                 )
                 return
+            if not self._stream_live:
+                if self._ready:
+                    self._record_event("recovered", "Телеметрия восстановлена")
+                else:
+                    self._record_event("first_reading", "Первые данные Gazebo")
             self._ready = True
             reading = card.reading
             self.status.setText("Simulation · Gazebo · Dashboard v2")
             self.track.set_position(reading.position.x)
+            self.values["Данные"].setText("Доступны")
+            self.values["Сессия"].setText("Учебная")
+            self._set_live(True)
+            self.history.record(self._client.cursor, reading.position.x)
             received_at = reading.observed_at.strftime("%H:%M:%S.%f")[:-3]
             self.reading.setText(
                 f"X {reading.position.x:+.3f} м   Y {reading.position.y:+.3f} м   "
@@ -219,9 +322,21 @@ class GazeboLessonPage(QWidget):
         finally:
             reply.deleteLater()
 
+    def _set_live(self, live):
+        if self._stream_live != live:
+            self._stream_live = live
+            self.live_changed.emit(live)
+
     def _show_unavailable(self, message):
         self.status.setText(message)
         self.track.set_position(None)
+        self.history.record(None, None)
+        self.values["Данные"].setText("Нет показаний")
+        active = self._process.state() != QProcess.ProcessState.NotRunning
+        if active and not self._stopping and self._stream_live:
+            self._record_event("lost", "Потеря телеметрии", message)
+        self.values["Сессия"].setText("Ожидание" if active else "Остановлена")
+        self._set_live(False)
         self.reading.setText("Нет актуальных показаний")
 
     def _cancel_polling(self):
@@ -232,7 +347,7 @@ class GazeboLessonPage(QWidget):
             reply.deleteLater()
 
     def stop(self):
-        if self._process.state() == QProcess.ProcessState.NotRunning or self._stopping:
+        if not self.session_active or self._stopping:
             return
         self._stopping = True
         self._cancel_polling()
@@ -267,6 +382,10 @@ class GazeboLessonPage(QWidget):
         else:
             message = self._failure or "Учебный провайдер завершился. Проверьте окружение Gazebo и Backend."
         self._show_unavailable(message)
+        if self._stopping and self._failure is None:
+            self._record_event("stopped", "Занятие завершено")
+        else:
+            self._record_event("error", "Ошибка занятия", message)
         self.status.setToolTip(self._stderr.strip())
         self.launch_button.setEnabled(True)
         self.stop_button.setEnabled(False)

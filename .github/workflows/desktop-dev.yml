@@ -83,20 +83,41 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: frontend/web/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/web/package-lock.json
       - name: Linux Qt runtime libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libdbus-1-3 libx11-xcb1 xvfb xauth openbox xdotool imagemagick
+          sudo apt-get install -y libegl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libdbus-1-3 libx11-xcb1 xvfb xauth openbox xdotool imagemagick libnss3 libnspr4 libasound2t64 libgbm1
+      - name: Build the local recordings panel
+        working-directory: frontend/web
+        run: |
+          npm ci
+          npm run build
       - name: Install packaging dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --group release -e .
+          python -m pip install --group release -e ".[webengine]"
           python -m pip check
+      - name: Check recordings inside Desktop
+        shell: bash
+        env:
+          QTWEBENGINE_CHROMIUM_FLAGS: --disable-gpu
+        run: |
+          args=( -m unittest tests.qt_workspace_recordings -v )
+          case "$RUNNER_OS" in
+            Linux) QT_QPA_PLATFORM=xcb xvfb-run -a -s '-screen 0 1600x1000x24' python "${args[@]}" ;;
+            macOS) QT_QPA_PLATFORM=cocoa python "${args[@]}" ;;
+            Windows) python "${args[@]}" ;;
+          esac
       - name: Package desktop runtime
         shell: bash
         run: |
-          python scripts/package_desktop.py --source . --out packages --edition new-interface --tag "$TAG" --source-sha "$SOURCE_SHA"
+          python scripts/package_desktop.py --source . --out packages --edition new-interface --tag "$TAG" --source-sha "$SOURCE_SHA" --with-recordings
       - name: Extract and smoke-test actual distribution
         shell: bash
         run: |
@@ -138,6 +159,14 @@ jobs:
           assert exe.is_file()
           for flag in ("--verify-bundle", "--smoke-test"):
               subprocess.run([str(exe), flag], cwd=target, check=True, timeout=120)
+          command = [str(exe), "--smoke-recordings"]
+          env = {**os.environ, "QTWEBENGINE_CHROMIUM_FLAGS": "--disable-gpu"}
+          if platform == "Linux-x64":
+              env["QT_QPA_PLATFORM"] = "xcb"
+              command = ["xvfb-run", "-a", "-s", "-screen 0 1600x1000x24", *command]
+          elif platform == "macOS-arm64":
+              env["QT_QPA_PLATFORM"] = "cocoa"
+          subprocess.run(command, cwd=target, env=env, check=True, timeout=120)
           if platform == "Windows-x64":
               subprocess.run(["cmd", "/c", f"Start-{app}.bat", "--verify-bundle"], cwd=exe.parent, check=True, timeout=120)
           PY
@@ -181,6 +210,108 @@ jobs:
             packages/OperatorComplex-*.zip
             packages/OperatorComplex-*.tar.gz
             packages/OperatorComplex-*.exe
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  # Installers consume the verified archives from this PR run only. They are never release inputs.
+  native-installers:
+    name: Install and remove ${{ matrix.platform }}
+    if: github.event_name == 'pull_request'
+    needs: [prepare, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: Windows-x64
+          - os: macos-15
+            platform: macOS-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
+      PLATFORM: ${{ matrix.platform }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dev-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
+          path: packages
+      - name: Build native Desktop and Launcher installer
+        run: python scripts/build_native_installer.py build
+      - name: Install, start and remove the native package
+        run: python scripts/build_native_installer.py check
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: installer-qa-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
+          path: |
+            native-qa/*.log
+            native-qa/verified.json
+            native-qa/handoff/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}
+          path: |
+            native-installers/*.exe
+            native-installers/*.dmg
+            native-installers/*.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  # A separate, read-only packaging experiment. The release asset set stays unchanged.
+  linux-deb:
+    name: Ubuntu Desktop DEB
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dev-${{ needs.prepare.outputs.tag }}-Linux-x64
+          path: packages
+      - name: Install packaging and virtual display tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot desktop-file-utils xvfb xauth openbox xdotool imagemagick libegl1 libgl1 libopengl0 libxkbcommon-x11-0 libx11-xcb1 libwayland-egl1 libwayland-cursor0
+      - name: Build from this run's component archives and check installation, handoff and removal
+        run: |
+          (cd packages && sha256sum OperatorComplex-*.tar.gz > SHA256SUMS.txt)
+          python scripts/build_linux_installer.py --packages packages --tag "$TAG" --out ubuntu-deb
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -ec '
+            openbox &
+            manager=$!
+            trap "kill $manager" EXIT
+            python installer/linux/check_deb.py ubuntu-deb/*.deb --handoff qa/handoff
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-deb-${{ needs.prepare.outputs.tag }}
+          path: |
+            ubuntu-deb/*.deb
+            ubuntu-deb/*.deb.sha256
+            qa/handoff/
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

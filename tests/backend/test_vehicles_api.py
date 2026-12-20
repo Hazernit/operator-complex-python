@@ -159,7 +159,7 @@ async def test_openapi_declares_the_snapshot_and_errors():
     async with client_for() as client:
         spec = (await client.get("/openapi.json")).json()
         assert (await client.get("/docs")).status_code == 200
-    assert list(spec["paths"]) == [PATH]
+    assert list(spec["paths"]) == [PATH, "/api/v1/recordings", "/api/v1/recordings/{recording_id}"]
     assert list(spec["paths"][PATH]) == ["get"]
     operation = spec["paths"][PATH]["get"]
     assert not operation.get("parameters")
