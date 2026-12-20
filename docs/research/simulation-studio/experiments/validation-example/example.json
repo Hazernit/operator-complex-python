@@ -1,0 +1,1186 @@
+{
+  "scope": "synthetic-only, uniform 10 Hz grid, illustrative tolerances",
+  "limits": {
+    "min_coverage": 0.95,
+    "max_consecutive_misses": 1,
+    "max_distance_m": 0.06,
+    "max_course_error_deg": 3.0
+  },
+  "window_ms": 10,
+  "step_ms": 100,
+  "reference": [
+    {
+      "t_ms": 0,
+      "x_m": 0.0,
+      "y_m": 1.0,
+      "course_deg": 359
+    },
+    {
+      "t_ms": 100,
+      "x_m": 0.1,
+      "y_m": 1.025,
+      "course_deg": 1
+    },
+    {
+      "t_ms": 200,
+      "x_m": 0.2,
+      "y_m": 1.05,
+      "course_deg": 3
+    },
+    {
+      "t_ms": 300,
+      "x_m": 0.30000000000000004,
+      "y_m": 1.075,
+      "course_deg": 5
+    },
+    {
+      "t_ms": 400,
+      "x_m": 0.4,
+      "y_m": 1.1,
+      "course_deg": 7
+    },
+    {
+      "t_ms": 500,
+      "x_m": 0.5,
+      "y_m": 1.125,
+      "course_deg": 9
+    },
+    {
+      "t_ms": 600,
+      "x_m": 0.6000000000000001,
+      "y_m": 1.15,
+      "course_deg": 11
+    },
+    {
+      "t_ms": 700,
+      "x_m": 0.7000000000000001,
+      "y_m": 1.175,
+      "course_deg": 13
+    },
+    {
+      "t_ms": 800,
+      "x_m": 0.8,
+      "y_m": 1.2,
+      "course_deg": 15
+    },
+    {
+      "t_ms": 900,
+      "x_m": 0.9,
+      "y_m": 1.225,
+      "course_deg": 17
+    },
+    {
+      "t_ms": 1000,
+      "x_m": 1.0,
+      "y_m": 1.25,
+      "course_deg": 19
+    },
+    {
+      "t_ms": 1100,
+      "x_m": 1.1,
+      "y_m": 1.275,
+      "course_deg": 21
+    },
+    {
+      "t_ms": 1200,
+      "x_m": 1.2000000000000002,
+      "y_m": 1.3,
+      "course_deg": 23
+    },
+    {
+      "t_ms": 1300,
+      "x_m": 1.3,
+      "y_m": 1.325,
+      "course_deg": 25
+    },
+    {
+      "t_ms": 1400,
+      "x_m": 1.4000000000000001,
+      "y_m": 1.35,
+      "course_deg": 27
+    },
+    {
+      "t_ms": 1500,
+      "x_m": 1.5,
+      "y_m": 1.375,
+      "course_deg": 29
+    },
+    {
+      "t_ms": 1600,
+      "x_m": 1.6,
+      "y_m": 1.4,
+      "course_deg": 31
+    },
+    {
+      "t_ms": 1700,
+      "x_m": 1.7000000000000002,
+      "y_m": 1.425,
+      "course_deg": 33
+    },
+    {
+      "t_ms": 1800,
+      "x_m": 1.8,
+      "y_m": 1.45,
+      "course_deg": 35
+    },
+    {
+      "t_ms": 1900,
+      "x_m": 1.9000000000000001,
+      "y_m": 1.475,
+      "course_deg": 37
+    },
+    {
+      "t_ms": 2000,
+      "x_m": 2.0,
+      "y_m": 1.5,
+      "course_deg": 39
+    }
+  ],
+  "cases": {
+    "clean": {
+      "in": {
+        "samples": [
+          {
+            "t_ms": 37,
+            "x_m": 0.0,
+            "y_m": 1.0,
+            "course_deg": 359
+          },
+          {
+            "t_ms": 140,
+            "x_m": 0.1,
+            "y_m": 1.025,
+            "course_deg": 1
+          },
+          {
+            "t_ms": 243,
+            "x_m": 0.2,
+            "y_m": 1.05,
+            "course_deg": 3
+          },
+          {
+            "t_ms": 337,
+            "x_m": 0.30000000000000004,
+            "y_m": 1.075,
+            "course_deg": 5
+          },
+          {
+            "t_ms": 440,
+            "x_m": 0.4,
+            "y_m": 1.1,
+            "course_deg": 7
+          },
+          {
+            "t_ms": 543,
+            "x_m": 0.5,
+            "y_m": 1.125,
+            "course_deg": 9
+          },
+          {
+            "t_ms": 637,
+            "x_m": 0.6000000000000001,
+            "y_m": 1.15,
+            "course_deg": 11
+          },
+          {
+            "t_ms": 740,
+            "x_m": 0.7000000000000001,
+            "y_m": 1.175,
+            "course_deg": 13
+          },
+          {
+            "t_ms": 843,
+            "x_m": 0.8,
+            "y_m": 1.2,
+            "course_deg": 15
+          },
+          {
+            "t_ms": 937,
+            "x_m": 0.9,
+            "y_m": 1.225,
+            "course_deg": 17
+          },
+          {
+            "t_ms": 1040,
+            "x_m": 1.0,
+            "y_m": 1.25,
+            "course_deg": 19
+          },
+          {
+            "t_ms": 1143,
+            "x_m": 1.1,
+            "y_m": 1.275,
+            "course_deg": 21
+          },
+          {
+            "t_ms": 1237,
+            "x_m": 1.2000000000000002,
+            "y_m": 1.3,
+            "course_deg": 23
+          },
+          {
+            "t_ms": 1340,
+            "x_m": 1.3,
+            "y_m": 1.325,
+            "course_deg": 25
+          },
+          {
+            "t_ms": 1443,
+            "x_m": 1.4000000000000001,
+            "y_m": 1.35,
+            "course_deg": 27
+          },
+          {
+            "t_ms": 1537,
+            "x_m": 1.5,
+            "y_m": 1.375,
+            "course_deg": 29
+          },
+          {
+            "t_ms": 1640,
+            "x_m": 1.6,
+            "y_m": 1.4,
+            "course_deg": 31
+          },
+          {
+            "t_ms": 1743,
+            "x_m": 1.7000000000000002,
+            "y_m": 1.425,
+            "course_deg": 33
+          },
+          {
+            "t_ms": 1837,
+            "x_m": 1.8,
+            "y_m": 1.45,
+            "course_deg": 35
+          },
+          {
+            "t_ms": 1940,
+            "x_m": 1.9000000000000001,
+            "y_m": 1.475,
+            "course_deg": 37
+          },
+          {
+            "t_ms": 2043,
+            "x_m": 2.0,
+            "y_m": 1.5,
+            "course_deg": 39
+          }
+        ],
+        "attempt": "fixture-A",
+        "object_id": "point-A",
+        "origin": "synthetic",
+        "frame": "local-xy-m",
+        "clock_offset_ms": 40
+      },
+      "result": {
+        "outcome": "within_demo_limits",
+        "violations": [],
+        "sufficient_coverage": true,
+        "expected": 21,
+        "observed": 21,
+        "matched": 21,
+        "unmatched_observed": 0,
+        "coverage": 1.0,
+        "longest_gap_samples": 0,
+        "missing_reference_ms": [],
+        "distance_rmse_m": 0.0,
+        "distance_median_m": 0.0,
+        "distance_max_m": 0.0,
+        "course_max_deg": 0
+      }
+    },
+    "small_bias": {
+      "in": {
+        "samples": [
+          {
+            "t_ms": 37,
+            "x_m": 0.03,
+            "y_m": 1.04,
+            "course_deg": 1
+          },
+          {
+            "t_ms": 140,
+            "x_m": 0.13,
+            "y_m": 1.065,
+            "course_deg": 3
+          },
+          {
+            "t_ms": 243,
+            "x_m": 0.23,
+            "y_m": 1.09,
+            "course_deg": 5
+          },
+          {
+            "t_ms": 337,
+            "x_m": 0.33000000000000007,
+            "y_m": 1.115,
+            "course_deg": 7
+          },
+          {
+            "t_ms": 440,
+            "x_m": 0.43000000000000005,
+            "y_m": 1.1400000000000001,
+            "course_deg": 9
+          },
+          {
+            "t_ms": 543,
+            "x_m": 0.53,
+            "y_m": 1.165,
+            "course_deg": 11
+          },
+          {
+            "t_ms": 637,
+            "x_m": 0.6300000000000001,
+            "y_m": 1.19,
+            "course_deg": 13
+          },
+          {
+            "t_ms": 740,
+            "x_m": 0.7300000000000001,
+            "y_m": 1.215,
+            "course_deg": 15
+          },
+          {
+            "t_ms": 843,
+            "x_m": 0.8300000000000001,
+            "y_m": 1.24,
+            "course_deg": 17
+          },
+          {
+            "t_ms": 937,
+            "x_m": 0.93,
+            "y_m": 1.2650000000000001,
+            "course_deg": 19
+          },
+          {
+            "t_ms": 1040,
+            "x_m": 1.03,
+            "y_m": 1.29,
+            "course_deg": 21
+          },
+          {
+            "t_ms": 1143,
+            "x_m": 1.1300000000000001,
+            "y_m": 1.315,
+            "course_deg": 23
+          },
+          {
+            "t_ms": 1237,
+            "x_m": 1.2300000000000002,
+            "y_m": 1.34,
+            "course_deg": 25
+          },
+          {
+            "t_ms": 1340,
+            "x_m": 1.33,
+            "y_m": 1.365,
+            "course_deg": 27
+          },
+          {
+            "t_ms": 1443,
+            "x_m": 1.4300000000000002,
+            "y_m": 1.3900000000000001,
+            "course_deg": 29
+          },
+          {
+            "t_ms": 1537,
+            "x_m": 1.53,
+            "y_m": 1.415,
+            "course_deg": 31
+          },
+          {
+            "t_ms": 1640,
+            "x_m": 1.6300000000000001,
+            "y_m": 1.44,
+            "course_deg": 33
+          },
+          {
+            "t_ms": 1743,
+            "x_m": 1.7300000000000002,
+            "y_m": 1.465,
+            "course_deg": 35
+          },
+          {
+            "t_ms": 1837,
+            "x_m": 1.83,
+            "y_m": 1.49,
+            "course_deg": 37
+          },
+          {
+            "t_ms": 1940,
+            "x_m": 1.9300000000000002,
+            "y_m": 1.5150000000000001,
+            "course_deg": 39
+          },
+          {
+            "t_ms": 2043,
+            "x_m": 2.03,
+            "y_m": 1.54,
+            "course_deg": 41
+          }
+        ],
+        "attempt": "fixture-A",
+        "object_id": "point-A",
+        "origin": "synthetic",
+        "frame": "local-xy-m",
+        "clock_offset_ms": 40
+      },
+      "result": {
+        "outcome": "within_demo_limits",
+        "violations": [],
+        "sufficient_coverage": true,
+        "expected": 21,
+        "observed": 21,
+        "matched": 21,
+        "unmatched_observed": 0,
+        "coverage": 1.0,
+        "longest_gap_samples": 0,
+        "missing_reference_ms": [],
+        "distance_rmse_m": 0.05,
+        "distance_median_m": 0.05,
+        "distance_max_m": 0.05,
+        "course_max_deg": 2
+      }
+    },
+    "swapped_axes": {
+      "in": {
+        "samples": [
+          {
+            "t_ms": 37,
+            "x_m": 1.0,
+            "y_m": 0.0,
+            "course_deg": 359
+          },
+          {
+            "t_ms": 140,
+            "x_m": 1.025,
+            "y_m": 0.1,
+            "course_deg": 1
+          },
+          {
+            "t_ms": 243,
+            "x_m": 1.05,
+            "y_m": 0.2,
+            "course_deg": 3
+          },
+          {
+            "t_ms": 337,
+            "x_m": 1.075,
+            "y_m": 0.30000000000000004,
+            "course_deg": 5
+          },
+          {
+            "t_ms": 440,
+            "x_m": 1.1,
+            "y_m": 0.4,
+            "course_deg": 7
+          },
+          {
+            "t_ms": 543,
+            "x_m": 1.125,
+            "y_m": 0.5,
+            "course_deg": 9
+          },
+          {
+            "t_ms": 637,
+            "x_m": 1.15,
+            "y_m": 0.6000000000000001,
+            "course_deg": 11
+          },
+          {
+            "t_ms": 740,
+            "x_m": 1.175,
+            "y_m": 0.7000000000000001,
+            "course_deg": 13
+          },
+          {
+            "t_ms": 843,
+            "x_m": 1.2,
+            "y_m": 0.8,
+            "course_deg": 15
+          },
+          {
+            "t_ms": 937,
+            "x_m": 1.225,
+            "y_m": 0.9,
+            "course_deg": 17
+          },
+          {
+            "t_ms": 1040,
+            "x_m": 1.25,
+            "y_m": 1.0,
+            "course_deg": 19
+          },
+          {
+            "t_ms": 1143,
+            "x_m": 1.275,
+            "y_m": 1.1,
+            "course_deg": 21
+          },
+          {
+            "t_ms": 1237,
+            "x_m": 1.3,
+            "y_m": 1.2000000000000002,
+            "course_deg": 23
+          },
+          {
+            "t_ms": 1340,
+            "x_m": 1.325,
+            "y_m": 1.3,
+            "course_deg": 25
+          },
+          {
+            "t_ms": 1443,
+            "x_m": 1.35,
+            "y_m": 1.4000000000000001,
+            "course_deg": 27
+          },
+          {
+            "t_ms": 1537,
+            "x_m": 1.375,
+            "y_m": 1.5,
+            "course_deg": 29
+          },
+          {
+            "t_ms": 1640,
+            "x_m": 1.4,
+            "y_m": 1.6,
+            "course_deg": 31
+          },
+          {
+            "t_ms": 1743,
+            "x_m": 1.425,
+            "y_m": 1.7000000000000002,
+            "course_deg": 33
+          },
+          {
+            "t_ms": 1837,
+            "x_m": 1.45,
+            "y_m": 1.8,
+            "course_deg": 35
+          },
+          {
+            "t_ms": 1940,
+            "x_m": 1.475,
+            "y_m": 1.9000000000000001,
+            "course_deg": 37
+          },
+          {
+            "t_ms": 2043,
+            "x_m": 1.5,
+            "y_m": 2.0,
+            "course_deg": 39
+          }
+        ],
+        "attempt": "fixture-A",
+        "object_id": "point-A",
+        "origin": "synthetic",
+        "frame": "local-xy-m",
+        "clock_offset_ms": 40
+      },
+      "result": {
+        "outcome": "mismatch",
+        "violations": [
+          "distance"
+        ],
+        "sufficient_coverage": true,
+        "expected": 21,
+        "observed": 21,
+        "matched": 21,
+        "unmatched_observed": 0,
+        "coverage": 1.0,
+        "longest_gap_samples": 0,
+        "missing_reference_ms": [],
+        "distance_rmse_m": 0.733144,
+        "distance_median_m": 0.565685,
+        "distance_max_m": 1.414214,
+        "course_max_deg": 0
+      }
+    },
+    "missing_middle": {
+      "in": {
+        "samples": [
+          {
+            "t_ms": 37,
+            "x_m": 0.0,
+            "y_m": 1.0,
+            "course_deg": 359
+          },
+          {
+            "t_ms": 140,
+            "x_m": 0.1,
+            "y_m": 1.025,
+            "course_deg": 1
+          },
+          {
+            "t_ms": 243,
+            "x_m": 0.2,
+            "y_m": 1.05,
+            "course_deg": 3
+          },
+          {
+            "t_ms": 337,
+            "x_m": 0.30000000000000004,
+            "y_m": 1.075,
+            "course_deg": 5
+          },
+          {
+            "t_ms": 440,
+            "x_m": 0.4,
+            "y_m": 1.1,
+            "course_deg": 7
+          },
+          {
+            "t_ms": 543,
+            "x_m": 0.5,
+            "y_m": 1.125,
+            "course_deg": 9
+          },
+          {
+            "t_ms": 637,
+            "x_m": 0.6000000000000001,
+            "y_m": 1.15,
+            "course_deg": 11
+          },
+          {
+            "t_ms": 740,
+            "x_m": 0.7000000000000001,
+            "y_m": 1.175,
+            "course_deg": 13
+          },
+          {
+            "t_ms": 1340,
+            "x_m": 1.3,
+            "y_m": 1.325,
+            "course_deg": 25
+          },
+          {
+            "t_ms": 1443,
+            "x_m": 1.4000000000000001,
+            "y_m": 1.35,
+            "course_deg": 27
+          },
+          {
+            "t_ms": 1537,
+            "x_m": 1.5,
+            "y_m": 1.375,
+            "course_deg": 29
+          },
+          {
+            "t_ms": 1640,
+            "x_m": 1.6,
+            "y_m": 1.4,
+            "course_deg": 31
+          },
+          {
+            "t_ms": 1743,
+            "x_m": 1.7000000000000002,
+            "y_m": 1.425,
+            "course_deg": 33
+          },
+          {
+            "t_ms": 1837,
+            "x_m": 1.8,
+            "y_m": 1.45,
+            "course_deg": 35
+          },
+          {
+            "t_ms": 1940,
+            "x_m": 1.9000000000000001,
+            "y_m": 1.475,
+            "course_deg": 37
+          },
+          {
+            "t_ms": 2043,
+            "x_m": 2.0,
+            "y_m": 1.5,
+            "course_deg": 39
+          }
+        ],
+        "attempt": "fixture-A",
+        "object_id": "point-A",
+        "origin": "synthetic",
+        "frame": "local-xy-m",
+        "clock_offset_ms": 40
+      },
+      "result": {
+        "outcome": "insufficient",
+        "violations": [],
+        "sufficient_coverage": false,
+        "expected": 21,
+        "observed": 16,
+        "matched": 16,
+        "unmatched_observed": 0,
+        "coverage": 0.761905,
+        "longest_gap_samples": 5,
+        "missing_reference_ms": [
+          800,
+          900,
+          1000,
+          1100,
+          1200
+        ],
+        "distance_rmse_m": 0.0,
+        "distance_median_m": 0.0,
+        "distance_max_m": 0.0,
+        "course_max_deg": 0
+      }
+    },
+    "wrong_clock": {
+      "in": {
+        "samples": [
+          {
+            "t_ms": 37,
+            "x_m": 0.0,
+            "y_m": 1.0,
+            "course_deg": 359
+          },
+          {
+            "t_ms": 140,
+            "x_m": 0.1,
+            "y_m": 1.025,
+            "course_deg": 1
+          },
+          {
+            "t_ms": 243,
+            "x_m": 0.2,
+            "y_m": 1.05,
+            "course_deg": 3
+          },
+          {
+            "t_ms": 337,
+            "x_m": 0.30000000000000004,
+            "y_m": 1.075,
+            "course_deg": 5
+          },
+          {
+            "t_ms": 440,
+            "x_m": 0.4,
+            "y_m": 1.1,
+            "course_deg": 7
+          },
+          {
+            "t_ms": 543,
+            "x_m": 0.5,
+            "y_m": 1.125,
+            "course_deg": 9
+          },
+          {
+            "t_ms": 637,
+            "x_m": 0.6000000000000001,
+            "y_m": 1.15,
+            "course_deg": 11
+          },
+          {
+            "t_ms": 740,
+            "x_m": 0.7000000000000001,
+            "y_m": 1.175,
+            "course_deg": 13
+          },
+          {
+            "t_ms": 843,
+            "x_m": 0.8,
+            "y_m": 1.2,
+            "course_deg": 15
+          },
+          {
+            "t_ms": 937,
+            "x_m": 0.9,
+            "y_m": 1.225,
+            "course_deg": 17
+          },
+          {
+            "t_ms": 1040,
+            "x_m": 1.0,
+            "y_m": 1.25,
+            "course_deg": 19
+          },
+          {
+            "t_ms": 1143,
+            "x_m": 1.1,
+            "y_m": 1.275,
+            "course_deg": 21
+          },
+          {
+            "t_ms": 1237,
+            "x_m": 1.2000000000000002,
+            "y_m": 1.3,
+            "course_deg": 23
+          },
+          {
+            "t_ms": 1340,
+            "x_m": 1.3,
+            "y_m": 1.325,
+            "course_deg": 25
+          },
+          {
+            "t_ms": 1443,
+            "x_m": 1.4000000000000001,
+            "y_m": 1.35,
+            "course_deg": 27
+          },
+          {
+            "t_ms": 1537,
+            "x_m": 1.5,
+            "y_m": 1.375,
+            "course_deg": 29
+          },
+          {
+            "t_ms": 1640,
+            "x_m": 1.6,
+            "y_m": 1.4,
+            "course_deg": 31
+          },
+          {
+            "t_ms": 1743,
+            "x_m": 1.7000000000000002,
+            "y_m": 1.425,
+            "course_deg": 33
+          },
+          {
+            "t_ms": 1837,
+            "x_m": 1.8,
+            "y_m": 1.45,
+            "course_deg": 35
+          },
+          {
+            "t_ms": 1940,
+            "x_m": 1.9000000000000001,
+            "y_m": 1.475,
+            "course_deg": 37
+          },
+          {
+            "t_ms": 2043,
+            "x_m": 2.0,
+            "y_m": 1.5,
+            "course_deg": 39
+          }
+        ],
+        "attempt": "fixture-A",
+        "object_id": "point-A",
+        "origin": "synthetic",
+        "frame": "local-xy-m",
+        "clock_offset_ms": 0
+      },
+      "result": {
+        "outcome": "insufficient",
+        "violations": [],
+        "sufficient_coverage": false,
+        "expected": 21,
+        "observed": 21,
+        "matched": 0,
+        "unmatched_observed": 21,
+        "coverage": 0.0,
+        "longest_gap_samples": 21,
+        "missing_reference_ms": [
+          0,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          1000,
+          1100,
+          1200,
+          1300,
+          1400,
+          1500,
+          1600,
+          1700,
+          1800,
+          1900,
+          2000
+        ],
+        "distance_rmse_m": null,
+        "distance_median_m": null,
+        "distance_max_m": null,
+        "course_max_deg": null
+      }
+    },
+    "other_attempt": {
+      "in": {
+        "samples": [
+          {
+            "t_ms": 37,
+            "x_m": 0.0,
+            "y_m": 1.0,
+            "course_deg": 359
+          },
+          {
+            "t_ms": 140,
+            "x_m": 0.1,
+            "y_m": 1.025,
+            "course_deg": 1
+          },
+          {
+            "t_ms": 243,
+            "x_m": 0.2,
+            "y_m": 1.05,
+            "course_deg": 3
+          },
+          {
+            "t_ms": 337,
+            "x_m": 0.30000000000000004,
+            "y_m": 1.075,
+            "course_deg": 5
+          },
+          {
+            "t_ms": 440,
+            "x_m": 0.4,
+            "y_m": 1.1,
+            "course_deg": 7
+          },
+          {
+            "t_ms": 543,
+            "x_m": 0.5,
+            "y_m": 1.125,
+            "course_deg": 9
+          },
+          {
+            "t_ms": 637,
+            "x_m": 0.6000000000000001,
+            "y_m": 1.15,
+            "course_deg": 11
+          },
+          {
+            "t_ms": 740,
+            "x_m": 0.7000000000000001,
+            "y_m": 1.175,
+            "course_deg": 13
+          },
+          {
+            "t_ms": 843,
+            "x_m": 0.8,
+            "y_m": 1.2,
+            "course_deg": 15
+          },
+          {
+            "t_ms": 937,
+            "x_m": 0.9,
+            "y_m": 1.225,
+            "course_deg": 17
+          },
+          {
+            "t_ms": 1040,
+            "x_m": 1.0,
+            "y_m": 1.25,
+            "course_deg": 19
+          },
+          {
+            "t_ms": 1143,
+            "x_m": 1.1,
+            "y_m": 1.275,
+            "course_deg": 21
+          },
+          {
+            "t_ms": 1237,
+            "x_m": 1.2000000000000002,
+            "y_m": 1.3,
+            "course_deg": 23
+          },
+          {
+            "t_ms": 1340,
+            "x_m": 1.3,
+            "y_m": 1.325,
+            "course_deg": 25
+          },
+          {
+            "t_ms": 1443,
+            "x_m": 1.4000000000000001,
+            "y_m": 1.35,
+            "course_deg": 27
+          },
+          {
+            "t_ms": 1537,
+            "x_m": 1.5,
+            "y_m": 1.375,
+            "course_deg": 29
+          },
+          {
+            "t_ms": 1640,
+            "x_m": 1.6,
+            "y_m": 1.4,
+            "course_deg": 31
+          },
+          {
+            "t_ms": 1743,
+            "x_m": 1.7000000000000002,
+            "y_m": 1.425,
+            "course_deg": 33
+          },
+          {
+            "t_ms": 1837,
+            "x_m": 1.8,
+            "y_m": 1.45,
+            "course_deg": 35
+          },
+          {
+            "t_ms": 1940,
+            "x_m": 1.9000000000000001,
+            "y_m": 1.475,
+            "course_deg": 37
+          },
+          {
+            "t_ms": 2043,
+            "x_m": 2.0,
+            "y_m": 1.5,
+            "course_deg": 39
+          }
+        ],
+        "attempt": "fixture-B",
+        "object_id": "point-A",
+        "origin": "synthetic",
+        "frame": "local-xy-m",
+        "clock_offset_ms": 40
+      },
+      "result": {
+        "outcome": "invalid_context"
+      }
+    },
+    "replay": {
+      "in": {
+        "samples": [
+          {
+            "t_ms": 37,
+            "x_m": 0.0,
+            "y_m": 1.0,
+            "course_deg": 359
+          },
+          {
+            "t_ms": 140,
+            "x_m": 0.1,
+            "y_m": 1.025,
+            "course_deg": 1
+          },
+          {
+            "t_ms": 243,
+            "x_m": 0.2,
+            "y_m": 1.05,
+            "course_deg": 3
+          },
+          {
+            "t_ms": 337,
+            "x_m": 0.30000000000000004,
+            "y_m": 1.075,
+            "course_deg": 5
+          },
+          {
+            "t_ms": 440,
+            "x_m": 0.4,
+            "y_m": 1.1,
+            "course_deg": 7
+          },
+          {
+            "t_ms": 543,
+            "x_m": 0.5,
+            "y_m": 1.125,
+            "course_deg": 9
+          },
+          {
+            "t_ms": 637,
+            "x_m": 0.6000000000000001,
+            "y_m": 1.15,
+            "course_deg": 11
+          },
+          {
+            "t_ms": 740,
+            "x_m": 0.7000000000000001,
+            "y_m": 1.175,
+            "course_deg": 13
+          },
+          {
+            "t_ms": 843,
+            "x_m": 0.8,
+            "y_m": 1.2,
+            "course_deg": 15
+          },
+          {
+            "t_ms": 937,
+            "x_m": 0.9,
+            "y_m": 1.225,
+            "course_deg": 17
+          },
+          {
+            "t_ms": 1040,
+            "x_m": 1.0,
+            "y_m": 1.25,
+            "course_deg": 19
+          },
+          {
+            "t_ms": 1143,
+            "x_m": 1.1,
+            "y_m": 1.275,
+            "course_deg": 21
+          },
+          {
+            "t_ms": 1237,
+            "x_m": 1.2000000000000002,
+            "y_m": 1.3,
+            "course_deg": 23
+          },
+          {
+            "t_ms": 1340,
+            "x_m": 1.3,
+            "y_m": 1.325,
+            "course_deg": 25
+          },
+          {
+            "t_ms": 1443,
+            "x_m": 1.4000000000000001,
+            "y_m": 1.35,
+            "course_deg": 27
+          },
+          {
+            "t_ms": 1537,
+            "x_m": 1.5,
+            "y_m": 1.375,
+            "course_deg": 29
+          },
+          {
+            "t_ms": 1640,
+            "x_m": 1.6,
+            "y_m": 1.4,
+            "course_deg": 31
+          },
+          {
+            "t_ms": 1743,
+            "x_m": 1.7000000000000002,
+            "y_m": 1.425,
+            "course_deg": 33
+          },
+          {
+            "t_ms": 1837,
+            "x_m": 1.8,
+            "y_m": 1.45,
+            "course_deg": 35
+          },
+          {
+            "t_ms": 1940,
+            "x_m": 1.9000000000000001,
+            "y_m": 1.475,
+            "course_deg": 37
+          },
+          {
+            "t_ms": 2043,
+            "x_m": 2.0,
+            "y_m": 1.5,
+            "course_deg": 39
+          }
+        ],
+        "attempt": "fixture-A",
+        "object_id": "point-A",
+        "origin": "recording",
+        "frame": "local-xy-m",
+        "clock_offset_ms": 40
+      },
+      "result": {
+        "outcome": "invalid_context"
+      }
+    }
+  }
+}

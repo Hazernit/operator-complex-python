@@ -4,6 +4,8 @@
 
 [Решение ADR-001](ADR-001-component-architecture.md) · [Матрица готовности и CI](COMPONENT_READINESS.md) · [Критический путь](TEAM_ROADMAP.md#runtime-path) · [Стек](TECH_STACK.md)
 
+[Исследование Simulation Studio](research/simulation-studio/README.md) · [Проект ADR-115](ADR-115-simulation-studio.md) · [Проверки физики, графики и повторяемости](research/simulation-studio/BENCHMARK_RESULTS.md). Материалы для ревью не меняют принятые границы компонентов.
+
 ## Реализованные связи
 
 Схема учитывает изменения после [исходного аудита](COMPONENT_READINESS.md). Пунктиром выделен обмен через тестовый драйвер.

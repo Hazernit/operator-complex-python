@@ -1,0 +1,5 @@
+max RK refinement delta 1.0880185641326534e-14
+gz 4 10 {'step_ms': 4.0, 'points': 46.0, 'rmse_mm': 2.8045331, 'max_mm': 4.1994684, 'first_s': 2.2039496, 'rtf': 0.9999992, 'exit': 0.0}
+gz 2 10 {'step_ms': 2.0, 'points': 46.0, 'rmse_mm': 1.3985611, 'max_mm': 2.098457, 'first_s': 2.2088952, 'rtf': 1.0000001, 'exit': 0.0}
+mj 4 10 {'step_ms': 4.0, 'points': 46.0, 'rmse_mm': 2.8045331, 'max_mm': 4.1994684, 'setup_ms': 0.7963395, 'loop_ms': 1.962686}
+mj 2 10 {'step_ms': 2.0, 'points': 46.0, 'rmse_mm': 1.3985611, 'max_mm': 2.098457, 'setup_ms': 0.8680365, 'loop_ms': 4.0636295}
