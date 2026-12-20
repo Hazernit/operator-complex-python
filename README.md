@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 10:11 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 10:13 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -81,10 +81,12 @@
 | [3ec76b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50593885842) | Python tests | Успешно |
 | [00b6ef7](https://github.com/Hazernit/operator-complex-python/actions/runs/50589222912) | Web Playwright | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 7
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #207](https://github.com/Hazernit/operator-complex-python/pull/207) | Проверить три учебных источника в штатном Dashboard | Открыт |
+| [PR #206](https://github.com/Hazernit/operator-complex-python/pull/206) | Упаковать вспомогательный API в отдельный Docker-образ | Открыт |
 | [PR #205](https://github.com/Hazernit/operator-complex-python/pull/205) | Отклонять противоречивый повтор учебной записи | Открыт |
 | [PR #204](https://github.com/Hazernit/operator-complex-python/pull/204) | Добавить учебный анализ записи на C&#43;&#43;17 | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
