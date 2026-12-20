@@ -40,7 +40,7 @@ def contract(tag, sha, target):
     require(re.fullmatch(r"[a-f0-9]{40}", sha) and tag.endswith("." + sha[:12]),
             "Source SHA does not match the DEV tag")
     data = read_json(CONTRACT)
-    require(data["component"] == "installer" and data["distribution"] == "pull-request-artifact"
+    require(data["component"] == "installer" and data["distribution"] == "verified-dev-installer"
             and release.VERSION.fullmatch(data["version"]), "Invalid installer identity")
     require(set(data["targets"]) == {WINDOWS, MAC} and target in data["targets"], "Invalid installer target")
     spec = data["targets"][target]

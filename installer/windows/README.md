@@ -1,5 +1,7 @@
 # Установка Operator Complex на Windows x64
 
+Если в [DEV-выпуске](https://github.com/Hazernit/operator-complex-python/releases) есть Setup.exe, скачайте его целиком и сверьте хеш с одноимённой строкой в `SHA256SUMS.txt`. Сборка для PR доступна через Actions. Файлы разных тегов не объединяйте.
+
 Для учебной работы с локальными моделями и записями достаточно одного файла Setup.exe. В комплект входят Launcher, Desktop, Python, Qt, WebEngine и среда .NET. Не нужны команды BAT, отдельная установка SDK или загрузка компонентов при установке.
 
 1. В [Desktop dev releases](https://github.com/Hazernit/operator-complex-python/actions/workflows/desktop-dev.yml) выберите проверяемый PR и нужный SHA. В списке артефактов найдите `installer-<тег>-Windows-x64`. Распакуйте ZIP в новую папку. GitHub может запросить вход.
@@ -21,6 +23,6 @@ Start-Process .\OperatorComplexNewInterface\OperatorComplexNewInterface.exe -Arg
 
 ## Как проверяется пакет
 
-Ветка PR в [workflow](../../.github/workflows/desktop-dev.yml) использует [Inno Setup 6 из образа Windows 2022](https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md). [Отдельный контракт установщиков](../../scripts/native_installer/release.component.json) не входит в перечень автоматически публикуемых Release. Тег включает версию Desktop, UTC, номер запуска, попытку и префикс SHA. Версия установщика задаётся отдельно. Проверка сверяет полный SHA, версии обоих компонентов, архитектуру PE и ресурсы.
+Ветка PR в [workflow](../../.github/workflows/desktop-dev.yml) использует [Inno Setup 6 из образа Windows 2022](https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md). [Отдельный контракт установщиков](../../scripts/native_installer/release.component.json) определяет имена файлов для PR и DEV из main. Тег включает версию Desktop, UTC, номер запуска, попытку и префикс SHA. Версия установщика задаётся отдельно. Проверка сверяет полный SHA, версии обоих компонентов, архитектуру PE и ресурсы.
 
 Нативное испытание требует одноразового профиля Windows. Сценарий откажется работать при наличии одноимённых ярлыков или регистрации. Он выполняет [тихую установку](https://jrsoftware.org/ishelp/topic_setupcmdline.htm), повторную установку, проверку обоих приложений и панели записей, проверку ярлыков и открытие окна через меню «Пуск». Затем он закрывает окно, удаляет комплект и проверяет сохранность контрольной записи. Автоматический запуск в интерактивном мастере проверяется вручную. Результат конкретной сборки подтверждают завершившийся job, файл `verified.json` и журналы в артефакте `installer-qa-<тег>-Windows-x64`. Проверка на Windows Server не заменяет установку на чистой пользовательской Windows 11.

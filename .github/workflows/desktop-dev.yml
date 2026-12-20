@@ -19,6 +19,7 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
       sha: ${{ steps.meta.outputs.sha }}
       assets: ${{ steps.contract.outputs.assets }}
+      installers: ${{ steps.installers.outputs.names }}
       dotnet_sdk: ${{ steps.contract.outputs.dotnet_sdk }}
     steps:
       - uses: actions/checkout@v5
@@ -53,6 +54,22 @@ jobs:
         env:
           TAG: ${{ steps.meta.outputs.tag }}
         run: python scripts/release_preflight.py --tag "$TAG" --github-output "$GITHUB_OUTPUT"
+
+      - name: Pin native installer names to the same tag and commit
+        id: installers
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          SOURCE_SHA: ${{ steps.meta.outputs.sha }}
+        run: |
+          python - <<'PYTHON'
+          import json, os
+          from scripts.build_native_installer import MAC, WINDOWS, contract
+          tag, sha = os.environ["TAG"], os.environ["SOURCE_SHA"]
+          names = [contract(tag, sha, target)["entry"].name for target in (WINDOWS, MAC)]
+          names.append(f"OperatorComplex-{tag}-desktop-installer-Linux-x64.deb")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("names=" + json.dumps(names), file=out)
+          PYTHON
 
   build:
     needs: prepare
@@ -214,10 +231,9 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-  # Installers consume the verified archives from this PR run only. They are never release inputs.
+  # Both PR and main must install and remove this run's exact component pair.
   native-installers:
     name: Install and remove ${{ matrix.platform }}
-    if: github.event_name == 'pull_request'
     needs: [prepare, build]
     strategy:
       fail-fast: false
@@ -271,7 +287,7 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-  # A separate, read-only packaging experiment. The release asset set stays unchanged.
+  # The DEB is built once, tested, then passed unchanged to the release job.
   linux-deb:
     name: Ubuntu Desktop DEB
     needs: [prepare, build]
@@ -307,18 +323,25 @@ jobs:
           '
       - uses: actions/upload-artifact@v4
         with:
-          name: ubuntu-deb-${{ needs.prepare.outputs.tag }}
+          name: installer-${{ needs.prepare.outputs.tag }}-Linux-x64
           path: |
             ubuntu-deb/*.deb
             ubuntu-deb/*.deb.sha256
-            qa/handoff/
           if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: installer-qa-${{ needs.prepare.outputs.tag }}-Linux-x64
+          path: qa/handoff/
+          if-no-files-found: ignore
           retention-days: 7
           compression-level: 0
 
   publish:
     if: github.event_name == 'workflow_run'
-    needs: [prepare, build]
+    needs: [prepare, build, native-installers, linux-deb]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -328,11 +351,17 @@ jobs:
       SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
       TEST_RUN_URL: ${{ github.event.workflow_run.html_url }}
       EXPECTED_ASSETS: ${{ needs.prepare.outputs.assets }}
+      EXPECTED_INSTALLERS: ${{ needs.prepare.outputs.installers }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           pattern: dev-${{ needs.prepare.outputs.tag }}-*
           path: release-files
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-${{ needs.prepare.outputs.tag }}-*
+          path: delivery
           merge-multiple: true
       - name: Check exact artifact set and generate SHA256
         run: |
@@ -341,7 +370,26 @@ jobs:
           from pathlib import Path
           root = Path("release-files")
           expected = set(json.loads(os.environ["EXPECTED_ASSETS"]))
-          assert {p.name for p in root.iterdir()} == expected
+          installers = set(json.loads(os.environ["EXPECTED_INSTALLERS"]))
+          stage = Path("delivery")
+          def check(folder, names):
+              entries = list(folder.iterdir())
+              if ({p.name for p in entries} != names or
+                      any(p.is_symlink() or not p.is_file() or not p.stat().st_size for p in entries)):
+                  raise SystemExit(f"Unexpected or missing release files in {folder}")
+          if len(installers) != 3 or installers & expected:
+              raise SystemExit("Require three distinct native packages")
+          check(root, expected)
+          check(stage, installers | {name + ".sha256" for name in installers})
+          for name in installers:
+              path = stage / name
+              with path.open("rb") as f:
+                  digest = hashlib.file_digest(f, "sha256").hexdigest()
+              if (stage / (name + ".sha256")).read_bytes() != f"{digest}  {name}\n".encode("ascii"):
+                  raise SystemExit(f"Native SHA-256 mismatch: {name}")
+          for name in installers:
+              (stage / name).rename(root / name)
+          expected |= installers
           lines = []
           for name in sorted(expected):
               with (root / name).open("rb") as f:
@@ -356,15 +404,22 @@ jobs:
             exit 1
           fi
           cat > RELEASE_NOTES.md <<EOF
-          Автоматическая DEV-сборка desktop runtime из main.
-          Commit: $SOURCE_SHA
-          Python tests: $TEST_RUN_URL
-          CI: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          Operator Complex DEV · проверенная учебная сборка из main
+          Commit $SOURCE_SHA
+          Python tests $TEST_RUN_URL
+          CI https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 
-          Python runtime: Windows x64, macOS Apple Silicon и Linux x64 (Ubuntu 24.04). Дополнительные компоненты публикуются только при наличии рабочего контракта и проверенной сборки.
-          Распакуйте весь архив; Linux: запустите OperatorComplexNewInterface из папки.
-          Проверены запуск и ресурсы извлечённых пакетов. SHA256SUMS.txt содержит контрольные суммы.
-          Экспериментальная сборка локальной симуляции; не стабильный релиз и не управление реальными платформами.
-          Windows без Authenticode, macOS ad-hoc без notarization.
+          Скачайте один установщик и SHA256SUMS.txt. Сверьте SHA-256 до запуска.
+          * Windows x64 — Setup.exe, установка для текущего пользователя.
+          * macOS Apple Silicon — DMG, перенесите Operator Complex.app в «Программы».
+          * Ubuntu 24.04 x64 — DEB, откройте через системный установщик пакетов.
+
+          Запустите Operator Complex через ярлык. Профиль Desktop работает локально.
+          Для Simulation на Ubuntu нужны ROS 2 Jazzy, Gazebo Harmonic и ros_gz с графическим сеансом.
+          Установку Simulation на Windows и macOS этот выпуск не подтверждает.
+          Переносимые архивы компонентов также доступны ниже. Версии компонентов независимы.
+          Windows без Authenticode, macOS ad hoc без нотарификации. Не отключайте защиту ОС.
+          Инструкции https://github.com/$GITHUB_REPOSITORY/tree/$SOURCE_SHA/installer
+          Только локальная учебная среда. Физические платформы не подключаются.
           EOF
           gh release create "$TAG" release-files/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false --title "Operator Complex $TAG" --notes-file RELEASE_NOTES.md
