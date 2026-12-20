@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 06:43 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 06:51 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -71,15 +71,14 @@
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575307407) | Desktop dev releases | Ошибка |
-| [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575039978) | Linux source launcher | Успешно |
-| [2030c24](https://github.com/Hazernit/operator-complex-python/actions/runs/50575039953) | Python tests | Успешно |
+| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731441) | Linux source launcher | В очереди |
+| [2e34eb0](https://github.com/Hazernit/operator-complex-python/actions/runs/50577731509) | Python tests | В работе |
 | [b1ee3b5](https://github.com/Hazernit/operator-complex-python/actions/runs/50572286368) | Web Playwright | Успешно |
 
-## Открытые PR · 2
+## Открытые PR · 1
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
 | [PR #189](https://github.com/Hazernit/operator-complex-python/pull/189) | ПД &#8470; 4 — добавить в дорожную карту полёт с пультом, камеры и приёмку платформы | Открыт |
-| [PR #188](https://github.com/Hazernit/operator-complex-python/pull/188) | Архив исследований Simulation Studio A–C: навигация, инвентаризация и резервирование | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
