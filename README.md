@@ -7,10 +7,11 @@
 
 [Отчёт команды (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/team.xlsx?download=1) · [Распределение задач (Excel)](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/tasks.xlsx?download=1)
 
-## Принято в main · 51
+## Принято в main · 52
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; профили трёх ОС, испытания Webots и Gazebo, ADR-115 и материалы защиты | 20.12  05:33 |
 | [PR #171](https://github.com/Hazernit/operator-complex-python/pull/171) | Включить проверенные Setup.exe, DMG и DEB в DEV из main | 20.12  05:30 |
 | [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | 20.12  05:30 |
 | [PR #168](https://github.com/Hazernit/operator-complex-python/pull/168) | Объединить Desktop, Launcher, учебную гавань Gazebo и установщики трёх ОС | 20.12  05:08 |
@@ -67,15 +68,13 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [25d553b](https://github.com/Hazernit/operator-complex-python/actions/runs/50570928089) | Desktop dev releases | В работе |
-| [25d553b](https://github.com/Hazernit/operator-complex-python/actions/runs/50570750336) | Linux source launcher | Успешно |
-| [25d553b](https://github.com/Hazernit/operator-complex-python/actions/runs/50570750274) | Python tests | В работе |
+| [84f3653](https://github.com/Hazernit/operator-complex-python/actions/runs/50570982622) | Desktop dev releases | В работе |
+| [84f3653](https://github.com/Hazernit/operator-complex-python/actions/runs/50570984916) | Linux source launcher | В работе |
+| [84f3653](https://github.com/Hazernit/operator-complex-python/actions/runs/50570984905) | Python tests | В работе |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | Успешно |
 
-## Открытые PR · 1
+## Открытые PR · 0
 
-| Ссылка | Изменение или проверка | Время (МСК) или статус |
-| --- | --- | --- |
-| [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; профили трёх ОС, испытания Webots и Gazebo, ADR-115 и материалы защиты | Открыт |
+Открытых PR в main нет.
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
