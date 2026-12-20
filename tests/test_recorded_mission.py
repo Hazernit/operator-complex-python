@@ -113,13 +113,24 @@ class RecordedMissionTests(unittest.TestCase):
 
     def test_duplicate_and_earlier_observations_do_not_extend_the_recording(self):
         updates = self.lesson["updates"]
-        repeated = self.lesson | {"updates": [updates[0], *updates, updates[0]]}
+        reordered = json.loads(json.dumps(updates[0], sort_keys=True))
+        repeated = self.lesson | {"updates": [updates[0], *updates, reordered]}
+        self.assertEqual(self.plan.prepare(repeated), self.plan.prepare(self.lesson))
         session = self.plan.prepare(repeated).transition(Event.START)
         self.assertEqual(session.state.final_sequence, 16)
         for update in updates:
             session = session.transition(Event.RECORD, sequence=update["sequence"])
         self.assertEqual(session.vehicle, updates[-1]["vehicle"])
         self.assertIs(session.transition(Event.RECORD, sequence=13), session)
+
+    def test_conflicting_repeat_prevents_preparing_a_recorded_mission(self):
+        events = self.lesson["updates"]
+        repeat = deepcopy(events[1])
+        self.assertEqual((repeat["sequence"], repeat["vehicle"]["id"]), (14, "lesson-usv"))
+        repeat["vehicle"]["position"]["x_m"] = 97
+        # The selected platform is UAV, so a change to an unselected USV must be detected too.
+        with self.assertRaisesRegex(ValueError, "Конфликт повторного обновления.*14"):
+            self.plan.prepare(self.lesson | {"updates": [*events, repeat]})
 
     def test_duplicates_must_belong_to_this_recording_and_snapshot(self):
         events = self.lesson["updates"]
