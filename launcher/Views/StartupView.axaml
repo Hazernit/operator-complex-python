@@ -111,6 +111,12 @@
                         <TextBlock Text="Основное окно не запущено" IsVisible="{Binding !Startup.HasError}"
                                    FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock x:Name="StartupMessage" Text="{Binding Startup.Message}" TextWrapping="Wrap"/>
+                        <SelectableTextBlock x:Name="Diagnostics" Text="{Binding Startup.Diagnostics}" FontSize="13"
+                                             IsVisible="{Binding Startup.Diagnostics, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                             TextWrapping="Wrap" AutomationProperties.Name="Диагностика запуска. Выделите текст, чтобы скопировать"/>
+                        <Button x:Name="ChooseDesktop" Content="Выбрать _Desktop" HorizontalAlignment="Left"
+                                Command="{Binding Startup.DesktopCommand}" IsVisible="{Binding Startup.UseSimulation}"
+                                Theme="{StaticResource KhokhlomaSecondaryButton}" Padding="12,7"/>
                         <TextBlock Text="{Binding Startup.LogNotice}" FontSize="13" TextWrapping="Wrap"
                                    IsVisible="{Binding Startup.LogNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                     </StackPanel>

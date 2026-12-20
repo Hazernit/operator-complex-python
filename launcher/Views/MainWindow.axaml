@@ -276,11 +276,25 @@
                     </Border>
                 </StackPanel>
             </ScrollViewer>
-            <Border Grid.Row="2" Classes="actions" IsVisible="{Binding !Startup.IsVisible}" MaxWidth="1552" Padding="0,22,0,5"
+            <Border Grid.Row="2" Classes="actions" IsVisible="{Binding !Startup.IsVisible}" MaxWidth="1552" Padding="0,8,0,5"
                     BorderBrush="{StaticResource KhokhlomaBorder}" BorderThickness="0,1,0,0">
                 <StackPanel Spacing="5">
                     <Button x:Name="ReloadButton" Content="_Повторить проверку" IsVisible="{Binding HasError}"
                             Command="{Binding Startup.RetryCommand}" Theme="{StaticResource KhokhlomaSecondaryButton}"/>
+                    <StackPanel IsVisible="{Binding HasManifest}" Spacing="3" Margin="0,0,0,5">
+                        <WrapPanel HorizontalAlignment="Center" ItemSpacing="18" LineSpacing="2">
+                            <RadioButton x:Name="DesktopProfile" Content="Desktop" GroupName="Profile"
+                                         Foreground="{StaticResource KhokhlomaText}" IsChecked="{Binding Startup.UseDesktop, Mode=TwoWay}"
+                                         AutomationProperties.Name="Профиль Desktop, локальные модели и записи"/>
+                            <RadioButton x:Name="SimulationProfile" Content="Simulation" GroupName="Profile"
+                                         Foreground="{StaticResource KhokhlomaText}" IsChecked="{Binding Startup.UseSimulation, Mode=TwoWay}"
+                                         AutomationProperties.Name="Профиль Simulation, учебная сцена Gazebo"/>
+                            <CheckBox x:Name="RememberProfile" Content="Запомнить выбор" Foreground="{StaticResource KhokhlomaText}"
+                                      IsChecked="{Binding Startup.RememberProfile, Mode=TwoWay}"
+                                      AutomationProperties.Name="Запомнить профиль после успешного запуска"/>
+                        </WrapPanel>
+                        <TextBlock Classes="muted" FontSize="13" TextAlignment="Center" Text="{Binding Startup.ProfileHint}"/>
+                    </StackPanel>
                     <Button x:Name="StartButton" Theme="{StaticResource KhokhlomaPrimaryButton}" Command="{Binding StartCommand}"
                             AutomationProperties.Name="Запустить приложение" MinHeight="78" HorizontalAlignment="Stretch" Padding="8">
                         <StackPanel Spacing="5">

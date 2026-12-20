@@ -10,6 +10,54 @@ namespace RuntimeManagerTests;
 public sealed class LifecycleTests
 {
     [Theory]
+    [InlineData("expired", true)]
+    [InlineData("unknown", false)]
+    [InlineData("live", false)]
+    [InlineData("corrupt", false)]
+    [InlineData("stale-generation", false)]
+    public async Task RecoverOnlyAnInterruptedSessionWhoseOwnersHaveExited(string mode, bool resume)
+    {
+        using var rig = new Rig("desktop");
+        var first = rig.Run();
+        await rig.WaitForReady();
+        var active = Path.Combine(rig.InstallationState, "active.json");
+        var prior = await File.ReadAllBytesAsync(active);
+        rig.Provider.Processes["desktop"].Exited = true;
+        var outcome = await first.WaitAsync(Rig.Limit);
+        Assert.Equal(RuntimeOutcome.Stopped, outcome.Outcome);
+        var old = Path.Combine(rig.InstallationState, outcome.Session!.LaunchId.ToString("D"));
+        await File.WriteAllBytesAsync(active, prior);
+        if (mode == "corrupt")
+            await File.AppendAllTextAsync(Path.Combine(old, "journal.jsonl"), "{");
+        if (mode == "stale-generation")
+            await File.WriteAllTextAsync(Path.Combine(rig.InstallationState, "generation"), "9");
+        rig.NewProvider();
+        var manager = new RuntimeManager(Path.GetDirectoryName(rig.InstallationState)!, rig.Providers)
+        {
+            InspectInterrupted = _ => mode switch
+            {
+                "unknown" => ProcessOwnership.Unverified,
+                "live" => ProcessOwnership.Owned,
+                _ => ProcessOwnership.Exited
+            }
+        };
+        var run = manager.RunAsync(rig.Request());
+        if (resume)
+        {
+            await rig.WaitForReady(2);
+            rig.Provider.Processes["desktop"].Exited = true;
+            Assert.Equal(RuntimeOutcome.Stopped, (await run.WaitAsync(Rig.Limit)).Outcome);
+            Assert.Equal(prior, await File.ReadAllBytesAsync(Path.Combine(old, "recovered.json")));
+        }
+        else
+        {
+            Assert.Equal(RuntimeOutcome.RecoveryRequired, (await run.WaitAsync(Rig.Limit)).Outcome);
+            Assert.Equal(prior, await File.ReadAllBytesAsync(active));
+            Assert.Empty(rig.Provider.Processes);
+        }
+    }
+
+    [Theory]
     [InlineData("desktop", "desktop", "")]
     [InlineData("simulation", "desktop,scene-runtime,simulation", "simulation,scene-runtime")]
     public async Task RequiredComponentsStartAndStopInDependencyOrder(string profile, string starts, string stops)

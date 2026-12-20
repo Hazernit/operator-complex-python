@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [Desktop](../pyproject.toml) | Python ≥3.11, PySide6-Essentials, системные библиотеки Qt. Для Python 3.11 исключён Qt 6.12.0. Основной CI использует Python 3.12 | PyInstaller включает Python, Qt и примеры. Прямой запуск не требует .NET, Node, WebEngine, backend, ROS 2, Gazebo, Docker или PostgreSQL |
 | [Launcher](../launcher/OperatorComplex.Launcher.csproj) | .NET 10, Avalonia 12.0.1, [SDK](../global.json), NuGet lock по RID | Self-contained для целевой ОС. SDK нужен сборщику. Версия в `launcher.manifest.json` относится к Desktop |
-| [Web](../frontend/web/package.json) | Node 24, `npm ci`, React 19, TypeScript, Vite | Для [отдельного прототипа](../frontend/desktop/README.md) нужны Qt WebEngine и `npm run build`. Изменения состава DEV-архива проверяются в #155 |
+| [Web](../frontend/web/package.json) | Node 24, `npm ci`, React 19, TypeScript, Vite | [DEV-сборка](../.github/workflows/desktop-dev.yml) включает dist и WebEngine. Для запуска панели из исходников нужны `.[webengine]` и `npm run build` |
 | [Backend](../backend/pyproject.toml) | Python ≥3.11, FastAPI, Pydantic 2, Uvicorn, websockets | Loopback, по умолчанию память. Для PostgreSQL нужны зависимости `postgres` и миграции |
 | [Runtime Manager](../runtime/README.md) | .NET 10, схемы Runtime v1, NuGet | Библиотека и тестовый хост для проверки профилей. Поставляемый хост в работе |
 | [Занятие Simulation](../simulation/README.md) | Linux x64, Gazebo Harmonic, Transport 13, Msgs 10 и Backend с расширением `simulation` | Для маятника окружение настраивается отдельно. Универсальный профиль установки в плане |

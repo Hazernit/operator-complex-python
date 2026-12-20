@@ -88,7 +88,9 @@ class ComponentLayoutTests(unittest.TestCase):
     def test_only_compatibility_modules_cross_desktop_boundaries(self):
         imports = desktop_imports()
         allowed = {("frontend.__main__", "operator_stub.__main__"),
-                   ("operator_stub.design", "frontend.desktop.design")}
+                   ("operator_stub.design", "frontend.desktop.design"),
+                   ("operator_stub.panels", "frontend.desktop.recordings_panel"),
+                   ("operator_stub.panels", "frontend.desktop.simulation_page")}
         cross = {(module, name) for module, names in imports.items() for name in names & imports.keys()
                  if module.split(".", 1)[0] != name.split(".", 1)[0]}
         self.assertEqual(cross - allowed, set())
