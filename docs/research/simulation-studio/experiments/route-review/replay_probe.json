@@ -1,0 +1,109 @@
+{
+  "fixture_sha256": "d03158516abce9742337bde5c8a5e88f6e61d6237869a8def90f8f806497b787",
+  "selected": "lesson-usv",
+  "updates": [
+    {
+      "sequence": 13,
+      "raw_platform": "lesson-uav",
+      "raw_time": "2026-12-12T12:00:01.250Z",
+      "raw_position": {
+        "x_m": 20.25,
+        "y_m": 50
+      },
+      "usv_time": null,
+      "usv_position": null
+    },
+    {
+      "sequence": 14,
+      "raw_platform": "lesson-usv",
+      "raw_time": "2026-12-12T12:00:02Z",
+      "raw_position": {
+        "x_m": 8,
+        "y_m": 11
+      },
+      "usv_time": "2026-12-12T12:00:02Z",
+      "usv_position": {
+        "x_m": 8,
+        "y_m": 11
+      }
+    },
+    {
+      "sequence": 15,
+      "raw_platform": "lesson-ugv",
+      "raw_time": "2026-12-12T12:00:03Z",
+      "raw_position": {
+        "x_m": 0,
+        "y_m": -2.5
+      },
+      "usv_time": "2026-12-12T12:00:02Z",
+      "usv_position": {
+        "x_m": 8,
+        "y_m": 11
+      }
+    },
+    {
+      "sequence": 16,
+      "raw_platform": "lesson-uav",
+      "raw_time": "2026-12-12T12:00:04Z",
+      "raw_position": {
+        "x_m": 22.5,
+        "y_m": 50
+      },
+      "usv_time": "2026-12-12T12:00:02Z",
+      "usv_position": {
+        "x_m": 8,
+        "y_m": 11
+      }
+    }
+  ],
+  "matching_xy_twice": {
+    "waypoints": [
+      {
+        "x_m": 8,
+        "y_m": 11
+      },
+      {
+        "x_m": 8,
+        "y_m": 11
+      }
+    ],
+    "before_finish": "RUNNING",
+    "after_finish": "COMPLETED",
+    "static_plan": {
+      "status": null,
+      "waypoint_index": null,
+      "observed_at": null
+    }
+  },
+  "unrelated_xy": {
+    "waypoints": [
+      {
+        "x_m": 2,
+        "y_m": 3
+      },
+      {
+        "x_m": 4,
+        "y_m": 5
+      }
+    ],
+    "before_finish": "RUNNING",
+    "after_finish": "COMPLETED",
+    "static_plan": {
+      "status": null,
+      "waypoint_index": null,
+      "observed_at": null
+    }
+  },
+  "appended_repeats": {
+    "identical": {
+      "sequence": 14,
+      "x_m": 8,
+      "same_prepared_session": true
+    },
+    "conflicting": {
+      "sequence": 14,
+      "x_m": 97,
+      "same_prepared_session": true
+    }
+  }
+}
