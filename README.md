@@ -69,7 +69,21 @@
 | **Add status update** | Опубликовать общий статус проекта, а не статус отдельной задачи. |
 | **New view** | Создать дополнительное представление доски; не нужно для обычной работы участника. |
 
-**Полезные ссылки:** [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen) · [Milestones — план релизов](https://github.com/Hazernit/operator-complex-python/milestones) · [Дорожная карта по ролям и версиям](docs/TEAM_ROADMAP.md) · [Правила внесения изменений](CONTRIBUTING.md) · [Еженедельная отчётность #25](https://github.com/Hazernit/operator-complex-python/issues/25).
+**Полезные ссылки:** [Все открытые Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen) · [Активный пул Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Aactive%22) · [Backlog Issues](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Abacklog%22) · [Milestones — план релизов](https://github.com/Hazernit/operator-complex-python/milestones) · [Дорожная карта по ролям и версиям](docs/TEAM_ROADMAP.md) · [Правила внесения изменений](CONTRIBUTING.md) · [Еженедельная отчётность #25](https://github.com/Hazernit/operator-complex-python/issues/25) · [Технический журнал недели #234](https://github.com/Hazernit/operator-complex-python/issues/234).
+
+**Issues — не только ошибки:** это также задачи, улучшения, исследования и планы. Метка `bug` означает ошибку, `stage:` — этап, `status:` — состояние. При расхождении статуса карточки и меток уточните состояние у Team Lead; автоматизация синхронизации отдельно рассматривается в [PR #190](https://github.com/Hazernit/operator-complex-python/pull/190).
+
+### Ветки репозитория и первый вклад
+
+| Ветки | Назначение |
+| --- | --- |
+| `main` | Основная актуальная версия проекта. |
+| `feature/*`, `fix/*`, `docs/*`, `test/*`, `ci/*`, `qa/*` | Рабочие ветки для конкретных изменений. |
+| `codex/*`, `integration/*`, `review/*` | Рабочие, интеграционные и проверочные ветки. |
+| `archive/*`, `version/*`, `old`, `develop/technical` | Архивные, сохранённые или отдельные технические линии; не используйте их по умолчанию. |
+| `weekly-reports` | Автоматическая отчётность. |
+
+Начинайте с актуальной `main` и отдельной ветки согласованной задачи. Не удаляйте чужие ветки без проверки владельца и связанных PR. Если «Мои открытые задачи» пусто или нет прав на запись, обратитесь к @Hazernit. Не начинайте чужую задачу без согласования: выберите небольшой проверяемый результат, приложите его в Issue или PR и получите ревью.
 
 > [!IMPORTANT]
 > **Презентации и выступления:** [Актуальные материалы (PPTX, PDF, DOCX) и история редакций](docs/presentations/README.md) · [Постоянная задача #86](https://github.com/Hazernit/operator-complex-python/issues/86). Статус и последняя принятая редакция — на странице материалов.
