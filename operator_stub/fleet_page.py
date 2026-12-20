@@ -33,6 +33,14 @@ class Trails(QWidget):
             history.clear()
         self.update()
 
+    def append(self, vehicle):
+        track = self.points[vehicle["id"]]
+        if vehicle.get("status", "valid") == "valid":
+            track.append((vehicle["x_m"], vehicle["y_m"], vehicle["z_m"]))
+        elif track and track[-1] is not None:
+            # One separator per interruption. Never join across an unobserved path.
+            track.append(None)
+
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self.anchor = event.position()
@@ -81,8 +89,19 @@ class Trails(QWidget):
             if not track:
                 continue
             p.setPen(QPen(QColor(color), 2))
-            p.drawPolyline(QPolygonF([project(*xyz) for xyz in track]))
-            pos = project(*track[-1])
+            segment = []
+            for point in track:
+                if point is None:
+                    if len(segment) > 1:
+                        p.drawPolyline(QPolygonF(segment))
+                    segment = []
+                else:
+                    segment.append(project(*point))
+            if not segment:
+                continue
+            if len(segment) > 1:
+                p.drawPolyline(QPolygonF(segment))
+            pos = segment[-1]
             p.setPen(QPen(QColor(color), 1, Qt.PenStyle.DotLine))
             p.drawLine(pos, project(*track[-1][:2]))
             p.setBrush(QColor(color))
@@ -141,11 +160,19 @@ class FleetPage(SceneLayout):
             item.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
             self.telemetry.addWidget(item)
             self.readings[key] = item
-        self.open_results = button(self.telemetry, "Папка записей JSONL", self.show_results, "quiet")
+        results = QHBoxLayout()
+        self.replay = button(results, "Открыть запись…", self.open_replay, "quiet")
+        self.open_results = button(results, "Папка записей", self.show_results, "quiet")
+        self.telemetry.addLayout(results)
         self.session.measurement.connect(self._frame)
         self.session.state.connect(self._state)
         self._buttons(False)
         self._clear_data()
+
+    def open_replay(self):
+        if not self.session.active:
+            from .fleet_replay import open_replay
+            open_replay(self, self.folder)
 
     def show_results(self):
         try:
@@ -160,7 +187,7 @@ class FleetPage(SceneLayout):
         self.values["Источник"].setText(self.transport.currentText())
 
     def _buttons(self, active):
-        for ctrl in (self.start_button, self.models, self.transport):
+        for ctrl in (self.start_button, self.models, self.transport, self.replay):
             ctrl.setEnabled(not active)
         self.restore.setEnabled(not active and self.manifest != LESSON / "fleet_models.json")
         self.stop_button.setEnabled(active and not self.session.stopping)
@@ -187,10 +214,12 @@ class FleetPage(SceneLayout):
 
     def _clear_data(self):
         self.plot.clear()
+        self.availability = {}
         self.values["Данные"].setText("Нет показаний")
         for key, item in self.readings.items():
             item.setText(TYPES[key][0] + "   ·   нет данных")
             item.setToolTip("")
+            item.setStyleSheet("")
 
     def _state(self, state, message):
         self._buttons(self.session.active)
@@ -203,6 +232,11 @@ class FleetPage(SceneLayout):
         self.live_changed.emit(state in {"live", "paused"})
         if state not in {"live", "paused"}:
             self._clear_data()
+        elif state == "live" and self.availability:
+            self._availability_hint()
+        self._log(state, message)
+
+    def _log(self, state, message):
         event = QStandardItem(datetime.now(timezone.utc).strftime("%H:%M:%S") + "  " + message)
         event.setToolTip(message)
         event.setData(state, Qt.ItemDataRole.UserRole)
@@ -210,17 +244,49 @@ class FleetPage(SceneLayout):
         if self.journal.rowCount() > 150:
             self.journal.removeRow(0)
 
+    def _availability_hint(self):
+        gaps = [TYPES[k][0] for k, status in self.availability.items() if status != "valid"]
+        if gaps:
+            count = len(self.availability)
+            self.status.setText(f"Доступно {count - len(gaps)} из {count}")
+            self.hint.setText(f"Нет свежих данных для {', '.join(gaps)}. На траектории останется разрыв.")
+        else:
+            self.status.setText("Поступают данные")
+            self.hint.setText("3D-вид в окне Gazebo. Вращайте график мышью, меняйте масштаб колесом.")
+
     def _frame(self, event):
         self.values["Данные"].setText(f"{event['sim_time_s']:.2f} с  ·  № {event['sequence']}")
         names = []
+        changed = False
         for v in event["vehicles"]:
             key = v["id"]
-            self.plot.points[key].append((v["x_m"], v["y_m"], v["z_m"]))
-            names.append(TYPES[key][0])
-            metric = {"uav": "Высота", "ugv": "Поворот", "usv": "Поле X"}[key]
-            text = (f"{TYPES[key][0]}   ·   {v['speed_mps']:.2f} м/с   ·   "
-                    f"{metric} {v['value']:.2f} {v['unit']}")
-            self.readings[key].setText(text)
-            self.readings[key].setToolTip(f"{v['name']}\nXYZ  {v['x_m']:.2f}  {v['y_m']:.2f}  {v['z_m']:.2f} м")
+            self.plot.append(v)
+            title = TYPES[key][0]
+            names.append(title)
+            status = v.get("status", "valid")
+            label = self.readings[key]
+            if status == "valid":
+                metric = {"uav": "Высота", "ugv": "Поворот", "usv": "Поле X"}[key]
+                text = f"{title}   ·   {v['speed_mps']:.2f} м/с   ·   {metric} {v['value']:.2f} {v['unit']}"
+                tip = f"{v['name']}\nXYZ  {v['x_m']:.2f}  {v['y_m']:.2f}  {v['z_m']:.2f} м"
+            elif status == "stale":
+                text = f"{title}   ·   данные устарели   ·   замер в {v['observed_at_s']:.2f} с"
+                tip = f"{v['name']}\nПоследняя полная пара в {v['observed_at_s']:.2f} с времени мира"
+            else:
+                text = f"{title}   ·   нет измерений"
+                tip = f"{v['name']}\nВ этом занятии ещё нет полной пары показаний"
+            label.setText(text)
+            label.setToolTip(tip)
+            previous = self.availability.get(key)
+            if previous != status:
+                changed = True
+                self.availability[key] = status
+                label.setStyleSheet("" if status == "valid" else "color: #f3be65")
+                if previous is not None or status != "valid":
+                    message = {"valid": "данные поступают", "missing": "нет измерений",
+                               "stale": "данные устарели"}[status]
+                    self._log(status, f"{title} · {message}")
+        if changed:
+            self._availability_hint()
         self.values["Платформа"].setText(" · ".join(names))
         self.plot.update()

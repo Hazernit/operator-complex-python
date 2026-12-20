@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from datetime import datetime, timezone
 import json
 import os
@@ -12,9 +13,12 @@ from threading import Lock
 
 from PySide6.QtCore import QPointF, QProcess, QProcessEnvironment, QThread, QTimer, Qt, Signal, Slot
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSpinBox, QWidget
+from PySide6.QtWidgets import (
+    QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLabel, QPushButton, QSpinBox,
+    QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget,
+)
 
-from .dashboard_data import DashboardStatus
+from .dashboard_data import DashboardConnection, DashboardStatus
 from .design import COLORS
 
 from .dashboard_fixture import DashboardFixtureWindow
@@ -170,6 +174,92 @@ class ObservationMap(QWidget):
         painter.end()
 
 
+class ObservationHistory(QWidget):
+    """Keep distinct fresh observations for one uninterrupted read-only subscription."""
+    LIMIT = 60
+
+    def __init__(self):
+        super().__init__()
+        self.tracks = {}
+        self.roster = {}
+        layout = QVBoxLayout(self)
+        filters = QHBoxLayout()
+        self.model = QComboBox()
+        self.model.setAccessibleName("Платформа для просмотра истории")
+        self.model.setMinimumContentsLength(12)
+        self.model.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.model.currentIndexChanged.connect(self._select)
+        filters.addWidget(self.model, 1)
+        filters.addWidget(QLabel(f"До {self.LIMIT} измерений за текущее подключение, сначала новые", objectName="muted"))
+        layout.addLayout(filters)
+        self.table = QTableWidget(0, 6)
+        self.table.setAccessibleName("История измерений выбранной платформы")
+        self.table.setHorizontalHeaderLabels(("Время, UTC", "X / Y, м", "Курс, °", "Скорость, м/с", "Заряд, %", "Связь, %"))
+        self.table.verticalHeader().hide()
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
+        layout.addWidget(self.table)
+
+    def clear(self):
+        self.roster.clear()
+        self.tracks.clear()
+        self.model.clear()
+        self.table.setRowCount(0)
+
+    def update_view(self, view):
+        if view.connection != DashboardConnection.CONNECTED:
+            self.clear()
+            return
+        roster = {p.platform.id: p.platform.name for p in view.platforms}
+        if roster != self.roster:
+            selected = self.model.currentData()
+            self.roster = roster
+            self.tracks = {key: self.tracks[key] if key in self.tracks else deque(maxlen=self.LIMIT)
+                           for key in roster}
+            self.model.blockSignals(True)
+            self.model.clear()
+            for key, name in roster.items():
+                self.model.addItem(f"{name} ({key})", key)
+            if selected in roster:
+                self.model.setCurrentIndex(self.model.findData(selected))
+            self.model.blockSignals(False)
+            self._select()
+        for item in view.platforms:
+            if item.status != DashboardStatus.READY:
+                continue
+            reading = item.reading
+            track = self.tracks[item.platform.id]
+            if track and reading.observed_at <= track[0].observed_at:
+                continue
+            track.appendleft(reading)
+            if item.platform.id == self.model.currentData():
+                if self.table.rowCount() == self.LIMIT:
+                    self.table.removeRow(self.LIMIT - 1)
+                self.table.insertRow(0)
+                self._row(0, reading)
+
+    def _select(self):
+        readings = self.tracks.get(self.model.currentData(), ())
+        self.table.setRowCount(len(readings))
+        for row, reading in enumerate(readings):
+            self._row(row, reading)
+
+    def _row(self, row, reading):
+        position = reading.position
+        fields = (reading.heading_deg, reading.speed_mps, reading.battery_percent, reading.link_quality_percent)
+        values = (
+            reading.observed_at.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+            f"{position.x:g} / {position.y:g}" if position else "—",
+            *("—" if value is None else f"{value:g}" for value in fields),
+        )
+        for column, text in enumerate(values):
+            item = QTableWidgetItem(text)
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.table.setItem(row, column, item)
+
+
 class LiveDashboard(DashboardFixtureWindow):
     """Separate observer window. No values are written into the local mission or its map."""
 
@@ -179,9 +269,14 @@ class LiveDashboard(DashboardFixtureWindow):
         self.setWindowTitle("Оператор · Локальная телеметрия")
         self.resize(990, 555)
         self.map_view = ObservationMap()
-        self.layout().insertWidget(2, self.map_view, 3)
+        self.history = ObservationHistory()
+        self.views = QTabWidget()
+        self.views.addTab(self.map_view, "Карта")
+        self.views.addTab(self.history, "История показаний")
+        self.layout().insertWidget(2, self.views, 3)
         self.layout().setStretch(3, 2)
         self.view_changed.connect(self.map_view.update_view)
+        self.view_changed.connect(self.history.update_view)
         self.source.setText("Dashboard v1  /  Только чтение")
         self.status.setText("Запустите учебный сервер или укажите порт уже открытого локального API.")
         self._worker = None
@@ -289,6 +384,7 @@ class LiveDashboard(DashboardFixtureWindow):
                 self._owned.kill()
                 self._owned.waitForFinished(1000)
         self.table.setRowCount(0)
+        self.history.clear()
         self.map_view.markers = ()
         self.map_view.update()
         self.source.setText("Dashboard v1  /  Только чтение")

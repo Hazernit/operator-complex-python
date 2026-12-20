@@ -11,7 +11,7 @@ from tempfile import NamedTemporaryFile
 from PySide6.QtCore import QLocale, QSize, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QAbstractSpinBox, QCheckBox, QColorDialog, QDialog, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout,
+    QAbstractSpinBox, QCheckBox, QComboBox, QColorDialog, QDialog, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout,
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
@@ -126,6 +126,148 @@ def _write_copy(output_dir, models):
     return path
 
 
+class PartEditor(QDialog):
+    """Edit a detached copy. Numeric dimensions are metres before applying model scale."""
+
+    shapes = {"box": ("Брусок", ("Длина", "Ширина", "Высота")),
+              "cylinder": ("Цилиндр", ("Радиус", "Высота")),
+              "sphere": ("Сфера", ("Радиус",))}
+
+    def __init__(self, parent, title, parts):
+        super().__init__(parent)
+        self.setWindowTitle(f"Детали · {title}")
+        self.parts = list(parts)
+        self.setMinimumWidth(580)
+        body = QVBoxLayout(self)
+        body.setContentsMargins(22, 18, 22, 18)
+        body.setSpacing(12)
+        top = QHBoxLayout()
+        self.select = QComboBox()
+        self.select.setAccessibleName("Выбранная деталь")
+        self.add = QPushButton("Добавить")
+        self.remove = QPushButton("Удалить")
+        top.addWidget(self.select, 1)
+        top.addWidget(self.add)
+        top.addWidget(self.remove)
+        body.addLayout(top)
+        self.panel = QFrame(objectName="surface")
+        grid = QGridLayout(self.panel)
+        grid.setContentsMargins(15, 15, 15, 15)
+        grid.setSpacing(10)
+        self.shape = QComboBox()
+        self.shape.setAccessibleName("Форма детали")
+        for key, (label, _) in self.shapes.items():
+            self.shape.addItem(label, key)
+        grid.addWidget(self.shape, 0, 0, 1, 2)
+        self.color = QPushButton("Цвет")
+        self.color.setAccessibleName("Цвет детали")
+        grid.addWidget(self.color, 0, 2)
+        self.dimensions, self.captions, self.coords = [], [], []
+        for i in range(3):
+            title = QLabel()
+            grid.addWidget(title, 1, i)
+            self.captions.append(title)
+            for row, fields in ((2, self.dimensions), (4, self.coords)):
+                field = QDoubleSpinBox()
+                field.setLocale(QLocale(QLocale.Language.Russian))
+                field.setDecimals(4)
+                field.setSingleStep(.01)
+                field.setSuffix(" м")
+                field.setRange(*((.01, .6) if row == 2 else (-.8, .8)))
+                grid.addWidget(field, row, i)
+                fields.append(field)
+                field.valueChanged.connect(self._store)
+            label = "Смещение " + "XYZ"[i]
+            grid.addWidget(QLabel(label), 3, i)
+            self.coords[-1].setAccessibleName(label)
+        body.addWidget(self.panel)
+        note = QLabel("До 12 декоративных деталей. Размеры задаются до масштабирования. "
+                      "Центр отсчёта — корпус модели. Детали не меняют физику.", objectName="muted")
+        note.setWordWrap(True)
+        body.addWidget(note)
+        actions = QHBoxLayout()
+        cancel = QPushButton("Отмена")
+        done = QPushButton("Применить", objectName="primary")
+        actions.addStretch()
+        actions.addWidget(cancel)
+        actions.addWidget(done)
+        body.addLayout(actions)
+        for button in (self.add, self.remove, self.color, done, cancel):
+            button.setAutoDefault(False)
+        cancel.clicked.connect(self.reject)
+        done.clicked.connect(self.accept)
+        self.color.clicked.connect(self._color)
+        self.add.clicked.connect(self._add)
+        self.remove.clicked.connect(self._remove)
+        self.select.currentIndexChanged.connect(self._show_part)
+        self.shape.currentIndexChanged.connect(self._store)
+        self._refresh(0)
+
+    def _refresh(self, index):
+        self.select.blockSignals(True)
+        self.select.clear()
+        for i, part in enumerate(self.parts):
+            self.select.addItem(f'{i + 1} · {self.shapes[part["shape"]][0]}')
+        self.select.setPlaceholderText("Дополнительных деталей нет")
+        self.select.setCurrentIndex(min(index, len(self.parts) - 1))
+        self.select.blockSignals(False)
+        self.add.setEnabled(len(self.parts) < 12)
+        self.remove.setEnabled(bool(self.parts))
+        self.panel.setEnabled(bool(self.parts))
+        self._show_part(self.select.currentIndex())
+
+    def _add(self):
+        if len(self.parts) < 12:
+            self.parts.append(dict(shape="box", size=[.14, .12, .08], xyz=[0, 0, .2], color="#E85A23"))
+            self._refresh(len(self.parts) - 1)
+
+    def _remove(self):
+        i = self.select.currentIndex()
+        if i >= 0:
+            self.parts.pop(i)
+            self._refresh(i)
+
+    def _show_part(self, index):
+        self._busy = True
+        part = self.parts[index] if index >= 0 else dict(shape="box", size=[], xyz=[0, 0, 0], color="#203346")
+        self.color.setText(part["color"])
+        self.shape.setCurrentIndex(self.shape.findData(part["shape"]))
+        for field, value in zip(self.dimensions, part["size"] + [.1, .1, .1]):
+            field.setValue(value)
+        for field, value in zip(self.coords, part["xyz"]):
+            field.setValue(value)
+        self._labels()
+        self._busy = False
+
+    def _labels(self):
+        names = self.shapes[self.shape.currentData()][1]
+        for i, (caption, field) in enumerate(zip(self.captions, self.dimensions)):
+            caption.setVisible(i < len(names))
+            field.setVisible(i < len(names))
+            if i < len(names):
+                caption.setText(names[i])
+                field.setAccessibleName(names[i])
+        color = self.color.text()
+        self.color.setStyleSheet(f"border-left: 18px solid {color};")
+        return len(names)
+
+    def _store(self):
+        index = self.select.currentIndex()
+        if self._busy or index < 0:
+            return
+        count = self._labels()
+        self.parts[index] = dict(shape=self.shape.currentData(), color=self.color.text(),
+                                 size=[x.value() for x in self.dimensions[:count]],
+                                 xyz=[x.value() for x in self.coords])
+        self.select.setItemText(index, f"{index + 1} · {self.shape.currentText()}")
+
+    def _color(self):
+        chosen = QColorDialog.getColor(QColor(self.color.text()), self, "Цвет детали")
+        if chosen.isValid():
+            self.color.setText(chosen.name().upper())
+            self._store()
+
+
 class _Row:
     def __init__(self, key, grid, index, changed):
         self.key = key
@@ -173,8 +315,12 @@ class _Row:
         sizes.addWidget(self.larger)
         self.scale.setAccessibleName(f"Масштаб {self.title}")
         self.scale.setToolTip("От 0,75 до 1,25. Масштаб применяется и к дополнительным деталям.")
-        self.details = QLabel(objectName="muted")
-        self.details.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.details = QPushButton()
+        self.details.setAutoDefault(False)
+        self.details.setAccessibleName(f"Изменить детали · {self.title}")
+        self.details.setMinimumWidth(62)
+        self.details.clicked.connect(self._edit_parts)
+        self.changed = changed
         grid.addWidget(self.enabled, index, 0)
         grid.addWidget(self.name, index, 1)
         grid.addLayout(colors, index, 2)
@@ -193,8 +339,18 @@ class _Row:
         self.scale.setValue(self.original.get("scale", 1))
         self.initial_scale = self.scale.value()
         parts = self.original.get("parts", [])
-        self.details.setText(str(len(parts)) if parts else "—")
-        self.details.setToolTip("Дополнительные детали из JSON сохраняются с моделью.")
+        self.details.setText(str(len(parts)) if parts else "+")
+        self.details.setToolTip("Добавить или изменить детали корпуса")
+
+    def _edit_parts(self):
+        dialog = PartEditor(self.details.window(), self.title, self.original.get("parts", []))
+        try:
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                self.original = dict(self.original, parts=dialog.parts)
+                self.details.setText(str(len(dialog.parts)) if dialog.parts else "+")
+                self.changed()
+        finally:
+            dialog.deleteLater()
 
     def model(self):
         data = dict(self.original, id=self.key, name=self.name.text(), color=self.color.text())
@@ -273,6 +429,10 @@ class FleetEditor(QDialog):
         self.source.setTextFormat(Qt.TextFormat.PlainText)
         self.source.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         bottom.addWidget(self.source, 1)
+        self.passport = QPushButton("Паспорта…", objectName="modelPassports")
+        self.passport.setAutoDefault(False)
+        self.passport.clicked.connect(self._passports)
+        bottom.addWidget(self.passport)
         cancel = QPushButton("Отмена")
         cancel.setAutoDefault(False)
         cancel.clicked.connect(self.reject)
@@ -356,9 +516,18 @@ class FleetEditor(QDialog):
         except ValueError as exc:
             self.message.setText(str(exc))
             self.save.setEnabled(False)
+            self.passport.setEnabled(False)
         else:
             self.message.clear()
             self.save.setEnabled(True)
+            self.passport.setEnabled(True)
+
+    def _passports(self):
+        dialog = ModelPassportDialog(self, self._models())
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
 
     def _save(self):
         try:
@@ -376,3 +545,95 @@ def edit_catalog(parent: QWidget | None, initial: Path, output_dir: Path) -> Pat
         return dialog.saved_path if dialog.exec() == QDialog.DialogCode.Accepted else None
     finally:
         dialog.deleteLater()
+
+
+class ModelPassportDialog(QDialog):
+    """Compare local evidence without importing untrusted executable model content."""
+
+    def __init__(self, parent, models):
+        super().__init__(parent)
+        self.setWindowTitle("Паспорта моделей")
+        self.setMinimumWidth(680)
+        self.resize(790, 530)
+        body = QVBoxLayout(self)
+        body.setContentsMargins(25, 22, 25, 22)
+        body.setSpacing(12)
+        body.addWidget(QLabel("Паспорта моделей", objectName="heading"))
+        hint = QLabel("Гавань · версия 1. Датчики опрашиваются с частотой 20 Гц, одометрия — 10 Гц.")
+        hint.setWordWrap(True)
+        body.addWidget(hint)
+        panel = QFrame(objectName="surface")
+        grid = QGridLayout(panel)
+        grid.setContentsMargins(16, 16, 16, 16)
+        grid.setSpacing(10)
+        for column, title in enumerate(("МОДЕЛЬ", "ДАТЧИК", "МАСШТАБ", "ДОП. ДЕТАЛИ")):
+            grid.addWidget(QLabel(title, objectName="section"), 0, column)
+        names = {"uav": "Высотомер", "ugv": "Инерциальный", "usv": "Магнитометр"}
+        for row, model in enumerate(models, 1):
+            values = (model["name"], names[model["id"]], f'{model.get("scale", 1):g} ×',
+                      str(len(model.get("parts", []))))
+            for column, value in enumerate(values):
+                label = QLabel(value)
+                label.setTextFormat(Qt.TextFormat.PlainText)
+                if column == 0:
+                    label.setMinimumWidth(135)
+                    label.setWordWrap(True)
+                    label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+                grid.addWidget(label, row, column)
+        grid.setColumnStretch(0, 1)
+        body.addWidget(panel)
+        note = QLabel("Учебная кинематика. Масса каждого корпуса 1 кг, гравитация отключена. "
+                      "Дополнительные детали меняют только внешний вид. Контакты и динамика не калиброваны.",
+                      objectName="muted")
+        note.setWordWrap(True)
+        body.addWidget(note)
+        body.addWidget(QLabel("Проверка внешней сборки", objectName="section"))
+        hint = QLabel("Выберите отдельный паспорт JSON и преобразованный файл SDF. "
+                      "Будут сверены масса, центр, количество форм, имена систем координат и соединений. "
+                      "Проверка не запускает модель и не меняет каталог.")
+        hint.setWordWrap(True)
+        body.addWidget(hint)
+        self.result_label = QLabel("Выберите два файла для сверки.")
+        self.result_label.setWordWrap(True)
+        self.result_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.result_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        body.addWidget(self.result_label, 1)
+        actions = QHBoxLayout()
+        self.verify_button = QPushButton("Сверить SDF с паспортом…", objectName="primary")
+        self.verify_button.clicked.connect(self._verify)
+        actions.addWidget(self.verify_button)
+        actions.addStretch()
+        close = QPushButton("Закрыть")
+        close.clicked.connect(self.accept)
+        actions.addWidget(close)
+        body.addLayout(actions)
+
+    def _verify(self):
+        from .model_passports import audit
+
+        self.result_label.setToolTip("")
+        self.result_label.setText("Проверка отменена. Новый результат не получен.")
+        inputs = []
+        for title, mask in (("Независимый паспорт", "Паспорт (*.json)"),
+                            ("Результат преобразования", "Модель (*.sdf)")):
+            path, _ = QFileDialog.getOpenFileName(self, title, "", mask,
+                                                  options=QFileDialog.Option.DontResolveSymlinks)
+            if not path:
+                return
+            inputs.append(Path(path))
+        try:
+            result = audit(inputs[1], inputs[0])
+        except (ValueError, OSError, OverflowError) as exc:
+            self.result_label.setText(f"Сверка не выполнена. {str(exc)[:180]}")
+            return
+        names = {"mass_kg": "масса", "center_m": "центр масс", "visuals": "видимые формы",
+                 "collisions": "контактные формы", "frames": "системы координат",
+                 "fixed_joints": "соединения", "model": "имя модели"}
+        verdict = ("Параметры паспорта совпали." if result["matches"] else
+                   "Расхождения — " + ", ".join(names[k] for k in result["mismatches"]) + ".")
+        def summary(key):
+            row = result[key]
+            xyz = " / ".join(f"{n:.7g}" for n in row["center_m"])
+            return f'{row["mass_kg"]:.7g} кг, центр ({xyz}) м, форм {row["visuals"]} и {row["collisions"]}'
+        self.result_label.setText(f'{verdict}\nПаспорт · {summary("expected")}\nSDF · {summary("actual")}')
+        self.result_label.setToolTip(f'SHA-256 (SDF) {result["sdf_sha256"]}\nSHA-256 (JSON) {result["passport_sha256"]}')

@@ -19,6 +19,7 @@ sealed class Program
                 ["--runtime-host", "desktop" or "simulation", var seconds] =>
                     Services.RuntimeHost.RunAsync(args[1], seconds).GetAwaiter().GetResult(),
                 ["--verify-bundle"] => LauncherChecks.VerifyBundle(),
+                ["--check-environment"] => LauncherChecks.CheckEnvironment(),
                 ["--smoke-test"] => LauncherChecks.SmokeTest(),
                 _ => RunInteractive(args),
             };

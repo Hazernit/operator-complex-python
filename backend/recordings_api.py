@@ -19,8 +19,9 @@ def recordings_router(repository: RecordingRepository) -> APIRouter:
         responses={422: {"model": ApiError}, 500: {"model": ApiError}},
     )
 
-    @router.get("", summary="Получить каталог учебных записей")
+    @router.get("", summary="Получить каталог учебных записей", response_model_exclude_none=True)
     def catalog(response: Response, query: Annotated[_NoFilters, Query()]) -> RecordingCatalog:
+        """В audits могут входить локальные протоколы сверки rosbag2. Пути клиента не принимаются."""
         response.headers["Cache-Control"] = "no-store"
         return repository.catalog()
 

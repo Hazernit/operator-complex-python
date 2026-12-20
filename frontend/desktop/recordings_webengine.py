@@ -213,7 +213,8 @@ def run_smoke(app: QApplication, view: QWebEngineView, screenshot: Path | None) 
         """),
         ("chart metric", f"{overview} && document.querySelector('main').innerText.includes('Кадры в записях')",
          visit("reports")),
-        ("embedded report", """visible('.report select') && !document.querySelector('.export-button,.settings-button')""",
+        ("embedded report", """visible('.report select') && visible('.audit .audit-open')
+            && !document.querySelector('.export-button,.settings-button')""",
          visit("recordings")),
         ("restored history", f"{history} && {rows} === 1", "location.href = 'https://example.invalid/blocked'"),
     )

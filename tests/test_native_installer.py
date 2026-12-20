@@ -163,5 +163,30 @@ class NativeInstallerTest(unittest.TestCase):
         self.assertNotEqual(native.digest(path), before)
 
 
+class LaunchServicesChecks(unittest.TestCase):
+    def test_require_named_process_confirmation_even_if_open_exits_zero(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            with patch.object(native, "run") as run:
+                with self.assertRaises(TimeoutError):
+                    native.verify_launch_services(folder / "App.app", folder, "0.4.0", timeout=0)
+            self.assertNotIn("-W", run.call_args.args)
+            self.assertIn("--verify-bundle", run.call_args.args)
+
+    def test_launch_services_checks_actual_version_and_never_reuses_old_output(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            def launch(*args):
+                path = args[args.index("--stdout") + 1]
+                path.write_text("Launcher bundle verified: Operator Complex 0.4.0\n")
+            with patch.object(native, "run", side_effect=launch):
+                native.verify_launch_services(folder / "App.app", folder, "0.4.0", timeout=0)
+                with self.assertRaises(FileExistsError):
+                    native.verify_launch_services(folder / "App.app", folder, "0.4.0", timeout=0)
+                (folder / "launch-services.log").unlink()
+                with self.assertRaises(TimeoutError):
+                    native.verify_launch_services(folder / "App.app", folder, "0.5.0", timeout=0)
+
+
 if __name__ == "__main__":
     unittest.main()

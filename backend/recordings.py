@@ -3,7 +3,7 @@
 from importlib.resources import files
 from typing import Annotated, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 RecordingId = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")]
 MAX_CATALOG_BYTES = 256 * 1024
@@ -31,9 +31,39 @@ class Recording(_Document):
         return value
 
 
+Count = Annotated[int, Field(ge=0, le=2**53 - 1)]
+
+
+class RecordingAudit(_Document):
+    """Offline evidence, separate from the TXT frame count and from HTTP file access."""
+
+    schemaVersion: Literal[1]
+    storage: Literal["mcap", "sqlite3"]
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    readMessages: Count
+    metadataMessages: Count
+    topicMessages: Count
+    fileMessages: Count
+    consistent: bool
+
+    @field_validator("schemaVersion", mode="before")
+    @classmethod
+    def integer_version(cls, value):
+        if type(value) is not int:
+            raise ValueError("Ожидается целая версия отчёта")
+        return value
+
+    @model_validator(mode="after")
+    def derived_status(self):
+        if self.consistent != (self.readMessages == self.metadataMessages == self.topicMessages == self.fileMessages):
+            raise ValueError("Статус проверки не соответствует счётчикам")
+        return self
+
+
 class RecordingCatalog(_Document):
     schemaVersion: Literal[1]
     recordings: tuple[Recording, ...] = Field(max_length=500)
+    audits: tuple[RecordingAudit, ...] | None = Field(default=None, max_length=32)
 
     @field_validator("schemaVersion", mode="before")
     @classmethod

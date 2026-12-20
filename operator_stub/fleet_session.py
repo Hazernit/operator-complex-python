@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 
 TYPES = {"uav": ("БПЛА", "altimeter", "м"), "ugv": ("НРТК", "imu", "°/с"),
          "usv": ("БЭК", "magnetometer", "мкТл")}
+NUMERIC = ("x_m", "y_m", "z_m", "speed_mps", "value")
 MAX_LINE = 64 * 1024
 LESSON = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "simulation/gazebo"
 
@@ -23,14 +24,54 @@ def finite(value):
 
 
 class Stream:
-    """Reject mixed sessions, stale cursors and incomplete measurements."""
+    """Require every declared ID, distinguishing explicit gaps from malformed rows."""
 
     def __init__(self):
         self.session = None
         self.ids = set()
         self.sequence = 0
+        self.partial_frames = 0
+        self.partial_policy = False
+        self.observed = {}
+        self.names = {}
         self.last_time = -1
         self.ready = self.ended = False
+
+    def _observations(self, rows, stamp):
+        # Stage all changes. A bad row must not advance any model's last observation.
+        observed = self.observed.copy()
+        valid = 0
+        for row in rows:
+            key = row["id"]
+            _, sensor, unit = TYPES[key]
+            if (row.get("sensor") != sensor or row.get("unit") != unit
+                    or not isinstance(row.get("name"), str)
+                    or key in self.names and row["name"] != self.names[key]):
+                raise ValueError("Неверная модель, датчик или единица измерения")
+            if self.partial_policy:
+                if "observed_at_s" not in row or "status" not in row:
+                    raise ValueError("Не указано состояние наблюдения")
+                status, when = row["status"], row["observed_at_s"]
+            else:
+                if "status" in row or "observed_at_s" in row:
+                    raise ValueError("Формат наблюдений не объявлен в начале занятия")
+                status, when = "valid", stamp
+            if status == "valid":
+                if (not finite(when) or when != stamp
+                        or not all(finite(row.get(k)) for k in NUMERIC) or row["speed_mps"] < 0):
+                    raise ValueError("Неверные показания или время измерения")
+                valid += 1
+                observed[key] = stamp
+            else:
+                expected = "stale" if key in self.observed else "missing"
+                if (status != expected or when != self.observed.get(key)
+                        or when is not None and not finite(when)
+                        or any(k not in row or row[k] is not None for k in NUMERIC)):
+                    raise ValueError("Пробел в наблюдениях содержит недостоверные данные")
+        if not valid and not self.sequence:
+            raise ValueError("Первый кадр не содержит ни одного измерения")
+        self.observed = observed
+        self.partial_frames += int(valid != len(rows))
 
     def accept(self, event):
         if not isinstance(event, dict) or self.ended:
@@ -42,18 +83,26 @@ class Stream:
         if not self.session:
             models = event.get("models")
             if (kind != "starting" or not isinstance(session, str) or not session
-                    or event.get("schema_version") != 1 or event.get("source") != "simulation"
-                    or not isinstance(models, list) or not 1 <= len(models) <= 3):
+                    or type(event.get("schema_version")) is not int or event["schema_version"] != 1
+                    or event.get("source") != "simulation"
+                    or event.get("observation_policy", "strict") not in ("strict", "partial-v1")
+                    or not isinstance(models, list) or not 1 <= len(models) <= 3
+                    or any(not isinstance(m, dict) or not isinstance(m.get("id"), str) for m in models)):
                 raise ValueError("Не получено описание учебной сцены")
             ids = {m["id"] for m in models}
             if len(ids) != len(models) or not ids <= TYPES.keys():
                 raise ValueError("Типы платформ в сеансе не совпадают")
+            self.partial_policy = event.get("observation_policy") == "partial-v1"
+            self.names = {m["id"]: m["name"] for m in models if "name" in m}
             self.session, self.ids = session, ids
         elif session != self.session:
             raise ValueError("Изменилась сессия Gazebo")
         elif kind == "ready" and not self.ready:
             self.ready = True
         elif kind == "stopped":
+            for key, count in (("frames", self.sequence), ("partial_frames", self.partial_frames)):
+                if key in event and (type(event[key]) is not int or event[key] != count):
+                    raise ValueError("Счётчики итогового события не совпадают с полученными кадрами")
             self.ended = True
         elif not self.ready or kind not in ("frame", "paused", "resumed"):
             raise ValueError("Неожиданный переход состояния Gazebo")
@@ -64,14 +113,10 @@ class Stream:
                 raise ValueError("Нарушена последовательность измерений Gazebo")
             rows = event.get("vehicles")
             if (not isinstance(rows, list) or len(rows) != len(self.ids)
+                    or any(not isinstance(v, dict) or not isinstance(v.get("id"), str) for v in rows)
                     or {v["id"] for v in rows} != self.ids):
                 raise ValueError("Получен неполный набор платформ")
-            for row in rows:
-                _, sensor, unit = TYPES[row["id"]]
-                if (not all(finite(row.get(k)) for k in ("x_m", "y_m", "z_m", "speed_mps", "value"))
-                        or row.get("sensor") != sensor or row.get("unit") != unit
-                        or not isinstance(row.get("name"), str)):
-                    raise ValueError("Неверные показания или единицы измерения")
+            self._observations(rows, stamp)
             self.sequence, self.last_time = seq, stamp
         return kind
 
@@ -155,9 +200,10 @@ class FleetSession(QObject):
                     continue
                 if kind == "frame":
                     self.deadline = time.monotonic() + 6
-                    self.measurement.emit(event)
                     if self.stream.sequence == 1:
                         self.state.emit("live", "Поступают измерения")
+                    self.measurement.emit(event)
+                    if self.stream.sequence == 1:
                         self.first_frame.emit()
                 elif kind in ("paused", "resumed"):
                     self.deadline = time.monotonic() + 6
@@ -228,6 +274,8 @@ class FleetSession(QObject):
         self.group = None
         ok = not self.failure
         message = self.failure or f"Сеанс завершён · получено кадров {self.stream.sequence}"
+        if ok and self.stream.partial_frames:
+            message += f" · с пропусками {self.stream.partial_frames}"
         self.state.emit("idle" if ok else "error", message)
         self.finished.emit(ok, message)
 

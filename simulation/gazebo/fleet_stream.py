@@ -1,4 +1,4 @@
-"""Synchronize real Gazebo measurements at one simulation timestamp."""
+"""Join each model’s actual Gazebo measurements without filling in a lost channel."""
 
 import math
 import os
@@ -13,8 +13,13 @@ def _stamp(seconds, nanos):
     return seconds * 1_000_000_000 + nanos if seconds >= 0 and 0 <= nanos < 1_000_000_000 else -1
 
 
+# One 10 Hz odometry cycle allows out-of-order Gazebo/ROS callbacks to meet.
+JOIN_GRACE_NS = 100_000_000
+MAX_AGE_NS = 500_000_000
+
+
 class Measurements:
-    """Only complete, strictly newer sets are eligible for publication."""
+    """Emit complete pairs at one stamp, marking all gaps without replaying old values."""
 
     def __init__(self, models):
         self.models = models
@@ -25,7 +30,9 @@ class Measurements:
         self.heartbeat = 0
         self.clock = -1
         self.reset = False
-        self.count = len(models) * 2
+        self.ids = tuple(model["id"] for model in models)
+        self.observed = {}
+        self.silent = False
 
     def update_stats(self, stats):
         with self.lock:
@@ -37,7 +44,7 @@ class Measurements:
             self.heartbeat = time.monotonic()
 
     def add(self, stamp, key, values):
-        if not all(math.isfinite(x) for x in values):
+        if key[0] not in self.ids or not all(math.isfinite(x) for x in values):
             return
         with self.lock:
             if stamp <= self.last:
@@ -64,24 +71,55 @@ class Measurements:
             value = msg.field_tesla.x * 1e6
         self.add(_stamp(t.sec, t.nsec), (key, "sensor"), (value,))
 
+    def _select(self):
+        # A partial stamp becomes eligible once the simulation clock or another
+        # exact pair has advanced. A raw, unpaired timestamp cannot force a flush.
+        newest = self.clock
+        for stamp in sorted(self.pending, reverse=True):
+            if newest - stamp > MAX_AGE_NS:
+                break
+            frame = self.pending[stamp]
+            paired = [k for k in self.ids if (k, "odom") in frame and (k, "sensor") in frame]
+            if not paired:
+                continue
+            if (len(paired) == len(self.ids) or newest - stamp >= JOIN_GRACE_NS
+                    or self.last >= 0 and stamp - self.last > MAX_AGE_NS):
+                return stamp, paired
+            newest = max(newest, stamp)
+        # One explicit gap clears the last live marker if all streams disappear.
+        # It never counts as readiness or as a new measurement for the watchdog.
+        if self.last >= 0 and not self.silent and self.clock - self.last > MAX_AGE_NS:
+            return self.clock, []
+        return None
+
     def take(self):
         with self.lock:
-            stamp = max((s for s, frame in self.pending.items() if len(frame) == self.count), default=-1)
-            if stamp < 0:
+            selected = self._select()
+            if selected is None or self.reset or self.paused:
                 return None
+            stamp, paired = selected
             self.last = stamp
-            frame = self.pending[stamp]
+            self.silent = not paired
+            frame = self.pending.get(stamp, {})
             self.pending = {s: f for s, f in self.pending.items() if s > stamp}
-        vehicles = []
-        for model in self.models:
-            key = model["id"]
-            x, y, z, speed = frame[key, "odom"]
-            vehicles.append({
-                "id": key, "name": model["name"], "x_m": x, "y_m": y, "z_m": z,
-                "speed_mps": speed, "sensor": SENSORS[key], "value": frame[key, "sensor"][0],
-                "unit": {"uav": "м", "ugv": "°/с", "usv": "мкТл"}[key],
-            })
-        return {"sim_time_s": stamp / 1e9, "vehicles": vehicles}
+            vehicles = []
+            for model in self.models:
+                key = model["id"]
+                if key in paired:
+                    x, y, z, speed = frame[key, "odom"]
+                    value = frame[key, "sensor"][0]
+                    self.observed[key] = stamp / 1e9
+                    status = "valid"
+                else:
+                    x = y = z = speed = value = None
+                    status = "stale" if key in self.observed else "missing"
+                vehicles.append({
+                    "id": key, "name": model["name"], "x_m": x, "y_m": y, "z_m": z,
+                    "speed_mps": speed, "sensor": SENSORS[key], "value": value,
+                    "unit": {"uav": "м", "ugv": "°/с", "usv": "мкТл"}[key],
+                    "status": status, "observed_at_s": self.observed.get(key),
+                })
+            return {"sim_time_s": stamp / 1e9, "vehicles": vehicles}
 
 
 def configure(session):

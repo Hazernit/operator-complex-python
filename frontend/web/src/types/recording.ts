@@ -1,5 +1,16 @@
 export type Sensor = 'lidar' | 'sonar';
 
+export interface RecordingAudit {
+  readonly schemaVersion: 1;
+  readonly storage: 'mcap' | 'sqlite3';
+  readonly sha256: string;
+  readonly readMessages: number;
+  readonly metadataMessages: number;
+  readonly topicMessages: number;
+  readonly fileMessages: number;
+  readonly consistent: boolean;
+}
+
 export interface Recording {
   readonly id: string;
   readonly title: string;

@@ -7,6 +7,12 @@
 .settings-button svg { color: var(--accent); }
 
 .report { padding: 16px; }
+.audit { padding: 16px; margin-top: 16px; }
+.audit .card-header { flex-wrap: wrap; align-items: center; }
+.audit .card-header > div { flex: 1 1 340px; min-width: 0; }
+.audit-result { margin-top: 16px; }
+.audit-result h3 { margin: 0; font-size: 15px; }
+.audit-digest { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; margin: 10px 0 0; }
 /* Keep the control stable without measuring every option on selection. */
 .report-toolbar .field { width: min(100%, 20rem); min-width: 0; }
 .report-toolbar select { field-sizing: content; width: 100%; min-width: 0; }

@@ -6,16 +6,17 @@ import {
 import { DurationChart } from './components/DurationChart';
 import { RecordingTable } from './components/RecordingTable';
 import { ReportPanel } from './components/ReportPanel';
+import { AuditPanel } from './components/AuditPanel';
 import { SettingsDialog } from './components/SettingsDialog';
 import { formatDuration, formatNumber } from './data/format';
 import { defaultPreferences, readPreferences, savePreferences, type Preferences } from './data/preferences';
-import { loadRecordings } from './data/recordings';
-import type { Recording } from './types/recording';
+import { loadCatalog } from './data/recordings';
+import type { Recording, RecordingAudit } from './types/recording';
 
 type CatalogState =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; recordings: readonly Recording[] };
+  | { status: 'ready'; recordings: readonly Recording[]; audits: readonly RecordingAudit[] };
 
 const nav = [
   { label: 'Обзор', anchor: 'overview', icon: LayoutDashboard, title: 'Учебные записи',
@@ -26,7 +27,7 @@ const nav = [
   { label: 'О данных', anchor: 'about', icon: BookOpen, title: 'О данных' },
 ] as const;
 
-export function App({ load = loadRecordings }: { load?: () => Promise<readonly Recording[]> }) {
+export function App({ load }: { load?: () => Promise<readonly Recording[]> }) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [navigation, setNavigation] = useState(() => ({ hash: window.location.hash, fromLink: false }));
@@ -61,8 +62,8 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
     let current = true;
     void (async () => {
       try {
-        const recordings = await load();
-        if (current) setCatalog({ status: 'ready', recordings });
+        const data = load ? { recordings: await load(), audits: [] } : await loadCatalog();
+        if (current) setCatalog({ status: 'ready', ...data });
       } catch {
         if (current) setCatalog({ status: 'error' });
       }
@@ -72,7 +73,8 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
 
   const recordings = catalog.status === 'ready' ? catalog.recordings : [];
   const hasRecordings = recordings.length > 0;
-  const page = desktopPage || (hasRecordings && nav.find(item => `#${item.anchor}` === navigation.hash)) || nav[0];
+  const page = desktopPage || nav.find(item => (hasRecordings || item.anchor === 'reports')
+    && `#${item.anchor}` === navigation.hash) || nav[0];
   const currentSection = page.anchor;
   const stats = [
     { label: 'Всего записей', value: formatNumber(recordings.length), detail: 'В учебном каталоге', icon: FolderOpen },
@@ -92,7 +94,7 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
           <span><strong>Operator Complex</strong><small>Московский Политех</small></span>
         </a>
         <nav className="navigation" aria-label="Разделы панели">
-          {nav.filter(item => hasRecordings || item.anchor === 'overview').map(({ label, anchor, icon: Icon }) => (
+          {nav.filter(item => hasRecordings || item.anchor === 'overview' || item.anchor === 'reports').map(({ label, anchor, icon: Icon }) => (
             <a key={anchor} href={`#${anchor}`} aria-current={currentSection === anchor ? 'location' : undefined}>
               <Icon size={18} aria-hidden="true" />{label}
             </a>
@@ -180,6 +182,11 @@ export function App({ load = loadRecordings }: { load?: () => Promise<readonly R
                 </section>
               </div>
             </>
+          )}
+          {catalog.status === 'ready' && (
+            <div hidden={currentSection !== 'reports'}>
+              <AuditPanel audits={catalog.audits} />
+            </div>
           )}
           {!desktopPage && <footer className="footer"><span>Operator Complex</span><span>Учебные данные · Московский Политех</span></footer>}
         </main>

@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="OperatorComplex.Launcher.Views.PreparationWindow"
+        Title="Operator Complex · Подготовка Simulation" Width="760" Height="610"
+        MinWidth="420" MinHeight="390" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource KhokhlomaBackground}" Foreground="{StaticResource KhokhlomaText}">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="24,20">
+        <StackPanel Spacing="6">
+            <TextBlock Text="SIMULATION   ·   СРЕДА ЗАПУСКА" FontSize="13" FontWeight="SemiBold"
+                       Foreground="{StaticResource KhokhlomaGold}"/>
+            <TextBlock x:Name="Heading" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Text="Проверяем среду"/>
+            <ProgressBar x:Name="Progress" IsIndeterminate="True" Height="4" Margin="0,6,0,0"
+                         Foreground="{StaticResource KhokhlomaGold}"/>
+        </StackPanel>
+        <Border Grid.Row="1" Background="{StaticResource KhokhlomaSurface}" BorderBrush="{StaticResource KhokhlomaBorder}"
+                BorderThickness="1" CornerRadius="10" Margin="0,14" Padding="16">
+            <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+                <SelectableTextBlock x:Name="Details" TextWrapping="Wrap" LineHeight="24" FontSize="15"
+                                     AutomationProperties.Name="Результаты диагностики и план подготовки"/>
+            </ScrollViewer>
+        </Border>
+        <StackPanel Grid.Row="2" Spacing="5">
+            <WrapPanel ItemSpacing="16" LineSpacing="2">
+                <HyperlinkButton x:Name="HostHelp" Padding="0" FontSize="13"/>
+                <HyperlinkButton Content="Инструкция ROS 2 Jazzy" Padding="0" FontSize="13"
+                                 NavigateUri="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html"/>
+                <HyperlinkButton Content="Gazebo и ROS" Padding="0" FontSize="13"
+                                 NavigateUri="https://gazebosim.org/docs/harmonic/ros_installation/"/>
+            </WrapPanel>
+            <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="{StaticResource KhokhlomaWarningText}"/>
+            <CheckBox x:Name="Consent" IsVisible="False" IsCheckedChanged="UpdateApproval"
+                      Foreground="{StaticResource KhokhlomaText}">
+                <TextBlock x:Name="Agreement" TextWrapping="Wrap"/>
+            </CheckBox>
+        </StackPanel>
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8" Margin="0,16,0,0">
+            <Button x:Name="BackButton" Content="_Назад" IsCancel="True" Click="Back" Theme="{StaticResource KhokhlomaSecondaryButton}" Padding="13,9"/>
+            <Button x:Name="Retry" Content="_Проверить ещё раз" Click="Refresh" Theme="{StaticResource KhokhlomaSecondaryButton}" Padding="13,9"/>
+            <Button x:Name="Desktop" Content="Выбрать _Desktop" Click="UseDesktop" Theme="{StaticResource KhokhlomaSecondaryButton}" Padding="13,9"/>
+            <Button x:Name="Apply" IsVisible="False" IsEnabled="False" Click="ApplyPlan"
+                    Theme="{StaticResource KhokhlomaPrimaryButton}" Padding="14,9"/>
+            <Button x:Name="ContinueButton" Content="_Продолжить" IsVisible="False" Click="Continue"
+                    Theme="{StaticResource KhokhlomaPrimaryButton}" Padding="14,9"/>
+        </WrapPanel>
+    </Grid>
+</Window>
