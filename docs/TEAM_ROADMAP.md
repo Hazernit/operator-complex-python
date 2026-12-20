@@ -13,6 +13,7 @@
 
 ## Оглавление
 
+- [Как работать с задачами](#как-пользоваться-страницей) · [Карта объединений](#consolidated-issues)
 - [1. Frontend — Даниил](#direction-1)
 - [2. Backend и контракты — Дмитрий](#direction-2)
 - [3. Адаптеры и демонстрационные компоненты — Матвей](#direction-3)
@@ -31,10 +32,33 @@
 
 [Методичка стажёра](INTERN_PLAYBOOK.md) задаёт порядок работы. Несколько строк могут относиться к одной задаче. Первый этап #7 использовал локальные фикстуры. Теперь доступны [контракты и проверка с сервером](DASHBOARD_INTEGRATION_DEMO.md). QA #51–55 распределены между действующими участниками. Арсений временно не участвует. Team Lead отвечает за итоговую приёмку.
 
-1. Найти своё направление, открыть связанную Issue или список своих задач.
-2. Проверить целевую версию, текущего исполнителя, зависимости, критерии приёмки и комментарии непосредственно в Issue.
-3. Сначала завершать совместимость и миграцию 0.5, затем вводить новый стек отдельными PR. Не начинать все будущие задачи одновременно.
-4. Если у пункта нет Issue, согласовать её создание с Team Lead; не считать пункт назначенной или завершённой задачей. Фактический статус отслеживается в Issues/PR, а не по наличию строки.
+**[Мои открытые задачи](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me)** · [By Assignee](https://github.com/users/Hazernit/projects/2/views/5) · [Active Sprint](https://github.com/users/Hazernit/projects/2/views/2) · [Backlog](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22pool%3Abacklog%22) · [Milestones](https://github.com/Hazernit/operator-complex-python/milestones).
+
+Исполнители, приоритеты, вехи и текущие статусы меняются в Issues. Не используйте исторические таблицы как поручение или список текущих назначений. Одна карточка может отображаться у нескольких участников. Например, задачи Gazebo и Simulation смотрите в [открытых задачах @Ssonamy](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+assignee%3ASsonamy).
+
+1. Найти своё направление и открыть задачу в Todo из согласованного пула. Проверить целевую версию, исполнителей, зависимости, допуск и критерии приёмки. Новые задачи, смену исполнителя и приоритета согласуйте с Team Lead.
+2. При начале работы установите **In progress**. Для задачи с `requires-approval` дождитесь отдельного решения по её объёму. Проверка проекта решения не даёт разрешения на реализацию.
+3. Откройте PR из отдельной ветки в `main`, укажите `Refs #номер` и приложите результаты проверок. **In review** означает готовность результата к ревью. Для предложения перехода по частичному PR укажите первой строкой `Work: #номер`. Задача останется открытой. **Done** ставьте после подтверждения всех критериев.
+4. Если работа заблокирована, укажите в Issue препятствие и зависимость. В самой Issue выберите **Backlog** и метку `status:blocked`. На доске такой задаче соответствует **Blocked**. Если native-статус и метки разошлись, уточните у Team Lead, не удаляйте сведения о прогрессе.
+5. Если у пункта нет Issue, согласовать её создание с Team Lead; не считать пункт назначенной или завершённой задачей. Фактический результат отслеживается в Issues/PR.
+
+После принятия стабильного релиза могут перейти готовые задачи с выполненными зависимостями. Ориентир — не более 20 активных карточек; DEV-сборки переход не запускают. [Постоянные обязанности](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22stage%3Aongoing%22) и [исследования без целевой версии](https://github.com/Hazernit/operator-complex-python/issues?q=is%3Aissue+is%3Aopen+label%3A%22stage%3Aresearch%22) учитываются отдельно.
+
+[Регламент управления задачами и ежедневная проверка Team Lead](ISSUE_MANAGEMENT.md) · [Инструкция по вкладкам и статусам](../README.md#как-пользоваться-доской-задач). Автоматическая сверка по умолчанию read-only; запись требует решения владельца.
+
+<a id="consolidated-issues"></a>
+
+### Куда перенесены задачи
+
+Для каждой строки сначала открывайте карточку из первого столбца. Закрытые карточки хранят исходные критерии, обсуждение и историю вклада; завершённые #50 и #51 сохраняют принятый объём, оставшиеся независимые проверки ведутся в [#194](https://github.com/Hazernit/operator-complex-python/issues/194). Перенос сам по себе не подтверждает приёмку и не означает разрешение возобновлять закрытую работу.
+
+| Текущая Issue | Что проверяем | Исходные карточки |
+| --- | --- | --- |
+| [#50](https://github.com/Hazernit/operator-complex-python/issues/50) | Воспроизводимость Gazebo и ROS 2 | [#24](https://github.com/Hazernit/operator-complex-python/issues/24), [#30](https://github.com/Hazernit/operator-complex-python/issues/30), [#49](https://github.com/Hazernit/operator-complex-python/issues/49) |
+| [#51](https://github.com/Hazernit/operator-complex-python/issues/51) | Миграция и регрессия Desktop | [#18](https://github.com/Hazernit/operator-complex-python/issues/18), [#33](https://github.com/Hazernit/operator-complex-python/issues/33) |
+| [#55](https://github.com/Hazernit/operator-complex-python/issues/55) | Веб-панели, единое окно, стабильность и финальная приёмка UI | [#41](https://github.com/Hazernit/operator-complex-python/issues/41), [#42](https://github.com/Hazernit/operator-complex-python/issues/42), [#43](https://github.com/Hazernit/operator-complex-python/issues/43), [#53](https://github.com/Hazernit/operator-complex-python/issues/53), [#141](https://github.com/Hazernit/operator-complex-python/issues/141) |
+| [#105](https://github.com/Hazernit/operator-complex-python/issues/105) | Контракты Runtime, запуск и восстановление через Launcher | [#39](https://github.com/Hazernit/operator-complex-python/issues/39), [#97](https://github.com/Hazernit/operator-complex-python/issues/97), [#99](https://github.com/Hazernit/operator-complex-python/issues/99), [#102](https://github.com/Hazernit/operator-complex-python/issues/102) |
+| [#107](https://github.com/Hazernit/operator-complex-python/issues/107) | Установка на трёх ОС, автономная работа и доступность | [#56](https://github.com/Hazernit/operator-complex-python/issues/56), [#57](https://github.com/Hazernit/operator-complex-python/issues/57), [#58](https://github.com/Hazernit/operator-complex-python/issues/58), [#89](https://github.com/Hazernit/operator-complex-python/issues/89), [#90](https://github.com/Hazernit/operator-complex-python/issues/90), [#91](https://github.com/Hazernit/operator-complex-python/issues/91) |
 
 <a id="direction-1"></a>
 
@@ -46,21 +70,21 @@
 
 | Задача | Ответственный | Версия | Связанные Issues |
 | --- | --- | :---: | --- |
-| Перенос существующего UI в новую структуру | Даниил | 0.5 | [#33](https://github.com/Hazernit/operator-complex-python/issues/33) |
-| Адаптация существующих виджетов | Даниил | 0.5 | [#33](https://github.com/Hazernit/operator-complex-python/issues/33) |
-| Сохранение совместимости интерфейса 0.4 | Даниил | 0.5 | [#33](https://github.com/Hazernit/operator-complex-python/issues/33), [#18](https://github.com/Hazernit/operator-complex-python/issues/18) |
+| Перенос существующего UI в новую структуру | Даниил | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Адаптация существующих виджетов | Даниил | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
+| Сохранение совместимости интерфейса 0.4 | Даниил | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
 | Разработка Launcher на C# / Avalonia | Даниил | 0.5 | [#38](https://github.com/Hazernit/operator-complex-python/issues/38) |
 | Приветственное окно с ФИО команды | Даниил | 0.5 | [#38](https://github.com/Hazernit/operator-complex-python/issues/38) |
-| Фактический экран загрузки | Даниил | 0.5 | [#39](https://github.com/Hazernit/operator-complex-python/issues/39) |
+| Фактический экран загрузки | Даниил | 0.5 | [#105](https://github.com/Hazernit/operator-complex-python/issues/105) |
 | Первая информационная React-панель | Даниил | 0.5 | [#40](https://github.com/Hazernit/operator-complex-python/issues/40) |
-| Интеграция React и Qt WebEngine | Даниил | 0.6 | [#41](https://github.com/Hazernit/operator-complex-python/issues/41) |
-| Интерфейс истории учебных записей | Даниил | 0.6 | [#41](https://github.com/Hazernit/operator-complex-python/issues/41) |
-| Графики и статистика | Даниил | 0.6 | [#41](https://github.com/Hazernit/operator-complex-python/issues/41) |
-| Просмотр и экспорт отчётов | Даниил | 0.7 | [#42](https://github.com/Hazernit/operator-complex-python/issues/42) |
-| Настройки приложения | Даниил | 0.7 | [#42](https://github.com/Hazernit/operator-complex-python/issues/42) |
-| Улучшение производительности UI | Даниил | 0.8 | [#43](https://github.com/Hazernit/operator-complex-python/issues/43) |
-| Унификация дизайн-системы | Даниил | 0.9 | [#43](https://github.com/Hazernit/operator-complex-python/issues/43) |
-| Финальная проверка интерфейса | Даниил | 1.0 | [#43](https://github.com/Hazernit/operator-complex-python/issues/43) |
+| Интеграция React и Qt WebEngine | Даниил | 0.6 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Интерфейс истории учебных записей | Даниил | 0.6 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Графики и статистика | Даниил | 0.6 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Просмотр и экспорт отчётов | Даниил | 0.7 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Настройки приложения | Даниил | 0.7 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Улучшение производительности UI | Даниил | 0.8 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Унификация дизайн-системы | Даниил | 0.9 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Финальная проверка интерфейса | Даниил | 1.0 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
 | Существующие задачи визуализации: сохранить объём и согласовать с миграцией | Даниил | 0.5 | [#6](https://github.com/Hazernit/operator-complex-python/issues/6), [#7](https://github.com/Hazernit/operator-complex-python/issues/7) |
 
 **Практический опыт:** Desktop- и веб-разработка, C#/.NET, проектирование интерфейсов, интеграция разных технологических стеков.
@@ -139,13 +163,13 @@
 
 | Задача | Ответственный | Версия | Связанные Issues |
 | --- | --- | :---: | --- |
-| Исследование совместимости версий Gazebo | Ssonamy, notorious-b-i-g | 0.5 | [#24](https://github.com/Hazernit/operator-complex-python/issues/24) |
-| Подготовка учебного окружения | Ssonamy | 0.5 | [#30](https://github.com/Hazernit/operator-complex-python/issues/30) |
-| Воспроизводимая установка | Ssonamy | 0.5 | [#24](https://github.com/Hazernit/operator-complex-python/issues/24), [#30](https://github.com/Hazernit/operator-complex-python/issues/30) |
-| Изучение форматов SDF и URDF | Ssonamy | 0.5 | [#24](https://github.com/Hazernit/operator-complex-python/issues/24), [#30](https://github.com/Hazernit/operator-complex-python/issues/30) |
-| Проверка лицензий учебных моделей | Ssonamy | 0.5 | [#30](https://github.com/Hazernit/operator-complex-python/issues/30) |
-| Изучение стандартных учебных примеров ROS 2 | Матвей, Ssonamy | 0.6 | [#49](https://github.com/Hazernit/operator-complex-python/issues/49) |
-| Изучение CMake и colcon | Матвей, Ssonamy | 0.6 | [#49](https://github.com/Hazernit/operator-complex-python/issues/49) |
+| Исследование совместимости версий Gazebo | Ssonamy, notorious-b-i-g | 0.5 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| Подготовка учебного окружения | Ssonamy | 0.5 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| Воспроизводимая установка | Ssonamy | 0.5 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| Изучение форматов SDF и URDF | Ssonamy | 0.5 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| Проверка лицензий учебных моделей | Ssonamy | 0.5 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| Изучение стандартных учебных примеров ROS 2 | Матвей, Ssonamy | 0.6 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
+| Изучение CMake и colcon | Матвей, Ssonamy | 0.6 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
 | Документирование ограничений симуляции | Ssonamy | 0.7 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
 | Проверка воспроизводимости учебной среды | Команда направления | 0.8–1.0 | [#50](https://github.com/Hazernit/operator-complex-python/issues/50) |
 
@@ -188,8 +212,8 @@
 | Проверка обработки ошибок приложения | Матвей | 0.5 | [#51](https://github.com/Hazernit/operator-complex-python/issues/51) |
 | Тестирование REST API через Postman | @notorious-b-i-g | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
 | Автоматизация тестирования через pytest | @notorious-b-i-g | 0.6 | [#52](https://github.com/Hazernit/operator-complex-python/issues/52) |
-| Тестирование React через Playwright | Даниил | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
-| Отчётность Allure | Даниил | 0.6 | [#53](https://github.com/Hazernit/operator-complex-python/issues/53) |
+| Тестирование React через Playwright | Даниил | 0.6 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
+| Отчётность Allure | Даниил | 0.6 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
 | Генеративное тестирование Hypothesis | Матвей | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
 | Нагрузочное тестирование вспомогательного API | Матвей, Дмитрий | 0.7 | [#54](https://github.com/Hazernit/operator-complex-python/issues/54) |
 | Тестирование установки и обновления | Дмитрий + команда | 0.8 | [#55](https://github.com/Hazernit/operator-complex-python/issues/55) |
@@ -215,14 +239,14 @@
 | Задача | Ответственный | Версия | Связанные Issues |
 | --- | --- | :---: | --- |
 | Адаптация существующей системы сборки | Дмитрий | 0.5 | [#34](https://github.com/Hazernit/operator-complex-python/issues/34), [#15](https://github.com/Hazernit/operator-complex-python/issues/15) |
-| Прототип Windows Setup.exe | Дмитрий | 0.5 | [#56](https://github.com/Hazernit/operator-complex-python/issues/56) |
-| Упаковка Launcher | Дмитрий | 0.5 | [#56](https://github.com/Hazernit/operator-complex-python/issues/56) |
+| Прототип Windows Setup.exe | Дмитрий | 0.5 | [#107](https://github.com/Hazernit/operator-complex-python/issues/107) |
+| Упаковка Launcher | Дмитрий | 0.5 | [#107](https://github.com/Hazernit/operator-complex-python/issues/107) |
 | Упаковка Python-приложения | Дмитрий | 0.5 | [#15](https://github.com/Hazernit/operator-complex-python/issues/15) |
-| Автоматическая установка зависимостей | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
-| Ярлыки и меню «Пуск» | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
-| Штатное удаление приложения | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
+| Автоматическая установка зависимостей | Дмитрий | 0.6 | [#107](https://github.com/Hazernit/operator-complex-python/issues/107) |
+| Ярлыки и меню «Пуск» | Дмитрий | 0.6 | [#107](https://github.com/Hazernit/operator-complex-python/issues/107) |
+| Штатное удаление приложения | Дмитрий | 0.6 | [#107](https://github.com/Hazernit/operator-complex-python/issues/107) |
 | Проверка контрольных сумм | Дмитрий | 0.6 | [#15](https://github.com/Hazernit/operator-complex-python/issues/15) |
-| Сборка установщика через GitHub Actions | Дмитрий | 0.6 | [#57](https://github.com/Hazernit/operator-complex-python/issues/57) |
+| Сборка установщика через GitHub Actions | Дмитрий | 0.6 | [#107](https://github.com/Hazernit/operator-complex-python/issues/107) |
 | Установщик macOS DMG/PKG | Дмитрий | 0.7 | [#58](https://github.com/Hazernit/operator-complex-python/issues/58) |
 | Упаковка Linux AppImage/DEB | Дмитрий | 0.8 | [#59](https://github.com/Hazernit/operator-complex-python/issues/59) |
 | Механизм обновления приложения | Дмитрий | 0.8 | [#60](https://github.com/Hazernit/operator-complex-python/issues/60) |
