@@ -43,7 +43,9 @@
 
 ## Автоматические DEV-сборки из main
 
-[Desktop dev releases](../.github/workflows/desktop-dev.yml) запускается после успешных Python tests для каждого push/merge в main и собирает ровно проверенный commit. Результат — отдельный prerelease в [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases), без перезаписи Beta/Stable и без отметки Latest.
+[Desktop dev releases](../.github/workflows/desktop-dev.yml) запускается после успешных Python tests для каждого push/merge в main и собирает ровно проверенный commit. Перед созданием DEV workflow сверяет этот SHA с текущим main. Для актуального SHA результатом становится уникальный prerelease без отметки Latest. [GitHub Releases](https://github.com/Hazernit/operator-complex-python/releases)
+
+Если main уже перешёл на другой SHA, проверенные сборки, установщики и нативные протоколы остаются в артефактах исходного Actions run. Артефакт `dev-delivery-verified-…` содержит список SHA‑256 файлов, исходный SHA, ссылку на Python CI и статус `superseded`. Хеши хранятся 30 дней, сборки и нативные протоколы — 7 дней. Для длительного хранения копируют конкретные проверенные артефакты и их манифест до истечения срока. Ошибка вызова API или существующий тег остаются явной ошибкой. [#230](https://github.com/Hazernit/operator-complex-python/issues/230)
 
 Версия берётся из `pyproject.toml`, а не номера этапа миграции. Формат тега: `v0.4.0-dev.20261207T143700Z.r12.a1.2e01c55a199e` (пример: UTC, номер запуска, номер попытки, первые 12 символов SHA). Имя пакета: `OperatorComplex-<tag>-new-interface-<platform>.<extension>`.
 
