@@ -1,0 +1,81 @@
+{
+  "reference": "860eec395b9305b2a1a648e650086529804fe6c8",
+  "synthetic": true,
+  "missing_by_id": {
+    "uav": {
+      "join": {
+        "initial_s": 0.1,
+        "only_two_at_tick_2": null,
+        "only_two_at_tick_3": null,
+        "delayed_complete_s": 0.2,
+        "recovered_s": 0.4,
+        "late_after_recovery": null,
+        "one_sensor_missing": null,
+        "sensor_offset_1ns": null,
+        "sensor_aligned_s": 0.5,
+        "pending_after_41": 40,
+        "after_eviction": null,
+        "fresh_after_eviction_s": 4.2,
+        "pair_configured_from_start_s": 0.1
+      },
+      "watch": {
+        "events": [
+          "ready",
+          "frame"
+        ],
+        "synthetic_elapsed_ms": 5010,
+        "error": "Нет синхронных показаний Gazebo. Проверьте одометрию и датчики"
+      }
+    },
+    "ugv": {
+      "join": {
+        "initial_s": 0.1,
+        "only_two_at_tick_2": null,
+        "only_two_at_tick_3": null,
+        "delayed_complete_s": 0.2,
+        "recovered_s": 0.4,
+        "late_after_recovery": null,
+        "one_sensor_missing": null,
+        "sensor_offset_1ns": null,
+        "sensor_aligned_s": 0.5,
+        "pending_after_41": 40,
+        "after_eviction": null,
+        "fresh_after_eviction_s": 4.2,
+        "pair_configured_from_start_s": 0.1
+      },
+      "watch": {
+        "events": [
+          "ready",
+          "frame"
+        ],
+        "synthetic_elapsed_ms": 5010,
+        "error": "Нет синхронных показаний Gazebo. Проверьте одометрию и датчики"
+      }
+    },
+    "usv": {
+      "join": {
+        "initial_s": 0.1,
+        "only_two_at_tick_2": null,
+        "only_two_at_tick_3": null,
+        "delayed_complete_s": 0.2,
+        "recovered_s": 0.4,
+        "late_after_recovery": null,
+        "one_sensor_missing": null,
+        "sensor_offset_1ns": null,
+        "sensor_aligned_s": 0.5,
+        "pending_after_41": 40,
+        "after_eviction": null,
+        "fresh_after_eviction_s": 4.2,
+        "pair_configured_from_start_s": 0.1
+      },
+      "watch": {
+        "events": [
+          "ready",
+          "frame"
+        ],
+        "synthetic_elapsed_ms": 5010,
+        "error": "Нет синхронных показаний Gazebo. Проверьте одометрию и датчики"
+      }
+    }
+  }
+}

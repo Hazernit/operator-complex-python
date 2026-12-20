@@ -1,0 +1,10 @@
+{
+  "attempt": "01-gazebo",
+  "source": "simulation",
+  "engine": "gazebo",
+  "geometry": "18f96a7be4789b75913565044a062ac970afe22c52b2fd13c180324993b5a3f4",
+  "world": "37106609b9c7b40877da14509bd51f9655c4a1d956e64b69f1159402a7e9b28b",
+  "events": 110,
+  "outcome": "complete",
+  "journal": "f1368fc0afab7489148e71fc9dc3da7e45864fea628bda3f9d171b2a07f76391"
+}
