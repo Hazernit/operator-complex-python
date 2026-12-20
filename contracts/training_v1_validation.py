@@ -2,8 +2,11 @@
 
 Only the contract test environment needs jsonschema. No Desktop, ROS or API imports.
 """
+import argparse
+from collections import Counter
 from collections.abc import Iterable
 from decimal import Decimal, InvalidOperation, localcontext
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -164,3 +167,44 @@ def read_dataset(records: Iterable[str | bytes], *, complete: bool = False) -> l
                 if platform is not None and owner is not None and owner != platform:
                     raise ValueError(f"record {number}: $.platform_id: mission belongs to another platform")
     return documents
+
+
+def _sha256_argument(value: str) -> str:
+    value = value.lower()
+    if len(value) != 64 or any(character not in "0123456789abcdef" for character in value):
+        raise argparse.ArgumentTypeError("expected 64 hexadecimal digits")
+    return value
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check one complete training v1 JSONL export offline.")
+    parser.add_argument("export", type=Path)
+    parser.add_argument("--expected-sha256", type=_sha256_argument)
+    args = parser.parse_args(argv)
+    report = {"scope": "structure-and-references", "acceptance": "not_confirmed"}
+    try:
+        raw = args.export.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        report["sha256"] = digest
+        if args.expected_sha256 is not None and digest != args.expected_sha256:
+            raise ValueError("export SHA-256 differs from the expected value")
+        if not raw:
+            raise ValueError("export is empty")
+        documents = read_dataset(raw.removesuffix(b"\n").split(b"\n"), complete=True)
+    except (OSError, ValueError, RecursionError) as error:
+        report.update(valid=False, error=str(error))
+        status = 1
+    else:
+        report.update(
+            valid=True,
+            dataset_id=documents[0]["dataset_id"],
+            records=len(documents),
+            records_by_type=dict(Counter(document["type"] for document in documents)),
+        )
+        status = 0
+    print(json.dumps(report, sort_keys=True))
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
