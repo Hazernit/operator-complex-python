@@ -1,6 +1,8 @@
 """Offline and failure cases for the fixed, real Waffle recording. No ROS imports needed."""
 
 import copy
+from contextlib import contextmanager
+import errno
 import json
 import os
 from pathlib import Path
@@ -105,6 +107,27 @@ class TurtleBotRecordingTests(unittest.TestCase):
                 path.write_bytes(content)
                 with self.assertRaises(ValueError):
                     tb3.read(path)
+
+    def test_failed_write_allows_retry_with_the_same_name(self):
+        open_descriptor = os.fdopen
+
+        @contextmanager
+        def interrupted_output(descriptor, mode):
+            with open_descriptor(descriptor, mode) as output:
+                # Leave bytes on disk, then fail while the output is closing.
+                output.write(b'{"incomplete":')
+                yield output
+                raise OSError(errno.ENOSPC, "test write failure")
+
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "recording.json"
+            with patch.object(tb3.os, "fdopen", interrupted_output):
+                with self.assertRaises(OSError) as exc:
+                    tb3.save(self.data, path)
+                self.assertEqual(exc.exception.errno, errno.ENOSPC)
+                self.assertFalse(path.exists())
+            tb3.save(self.data, path)
+            self.assertEqual(tb3.read(path), self.data)
 
     def test_offline_cli_without_site_packages(self):
         with tempfile.TemporaryDirectory() as work:

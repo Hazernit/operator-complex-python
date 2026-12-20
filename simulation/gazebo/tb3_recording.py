@@ -191,8 +191,23 @@ def training_documents(data):
 
 
 def write_new(path, payload):
-    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
-        output.write(payload)
+    path = Path(path)
+    created = None
+    try:
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
+            created = os.fstat(output.fileno())
+            output.write(payload)
+    except (OSError, KeyboardInterrupt):
+        # A buffered write can also fail while closing. Do not remove an
+        # existing output or another file that has replaced our incomplete one.
+        if created is not None:
+            try:
+                current = path.stat(follow_symlinks=False)
+                if os.path.samestat(created, current):
+                    path.unlink()
+            except FileNotFoundError:
+                pass
+        raise
 
 
 def save(data, path):
