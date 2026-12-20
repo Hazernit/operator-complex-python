@@ -15,6 +15,8 @@
 
 **[Методичка стажёра](docs/INTERN_PLAYBOOK.md) · [Задачи по ролям и версиям](docs/TEAM_ROADMAP.md)**
 
+**Исследования и эксперименты:** [Единый архив Simulation Studio — A, B и C](docs/research/simulation-studio/ARCHIVE_INDEX.md) · [Сравнение симуляторов и модульная установка](docs/research/simulation-studio/README.md) · [Материалы к защите](docs/presentations/research/README.md).
+
 **Технологии и обучение:** [стек по направлениям](docs/TECH_STACK.md) · [новая схема архитектуры](docs/SYSTEM_ARCHITECTURE.md) · [Launcher](launcher/README.md) · [установщик](installer/README.md) · [DevOps](infrastructure/README.md). Python, TypeScript, C#, Go и C++ вводятся постепенно для практики командной разработки, тестирования и выпуска ПО; новые технологии пока не означают готовые функции.
 
 [![Python tests](https://github.com/Hazernit/operator-complex-python/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Hazernit/operator-complex-python/actions/workflows/tests.yml)
