@@ -1,0 +1,101 @@
+name: macOS Gazebo Harmonic bottle inventory
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/macos-gazebo-harmonic-inventory.yml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  inventory:
+    runs-on: macos-15
+    timeout-minutes: 5
+    env:
+      HOMEBREW_ALLOWED_TAPS: osrf/simulation
+      HOMEBREW_NO_ANALYTICS: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - name: Verify the current OSRF bottle inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/gazebo-macos98-inventory"
+          mkdir -p "$evidence"
+          os_version="$(sw_vers -productVersion)"
+          architecture="$(uname -m)"
+          printf 'macOS %s %s\n' "$os_version" "$architecture" | tee "$evidence/host.txt"
+          [[ "$os_version" == 15.* && "$architecture" == arm64 ]]
+
+          brew=/opt/homebrew/bin/brew
+          tap=osrf/simulation
+          official=https://github.com/osrf/homebrew-simulation
+          expected=13bd53d21870574e40886ece025e572a1870d5f3
+          "$brew" --version | tee "$evidence/homebrew-version.txt"
+          "$brew" tap "$tap"
+          repository="$("$brew" --repository "$tap")"
+          origin="$(git -C "$repository" remote get-url origin)"
+          [[ "$origin" == "$official" || "$origin" == "$official.git" ]]
+          local_head="$(git -C "$repository" rev-parse HEAD)"
+          upstream_head="$(git ls-remote --exit-code "$official" HEAD | cut -f1)"
+          printf 'origin=%s\nlocal=%s\nupstream=%s\nexpected=%s\n' \
+            "$origin" "$local_head" "$upstream_head" "$expected" | tee "$evidence/tap.txt"
+          [[ "$local_head" == "$expected" && "$upstream_head" == "$expected" ]]
+          [[ -z "$(git -C "$repository" status --porcelain)" ]]
+          "$brew" trust --tap "$tap"
+          "$brew" info --formula --json=v2 "$tap/gz-sim8" "$tap/gz-harmonic" "$tap/gz-tools2" \
+            > "$evidence/homebrew-formulae.json"
+
+          python3 - "$evidence" "$repository" "$origin" "$expected" "$os_version" "$architecture" <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import re
+          import sys
+
+          evidence, repository = map(Path, sys.argv[1:3])
+          origin, head, macos, architecture = sys.argv[3:]
+          raw = json.loads((evidence / "homebrew-formulae.json").read_bytes())
+          expected = {"gz-sim8": False, "gz-harmonic": False, "gz-tools2": True}
+          packages = {}
+          for formula in raw["formulae"]:
+              name = formula["name"]
+              if name not in expected or formula["full_name"] != f"osrf/simulation/{name}" or name in packages:
+                  raise SystemExit(f"Unexpected package identity: {name}")
+              tags = ((formula.get("bottle") or {}).get("stable") or {}).get("files", {})
+              bottle = tags.get("arm64_sequoia")
+              if bottle is not None and not (
+                  bottle.get("url", "").startswith("https://osrf-distributions.s3.amazonaws.com/")
+                  and re.fullmatch(r"[a-f0-9]{64}", bottle.get("sha256", ""))
+              ):
+                  raise SystemExit(f"Invalid OSRF Sequoia bottle metadata: {name}")
+              packages[name] = {
+                  "version": formula["versions"]["stable"],
+                  "revision": formula["revision"],
+                  "formula_sha256": hashlib.sha256((repository / "Formula" / f"{name}.rb").read_bytes()).hexdigest(),
+                  "bottle_tags": sorted(tags),
+                  "arm64_sequoia_bottle": bottle,
+              }
+          actual = {name: info["arm64_sequoia_bottle"] is not None for name, info in packages.items()}
+          matches = actual == expected
+          report = {
+              "status": "inventory-confirmed" if matches else "unexpected-inventory",
+              "macos": macos, "architecture": architecture, "tap_origin": origin, "tap_head": head,
+              "expected_bottle_availability": expected, "actual_bottle_availability": actual,
+              "packages": packages, "gazebo_simulation_started": False,
+          }
+          output = json.dumps(report, indent=2, sort_keys=True)
+          (evidence / "inventory.json").write_text(output + "\n", encoding="utf-8")
+          print(output)
+          if not matches:
+              raise SystemExit("The pinned bottle inventory did not match the expected packaging blocker.")
+          PY
+          printf '\nConfirmed the OSRF bottle inventory. Gazebo Simulation was not run.\n' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: macos-gazebo-harmonic-inventory
+          path: ${{ runner.temp }}/gazebo-macos98-inventory
+          if-no-files-found: error
+          retention-days: 7
