@@ -1,7 +1,7 @@
 # Отчёт за 51-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 05:11 МСК
+14.12.2026 — 20.12.2026 · Обновлено 20.12.2026 в 05:16 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -65,7 +65,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568961143) | Desktop dev releases | В очереди |
+| [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568961143) | Desktop dev releases | В работе |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691883) | Linux source launcher | Успешно |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691976) | Python tests | Успешно |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | Успешно |
@@ -74,7 +74,7 @@
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
-| [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | Черновик |
+| [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | Открыт |
 | [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; исследование, воспроизводимые испытания и проект ADR-115 | Открыт |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
