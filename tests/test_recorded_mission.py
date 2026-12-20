@@ -121,6 +121,25 @@ class RecordedMissionTests(unittest.TestCase):
         self.assertEqual(session.vehicle, updates[-1]["vehicle"])
         self.assertIs(session.transition(Event.RECORD, sequence=13), session)
 
+    def test_duplicates_must_belong_to_this_recording_and_snapshot(self):
+        events = self.lesson["updates"]
+        first = self.lesson["snapshot"]["sequence"]
+        other = events[0]["vehicle"] | {"id": "not-in-the-snapshot"}
+        for stale in (events[0] | {"sequence": first - 1},
+                      events[0] | {"sequence": first, "vehicle": other},
+                      events[0] | {"vehicle": other}):
+            with self.subTest(stale=stale), self.assertRaises(ValueError):
+                self.plan.prepare(self.lesson | {"updates": events + [stale]})
+        repeated = self.lesson | {"updates": [events[0] | {"sequence": first}, *events]}
+        self.assertEqual(self.plan.prepare(repeated), self.plan.prepare(self.lesson))
+
+    def test_replacing_a_session_cannot_detach_the_cursor_from_its_recording(self):
+        session = self.plan.prepare(self.lesson)
+        for change in ({"_observations": ()}, {"stream_id": "  "}, {"route": MissionDraft()},
+                       {"state": replace(session.state, final_sequence=99)}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                replace(session, **change)
+
     def test_pause_gap_and_early_finish_allow_recovery_without_command_side_effects(self):
         ready = self.plan.prepare(self.lesson)
         running = ready.transition(Event.START)

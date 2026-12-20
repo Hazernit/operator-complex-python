@@ -71,16 +71,20 @@ class MissionDraft:
         if self.platform_id not in vehicles:
             raise ValueError("Выбранной платформы нет в начальном снимке")
         # A step always consumes one global sequence, even for a different platform.
+        first = snapshot["sequence"]
         observations = [_encode(vehicles[self.platform_id])]
         for update in recording["updates"]:
             result = client.receive(_encode(update))
             if result == UpdateResult.IGNORED:
+                # The live client drops old updates. A self-contained recording
+                # also has a known lower bound and a fixed platform inventory.
+                if update["sequence"] < first or update["vehicle"]["id"] not in vehicles:
+                    raise ValueError("Повтор вне границ записи или для неизвестной платформы")
                 continue
             if result != UpdateResult.APPLIED:
                 raise ValueError("Нарушена последовательность или формат обновлений Dashboard v1")
             vehicle = update["vehicle"]
             observations.append(_encode(vehicle) if vehicle["id"] == self.platform_id else observations[-1])
-        first = snapshot["sequence"]
         state = PlaybackState.from_recording(first, first + len(observations) - 1)
         return RecordedMission(self, snapshot["stream_id"], state, tuple(observations))
 
@@ -100,6 +104,13 @@ class RecordedMission:
     stream_id: str
     state: PlaybackState
     _observations: tuple[str, ...] = field(repr=False)
+
+    def __post_init__(self) -> None:
+        if (not isinstance(self.route, MissionDraft) or self.route.platform_id is None or not self.route.points
+                or not isinstance(self.stream_id, str) or not self.stream_id.strip()
+                or not isinstance(self.state, PlaybackState) or not isinstance(self._observations, tuple)
+                or len(self._observations) != self.state.final_sequence - self.state.first_sequence + 1):
+            raise ValueError("Маршрут, поток и границы сеанса должны соответствовать записи")
 
     @property
     def vehicle(self) -> dict:
