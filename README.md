@@ -70,10 +70,11 @@
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691976) | Python tests | Успешно |
 | [ea4aea3](https://github.com/Hazernit/operator-complex-python/actions/runs/50568691955) | Web Playwright | Успешно |
 
-## Открытые PR · 2
+## Открытые PR · 3
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #171](https://github.com/Hazernit/operator-complex-python/pull/171) | Включить проверенные Setup.exe, DMG и DEB в DEV из main | Открыт |
 | [PR #169](https://github.com/Hazernit/operator-complex-python/pull/169) | Simulation Studio &#183; исследование, воспроизводимые испытания и проект ADR-115 | Открыт |
 | [PR #170](https://github.com/Hazernit/operator-complex-python/pull/170) | Материалы исследования симуляторов для презентации &#183; Refs &#35;86 &#35;115 | Открыт |
 
