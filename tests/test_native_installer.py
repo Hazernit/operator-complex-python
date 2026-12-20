@@ -122,7 +122,12 @@ class NativeInstallerTest(unittest.TestCase):
             with self.subTest(name=name):
                 archive = self.root / "bad.zip"
                 with zipfile.ZipFile(archive, "w") as stream:
-                    stream.writestr(name, b"x")
+                    # Preserve the raw entry name on Windows as well as POSIX.
+                    entry = zipfile.ZipInfo()
+                    entry.filename = name
+                    stream.writestr(entry, b"x")
+                with zipfile.ZipFile(archive) as stream:
+                    self.assertEqual(stream.infolist()[0].orig_filename, name)
                 with self.assertRaisesRegex(ValueError, "Unexpected archive path"):
                     native.extract(archive, self.root / "out", "launcher", native.WINDOWS)
 

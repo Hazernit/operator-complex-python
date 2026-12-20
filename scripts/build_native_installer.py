@@ -146,6 +146,9 @@ def extract(archive, directory, component, target):
         symlinks = set()
         names = set()
         for item in entries:
+            # ZipInfo normalizes backslashes on Windows and strips trailing
+            # content after a NUL. Validate original and extracted names alike.
+            require(item.orig_filename == item.filename, f"Unexpected archive path: {item.orig_filename!r}")
             path = PurePosixPath(item.filename)
             roots = {component, "__MACOSX"} if target == MAC else {component}
             require(path.parts and path.parts[0] in roots and ".." not in path.parts
@@ -247,11 +250,14 @@ def check_setup(info, evidence):
     except FileNotFoundError:
         pass
     with tempfile.TemporaryDirectory() as temp:
-        root = Path(temp) / "Operator Complex"
+        # GetTempPath on hosted Windows may use an 8.3 user name. Give
+        # Setup the long path used by Explorer and the uninstall registry.
+        root = Path(temp).resolve(strict=True) / "Operator Complex"
         options = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCLOSEAPPLICATIONS"]
         check = ROOT / "installer/windows/check_shortcuts.ps1"
         def shortcuts(phase):
-            run("pwsh", "-NoProfile", "-NonInteractive", "-File", check, "-Root", root, "-Phase", phase)
+            run("pwsh", "-NoProfile", "-NonInteractive", "-File", check, "-Root", root, "-Phase", phase,
+                "-Python", sys.executable)
         shortcuts("Before")
         args = [info["entry"], *options, "/SP-", f"/DIR={root}", "/TASKS=desktopicon"]
         run(*args, f"/LOG={evidence / 'install.log'}", timeout=480)
@@ -300,6 +306,7 @@ def main():
     (evidence / "verified.json").write_text(json.dumps({**info, "entry": entry.name, "sha256": digest(entry).split()[0]},
                                                        indent=2) + "\n", encoding="utf-8")
     print("Verified installation, startup and removal:", entry.name, flush=True)
+    print(digest(entry).rstrip(), flush=True)
 
 
 if __name__ == "__main__":
