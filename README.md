@@ -124,7 +124,7 @@
 **Учебная гавань на Ubuntu 24.04** · В установленном комплекте выберите Simulation или откройте **3D-симуляция → Гавань · 3D** из Desktop. Для этого нужны Gazebo Harmonic и ROS 2 Jazzy. Трёхмерная сцена открывается в штатном клиенте Gazebo. Состав моделей, наблюдение за датчиками, пауза и запись занятия доступны в Qt. [Подготовка среды и проверка](simulation/gazebo/FLEET.md) · [Настройка моделей и временные критерии](docs/TRAINING_MODELS.md)
 
 <!-- readme-gallery:start -->
-<!-- sha256: e823a7cdfe658d9142e0732c2eea1c059d0947c6a420eb59b417bcda0477f5cd -->
+<!-- sha256: 03a26ff52396bfcf1c89175a87aa1aaebf322b7dda9ac831093f2701b3cd46eb -->
 ![Скриншот нового рабочего пространства 0.4](docs/readme-gallery/overview-1440x900.png)
 
 [Карта и датчики](docs/readme-gallery/sensors.png) · [Телеметрия](docs/readme-gallery/telemetry.png) · [Подробное руководство](docs/PROTOTYPE_GUIDE.md) · [Задачи проекта](https://github.com/Hazernit/operator-complex-python/issues)
