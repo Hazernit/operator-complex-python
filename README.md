@@ -1,7 +1,7 @@
 # Отчёт за 52-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-21.12.2026 — 27.12.2026 · Обновлено 21.12.2026 в 12:02 МСК
+21.12.2026 — 27.12.2026 · Обновлено 21.12.2026 в 20:19 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -24,10 +24,11 @@
 | [026c3ed](https://github.com/Hazernit/operator-complex-python/actions/runs/50687367585) | Linux source launcher | Успешно |
 | [026c3ed](https://github.com/Hazernit/operator-complex-python/actions/runs/50687367632) | Python tests | Успешно |
 
-## Открытые PR · 1
+## Открытые PR · 2
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #239](https://github.com/Hazernit/operator-complex-python/pull/239) | README &#183; обновить галерею интерфейса | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
 
 Для каждой проверки показан последний запуск за неделю и его коммит. Открытые PR показаны на момент формирования отчёта.
