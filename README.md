@@ -1,7 +1,7 @@
 # Отчёт за 52-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-21.12.2026 — 27.12.2026 · Обновлено 22.12.2026 в 12:44 МСК
+21.12.2026 — 27.12.2026 · Обновлено 22.12.2026 в 12:49 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -24,10 +24,11 @@
 | [026c3ed](https://github.com/Hazernit/operator-complex-python/actions/runs/50687367585) | Linux source launcher | Успешно |
 | [026c3ed](https://github.com/Hazernit/operator-complex-python/actions/runs/50687367632) | Python tests | Успешно |
 
-## Открытые PR · 3
+## Открытые PR · 4
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #242](https://github.com/Hazernit/operator-complex-python/pull/242) | Simulation Studio &#183; Условия изолированного учебного эксперимента (&#35;198) | Открыт |
 | [PR #241](https://github.com/Hazernit/operator-complex-python/pull/241) | Диагностика графики Gazebo Harmonic и отказов GUI (&#35;210) | Открыт |
 | [PR #239](https://github.com/Hazernit/operator-complex-python/pull/239) | README &#183; обновить галерею интерфейса | Открыт |
 | [PR #201](https://github.com/Hazernit/operator-complex-python/pull/201) | Simulation Studio &#183; независимый аудит Gazebo MVP и исторических критериев &#35;5 | Черновик |
