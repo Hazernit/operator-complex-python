@@ -1,7 +1,7 @@
 # Отчёт за 52-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-21.12.2026 — 27.12.2026 · Обновлено 24.12.2026 в 22:22 МСК
+21.12.2026 — 27.12.2026 · Обновлено 24.12.2026 в 22:37 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
