@@ -7,6 +7,8 @@
 >
 > Войдите в GitHub, найдите свой логин и начните с задач в **Todo** текущего спринта.
 
+> 🗺️ **[Атлас архитектуры: AS-IS и TO-BE — 16 схем](docs/architecture-diagrams/README.md)** · [Текущая реализация](docs/architecture-diagrams/as-is/README.md) · [Целевой проект](docs/architecture-diagrams/to-be/README.md)
+
 ## Как пользоваться доской задач
 
 Для Team Lead: [регламент и автоматическая сверка Issues](docs/ISSUE_MANAGEMENT.md). События и расписание по умолчанию показывают изменения без записи; включение автоматической записи требует явного решения владельца.
