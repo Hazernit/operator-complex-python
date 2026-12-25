@@ -1,7 +1,7 @@
 # Отчёт за 52-ю неделю
 
 **Проект 4 · Единый операторский комплекс**  
-21.12.2026 — 27.12.2026 · Обновлено 25.12.2026 в 11:36 МСК
+21.12.2026 — 27.12.2026 · Обновлено 25.12.2026 в 19:57 МСК
 
 [Скачать PDF](https://github.com/Hazernit/operator-complex-python/raw/refs/heads/weekly-reports/report.pdf?download=1)
 
@@ -24,10 +24,11 @@
 | [026c3ed](https://github.com/Hazernit/operator-complex-python/actions/runs/50687367585) | Linux source launcher | Успешно |
 | [026c3ed](https://github.com/Hazernit/operator-complex-python/actions/runs/50687367632) | Python tests | Успешно |
 
-## Открытые PR · 5
+## Открытые PR · 6
 
 | Ссылка | Изменение или проверка | Время (МСК) или статус |
 | --- | --- | --- |
+| [PR #245](https://github.com/Hazernit/operator-complex-python/pull/245) | Desktop &#183; Повторное открытие записи &#171;Гавани&#187; из занятия и истории (&#35;104) | Открыт |
 | [PR #244](https://github.com/Hazernit/operator-complex-python/pull/244) | Документация: атлас архитектуры AS-IS / TO-BE (16 схем) | Черновик |
 | [PR #242](https://github.com/Hazernit/operator-complex-python/pull/242) | Simulation Studio &#183; Условия изолированного учебного эксперимента (&#35;198) | Открыт |
 | [PR #241](https://github.com/Hazernit/operator-complex-python/pull/241) | Диагностика графики Gazebo Harmonic и отказов GUI (&#35;210) | Открыт |
