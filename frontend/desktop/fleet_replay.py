@@ -5,7 +5,7 @@ from bisect import bisect_right
 from pathlib import Path
 from time import monotonic
 
-from PySide6.QtCore import QObject, QPointF, QRunnable, Qt, QThreadPool, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, QPointF, QRunnable, QStandardPaths, Qt, QThreadPool, QTimer, Signal, Slot
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
@@ -17,6 +17,16 @@ from operator_stub.fleet_session import TYPES
 from operator_stub.lesson_recording import Lesson, read_lesson
 
 SENSORS = {"uav": "Высотомер", "ugv": "Угловая скорость Z", "usv": "Магнитное поле X"}
+
+
+def lesson_folder() -> Path:
+    location = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+    return (Path(location) if location else Path.home() / "OperatorComplex") / "lessons"
+
+
+def replay_folder() -> Path:
+    desktop = lesson_folder()
+    return desktop if desktop.is_dir() else Path.home() / "OperatorComplex" / "lessons"
 
 
 def _fmt(number):
@@ -151,7 +161,7 @@ class ReplayDialog(QDialog):
         self.timer = QTimer(self, singleShot=True)
         self.timer.timeout.connect(self._tick)
         self.lesson = None
-        self.folder = Path.home() / "OperatorComplex" / "lessons"
+        self.folder = replay_folder()
         outer = QVBoxLayout(self)
         outer.setSpacing(12)
         outer.setContentsMargins(20, 16, 20, 16)
@@ -375,8 +385,8 @@ def _choose(parent, folder):
 
 def open_replay(parent, initial: Path | None = None):
     """A user selection is the only file input. Do not follow result_path in the journal."""
-    folder = initial or Path.home() / "OperatorComplex" / "lessons"
-    path = folder if initial and folder.is_file() else _choose(parent, folder)
+    folder = initial or replay_folder()
+    path = _choose(parent, folder)
     if path:
         dialog = ReplayDialog(parent)
         dialog.load(path)

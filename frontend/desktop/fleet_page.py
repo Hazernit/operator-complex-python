@@ -3,14 +3,15 @@ from __future__ import annotations
 
 from collections import deque
 from datetime import datetime, timezone
-from pathlib import Path
 import math
+import re
 
-from PySide6.QtCore import QPointF, QStandardPaths, Qt, QUrl, Signal
+from PySide6.QtCore import QPointF, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen, QPolygonF, QStandardItem
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QSizePolicy, QWidget
 
 from operator_stub.fleet_session import FleetSession, LESSON, TYPES
+from .fleet_replay import lesson_folder
 from .panels import SceneLayout
 
 
@@ -117,7 +118,8 @@ class FleetPage(SceneLayout):
     def __init__(self, back, journal):
         super().__init__(journal=journal)
         self.session = FleetSession(self)
-        self.folder = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)) / "lessons"
+        self.folder = lesson_folder()
+        self.last_recording = None
         self.manifest = LESSON / "fleet_models.json"
         self.values["Платформа"].setText("БПЛА · НРТК · БЭК")
         self.values["Данные"].setText("Нет показаний")
@@ -172,7 +174,10 @@ class FleetPage(SceneLayout):
     def open_replay(self):
         if not self.session.active:
             from .fleet_replay import open_replay
-            open_replay(self, self.folder)
+            initial = self.folder
+            if self.last_recording and self.last_recording.is_file() and not self.last_recording.is_symlink():
+                initial = self.last_recording
+            open_replay(self, initial)
 
     def show_results(self):
         try:
@@ -222,6 +227,18 @@ class FleetPage(SceneLayout):
             item.setStyleSheet("")
 
     def _state(self, state, message):
+        if state in {"starting", "error", "idle"}:
+            self.last_recording = None
+        if state == "idle":
+            stream = self.session.stream
+            # Only the local controller's UUID determines the suggested basename.
+            if stream.ended and stream.sequence and re.fullmatch(r"[a-f0-9]{32}", stream.session):
+                candidate = self.folder / f"harbor-{stream.session}.jsonl"
+                if candidate.is_file() and not candidate.is_symlink():
+                    self.last_recording = candidate
+                    message += f" · Запись: {candidate.name}"
+                else:
+                    message += " · Файл записи не найден в папке занятий"
         self._buttons(self.session.active)
         self.status.setText({"starting": "Запуск", "live": "Поступают данные", "stopping": "Завершение",
                              "paused": "Пауза", "idle": "Остановлена", "error": "Ошибка"}[state])

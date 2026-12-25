@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QProcess
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QFileDialog
 
 from operator_stub.fleet_session import Stream
 from operator_stub.ui import OperatorWindow
@@ -176,6 +176,47 @@ class FleetNavigationTests(unittest.TestCase):
         publish(5, dict(gap, status="missing", observed_at_s=None))
         self.assertIn("нет измерений", page.readings["uav"].text())
         self.assertFalse(page.plot.points["uav"])
+
+    def finish_recording(self, sid, frames=1):
+        stream = self.page.session.stream
+        stream.session, stream.sequence, stream.ended = sid, frames, True
+        self.page._state("idle", "Завершено")
+
+    def test_suggest_last_recording_only_after_confirmation(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+            QFileDialog, "getOpenFileName", return_value=("", "")
+        ) as choose, patch("frontend.desktop.fleet_replay.ReplayDialog") as dialog:
+            self.page.folder = Path(folder)
+            sid = "a" * 32
+            path = self.page.folder / f"harbor-{sid}.jsonl"
+            path.touch()
+            self.finish_recording(sid)
+            self.assertIn(path.name, self.page.hint.text())
+            self.assertIn(path.name, self.page.journal.item(self.page.journal.rowCount()-1).text())
+            self.page.replay.click()
+            self.assertEqual(choose.call_args.args[2], str(path))
+            dialog.assert_not_called()
+            path.unlink()
+            self.page.replay.click()
+            self.assertEqual(choose.call_args.args[2], folder)
+            self.finish_recording(sid)
+            self.assertIn("не найден", self.page.hint.text())
+
+    def test_no_old_suggestion_on_retry_error_or_empty_session(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.page.folder = Path(folder)
+            sid = "c" * 32
+            path = self.page.folder / f"harbor-{sid}.jsonl"
+            path.touch()
+            for state in ("starting", "error"):
+                self.finish_recording(sid)
+                self.assertEqual(self.page.last_recording, path)
+                self.page._state(state, state)
+                self.assertIsNone(self.page.last_recording)
+            self.finish_recording(sid, frames=0)
+            self.assertIsNone(self.page.last_recording)
+            self.finish_recording("../other")
+            self.assertIsNone(self.page.last_recording)
 
     def test_replay_opens_in_lesson_folder_and_is_disabled_during_a_live_run(self):
         with patch("operator_stub.fleet_replay.open_replay") as open_file:

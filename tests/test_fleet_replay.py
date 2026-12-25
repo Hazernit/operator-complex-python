@@ -185,6 +185,20 @@ class ReplayWindow(unittest.TestCase):
         self.assertIs(d.lesson, old)
         self.assertIn("не открыт", d.message.text())
 
+    def test_history_prefers_desktop_directory_with_cli_fallback(self):
+        with TemporaryDirectory() as tmp, patch(
+            "frontend.desktop.fleet_replay.QStandardPaths.writableLocation", return_value=tmp
+        ), patch.object(QFileDialog, "getOpenFileName", return_value=("", "")) as chooser:
+            panel = RecordingsPanel()
+            self.addCleanup(panel.close)
+            panel.show_section("recordings")
+            panel.replay.click()
+            self.assertEqual(chooser.call_args.args[2], str(Path.home() / "OperatorComplex" / "lessons"))
+            folder = Path(tmp) / "lessons"
+            folder.mkdir()
+            panel.replay.click()
+            self.assertEqual(chooser.call_args.args[2], str(folder))
+
     def test_history_does_not_require_webengine_or_a_simulator(self):
         with patch("operator_stub.panels.open_replay") as replay, \
                 patch("frontend.desktop.recordings_panel.recordings_dist", return_value=self.path.parent):
