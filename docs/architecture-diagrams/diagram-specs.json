@@ -1,0 +1,2616 @@
+[
+  {
+    "mode": "as-is",
+    "id": "01-architecture",
+    "title": "Общая архитектура",
+    "sub": "Десктоп автономен; разделы наблюдения, симуляции и архива не смешиваются.",
+    "lanes": [
+      "Рабочее окно / Desktop",
+      "Учебные источники",
+      "Данные и просмотр"
+    ],
+    "rows": [
+      [
+        [
+          "op",
+          "Оператор",
+          "Клавиатура, мышь; выбор раздела",
+          "human"
+        ],
+        [
+          "mock",
+          "OperatorService + Mock",
+          "Локальные UAV / UGV / USV; 2D DEMO",
+          "process"
+        ],
+        [
+          "state",
+          "Состояние и карта",
+          "Qt, датчики, маршруты, события",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "desktop",
+          "Desktop · PySide6",
+          "OperatorWindow; отдельные режимы",
+          "ui"
+        ],
+        [
+          "fleet",
+          "Gazebo · Гавань",
+          "FleetSession → учебный контроллер Linux",
+          "process"
+        ],
+        [
+          "journal",
+          "Журнал занятия",
+          "Поток кадров; локальная запись",
+          "data"
+        ]
+      ],
+      [
+        [
+          "dash",
+          "Dashboard · чтение",
+          "LiveDashboard / worker; особая страница",
+          "ui"
+        ],
+        [
+          "api",
+          "FastAPI · loopback",
+          "v1 фикстуры, v2 маятник отдельно",
+          "process"
+        ],
+        [
+          "db",
+          "Хранилище v1",
+          "Память по умолчанию; PostgreSQL опция",
+          "data"
+        ]
+      ],
+      [
+        [
+          "history",
+          "История / Аналитика",
+          "Qt WebEngine с общей React-панелью",
+          "ui"
+        ],
+        [
+          "record",
+          "Локальные записи",
+          "TXT; метаданные JSON; импорт журнала",
+          "data"
+        ],
+        [
+          "browser",
+          "Браузер · React",
+          "Каталог записей, отчёты, экспорт",
+          "ui"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "op",
+        "desktop",
+        "выбор режима",
+        "control"
+      ],
+      [
+        "desktop",
+        "mock",
+        "DEMO",
+        "control"
+      ],
+      [
+        "mock",
+        "state",
+        "снимок"
+      ],
+      [
+        "desktop",
+        "fleet",
+        "запуск урока",
+        "control"
+      ],
+      [
+        "fleet",
+        "journal",
+        "кадры"
+      ],
+      [
+        "desktop",
+        "dash",
+        "открыть"
+      ],
+      [
+        "api",
+        "dash",
+        "HTTP / WS"
+      ],
+      [
+        "db",
+        "api",
+        "чтение"
+      ],
+      [
+        "record",
+        "history",
+        "локально"
+      ],
+      [
+        "record",
+        "browser",
+        "JSON"
+      ]
+    ],
+    "notes": [
+      "Физические платформы не подключены. FastAPI не управляет моделями.",
+      "Один процесс Desktop; сервер и Gazebo — опциональные локальные процессы."
+    ],
+    "sources": [
+      "frontend/desktop/ui.py",
+      "frontend/desktop/dashboard_live.py",
+      "operator_stub/service.py",
+      "operator_stub/fleet_session.py",
+      "backend/main.py",
+      "frontend/desktop/recordings_panel.py"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "01-architecture",
+    "title": "Общая архитектура",
+    "sub": "Единый Desktop, два профиля установки и разделённые контуры.",
+    "lanes": [
+      "Интерфейс и сеанс",
+      "Учебное исполнение",
+      "Наблюдение и хранение"
+    ],
+    "rows": [
+      [
+        [
+          "op",
+          "Оператор",
+          "Выбор профиля и одного активного урока",
+          "human"
+        ],
+        [
+          "runtime",
+          "Runtime Manager",
+          "Владелец сессии и зависимостей",
+          "process"
+        ],
+        [
+          "manifest",
+          "Манифест установки",
+          "Desktop / Simulation; состав и версии",
+          "data"
+        ]
+      ],
+      [
+        [
+          "desktop",
+          "Единый Desktop",
+          "DEMO, запись, учебные разделы",
+          "ui"
+        ],
+        [
+          "provider",
+          "Локальный провайдер",
+          "ROS 2 / Gazebo; управление жизненным циклом",
+          "process"
+        ],
+        [
+          "observe",
+          "Адаптер наблюдения",
+          "Один источник состояния для попытки",
+          "process"
+        ]
+      ],
+      [
+        [
+          "input",
+          "Учебный ввод",
+          "Отдельная локальная ветка по #175",
+          "process",
+          "proposal"
+        ],
+        [
+          "relay",
+          "Граница ввода / шлюз",
+          "Локальный JSON / UDP; проект интерфейса",
+          "process",
+          "proposal"
+        ],
+        [
+          "api",
+          "FastAPI · чтение",
+          "Снимки / поток / история, без команд",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "analysis",
+          "История и разбор",
+          "React / Qt; Manual 0.7; без исполнения",
+          "ui"
+        ],
+        [
+          "scene",
+          "Одна учебная сцена",
+          "Gazebo; допуск на интерактивность отдельно",
+          "process",
+          "proposal"
+        ],
+        [
+          "store",
+          "Хранилище и журналы",
+          "Неизменяемые записи; PostgreSQL опция",
+          "data"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "op",
+        "desktop",
+        "выбор"
+      ],
+      [
+        "manifest",
+        "runtime",
+        "состав"
+      ],
+      [
+        "desktop",
+        "runtime",
+        "сеанс",
+        "control"
+      ],
+      [
+        "runtime",
+        "provider",
+        "владение",
+        "control"
+      ],
+      [
+        "provider",
+        "observe",
+        "наблюдения"
+      ],
+      [
+        "desktop",
+        "input",
+        "учебный режим",
+        "control",
+        true
+      ],
+      [
+        "input",
+        "relay",
+        "UDP / JSON",
+        "control",
+        true
+      ],
+      [
+        "relay",
+        "scene",
+        "ввод",
+        "control",
+        true
+      ],
+      [
+        "scene",
+        "observe",
+        "данные",
+        null,
+        true
+      ],
+      [
+        "observe",
+        "api",
+        "контракт"
+      ],
+      [
+        "api",
+        "store",
+        "история"
+      ],
+      [
+        "store",
+        "analysis",
+        "копия записи",
+        null,
+        true
+      ]
+    ],
+    "notes": [
+      "#175: протокол ввода выбран, но реализация и допуск ещё не утверждены.",
+      "Шлюз/ретранслятор — вариант проектирования для согласования, не готовый компонент."
+    ],
+    "sources": [
+      "docs/SYSTEM_ARCHITECTURE.md",
+      "docs/ADR-001-component-architecture.md",
+      "docs/ADR-191-route-decision.md",
+      "#175",
+      "#104",
+      "#100"
+    ]
+  },
+  {
+    "mode": "as-is",
+    "id": "02-control",
+    "title": "Управление учебной моделью",
+    "sub": "Два независимых пути: локальный DEMO и жизненный цикл Gazebo.",
+    "lanes": [
+      "Действие оператора",
+      "Обработка",
+      "Результат"
+    ],
+    "rows": [
+      [
+        [
+          "keys",
+          "Клавиатура / UI",
+          "Ручной ввод либо команда миссии",
+          "human"
+        ],
+        [
+          "guard",
+          "OperatorWindow",
+          "Проверка режима; выбор платформы",
+          "ui"
+        ],
+        [
+          "service",
+          "OperatorService",
+          "Проверяет capability, связь, режим",
+          "process"
+        ]
+      ],
+      [
+        [
+          "pause",
+          "Пауза / Продолжить / Стоп",
+          "Кнопки раздела Gazebo",
+          "human"
+        ],
+        [
+          "session",
+          "FleetSession · QProcess",
+          "stdin: pause / resume / stop",
+          "process"
+        ],
+        [
+          "mock",
+          "MockAdapter",
+          "Локальные вызовы; MotionModel",
+          "process"
+        ]
+      ],
+      [
+        [
+          "record",
+          "Просмотр записи",
+          "Изменяет состояние проигрывателя",
+          "ui"
+        ],
+        [
+          "lesson",
+          "fleet_lesson.py",
+          "Служебное управление своим миром",
+          "process"
+        ],
+        [
+          "world",
+          "Gazebo · учебный мир",
+          "Пауза/продолжение или выход",
+          "process"
+        ]
+      ],
+      [
+        [
+          "readonly",
+          "Dashboard / Web",
+          "Наблюдение; команд моделей нет",
+          "ui"
+        ],
+        null,
+        [
+          "view",
+          "Экран и события",
+          "Qt refresh; статус операции",
+          "data"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "keys",
+        "guard",
+        "ввод",
+        "control"
+      ],
+      [
+        "guard",
+        "service",
+        "вызов Python",
+        "control"
+      ],
+      [
+        "service",
+        "mock",
+        "методы",
+        "control"
+      ],
+      [
+        "pause",
+        "session",
+        "действие",
+        "control"
+      ],
+      [
+        "session",
+        "lesson",
+        "stdin",
+        "control"
+      ],
+      [
+        "lesson",
+        "world",
+        "пауза / стоп",
+        "control"
+      ],
+      [
+        "world",
+        "view",
+        "состояние"
+      ],
+      [
+        "mock",
+        "view",
+        "State"
+      ]
+    ],
+    "notes": [
+      "Термины GOTO, управление реальным роботом и UDP не означают готовый сетевой контур.",
+      "Stop в режиме записи останавливает воспроизведение, а не физическую модель."
+    ],
+    "sources": [
+      "frontend/desktop/ui.py",
+      "operator_stub/service.py",
+      "operator_stub/adapters/mock.py",
+      "operator_stub/motion.py",
+      "operator_stub/fleet_session.py",
+      "simulation/gazebo/fleet_lesson.py"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "02-control",
+    "title": "Управление учебной моделью",
+    "sub": "Отдельный проект ограниченного ручного опыта #175 — только виртуальная среда.",
+    "lanes": [
+      "Ввод и контекст",
+      "Локальный учебный канал",
+      "Реакция и наблюдение"
+    ],
+    "rows": [
+      [
+        [
+          "operator",
+          "Оператор / USB-пульт",
+          "Выбранный учебный источник ввода",
+          "human",
+          "proposal"
+        ],
+        [
+          "ctx",
+          "Активная попытка",
+          "Проверка режима и идентификатора",
+          "process",
+          "proposal"
+        ],
+        [
+          "gate",
+          "Граница согласования",
+          "Допуск только после отдельного решения",
+          "warn",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "desktop",
+          "Desktop · учебный режим",
+          "Не подменяет DEMO и просмотр",
+          "ui",
+          "proposal"
+        ],
+        [
+          "udp",
+          "Локальный шлюз",
+          "JSON поверх UDP — решение #175",
+          "process",
+          "proposal"
+        ],
+        [
+          "sim",
+          "Простая сцена Gazebo",
+          "Реакция одной виртуальной модели",
+          "process",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "status",
+          "Панель оператора",
+          "Показывает источник и состояние",
+          "ui"
+        ],
+        [
+          "obs",
+          "Наблюдение",
+          "Кадры и состояние; отдельно от ввода",
+          "process"
+        ],
+        [
+          "metrics",
+          "Проверка отклика",
+          "Медиана / p95 / пропуски; пороги TBD",
+          "data",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "stop",
+          "Остановка занятия",
+          "Пользователь или обнаруженный отказ",
+          "warn",
+          "proposal"
+        ],
+        [
+          "runtime",
+          "Владелец попытки",
+          "Остановка своих ресурсов; статус",
+          "process",
+          "proposal"
+        ],
+        [
+          "report",
+          "Протокол приёмки",
+          "Результат упражнения отдельно от просмотра",
+          "data",
+          "proposal"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "operator",
+        "ctx",
+        "выбор режима",
+        "control",
+        true
+      ],
+      [
+        "ctx",
+        "gate",
+        "допуск",
+        null,
+        true
+      ],
+      [
+        "ctx",
+        "udp",
+        "контекст",
+        "control",
+        true
+      ],
+      [
+        "desktop",
+        "udp",
+        "UDP / JSON",
+        "control",
+        true
+      ],
+      [
+        "udp",
+        "sim",
+        "локальный ввод",
+        "control",
+        true
+      ],
+      [
+        "sim",
+        "obs",
+        "кадры",
+        null,
+        true
+      ],
+      [
+        "obs",
+        "status",
+        "наблюдения"
+      ],
+      [
+        "obs",
+        "metrics",
+        "измерения",
+        null,
+        true
+      ],
+      [
+        "stop",
+        "runtime",
+        "завершение",
+        "failure",
+        true
+      ],
+      [
+        "runtime",
+        "report",
+        "итог",
+        null,
+        true
+      ]
+    ],
+    "notes": [
+      "Проектная схема: USB HID, шлюз и виртуальный ручной опыт ещё не реализованы.",
+      "Ввод не проходит через FastAPI или Web. Пороги и интерфейс требуют отдельной приёмки."
+    ],
+    "sources": [
+      "#175",
+      "#176",
+      "#178",
+      "#180",
+      "docs/ADR-175-single-lesson-observation.md",
+      "docs/ADR-117-virtual-acceptance.md"
+    ]
+  },
+  {
+    "mode": "as-is",
+    "id": "03-telemetry",
+    "title": "Телеметрия и история",
+    "sub": "Три источника состояния с разным происхождением и независимыми курсорами.",
+    "lanes": [
+      "Источник",
+      "Преобразование",
+      "Отображение / архив"
+    ],
+    "rows": [
+      [
+        [
+          "mock",
+          "MockAdapter",
+          "Синтетические поза, заряд, датчики",
+          "process"
+        ],
+        [
+          "tick",
+          "OperatorService.tick",
+          "Локальный State, таймер Qt",
+          "process"
+        ],
+        [
+          "map",
+          "Нативная карта / панели",
+          "DEMO; история измерений",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "fixtures",
+          "Фикстуры v1",
+          "Память или PostgreSQL для v1",
+          "data"
+        ],
+        [
+          "backend",
+          "FastAPI · Dashboard v1",
+          "GET snapshot; WebSocket updates",
+          "process"
+        ],
+        [
+          "live",
+          "DashboardWorker / Qt",
+          "Снимок, курсор, resync",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "pendulum",
+          "Маятник Gazebo",
+          "ROS/Gazebo; отдельный provider",
+          "process"
+        ],
+        [
+          "v2",
+          "Dashboard v2",
+          "simulation; HTTP polling в странице",
+          "process"
+        ],
+        [
+          "plot",
+          "График маятника",
+          "Позиция; источник обозначен",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "fleet",
+          "Гавань Gazebo",
+          "Gazebo Transport / ros_gz_bridge",
+          "process"
+        ],
+        [
+          "stream",
+          "Measurements → Journal",
+          "JSONL по stdout и в файл; пропуски",
+          "data"
+        ],
+        [
+          "fleetview",
+          "FleetSession / FleetPage",
+          "Валидация и инструменты; replay",
+          "ui"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "mock",
+        "tick",
+        "snapshot"
+      ],
+      [
+        "tick",
+        "map",
+        "State"
+      ],
+      [
+        "fixtures",
+        "backend",
+        "repository"
+      ],
+      [
+        "backend",
+        "live",
+        "REST / WS"
+      ],
+      [
+        "pendulum",
+        "v2",
+        "показания"
+      ],
+      [
+        "v2",
+        "plot",
+        "HTTP"
+      ],
+      [
+        "fleet",
+        "stream",
+        "измерения"
+      ],
+      [
+        "stream",
+        "fleetview",
+        "JSONL"
+      ]
+    ],
+    "notes": [
+      "Dashboard v1 ≠ v2; поток Гавани не проходит через FastAPI.",
+      "Web-каталог читает локальные метаданные, а не общий поток управления."
+    ],
+    "sources": [
+      "operator_stub/service.py",
+      "backend/main.py",
+      "backend/live.py",
+      "operator_stub/dashboard_worker.py",
+      "frontend/desktop/gazebo_lesson.py",
+      "simulation/gazebo/fleet_stream.py",
+      "operator_stub/fleet_session.py"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "03-telemetry",
+    "title": "Телеметрия и история",
+    "sub": "Согласованный информационный контур; исходники и аналитика изолированы.",
+    "lanes": [
+      "Источники",
+      "Информационный слой",
+      "Потребители"
+    ],
+    "rows": [
+      [
+        [
+          "mock",
+          "Локальный DEMO",
+          "Синтетические данные; маркировка",
+          "process"
+        ],
+        [
+          "demostate",
+          "Локальный State",
+          "Не зависит от сервера",
+          "process"
+        ],
+        [
+          "map",
+          "Desktop · DEMO",
+          "Нативная карта и управление DEMO",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "sim",
+          "Учебная симуляция",
+          "Один источник состояния на попытку",
+          "process"
+        ],
+        [
+          "adapter",
+          "Адаптер наблюдения",
+          "Версия схемы, попытка, время, качество",
+          "process",
+          "proposal"
+        ],
+        [
+          "view",
+          "Панель занятия",
+          "Свежесть, пропуски, источник",
+          "ui",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "record",
+          "Неизменяемый журнал",
+          "Первичные измерения, метаданные мира",
+          "data"
+        ],
+        [
+          "api",
+          "FastAPI · read-only",
+          "Контракт данных; без команд",
+          "process"
+        ],
+        [
+          "web",
+          "История / Аналитика",
+          "Отдельный просмотр; UI не блокирует ввод",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "qa",
+          "Протокол QA",
+          "Версия, SHA, доказательства",
+          "data"
+        ],
+        [
+          "archive",
+          "Архив результатов",
+          "Локальные файлы; PostgreSQL по профилю",
+          "data"
+        ],
+        [
+          "review",
+          "Manual · 0.7",
+          "Разбор копии; зачёт отдельно",
+          "ui",
+          "proposal"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "mock",
+        "demostate",
+        "локально"
+      ],
+      [
+        "demostate",
+        "map",
+        "State"
+      ],
+      [
+        "sim",
+        "adapter",
+        "наблюдения",
+        null,
+        true
+      ],
+      [
+        "adapter",
+        "view",
+        "снимок",
+        null,
+        true
+      ],
+      [
+        "adapter",
+        "api",
+        "контракт",
+        null,
+        true
+      ],
+      [
+        "record",
+        "api",
+        "чтение"
+      ],
+      [
+        "api",
+        "web",
+        "чтение"
+      ],
+      [
+        "record",
+        "archive",
+        "сохранение"
+      ],
+      [
+        "archive",
+        "review",
+        "копия",
+        null,
+        true
+      ],
+      [
+        "qa",
+        "archive",
+        "доказательства"
+      ]
+    ],
+    "notes": [
+      "Устаревшие/частичные данные не заменяются синтетическими значениями.",
+      "Объединение транспорта только после согласования контрактов; SSE не утверждён в текущей архитектуре."
+    ],
+    "sources": [
+      "docs/SYSTEM_ARCHITECTURE.md",
+      "docs/dashboard-v1.md",
+      "docs/dashboard-v2.md",
+      "docs/ADR-175-single-lesson-observation.md",
+      "docs/ADR-191-route-decision.md",
+      "#195",
+      "#196"
+    ]
+  },
+  {
+    "mode": "as-is",
+    "id": "04-network",
+    "title": "Сетевое взаимодействие",
+    "sub": "Фактические транспорты в main и локальные границы процессов.",
+    "lanes": [
+      "Отправитель",
+      "Транспорт / граница",
+      "Получатель"
+    ],
+    "rows": [
+      [
+        [
+          "ui",
+          "Desktop DEMO",
+          "Процесс PySide6",
+          "ui"
+        ],
+        [
+          "method",
+          "Вызовы Python",
+          "OperatorService / RobotAdapter",
+          "process"
+        ],
+        [
+          "mock",
+          "MockAdapter",
+          "Один процесс; сеть не используется",
+          "process"
+        ]
+      ],
+      [
+        [
+          "backend",
+          "FastAPI v1",
+          "Loopback; снимки и обновления",
+          "process"
+        ],
+        [
+          "rest",
+          "HTTP GET + WebSocket",
+          "Снимок и курсор; только чтение",
+          "process"
+        ],
+        [
+          "dash",
+          "LiveDashboard",
+          "Worker; Qt-таблица и наблюдение",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "pendulum",
+          "Провайдер маятника",
+          "FastAPI v2; локальный процесс",
+          "process"
+        ],
+        [
+          "http",
+          "HTTP GET",
+          "Desktop опрашивает снимки v2",
+          "process"
+        ],
+        [
+          "plot",
+          "GazeboLessonPage",
+          "Проекция и история",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "gazebo",
+          "Gazebo / ROS 2",
+          "Gazebo Transport или ros_gz_bridge",
+          "process"
+        ],
+        [
+          "pipe",
+          "QProcess · stdin / stdout",
+          "Команды жизненного цикла / JSONL",
+          "process"
+        ],
+        [
+          "fleet",
+          "FleetSession",
+          "Валидация и отображение",
+          "ui"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "ui",
+        "method",
+        "вызов",
+        "control"
+      ],
+      [
+        "method",
+        "mock",
+        "вызов",
+        "control"
+      ],
+      [
+        "backend",
+        "rest",
+        "HTTP / WS"
+      ],
+      [
+        "rest",
+        "dash",
+        "данные"
+      ],
+      [
+        "pendulum",
+        "http",
+        "HTTP"
+      ],
+      [
+        "http",
+        "plot",
+        "snapshot"
+      ],
+      [
+        "gazebo",
+        "pipe",
+        "fleet_lesson"
+      ],
+      [
+        "pipe",
+        "fleet",
+        "кадры"
+      ],
+      [
+        "fleet",
+        "pipe",
+        "pause / stop",
+        "control"
+      ]
+    ],
+    "notes": [
+      "Нет готового межпроцессного UDP-управления, SSE или сетевого ретранслятора.",
+      "React получает локальный JSON; не является сетевым пультом."
+    ],
+    "sources": [
+      "operator_stub/service.py",
+      "backend/live.py",
+      "backend/vehicles/router.py",
+      "frontend/desktop/dashboard_live.py",
+      "frontend/desktop/gazebo_lesson.py",
+      "operator_stub/fleet_session.py",
+      "simulation/gazebo/fleet_lesson.py"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "04-network",
+    "title": "Сетевое взаимодействие",
+    "sub": "Разделение учебного ввода, наблюдения и жизненного цикла.",
+    "lanes": [
+      "Клиенты / источники",
+      "Канал и контракт",
+      "Потребитель"
+    ],
+    "rows": [
+      [
+        [
+          "hid",
+          "USB HID",
+          "На стороне компьютера; проект #176",
+          "human",
+          "proposal"
+        ],
+        [
+          "input",
+          "Desktop · адаптер ввода",
+          "Ограниченный учебный режим",
+          "process",
+          "proposal"
+        ],
+        [
+          "udp",
+          "Локальный шлюз ввода",
+          "UDP + JSON по #175; интерфейс TBD",
+          "process",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "runtime",
+          "Runtime Manager",
+          "Владение и наблюдение процесса",
+          "process"
+        ],
+        [
+          "life",
+          "Runtime v1 · события",
+          "Согласование жизненного цикла",
+          "process"
+        ],
+        [
+          "sim",
+          "Локальный учебный мир",
+          "Штатный транспорт Gazebo",
+          "process",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "obs",
+          "Адаптер наблюдения",
+          "Состояние, кадры, происхождение",
+          "process",
+          "proposal"
+        ],
+        [
+          "read",
+          "HTTP / WebSocket",
+          "Информационный канал; read-only",
+          "process"
+        ],
+        [
+          "desktop",
+          "Desktop / монитор",
+          "Наблюдение и диагностика",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "store",
+          "Локальные записи / БД",
+          "Архив по согласованному профилю",
+          "data"
+        ],
+        [
+          "catalog",
+          "Offline JSON / чтение",
+          "Отдельно от управления",
+          "data"
+        ],
+        [
+          "web",
+          "React / WebEngine",
+          "История и отчётность",
+          "ui"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "hid",
+        "input",
+        "устройство",
+        "control",
+        true
+      ],
+      [
+        "input",
+        "udp",
+        "UDP / JSON",
+        "control",
+        true
+      ],
+      [
+        "udp",
+        "sim",
+        "локально",
+        "control",
+        true
+      ],
+      [
+        "runtime",
+        "life",
+        "события",
+        "control"
+      ],
+      [
+        "life",
+        "sim",
+        "владение",
+        "control"
+      ],
+      [
+        "obs",
+        "read",
+        "данные",
+        null,
+        true
+      ],
+      [
+        "read",
+        "desktop",
+        "чтение"
+      ],
+      [
+        "store",
+        "catalog",
+        "каталог"
+      ],
+      [
+        "catalog",
+        "web",
+        "JSON"
+      ],
+      [
+        "sim",
+        "obs",
+        "кадры",
+        null,
+        true
+      ]
+    ],
+    "notes": [
+      "#175 не разрешает удалённые стенды или реальное оборудование.",
+      "SSE, многопользовательский сервер и внешний ретранслятор — отдельные решения, не включены в текущий план."
+    ],
+    "sources": [
+      "#175",
+      "#176",
+      "docs/runtime-v1.md",
+      "docs/SYSTEM_ARCHITECTURE.md",
+      "docs/ADR-001-component-architecture.md"
+    ]
+  },
+  {
+    "mode": "as-is",
+    "id": "05-navigation",
+    "title": "Навигация в учебной среде",
+    "sub": "Локальные DEMO-миссии и отдельные Gazebo-уроки — не один автопилот.",
+    "lanes": [
+      "Подготовка",
+      "Учебная реализация",
+      "Наблюдаемый итог"
+    ],
+    "rows": [
+      [
+        [
+          "route",
+          "XY-маршрут DEMO",
+          "Точки внутри demo-local; validate",
+          "ui"
+        ],
+        [
+          "mission",
+          "OperatorService",
+          "Локальная машина состояний миссии",
+          "process"
+        ],
+        [
+          "motion",
+          "MockAdapter / Motion",
+          "Упрощённая 2D/высотная модель",
+          "process"
+        ]
+      ],
+      [
+        [
+          "waffle",
+          "Waffle · учебный пример",
+          "nav2_minimal_tb3_sim 1.0.1",
+          "process"
+        ],
+        [
+          "nav",
+          "ROS 2 / Gazebo",
+          "Пример Waffle; Nav2 не запускается",
+          "process"
+        ],
+        [
+          "bag",
+          "Учебная запись Waffle",
+          "Отдельный результат / проверки",
+          "data"
+        ]
+      ],
+      [
+        [
+          "manifest",
+          "Каталог моделей Гавани",
+          "SDF, паспорт, параметры учебной сцены",
+          "data"
+        ],
+        [
+          "scene",
+          "fleet_scene + fleet_lesson",
+          "Сценарные движения трёх моделей",
+          "process"
+        ],
+        [
+          "fleet",
+          "FleetPage / replay",
+          "Показ измерений; не пульт Nav2",
+          "ui"
+        ]
+      ],
+      [
+        null,
+        [
+          "decision",
+          "Ограничение",
+          "Отсутствует общий планировщик проекта",
+          "warn"
+        ],
+        null
+      ]
+    ],
+    "edges": [
+      [
+        "route",
+        "mission",
+        "маршрут",
+        "control"
+      ],
+      [
+        "mission",
+        "motion",
+        "tick",
+        "control"
+      ],
+      [
+        "waffle",
+        "nav",
+        "пример"
+      ],
+      [
+        "nav",
+        "bag",
+        "запись"
+      ],
+      [
+        "manifest",
+        "scene",
+        "SDF"
+      ],
+      [
+        "scene",
+        "fleet",
+        "кадры"
+      ]
+    ],
+    "notes": [
+      "Waffle использует пакет nav2_minimal_tb3_sim; урок не отправляет команды движения и не запускает Nav2.",
+      "Gazebo не означает реализованное автономное планирование для UAV, UGV и USV."
+    ],
+    "sources": [
+      "operator_stub/service.py",
+      "operator_stub/motion.py",
+      "simulation/gazebo/tb3_lesson.py",
+      "simulation/gazebo/README.md",
+      "simulation/gazebo/fleet_scene.py",
+      "simulation/gazebo/FLEET.md"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "05-navigation",
+    "title": "Маршруты и учебная навигация",
+    "sub": "Принятый ADR-191: сначала проверить доказательства, затем рассматривать расширения.",
+    "lanes": [
+      "Данные упражнения",
+      "Независимый разбор",
+      "Вывод и границы"
+    ],
+    "rows": [
+      [
+        [
+          "records",
+          "Фиксированная запись",
+          "Мир, попытка, платформа, контрольные точки",
+          "data"
+        ],
+        [
+          "validate",
+          "Проверка входных данных",
+          "Хеш, время, ID, полнота наблюдений",
+          "process",
+          "proposal"
+        ],
+        [
+          "manual",
+          "Manual · 0.7",
+          "Обязательный разбор без исполнения",
+          "ui",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "demo",
+          "DEMO-прогресс",
+          "Отдельный статус движения",
+          "data"
+        ],
+        [
+          "score",
+          "Оценка посещения",
+          "Допустимость, подход и факт раздельно",
+          "process",
+          "proposal"
+        ],
+        [
+          "result",
+          "Учебный результат",
+          "Достаточно данных / неизвестно",
+          "data",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "replay",
+          "Воспроизведение",
+          "Завершение просмотра ≠ зачёт",
+          "ui"
+        ],
+        [
+          "compare",
+          "Assisted · условно",
+          "Сравнение готовых синтетических вариантов",
+          "process",
+          "proposal"
+        ],
+        [
+          "review",
+          "Решение оператора",
+          "Только пометка к разбору",
+          "ui",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "research",
+          "Nav2 / карты / ML",
+          "Исследования в виртуальной среде",
+          "process",
+          "proposal"
+        ],
+        [
+          "future",
+          "Automatic Simulation",
+          "Отдельный ADR; не начало реализации",
+          "warn",
+          "proposal"
+        ],
+        [
+          "boundary",
+          "Исполнительный контур",
+          "Статусы разбора не запускают модель",
+          "warn"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "records",
+        "validate",
+        "копия",
+        null,
+        true
+      ],
+      [
+        "validate",
+        "manual",
+        "проверено",
+        null,
+        true
+      ],
+      [
+        "demo",
+        "score",
+        "основания",
+        null,
+        true
+      ],
+      [
+        "validate",
+        "score",
+        "данные",
+        null,
+        true
+      ],
+      [
+        "score",
+        "result",
+        "заключение",
+        null,
+        true
+      ],
+      [
+        "replay",
+        "compare",
+        "запись",
+        null,
+        true
+      ],
+      [
+        "compare",
+        "review",
+        "варианты",
+        null,
+        true
+      ],
+      [
+        "research",
+        "future",
+        "только исслед.",
+        null,
+        true
+      ]
+    ],
+    "notes": [
+      "Accepted ADR-191 утверждает границы, не готовность функций #195–198.",
+      "Assisted требует приёмки Manual и нового решения; Automatic остаётся исследованием."
+    ],
+    "sources": [
+      "docs/ADR-191-route-decision.md",
+      "docs/ARCHITECTURE_ROADMAP.md",
+      "#195",
+      "#196",
+      "#197",
+      "#198"
+    ]
+  },
+  {
+    "mode": "as-is",
+    "id": "06-failures",
+    "title": "Сбои и остановка",
+    "sub": "Текущая обработка отказов локальной модели и учебных процессов.",
+    "lanes": [
+      "Событие",
+      "Проверка и обработка",
+      "Наблюдаемый результат"
+    ],
+    "rows": [
+      [
+        [
+          "input",
+          "Фокус потерян / ввод снят",
+          "UI DEMO: смена режима или клавиш",
+          "warn"
+        ],
+        [
+          "neutral",
+          "OperatorWindow",
+          "_release_manual → нейтраль",
+          "process"
+        ],
+        [
+          "halt",
+          "OperatorService",
+          "Очистка ввода; Stop / pause миссии",
+          "process"
+        ]
+      ],
+      [
+        [
+          "collision",
+          "Контакт / данные устарели",
+          "Ограничения локальной DEMO-модели",
+          "warn"
+        ],
+        [
+          "check",
+          "Service.tick + adapter",
+          "Прекращение или пауза движения",
+          "process"
+        ],
+        [
+          "event",
+          "Состояние и журнал",
+          "Отображение предупреждения",
+          "data"
+        ]
+      ],
+      [
+        [
+          "gazebo",
+          "Сбой Gazebo / нет кадров",
+          "FleetSession / GazeboLessonPage",
+          "warn"
+        ],
+        [
+          "owner",
+          "Локальная остановка",
+          "QProcess; завершение своей группы",
+          "process"
+        ],
+        [
+          "demo",
+          "Возврат к DEMO",
+          "Сообщение об ошибке; данные не подменены",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "dash",
+          "Ошибка Dashboard",
+          "Нет соединения / курсор прерван",
+          "warn"
+        ],
+        [
+          "resync",
+          "Worker / клиент",
+          "Resync или отключение потока",
+          "process"
+        ],
+        [
+          "view",
+          "Панель чтения",
+          "Статус ошибки; локальные режимы доступны",
+          "ui"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "input",
+        "neutral",
+        "событие",
+        "failure"
+      ],
+      [
+        "neutral",
+        "halt",
+        "снять ввод",
+        "control"
+      ],
+      [
+        "collision",
+        "check",
+        "обнаружено",
+        "failure"
+      ],
+      [
+        "check",
+        "event",
+        "статус"
+      ],
+      [
+        "gazebo",
+        "owner",
+        "ошибка",
+        "failure"
+      ],
+      [
+        "owner",
+        "demo",
+        "завершение"
+      ],
+      [
+        "dash",
+        "resync",
+        "потеря",
+        "failure"
+      ],
+      [
+        "resync",
+        "view",
+        "статус"
+      ]
+    ],
+    "notes": [
+      "Runtime может сохранять ready после отказа отдельного урока: известная проблема #219.",
+      "Сценарии относятся к учебной среде и не подтверждают отказобезопасность оборудования."
+    ],
+    "sources": [
+      "frontend/desktop/ui.py",
+      "operator_stub/service.py",
+      "operator_stub/fleet_session.py",
+      "frontend/desktop/dashboard_live.py",
+      "operator_stub/dashboard_client.py",
+      "docs/ADR-219-simulation-runtime-diagnostics.md"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "06-failures",
+    "title": "Сбои и восстановление",
+    "sub": "Предложение ADR-219: раздельная готовность Desktop и урока.",
+    "lanes": [
+      "Отказ / запрос",
+      "Владельцы и решение",
+      "Результат"
+    ],
+    "rows": [
+      [
+        [
+          "first",
+          "Запуск нового урока",
+          "Новый ID попытки и курсор",
+          "process",
+          "proposal"
+        ],
+        [
+          "ready",
+          "Подтвердить готовность",
+          "Первое валидное наблюдение этой сцены",
+          "process",
+          "proposal"
+        ],
+        [
+          "live",
+          "Урок активен",
+          "Отдельно от Qt ready",
+          "ui",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "lost",
+          "Потеря канала / кадра",
+          "Возраст, отсутствие, частичность",
+          "warn",
+          "proposal"
+        ],
+        [
+          "detect",
+          "Провайдер / менеджер",
+          "Не выдаёт чужой или старый кадр",
+          "process",
+          "proposal"
+        ],
+        [
+          "stale",
+          "Статус источника",
+          "Неизвестно / ошибка; без ложной готовности",
+          "warn",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "exit",
+          "Стоп / отказ урока",
+          "Отмена только активной попытки",
+          "warn",
+          "proposal"
+        ],
+        [
+          "cleanup",
+          "Runtime Manager",
+          "Освобождает подтверждённо свои ресурсы",
+          "process",
+          "proposal"
+        ],
+        [
+          "journal",
+          "Журнал завершения",
+          "Причина; владение; итог проверки",
+          "data",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "again",
+          "Повтор по выбору",
+          "После подтверждения освобождения",
+          "human",
+          "proposal"
+        ],
+        [
+          "recover",
+          "Диагностика неоднозначности",
+          "При неясном владельце — не трогать ресурс",
+          "warn",
+          "proposal"
+        ],
+        [
+          "desktop",
+          "Desktop доступен",
+          "DEMO и записи отдельно от урока",
+          "ui",
+          "proposal"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "first",
+        "ready",
+        "проверка",
+        null,
+        true
+      ],
+      [
+        "ready",
+        "live",
+        "валидно",
+        null,
+        true
+      ],
+      [
+        "lost",
+        "detect",
+        "ошибка",
+        "failure",
+        true
+      ],
+      [
+        "detect",
+        "stale",
+        "статус",
+        "failure",
+        true
+      ],
+      [
+        "exit",
+        "cleanup",
+        "стоп",
+        "failure",
+        true
+      ],
+      [
+        "cleanup",
+        "journal",
+        "результат",
+        null,
+        true
+      ],
+      [
+        "cleanup",
+        "recover",
+        "не доказано",
+        "failure",
+        true
+      ],
+      [
+        "recover",
+        "desktop",
+        "диагностика",
+        null,
+        true
+      ],
+      [
+        "again",
+        "recover",
+        "проверить",
+        null,
+        true
+      ],
+      [
+        "journal",
+        "desktop",
+        "завершено",
+        null,
+        true
+      ]
+    ],
+    "notes": [
+      "ADR-219 — предложение Team Lead; Issue #219 заблокирован, не реализовано как целое.",
+      "Отказ USB/ввода учебного опыта #175 требует отдельного согласованного протокола."
+    ],
+    "sources": [
+      "docs/ADR-219-simulation-runtime-diagnostics.md",
+      "docs/runtime-v1.md",
+      "#219",
+      "#105",
+      "#175"
+    ]
+  },
+  {
+    "mode": "as-is",
+    "id": "07-code",
+    "title": "Модули и зависимости кода",
+    "sub": "Главная точка входа, независимое ядро DEMO и дополнительные компоненты.",
+    "lanes": [
+      "Точки входа и UI",
+      "Ядро / адаптеры",
+      "Независимые компоненты"
+    ],
+    "rows": [
+      [
+        [
+          "main",
+          "main.py / -m frontend",
+          "Сходятся в desktop.app.main",
+          "human"
+        ],
+        [
+          "app",
+          "frontend/desktop/app.py",
+          "Создаёт Qt, окно, ready / режимы",
+          "ui"
+        ],
+        [
+          "launcher",
+          "launcher/ · C#",
+          "DesktopLaunch / PackagedProvider",
+          "process"
+        ]
+      ],
+      [
+        [
+          "window",
+          "frontend/desktop/ui.py",
+          "OperatorWindow / WorkspaceMixin",
+          "ui"
+        ],
+        [
+          "service",
+          "operator_stub/service.py",
+          "OperatorService и State",
+          "process"
+        ],
+        [
+          "adapter",
+          "operator_stub/adapters/",
+          "RobotAdapter → MockAdapter",
+          "process"
+        ]
+      ],
+      [
+        [
+          "page",
+          "frontend/desktop/*",
+          "Dashboard, Fleet, записи, UI",
+          "ui"
+        ],
+        [
+          "worker",
+          "operator_stub/*",
+          "Worker, FleetSession, playback, loader",
+          "process"
+        ],
+        [
+          "sim",
+          "simulation/ + backend/",
+          "Учебные процессы и REST / WS",
+          "process"
+        ]
+      ],
+      [
+        [
+          "react",
+          "frontend/web/",
+          "React/TS: история, аналитика",
+          "ui"
+        ],
+        [
+          "contract",
+          "contracts/",
+          "Версии dashboard, runtime, training",
+          "data"
+        ],
+        [
+          "runtime",
+          "runtime/ · .NET",
+          "Отдельная библиотека Runtime Manager",
+          "process"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "main",
+        "app",
+        "entry"
+      ],
+      [
+        "launcher",
+        "app",
+        "запуск",
+        "control"
+      ],
+      [
+        "app",
+        "window",
+        "создание"
+      ],
+      [
+        "window",
+        "service",
+        "вызов",
+        "control"
+      ],
+      [
+        "service",
+        "adapter",
+        "интерфейс",
+        "control"
+      ],
+      [
+        "window",
+        "page",
+        "разделы"
+      ],
+      [
+        "page",
+        "worker",
+        "использует"
+      ],
+      [
+        "worker",
+        "sim",
+        "локальные IPC"
+      ],
+      [
+        "react",
+        "page",
+        "WebEngine"
+      ],
+      [
+        "contract",
+        "runtime",
+        "Runtime v1"
+      ]
+    ],
+    "notes": [
+      "operator_stub сохраняет совместимые импорты; contracts — спецификации, не сетевой сервис.",
+      "Схема пакетов, а не полный граф всех импортов."
+    ],
+    "sources": [
+      "frontend/desktop/app.py",
+      "frontend/desktop/ui.py",
+      "operator_stub/service.py",
+      "operator_stub/adapters/base.py",
+      "backend/main.py",
+      "launcher/Services/PackagedProvider.cs",
+      "runtime/RuntimeManager.cs"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "07-code",
+    "title": "Модули и зависимости кода",
+    "sub": "Компонентная архитектура ADR-001; дальнейшие границы по контрактам.",
+    "lanes": [
+      "Представление",
+      "Прикладная логика",
+      "Поставщики / данные"
+    ],
+    "rows": [
+      [
+        [
+          "launcher",
+          "Launcher · .NET/Avalonia",
+          "Запрос запуска и статусы",
+          "ui"
+        ],
+        [
+          "runtime",
+          "Runtime Manager · .NET",
+          "Граф запуска, владельцы, восстановление",
+          "process"
+        ],
+        [
+          "providers",
+          "Runtime Providers",
+          "Платформенные зависимости и ресурсы",
+          "process",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "desktop",
+          "Desktop · PySide6",
+          "Единое пользовательское окно",
+          "ui"
+        ],
+        [
+          "demo",
+          "Локальный DEMO core",
+          "OperatorService; совместимость",
+          "process"
+        ],
+        [
+          "adapter",
+          "Демо-адаптеры",
+          "Интерфейс RobotAdapter; mock",
+          "process"
+        ]
+      ],
+      [
+        [
+          "lesson",
+          "Учебные модули Desktop",
+          "Выбор урока и наблюдение",
+          "ui",
+          "proposal"
+        ],
+        [
+          "boundary",
+          "Интерфейс занятия",
+          "Контракты, независимые от UI",
+          "process",
+          "proposal"
+        ],
+        [
+          "sim",
+          "simulation/",
+          "Gazebo / ROS; отдельный процесс",
+          "process"
+        ]
+      ],
+      [
+        [
+          "web",
+          "React / Qt WebEngine",
+          "Каталог и отчётность",
+          "ui"
+        ],
+        [
+          "backend",
+          "FastAPI · модули",
+          "Read-only API; сервис / repository",
+          "process"
+        ],
+        [
+          "contracts",
+          "contracts/ + хранилища",
+          "JSON Schema; локальные записи; БД опция",
+          "data"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "launcher",
+        "runtime",
+        "запуск",
+        "control"
+      ],
+      [
+        "runtime",
+        "providers",
+        "владеет",
+        "control",
+        true
+      ],
+      [
+        "desktop",
+        "demo",
+        "вызов"
+      ],
+      [
+        "demo",
+        "adapter",
+        "интерфейс"
+      ],
+      [
+        "desktop",
+        "lesson",
+        "раздел"
+      ],
+      [
+        "lesson",
+        "boundary",
+        "контракт",
+        null,
+        true
+      ],
+      [
+        "boundary",
+        "sim",
+        "IPC",
+        null,
+        true
+      ],
+      [
+        "backend",
+        "contracts",
+        "сверка"
+      ]
+    ],
+    "notes": [
+      "Не предполагается обязательный Go, Kubernetes или микросервисы для Desktop.",
+      "Web сохраняет автономное чтение; интерфейс занятия согласуется отдельно."
+    ],
+    "sources": [
+      "docs/ADR-001-component-architecture.md",
+      "docs/SYSTEM_ARCHITECTURE.md",
+      "docs/TECH_STACK.md",
+      "docs/ADR-115-simulation-studio.md",
+      "#100",
+      "#104"
+    ]
+  },
+  {
+    "mode": "as-is",
+    "id": "08-deployment",
+    "title": "Развёртывание сегодня",
+    "sub": "Desktop работает самостоятельно; Simulation требует подготовленной Ubuntu.",
+    "lanes": [
+      "Установка / запуск",
+      "Один локальный компьютер",
+      "Дополнительные ресурсы"
+    ],
+    "rows": [
+      [
+        [
+          "install",
+          "DEV-комплекты",
+          "Windows x64, macOS arm64, Linux x64",
+          "human"
+        ],
+        [
+          "launch",
+          "Launcher · C#",
+          "Комплект или явный путь; ready v1",
+          "process"
+        ],
+        [
+          "desktop",
+          "Desktop 0.4 · Python/Qt",
+          "Локальный DEMO и записи",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "direct",
+          "Прямой запуск",
+          "main.py / wheel / legacy entry",
+          "human"
+        ],
+        [
+          "runtime",
+          "Runtime Manager",
+          "Библиотека; часть профиля / Linux проб",
+          "process"
+        ],
+        [
+          "web",
+          "React dist / WebEngine",
+          "Локальная панель по наличию",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "linux",
+          "Подготовленная Ubuntu",
+          "24.04, ROS 2 Jazzy, Gazebo Harmonic",
+          "process"
+        ],
+        [
+          "lesson",
+          "Локальные процессы урока",
+          "Системный Python, Gazebo GUI отдельно",
+          "process"
+        ],
+        [
+          "record",
+          "Файлы на диске",
+          "Каталоги, TXT, JSONL, экспорт",
+          "data"
+        ]
+      ],
+      [
+        [
+          "api",
+          "Backend отдельно",
+          "FastAPI на loopback / Docker опция",
+          "process"
+        ],
+        [
+          "db",
+          "PostgreSQL по выбору",
+          "Для Dashboard v1; иначе память",
+          "data"
+        ],
+        [
+          "other",
+          "Windows / Apple Silicon",
+          "Simulation native/WSL/VM не приняты",
+          "warn"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "install",
+        "launch",
+        "комплект"
+      ],
+      [
+        "launch",
+        "desktop",
+        "старт / ready",
+        "control"
+      ],
+      [
+        "direct",
+        "desktop",
+        "прямой вход"
+      ],
+      [
+        "desktop",
+        "web",
+        "открыть"
+      ],
+      [
+        "runtime",
+        "lesson",
+        "частично",
+        null,
+        true
+      ],
+      [
+        "linux",
+        "lesson",
+        "зависимости"
+      ],
+      [
+        "lesson",
+        "record",
+        "журнал"
+      ],
+      [
+        "api",
+        "db",
+        "опция"
+      ]
+    ],
+    "notes": [
+      "CI или единичный DEV-прогон не заменяет независимую приёмку на чистой ОС.",
+      "Docker/PostgreSQL не обязательны для локального Desktop."
+    ],
+    "sources": [
+      "docs/COMPONENT_READINESS.md",
+      "docs/SYSTEM_ARCHITECTURE.md",
+      "launcher/Services/DesktopLaunch.cs",
+      "runtime/README.md",
+      "simulation/gazebo/README.md",
+      "infrastructure/README.md"
+    ]
+  },
+  {
+    "mode": "to-be",
+    "id": "08-deployment",
+    "title": "Целевое развёртывание",
+    "sub": "Общий мастер, два профиля, один Desktop; остальное по составу и проверкам.",
+    "lanes": [
+      "Установка и запуск",
+      "Локальный runtime",
+      "Профиль / результаты"
+    ],
+    "rows": [
+      [
+        [
+          "installer",
+          "Installer",
+          "Проверка ОС, состав, лицензии, согласие",
+          "process",
+          "proposal"
+        ],
+        [
+          "manifest",
+          "Манифест установки",
+          "Версии, ресурсы, зависимости и хеши",
+          "data",
+          "proposal"
+        ],
+        [
+          "profile",
+          "Выбор профиля",
+          "Desktop или Simulation",
+          "human",
+          "proposal"
+        ]
+      ],
+      [
+        [
+          "launch",
+          "Launcher",
+          "Этапы, отмена, статус готовности",
+          "ui"
+        ],
+        [
+          "runtime",
+          "Runtime Manager",
+          "Блокировка установки; владение сессией",
+          "process"
+        ],
+        [
+          "desktop",
+          "Desktop · Qt",
+          "Всегда доступен базовый локальный режим",
+          "ui"
+        ]
+      ],
+      [
+        [
+          "providers",
+          "Провайдер ОС",
+          "Ubuntu; Windows/macOS — валидация",
+          "process",
+          "proposal"
+        ],
+        [
+          "simulation",
+          "Simulation расширение",
+          "Локальные ресурсы, один урок",
+          "process",
+          "proposal"
+        ],
+        [
+          "output",
+          "Записи / данные",
+          "Сохранение при удалении расширения",
+          "data"
+        ]
+      ],
+      [
+        [
+          "update",
+          "Обновление N → N+1",
+          "Проверка совместимости; откат",
+          "process",
+          "proposal"
+        ],
+        [
+          "qa",
+          "Quality Gate",
+          "Установка, офлайн, запуск, выход, отказ",
+          "warn",
+          "proposal"
+        ],
+        [
+          "release",
+          "Решение о приёмке",
+          "Desktop / Simulation / весь продукт отдельно",
+          "data",
+          "proposal"
+        ]
+      ]
+    ],
+    "edges": [
+      [
+        "installer",
+        "manifest",
+        "состав",
+        null,
+        true
+      ],
+      [
+        "manifest",
+        "profile",
+        "варианты",
+        null,
+        true
+      ],
+      [
+        "launch",
+        "runtime",
+        "запуск",
+        "control"
+      ],
+      [
+        "manifest",
+        "runtime",
+        "план",
+        null,
+        true
+      ],
+      [
+        "runtime",
+        "desktop",
+        "старт",
+        "control"
+      ],
+      [
+        "runtime",
+        "simulation",
+        "по профилю",
+        "control",
+        true
+      ],
+      [
+        "providers",
+        "simulation",
+        "ресурсы",
+        null,
+        true
+      ],
+      [
+        "simulation",
+        "output",
+        "результат"
+      ],
+      [
+        "update",
+        "qa",
+        "проверка",
+        null,
+        true
+      ],
+      [
+        "qa",
+        "release",
+        "доказательства",
+        null,
+        true
+      ]
+    ],
+    "notes": [
+      "Windows/WSL и Apple Silicon/VM — кандидаты, не обещание готовой поставки.",
+      "Отдельное расширение Simulation; обязательная проверка отката и сохранности данных."
+    ],
+    "sources": [
+      "docs/SYSTEM_ARCHITECTURE.md",
+      "docs/COMPONENT_READINESS.md",
+      "docs/runtime-v1.md",
+      "#100",
+      "#101",
+      "#103",
+      "#106",
+      "#107",
+      "#108",
+      "#109"
+    ]
+  }
+]
